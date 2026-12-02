@@ -5,7 +5,7 @@ import time
 
 import pytest
 
-from jarvis import people
+from clovis import people
 
 T0 = time.mktime((2026, 11, 14, 10, 0, 0, 0, 0, -1))
 DAY = 86400

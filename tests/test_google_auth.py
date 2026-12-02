@@ -9,8 +9,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import google_auth
-from jarvis.google_auth import GoogleAuth, GoogleError
+from clovis import google_auth
+from clovis.google_auth import GoogleAuth, GoogleError
 
 CLIENT_ID = "123456789012-abcdefgh12345678.apps.googleusercontent.com"
 SECRET = "GOCSPX-secret-value"

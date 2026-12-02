@@ -19,8 +19,8 @@ pytestmark = pytest.mark.java
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
-POCKET = ANDROID / "src" / "app" / "jarvis" / "pocket"
-CHECKS = ANDROID / "check" / "app" / "jarvis" / "pocket"
+POCKET = ANDROID / "src" / "app" / "clovis" / "pocket"
+CHECKS = ANDROID / "check" / "app" / "clovis" / "pocket"
 NEW_CLASSES = ("WakeTail", "EchoGate", "WakeRecall")
 NEW_CHECKS = ("WakeTailCheck", "EchoGateCheck", "WakeRecallCheck")
 
@@ -52,7 +52,7 @@ def test_pure_check_passes(check, tmp_path):
                           timeout=100, encoding="utf-8", errors="replace")
     assert done.returncode == 0, done.stderr[-2000:]
     done = subprocess.run([str(JDK / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(tmp_path),
-                           "app.jarvis.pocket." + check], capture_output=True, text=True, timeout=100, encoding="utf-8",
+                           "app.clovis.pocket." + check], capture_output=True, text=True, timeout=100, encoding="utf-8",
                           errors="replace")
     assert done.returncode == 0, (done.stdout + done.stderr)[-3000:]
 

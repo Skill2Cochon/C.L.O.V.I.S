@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-POCKET = ROOT / "android/src/app/jarvis/pocket"
+POCKET = ROOT / "android/src/app/clovis/pocket"
 MANIFEST = ROOT / "android/AndroidManifest.xml"
 # Les textes visibles sont dans les ressources (i18n du 02/12/2026) : le code cite la clé, values-fr garde le français.
 FR_STRINGS = (ROOT / "android/res/values-fr/strings.xml").read_text(encoding="utf-8")
@@ -16,7 +16,7 @@ FR_STRINGS = (ROOT / "android/res/values-fr/strings.xml").read_text(encoding="ut
 SECRET_NAMES = re.compile(r"\b(secret|keyApp|appKey|pairKey|pair_key|key_app|KEY_APP|KEY_SECRET|PREF_KEY)\b")
 # Fichiers du lot : noms plus génériques (key, fresh, current, candidate) interdits aussi.
 LOT_FILES = {"AppPairing.java", "BridgeIdentity.java", "PairingStore.java", "BridgeService.java", "ServerLauncher.java",
-             "ServerGate.java", "TermuxReturn.java", "ServerHostChooser.java", "ServerHostActivity.java", "JarvisBridge.java"}
+             "ServerGate.java", "TermuxReturn.java", "ServerHostChooser.java", "ServerHostActivity.java", "ClovisBridge.java"}
 LOT_NAMES = re.compile(r"\b(key|fresh|current|candidate|pending)\b")
 LOG_STATEMENT = re.compile(r"\bLog\.[a-z]\((?:[^;\"]|\"(?:\\.|[^\"\\])*\")*;", re.DOTALL)
 STRING_LITERAL = re.compile(r"\"(?:\\.|[^\"\\])*\"")
@@ -122,7 +122,7 @@ def test_headless_uses_host_check():
     assert "HostCheck.headlessReady(" in method_body(text, "private boolean serverReady(")
     body = method_body(text, "private boolean ensureServer(")
     assert "serverReady()" in body
-    assert "JarvisHttp.isServerUp()" not in body
+    assert "ClovisHttp.isServerUp()" not in body
 
 
 def test_pairing_store_modes():
@@ -132,7 +132,7 @@ def test_pairing_store_modes():
 
 
 def test_javascript_bridge_exposes_three_methods():
-    text = source("JarvisBridge.java")
+    text = source("ClovisBridge.java")
     for name in ("getServerHost", "backToTermux", "retryServer"):
         assert re.search(r"@JavascriptInterface\s+public\s+\w+\s+" + name + r"\(", text), name
     assert "termux_installed" in source("ServerGate.java")           # la réponse de getServerHost est bâtie par ServerGate.hostJson
@@ -261,6 +261,6 @@ def test_c10_store_goes_through_pick_and_no_dead_code():
 
 def test_stop_stray_rereads_the_mode_before_stopping():
     """Vérification 04, constat 1 : un passage au mode intégré entre-temps n'arrête jamais le serveur intégré légitime."""
-    source = (Path(__file__).resolve().parent.parent / "android/src/app/jarvis/pocket/ServerLauncher.java").read_text(encoding="utf-8")
+    source = (Path(__file__).resolve().parent.parent / "android/src/app/clovis/pocket/ServerLauncher.java").read_text(encoding="utf-8")
     body = source[source.index("static void stopStray"):]
     assert body.index("if (isApp(app))") < body.index("stopAndWait(app)")

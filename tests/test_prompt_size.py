@@ -8,14 +8,14 @@ import re
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_capacites, agent_connector, agent_pending, agent_style, agent_topo, memory, notes, policy
+from clovis import agent as agent_module
+from clovis import agent_capacites, agent_connector, agent_pending, agent_style, agent_topo, memory, notes, policy
 from tests import prompt_size as ps
 
 # Mesure de la 1.29 (16/11/2026), en caractères, dernier appel du cas indiqué. Agent construit comme le serveur
 # (magasin de notes, notes_mode « on » par défaut) ; « outils » = déclaration sans l'outil notes.
 # 16/11 : consignes 5071 -> 5068 (exemple de prénom remplacé par un exemple neutre).
-# Notes : 554 + 840 car. avant le raccourcissement des textes de jarvis/notes.py, 300 + 734 après.
+# Notes : 554 + 840 car. avant le raccourcissement des textes de clovis/notes.py, 300 + 734 après.
 # 16/11 (lot S1, partie A) : nouvelle partie « dossiers » (ligne des dossiers du copilote prêts, 117 car. pour 3 dossiers,
 # plafond du code 200) ; aucun autre chiffre ne bouge : les cas de référence n'ont pas de dossier en attente.
 # 16/11 (lot S1, partie B) : action `remind` de l'outil notes : « notes » 300 -> 391 (+91 : « Rappel : seulement avec l'heure

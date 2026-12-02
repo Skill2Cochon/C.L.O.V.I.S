@@ -9,7 +9,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from jarvis import topo_quota
+from clovis import topo_quota
 from tests.topo_auto_harness import TODAY, FakeModel, new_maker, standard_google
 
 DAYS = [TODAY + timedelta(days=i) for i in range(7)]
@@ -119,7 +119,7 @@ def test_the_chat_gets_a_configuration_without_backup_so_one_call_is_one_attempt
 
 
 def test_the_docstring_of_ask_says_one_call_is_one_attempt():
-    from jarvis import topo_extract
+    from clovis import topo_extract
     assert "llm_backup" in topo_extract.ask.__doc__ and "tentative" in topo_extract.ask.__doc__
 
 

@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import agent_drive, agent_tools, copilot_analysis, llm, notif_ledger, phone, power, server
-from jarvis.copilot import Copilot
+from clovis import agent_drive, agent_tools, copilot_analysis, llm, notif_ledger, phone, power, server
+from clovis.copilot import Copilot
 
 OUTLOOK, TEAMS, GMAIL, WA = "com.microsoft.office.outlook", "com.microsoft.teams", "com.google.android.gm", "com.whatsapp"
 T0 = time.mktime(time.strptime("2026-11-30 12:00:00", "%Y-%m-%d %H:%M:%S"))

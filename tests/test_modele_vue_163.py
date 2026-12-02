@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-HTML = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 MAIN = HTML[HTML.index('data-view="main"'):HTML.index('<details class="adv"')]
 VIEW_MODELE = HTML[HTML.index('<section class="view" data-view="modele"'):HTML.index('<section class="view" data-view="connexions"')]
 VIEW_CONNEXIONS = HTML[HTML.index('<section class="view" data-view="connexions"'):HTML.index('<section class="view" data-view="memoire"')]

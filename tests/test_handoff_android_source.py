@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-POCKET = ROOT / "android/src/app/jarvis/pocket"
+POCKET = ROOT / "android/src/app/clovis/pocket"
 MANIFEST = ROOT / "android/AndroidManifest.xml"
 RULES = ROOT / "android/res/xml/data_extraction_rules.xml"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
@@ -84,8 +84,8 @@ def test_no_new_exported_component_nor_new_component():
 # ---------------------------------------------------------------------------------------------- chemins qui mènent à HandoffImport
 
 def test_no_javascript_method_reaches_handoff_import():
-    text = source("JarvisBridge.java")
-    assert "Handoff" not in text, "JarvisBridge ne nomme aucune classe de la passation"
+    text = source("ClovisBridge.java")
+    assert "Handoff" not in text, "ClovisBridge ne nomme aucune classe de la passation"
     for name in sorted(p.name for p in POCKET.glob("*.java")):
         if "@JavascriptInterface" in source(name):
             assert "HandoffImport" not in source(name), name
@@ -101,7 +101,7 @@ def test_import_run_is_called_from_the_native_chooser_only():
 
 def test_no_exported_component_or_intent_leads_to_the_import():
     """Récepteurs, activités et services exportés : aucune mention de la copie ni de la boîte qui la lance."""
-    for name in sorted(EXPORTED_BEFORE | {"BootReceiver", "JarvisWidget", "WidgetActionReceiver", "ConfirmReceiver"}):
+    for name in sorted(EXPORTED_BEFORE | {"BootReceiver", "ClovisWidget", "WidgetActionReceiver", "ConfirmReceiver"}):
         text = source(name + ".java")
         assert not re.search(r"HandoffImport\.run|HandoffClient|HandoffSession|ServerHostChooser", text), name
     # Aucune intention (action) neuve : le manifeste ne cite jamais la passation.
@@ -141,7 +141,7 @@ def test_resume_comes_before_any_deposit():
     wanted = method_body(source("HandoffImport.java"), "static boolean recoveryWanted(")
     assert wanted.index("ServerMode.copyRunning(app)") < wanted.index("resumePending()") and "leftoverMark()" in wanted
     assert "Files.isRegularFile(passation().resolve(MARK)" in source("HandoffStore.java")
-    assert "Files.isRegularFile(jarvis().resolve(MARK)" in source("HandoffStore.java")
+    assert "Files.isRegularFile(clovis().resolve(MARK)" in source("HandoffStore.java")
 
 
 def test_bridge_service_recovers_in_both_modes():
@@ -169,7 +169,7 @@ def test_flow_is_pure_and_android_is_only_wired_in_the_import():
     assert not re.findall(r"^import (android\.|java\.io\.File;)", flow, re.MULTILINE)
     assert "Log." not in code_only(flow) and "Toast" not in flow and "Context" not in code_only(flow)
     text = source("HandoffImport.java")
-    for token in ("new HandoffFlow(new AndroidEnv(", "implements HandoffFlow.Env", "jarvis-termux-watch"):
+    for token in ("new HandoffFlow(new AndroidEnv(", "implements HandoffFlow.Env", "clovis-termux-watch"):
         assert token in text, token
     assert "waitFree(" not in code_only(text) and "markComplete(" not in code_only(text), "toute l'orchestration est dans HandoffFlow"
     assert len(text.splitlines()) < 400
@@ -238,8 +238,8 @@ def test_native_waiting_view_during_the_copy():
 def test_client_never_sends_the_pairing_key_origin_or_referer():
     raw = source("HandoffClient.java")
     code = code_only(raw)
-    assert "X-Jarvis-Key" not in raw and "HEADER_KEY" not in raw
-    for word in ("Origin", "Referer", "origin", "referer", "JarvisHttp"):
+    assert "X-Clovis-Key" not in raw and "HEADER_KEY" not in raw
+    for word in ("Origin", "Referer", "origin", "referer", "ClovisHttp"):
         assert word not in code, word
     for token in ("Proxy.NO_PROXY", "setInstanceFollowRedirects(false)", "setFixedLengthStreamingMode(body.length)",
                   "Config.SERVER_URL", '"POST"', "MAX_REPLY", "x-handoff-"):
@@ -281,7 +281,7 @@ def test_no_log_carries_a_secret_a_key_a_path_a_name_or_an_exception_message():
 
 
 def test_log_lines_have_the_form_of_handoff_files_describe():
-    python = (ROOT / "jarvis/handoff_files.py").read_text(encoding="utf-8")
+    python = (ROOT / "clovis/handoff_files.py").read_text(encoding="utf-8")
     plan = source("HandoffPlan.java")
     for fragment in ('"%s, %d octets"', '", %d entrées"', '"journal, %d jours, %d octets"', '"topo, %d fichiers, %d octets"',
                      '"réglages, empreinte "', '"google, "', "client collé, non copié"):
@@ -353,7 +353,7 @@ def test_503_is_unavailable_never_a_refused_key():
     assert "MSG_NO_SERVER" in chat[chat.index("== 503"):chat.index("R.string.headless_refused")]
     assert "status == 503" in headless   # la livraison du copilote le gérait déjà
     # La clé n'est jugée refusée que sur un 401, jamais sur un autre statut.
-    assert "== HTTP_UNAUTHORIZED" in source("JarvisHttp.java")
+    assert "== HTTP_UNAUTHORIZED" in source("ClovisHttp.java")
     for name in ("PairingStore.java", "ShareUploader.java"):
         assert "503" not in source(name), name
     callers = sorted(p.name for p in POCKET.glob("*.java") if "markRejected()" in p.read_text(encoding="utf-8") and p.name != "PairingStore.java")
@@ -365,9 +365,9 @@ def test_benches_are_wired_and_pure():
     build = (ROOT / "android/build.sh").read_text(encoding="utf-8")
     assert re.search(r"for c in [^;]*\bChooserCheck\b[^;]*; do", build)
     for bench in ("ChooserCheck.java", "ServerLauncherCheck.java"):
-        text = (ROOT / "android/check/app/jarvis/pocket" / bench).read_text(encoding="utf-8")
+        text = (ROOT / "android/check/app/clovis/pocket" / bench).read_text(encoding="utf-8")
         assert not re.search(r"^import android\.", text, re.MULTILINE), bench
-    assert "handoff()" in (ROOT / "android/check/app/jarvis/pocket/ServerLauncherCheck.java").read_text(encoding="utf-8")
+    assert "handoff()" in (ROOT / "android/check/app/clovis/pocket/ServerLauncherCheck.java").read_text(encoding="utf-8")
     for name in ("HandoffPlan.java", "ServerLauncherCore.java"):
         assert not [i for i in re.findall(r"^import ([\w.]+)", source(name), re.MULTILINE) if i.startswith("android.")], name
 
@@ -396,7 +396,7 @@ def test_files_are_french_lf_and_ascii_names():
 def test_import_bench_is_wired_pure_and_the_e2e_uses_the_real_client():
     build = (ROOT / "android/build.sh").read_text(encoding="utf-8")
     assert len(re.findall(r"\bHandoffImportCheck\b", build)) == 2, "compilé et lancé"
-    bench = ROOT / "android/check/app/jarvis/pocket"
+    bench = ROOT / "android/check/app/clovis/pocket"
     for name in ("HandoffImportCheck.java", "HandoffWorld.java"):
         assert not re.search(r"^import android\.", (bench / name).read_text(encoding="utf-8"), re.MULTILINE), name
     world = (bench / "HandoffWorld.java").read_text(encoding="utf-8")

@@ -1,7 +1,7 @@
 """1.57 : table de `copilot_voice.gate` et `check_class` (pures)."""
 import pytest
 
-from jarvis import copilot_voice
+from clovis import copilot_voice
 
 CHECKS = ["accepte", "refuse", "eteint", None, "ACCEPTE", " accepte", 1, True]
 

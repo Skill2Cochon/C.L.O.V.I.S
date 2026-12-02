@@ -7,7 +7,7 @@ import threading
 
 import pytest
 
-from jarvis import lifecycle, server
+from clovis import lifecycle, server
 
 
 @pytest.fixture(autouse=True)
@@ -15,7 +15,7 @@ def _clean_logging():
     root = logging.getLogger()
     level, was_enabled = root.level, faulthandler.is_enabled()
     yield
-    for handler in [h for h in root.handlers if getattr(h, "_jarvis_lifecycle", False)]:
+    for handler in [h for h in root.handlers if getattr(h, "_clovis_lifecycle", False)]:
         root.removeHandler(handler)
         handler.close()
     root.setLevel(level)
@@ -29,7 +29,7 @@ def _clean_logging():
 
 
 def marked():
-    return [h for h in logging.getLogger().handlers if getattr(h, "_jarvis_lifecycle", False)]
+    return [h for h in logging.getLogger().handlers if getattr(h, "_clovis_lifecycle", False)]
 
 
 def test_termux_one_stderr_handler_no_file(tmp_path):
@@ -53,7 +53,7 @@ def test_format_matches_server_basicconfig():
 def test_app_writes_server_log_and_crash_log(tmp_path):
     data = tmp_path / "donnees"
     lifecycle.configure_logging("app", data)
-    logging.getLogger("jarvis.t").info("bonjour journal")
+    logging.getLogger("clovis.t").info("bonjour journal")
     handlers = marked()
     assert handlers and not any(getattr(h, "stream", None) is sys.stderr for h in handlers)
     for handler in handlers:
@@ -129,7 +129,7 @@ def test_termux_leaves_the_hooks_alone(tmp_path, _hooks):
 @pytest.mark.skipif(os.name == "nt", reason="renommage d'un fichier ouvert impossible sous Windows (preuve sur le téléphone)")
 def test_app_rotation_at_one_megabyte(tmp_path):
     lifecycle.configure_logging("app", tmp_path)
-    log = logging.getLogger("jarvis.rot")
+    log = logging.getLogger("clovis.rot")
     for _ in range(110):
         log.info("x" * 10_000)
     assert (tmp_path / "server.log.1").exists() and not (tmp_path / "server.log.2").exists()

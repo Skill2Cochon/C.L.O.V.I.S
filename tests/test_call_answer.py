@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from jarvis import agent_pending, reminders, server
+from clovis import agent_pending, reminders, server
 from tests.test_copilot import events_of, make_ready_real, request, srv  # noqa: F401  (fixture `srv`)
 from tests.test_pending_line import chat, model_calls, ready_ids, wait_for
 
@@ -32,7 +32,7 @@ def test_answers_to_the_call(text):
     "est-ce que tu peux me dire pourquoi Paul m'as appelé hier soir vers huit heures et demie",
     # Après relecture : formules trop courantes ou ambiguës, et « m'appelles » au présent dans une vraie demande.
     "quoi", "Quoi ?", "bah quoi", "présent", "parles", "parlez", "je suis là", "dis-moi",
-    "tu m'appelles quand le taxi arrive", "Jarvis tu m'appelles demain à huit heures"])
+    "tu m'appelles quand le taxi arrive", "Clovis tu m'appelles demain à huit heures"])
 def test_other_phrases_are_not_answers_to_the_call(text):
     assert not agent_pending.answers_call(text)
 
@@ -57,7 +57,7 @@ def test_the_call_line_has_hour_and_count_only():
     assert agent_pending.CALL_REPLY in one and len(one) <= agent_pending.CALL_LINE_MAX
     assert "3 dossiers en attente, pas encore présentés" in agent_pending.call_line(3, AT)
     assert len(agent_pending.call_line(10 ** 40, AT)) <= agent_pending.CALL_LINE_MAX
-    assert "Jarvis" not in one
+    assert "Clovis" not in one
 
 
 def test_a_recent_call_gives_the_call_line():
@@ -66,8 +66,8 @@ def test_a_recent_call_gives_the_call_line():
     assert agent_pending.LINE_START not in line
 
 
-def test_after_a_reply_of_jarvis_the_prompt_has_no_call_line():
-    """Après relecture : même règle que le serveur ; Jarvis a parlé après l'appel, un « vas-y » répond à SA question."""
+def test_after_a_reply_of_clovis_the_prompt_has_no_call_line():
+    """Après relecture : même règle que le serveur ; Clovis a parlé après l'appel, un « vas-y » répond à SA question."""
     agent = FakeAgent(lambda: (2, 300, 120))
     agent._replied_at = time.mktime(AT) - 60     # après l'instant où le dossier est devenu prêt
     line = agent_pending.system_extra(agent)
@@ -141,10 +141,10 @@ def test_a_call_older_than_ten_minutes_goes_to_the_model(srv, monkeypatch):
     assert wait_for(lambda: calls) and ready_ids(key) == [bid]
 
 
-def test_after_a_reply_of_jarvis_the_answer_goes_to_the_model(srv, monkeypatch):
+def test_after_a_reply_of_clovis_the_answer_goes_to_the_model(srv, monkeypatch):
     key, cop, clock = srv
     bid = make_ready_real(cop, clock)
-    server.JarvisHandler.agent._replied_at = time.time() + 1   # Jarvis a parlé après l'appel
+    server.ClovisHandler.agent._replied_at = time.time() + 1   # Clovis a parlé après l'appel
     calls = model_calls(monkeypatch)
     assert not delivered(key, "vas-y")
     assert wait_for(lambda: calls) and ready_ids(key) == [bid]
@@ -159,12 +159,12 @@ def test_other_phrases_go_to_the_model(srv, monkeypatch, text):
     assert wait_for(lambda: calls) and ready_ids(key) == [bid]
 
 
-def test_a_delivered_dossier_counts_as_a_question_of_jarvis(srv, monkeypatch):
+def test_a_delivered_dossier_counts_as_a_question_of_clovis(srv, monkeypatch):
     key, cop, clock = srv
     make_ready_real(cop, clock)
     model_calls(monkeypatch)
     assert delivered(key, "parle")
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     assert agent._question_at > 0 and agent._replied_at > 0
 
 
@@ -172,9 +172,9 @@ def test_a_delivered_dossier_counts_as_a_question_of_jarvis(srv, monkeypatch):
 def store(srv, monkeypatch, tmp_path):
     """Magasin de rappels réel (horloge du PC), branché sur le serveur et l'agent de la fixture `srv`."""
     box = reminders.Reminders(tmp_path / reminders.FILE_NAME, server.load_config)
-    monkeypatch.setattr(server.JarvisHandler, "reminder_store", box)
-    server.JarvisHandler.agent._reminders = box
-    server.JarvisHandler.agent.desk.lock.update(False)   # 1.41 a : seul un « déverrouillé » reçu de l'app lit le texte
+    monkeypatch.setattr(server.ClovisHandler, "reminder_store", box)
+    server.ClovisHandler.agent._reminders = box
+    server.ClovisHandler.agent.desk.lock.update(False)   # 1.41 a : seul un « déverrouillé » reçu de l'app lit le texte
     return box
 
 

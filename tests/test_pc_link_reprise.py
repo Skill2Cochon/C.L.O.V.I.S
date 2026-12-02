@@ -10,9 +10,9 @@ from typing import Any, Iterator
 
 import pytest
 
-from jarvis import pc_link
-from jarvis import pc_link_client as pc
-from jarvis import pc_link_store as ps
+from clovis import pc_link
+from clovis import pc_link_client as pc
+from clovis import pc_link_store as ps
 from test_pc_link_client import (  # noqa: F401  (fixtures réutilisées)
     CLES_D, JETON, KID_D, KID_M, SECRET_D, SECRET_M, T0, TEXTE_PRIVE, FauxRelais, desc, ev, magasin,
     mettre_en_file, relais, relever, vider,

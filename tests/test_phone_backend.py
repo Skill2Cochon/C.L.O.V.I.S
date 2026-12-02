@@ -12,8 +12,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import phone, phone_bridge, policy, server
+from clovis import agent as agent_module
+from clovis import phone, phone_bridge, policy, server
 
 
 @pytest.fixture(autouse=True)
@@ -190,7 +190,7 @@ def test_screen_functions_go_to_the_bridge_when_the_hello_has_them(monkeypatch):
 
 def test_reads_fall_back_when_the_hello_fails_and_it_is_logged_once(monkeypatch, legacy, caplog):
     app_mode()
-    caplog.set_level(logging.INFO, logger="jarvis.phone")
+    caplog.set_level(logging.INFO, logger="clovis.phone")
     use(monkeypatch, StubBridge(routes=None, seen=["/v1/notifications", "/v1/battery"]))
     for _ in range(3):
         phone.notifications()
@@ -202,7 +202,7 @@ def test_reads_fall_back_when_the_hello_fails_and_it_is_logged_once(monkeypatch,
 def test_reads_fall_back_when_the_call_itself_fails(monkeypatch, legacy):
     app_mode()
     stub = use(monkeypatch, StubBridge(routes=["/v1/call-log"],
-                                       fail=phone_bridge.BridgeUnreachable("Le pont de Jarvis ne répond pas.")))
+                                       fail=phone_bridge.BridgeUnreachable("Le pont de Clovis ne répond pas.")))
     assert phone.call_log(9) == []
     assert stub.forgotten == 1 and legacy.calls == [("termux-call-log", "-l", "9")]
 
@@ -210,9 +210,9 @@ def test_reads_fall_back_when_the_call_itself_fails(monkeypatch, legacy):
 def test_writes_already_seen_never_fall_back(monkeypatch, legacy):
     app_mode()
     use(monkeypatch, StubBridge(routes=None, seen=["/v1/sms/send", "/v1/torch"]))
-    with pytest.raises(phone.PhoneError, match="Le pont de Jarvis ne répond pas"):
+    with pytest.raises(phone.PhoneError, match="Le pont de Clovis ne répond pas"):
         phone.send_sms("0470000000", "Bonjour Zorba")
-    with pytest.raises(phone.PhoneError, match="Le pont de Jarvis ne répond pas"):
+    with pytest.raises(phone.PhoneError, match="Le pont de Clovis ne répond pas"):
         phone.torch(False)
     assert legacy.calls == []
 
@@ -220,8 +220,8 @@ def test_writes_already_seen_never_fall_back(monkeypatch, legacy):
 def test_write_failing_after_a_good_hello_never_falls_back(monkeypatch, legacy):
     app_mode()
     stub = use(monkeypatch, StubBridge(routes=["/v1/sms/send"],
-                                       fail=phone_bridge.BridgeUnreachable("Le pont de Jarvis ne répond pas.")))
-    with pytest.raises(phone.PhoneError, match="Le pont de Jarvis ne répond pas"):
+                                       fail=phone_bridge.BridgeUnreachable("Le pont de Clovis ne répond pas.")))
+    with pytest.raises(phone.PhoneError, match="Le pont de Clovis ne répond pas"):
         phone.send_sms("0470000000", "Bonjour Zorba")
     assert legacy.calls == [] and stub.invoked == [("send_sms", "0470000000", "Bonjour Zorba")]
 
@@ -237,7 +237,7 @@ def test_writes_never_seen_take_the_old_path_when_the_bridge_is_down(monkeypatch
                                        ("set_wallpaper", ("/sdcard/fond.png",))])
 def test_bridge_errors_are_raised_as_is_without_fallback(monkeypatch, legacy, name, args):
     app_mode()
-    error = phone_bridge.BridgeError("Permission manquante pour Jarvis : Contacts. Ouvrez Jarvis, Réglages, "
+    error = phone_bridge.BridgeError("Permission manquante pour Clovis : Contacts. Ouvrez Clovis, Réglages, "
                                      "Autorisations.", 403, "permission")
     use(monkeypatch, StubBridge(routes=[route.path for route in phone_bridge.ROUTES.values()], fail=error))
     with pytest.raises(phone.PhoneError) as caught:
@@ -254,10 +254,10 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "LONG_POLL_S", 0.05)
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -269,7 +269,7 @@ def call(path, key, body=None):
     req = urllib.request.Request("http://127.0.0.1:%d%s" % (server.PORT, path),
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
-    req.add_header("X-Jarvis-Key", key)
+    req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())

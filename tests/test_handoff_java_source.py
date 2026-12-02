@@ -7,8 +7,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-POCKET = ROOT / "android/src/app/jarvis/pocket"
-CHECKS = ROOT / "android/check/app/jarvis/pocket"
+POCKET = ROOT / "android/src/app/clovis/pocket"
+CHECKS = ROOT / "android/check/app/clovis/pocket"
 BUILD = ROOT / "android/build.sh"
 CLASSES = ("HandoffWire.java", "HandoffPlan.java")
 BENCHES = ("HandoffWireCheck", "HandoffPlanCheck")
@@ -19,7 +19,7 @@ def java(name: str) -> str:
 
 
 def python(name: str) -> str:
-    return (ROOT / "jarvis" / name).read_text(encoding="utf-8")
+    return (ROOT / "clovis" / name).read_text(encoding="utf-8")
 
 
 def strings(block: str) -> list[str]:
@@ -95,7 +95,7 @@ def test_java_ceilings_and_chunk_equal_python():
 
 def test_java_formulas_equal_python_prefixes():
     wire, py = java("HandoffWire.java"), python("handoff.py") + python("handoff_auth.py")   # formules : handoff_auth
-    for prefix in ("handoff-req", "handoff-resp", "jarvis-handoff-v1"):
+    for prefix in ("handoff-req", "handoff-resp", "clovis-handoff-v1"):
         assert prefix in wire and prefix in py
     assert 'PREFIX = "/api/handoff/"' in wire and 'PREFIX = "/api/handoff/"' in py
 
@@ -138,7 +138,7 @@ def test_benches_exist_and_are_in_build_sh():
         assert re.search(r"\b%s\b" % bench, compiled[0]), bench
     run = re.search(r"for c in (HandoffWireCheck HandoffPlanCheck); do\n(.*?)\ndone", build, re.DOTALL)
     assert run, "exécution des bancs de la passation absente de build.sh"
-    assert 'app.jarvis.pocket.$c' in run.group(2) and "tests/fixtures" in run.group(2)
+    assert 'app.clovis.pocket.$c' in run.group(2) and "tests/fixtures" in run.group(2)
 
 
 def test_benches_read_the_contract_and_stay_pure():

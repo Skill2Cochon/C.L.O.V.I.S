@@ -1,4 +1,4 @@
-"""1.60 : page — mini-lecteur de l'audio lancé par Jarvis (barre en haut, deux boutons, aucune fonction retirée).
+"""1.60 : page — mini-lecteur de l'audio lancé par Clovis (barre en haut, deux boutons, aucune fonction retirée).
 
 Le HTML et le CSS sont lus en texte ; le JavaScript de la barre tourne pour de vrai dans node (faux DOM, faux `api`)."""
 from __future__ import annotations
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 
@@ -21,7 +21,7 @@ CSS = HTML[HTML.index("/* Mini-lecteur (1.60)"):HTML.index("/* Accueil (lot 4")]
 BAR = HTML[HTML.index('<div id="audio-bar"'):HTML.index('<div id="power-line"')]
 POLL = HTML[HTML.index(BLOCK_END):HTML.index("// --- réglages : serveur")]
 
-# Avant la 1.60 : identifiants, routes /api/* et appels JarvisNative de la page (aucun ne doit disparaître).
+# Avant la 1.60 : identifiants, routes /api/* et appels ClovisNative de la page (aucun ne doit disparaître).
 BASE_IDS = """advanced app-version assistant-empty attach
 attach-menu chips confirm-mode confirm-warning copilot-hint dictation-state dot-key dot-portal en-action en-bar en-cancel en-count
 en-fill en-msg en-text en-title enroll err-confirm err-copilot err-follow feed fields-actions fields-assistant fields-copilot
@@ -126,7 +126,7 @@ def test_tutoiement_messages():
 def test_nothing_existing_removed():
     ids = set(re.findall(r'\bid="([^"]+)"', HTML))
     api = set(re.findall(r'["\'`](/api/[A-Za-z0-9_/\-]+)', HTML))
-    native = set(re.findall(r'(?:nativeCall\(\s*"|native\.|JarvisNative\.)([A-Za-z]+)', HTML))
+    native = set(re.findall(r'(?:nativeCall\(\s*"|native\.|ClovisNative\.)([A-Za-z]+)', HTML))
     assert set(BASE_IDS) <= ids and set(BASE_API) <= api and set(BASE_NATIVE) <= native
     assert ids - set(BASE_IDS) - {"${id}"} == {"audio-bar", "audio-label", "audio-time", "audio-toggle", "audio-stop", "audio-fill",
                                                 "audio-note", "cap-list", "sum-savoir",

@@ -1,0 +1,718 @@
+"""Connexion au compte Google (lot L6, 1.48) : OAuth 2.0 code + PKCE, client « Desktop app », bibliothèque standard seule.
+
+Le client (identifiant et secret) est collé par l'utilisateur dans la page. Le navigateur du téléphone ouvre l'adresse
+de consentement ; Google renvoie vers `http://127.0.0.1:<port libre>/oauth`, servi par un écouteur temporaire de ce
+module (fermé après le premier retour valable ou 600 s). Cet écouteur n'a pas la clé d'appairage : il est protégé par
+`state` (aléatoire, comparé en temps constant) et par PKCE S256.
+
+Fichier `~/.clovis/google.json` (600, écriture atomique) : écrit SEULEMENT par ce module (y compris la partie `gmail`,
+par `save_gmail_state`). Jetons et secret : jamais dans un journal, jamais rendus par `status()`. Client intégré
+(1.49, `google_client`) : le fichier garde l'identifiant et `client_source = "builtin"`, jamais le secret ; le secret
+est relu dans le code à chaque échange (un secret changé dans le code atteint donc un compte déjà relié).
+
+Tous les appels réseau passent par `fetch` (injectable) ; seuls quatre hôtes sont permis. Aucun test ne fait de requête.
+Journal : codes et nombres seulement.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import logging
+import re
+import secrets
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Callable
+
+from . import privacy
+
+log = logging.getLogger("clovis.google")
+
+FILE_NAME = "google.json"
+# 1.51 : portées par service. La première connexion ne demande que les services de base ; le Drive (lecture seule, topo
+# du matin) s'ajoute par un consentement supplémentaire lancé depuis la page (`begin_extra`).
+SCOPES_BY_SERVICE: dict[str, tuple[str, ...]] = {
+    "gmail": ("https://www.googleapis.com/auth/gmail.modify",),
+    "calendar": ("https://www.googleapis.com/auth/calendar.events",),
+    "tasks": ("https://www.googleapis.com/auth/tasks",),
+    "drive": ("https://www.googleapis.com/auth/drive.readonly",),
+    "drivefile": ("https://www.googleapis.com/auth/drive.file",),   # 19.5 : rangement des topos de Clovis (ses fichiers seulement)
+}
+BASE_SERVICES: tuple[str, ...] = ("gmail", "calendar", "tasks")
+EXTRA_SERVICES: tuple[str, ...] = ("drive", "drivefile")
+SCOPES: tuple[str, ...] = tuple(scope for service in BASE_SERVICES for scope in SCOPES_BY_SERVICE[service])   # INCHANGÉ
+KNOWN_SCOPES: tuple[str, ...] = tuple(scope for scopes in SCOPES_BY_SERVICE.values() for scope in scopes)
+ALLOWED_HOSTS = frozenset({"accounts.google.com", "oauth2.googleapis.com", "gmail.googleapis.com", "www.googleapis.com",
+                          "tasks.googleapis.com"})   # 1.62 : Google Tasks (liste par défaut)
+AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+REVOKE_URL = "https://oauth2.googleapis.com/revoke"
+PENDING_S = 600
+REFRESH_MARGIN_S = 60
+HTTP_TIMEOUT_S = 15.0
+CLIENT_ID_RE = re.compile(r"^[0-9]{6,20}-[a-z0-9]{8,64}\.apps\.googleusercontent\.com$")
+CLIENT_SECRET_RE = re.compile(r"^[\x21-\x7e]{0,100}$")
+ERROR_FIELD_RE = re.compile(r"^[a-z_]{1,40}$")
+QUOTA_REASONS =("ratelimitexceeded", "userratelimitexceeded", "quotaexceeded", "dailylimitexceeded")
+API_OFF_REASONS = ("accessnotconfigured", "service_disabled")
+SCOPE_REASONS = ("insufficientpermissions", "access_token_scope_insufficient", "insufficient authentication scopes")
+DEAD_RETRY_S = 300       # jeton révoqué : pas de nouvel appel au point d'échange avant ce délai (même jeton)
+RETRY_PAUSE_S = 1.0      # une lecture (GET) en 429 ou 5xx est retentée une fois après cette pause
+RETRY_STATUSES = (429, 500, 502, 503, 504)
+OK_PAGE = "<!doctype html><meta charset=utf-8><title>Clovis</title><p>Compte relié. Revenez dans Clovis.</p>"
+KO_PAGE = "<!doctype html><meta charset=utf-8><title>Clovis</title><p>Connexion refusée.</p>"
+
+Fetch = Callable[[str, str, "dict[str, str]", "bytes | None", float], "tuple[int, bytes]"]
+
+
+class GoogleError(Exception):
+    """Échec d'un appel Google ; `code` vaut not_connected, bad_client, denied, state, exchange, revoked, network, quota, http_<n>."""
+
+    def __init__(self, code: str, detail: str = "") -> None:
+        super().__init__(code)
+        self.code = code
+        self.detail = detail   # champ « error » rendu par Google (40 caractères [a-z_] au plus) ; jamais error_description
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):   # noqa: D102
+        return None   # urllib lève alors HTTPError (30x), rendu comme (statut, corps)
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def http_fetch(method: str, url: str, headers: dict[str, str], body: bytes | None, timeout: float) -> tuple[int, bytes]:
+    """Appel HTTPS réel (urllib). Hôte hors liste : refus. Une erreur HTTP rend (statut, corps) ; une panne réseau lève OSError."""
+    if (urllib.parse.urlsplit(url).hostname or "") not in ALLOWED_HOSTS or not url.startswith("https://"):
+        raise OSError("hôte non permis")
+    request = urllib.request.Request(url, data=body, headers=headers, method=method)
+    try:
+        # aucune redirection suivie : le 30x est rendu tel quel (le jeton `Authorization` ne quitte jamais l'hôte permis)
+        with _OPENER.open(request, timeout=timeout) as response:  # noqa: S310 (hôte contrôlé ci-dessus)
+            return response.status, response.read()
+    except urllib.error.HTTPError as error:
+        try:
+            return error.code, error.read()
+        finally:
+            error.close()
+
+
+def _b64url(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def _lifetime(value: object) -> int:
+    """Durée de vie d'un jeton d'accès en secondes ; toute valeur absente, non numérique ou non positive vaut 3600."""
+    try:
+        seconds = int(value) if value is not None and not isinstance(value, bool) else 3600
+    except (TypeError, ValueError, OverflowError):
+        return 3600
+    return seconds if seconds > 0 else 3600
+
+
+def _json(body: bytes) -> dict:
+    try:
+        value = json.loads(body.decode("utf-8")) if body else {}
+    except (ValueError, UnicodeDecodeError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _google_error_field(tokens: dict) -> str:
+    """Champ « error » d'une réponse du point d'échange, borné à 40 caractères [a-z_] ; « unknown » s'il a une autre forme."""
+    value = tokens.get("error")
+    if not isinstance(value, str) or not value:
+        return ""
+    value = value[:40]
+    return value if ERROR_FIELD_RE.fullmatch(value) else "unknown"
+
+
+def _error_code(status: int, body: bytes) -> str:
+    """Code §L6 d'une réponse d'erreur de l'API. Un 403 se lit à sa raison (jamais à son message) : `api_coupee` (API non
+    activée dans le projet), `portee` (accès non accordé), `quota`, sinon `http_403` (refus). Le code seul sort d'ici."""
+    if status == 429:
+        return "quota"
+    if status == 403:
+        text = body.decode("utf-8", "replace").lower()
+        if any(reason in text for reason in API_OFF_REASONS):
+            return "api_coupee"
+        if any(reason in text for reason in SCOPE_REASONS):
+            return "portee"
+        if any(reason in text for reason in QUOTA_REASONS):
+            return "quota"
+    return f"http_{status}"
+
+
+class GoogleAuth:
+    """État de la connexion Google : fichier privé, connexion en cours, jetons d'accès."""
+
+    def __init__(self, path: Path, fetch: Fetch = http_fetch, clock: Callable[[], float] = time.time,
+                 builtin: Callable[[], "tuple[str, str] | None"] | None = None) -> None:
+        self.path = Path(path)
+        self.fetch = fetch
+        self.clock = clock
+        self._builtin = builtin   # client intégré courant (identifiant, secret) ou None ; lu à chaque rafraîchissement
+        self._lock = threading.RLock()
+        self._refresh_lock = threading.Lock()
+        self._pending: dict | None = None
+        self._server: ThreadingHTTPServer | None = None
+        self._timer: threading.Timer | None = None
+        self._error = ""
+        self._dead: "tuple[str, float, str] | None" = None   # (jeton de rafraîchissement refusé, heure, code), en mémoire seulement
+        self._expired_state = ""   # state de la dernière attente expirée (un retour tardif rend « expired » une fois)
+        self._expired_extra = ""   # service de cette attente expirée si c'était un consentement supplémentaire
+        self._extra_error = ""   # 1.51 : échec du dernier consentement supplémentaire (jamais `_error` : Gmail reste relié)
+        self._last_noise = float("-inf")   # dernier journal d'un retour sans attente (une ligne par minute au plus)
+
+    # ------------------------------------------------------------------ fichier
+    def _load(self) -> dict:
+        try:
+            value = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return value if isinstance(value, dict) else {}
+
+    def _save(self, data: dict) -> None:
+        privacy.write_atomic(self.path, json.dumps(data, ensure_ascii=False))
+
+    # ------------------------------------------------------------------ état
+    def connected(self) -> bool:
+        return bool(self._load().get("refresh_token"))
+
+    def needs_relink(self) -> bool:
+        """Vrai si le jeton relié a été refusé par Google (accès retiré ou client refusé) : une nouvelle connexion est permise."""
+        dead = self._dead
+        return bool(dead and dead[2] in ("revoked", "bad_client") and dead[0] == self._load().get("refresh_token"))
+
+    def _pending_alive(self) -> bool:
+        return self._pending is not None and self.clock() < self._pending["expires"]
+
+    def _extra_alive(self) -> str:
+        """Service d'un consentement supplémentaire en attente (« drive »), sinon ""."""
+        return str(self._pending.get("extra") or "") if self._pending_alive() else ""
+
+    def services(self) -> dict[str, bool]:
+        """Services dont la portée est accordée (le compte doit être relié)."""
+        data = self._load()
+        scopes = data.get("scopes") if isinstance(data.get("scopes"), list) else []
+        linked = bool(data.get("refresh_token"))
+        return {name: linked and all(scope in scopes for scope in needed) for name, needed in SCOPES_BY_SERVICE.items()}
+
+    def drop_scope(self, service: str) -> None:
+        """Oublie les portées d'un service refusées par Google (accès retiré chez lui). Les autres portées et le jeton
+        restent : Gmail, Agenda et Tâches continuent."""
+        with self._lock:
+            data = self._load()
+            scopes = data.get("scopes") if isinstance(data.get("scopes"), list) else []
+            left = [s for s in scopes if s not in SCOPES_BY_SERVICE.get(service, ())]
+            if left != scopes:
+                data["scopes"] = left
+                self._save(data)
+                log.warning("google : accès %s retiré chez Google", service)
+
+    def has_scope(self, service: str) -> bool:
+        with self._lock:
+            return bool(self.services().get(service, False))
+
+    def status(self) -> dict:
+        with self._lock:
+            data = self._load()
+            scopes = data.get("scopes") if isinstance(data.get("scopes"), list) else []
+            since = data.get("connected_at")
+            return {
+                "connected": bool(data.get("refresh_token")),
+                "client_set": bool(data.get("client_id")),
+                "pending": self._pending_alive() and not self._extra_alive(),
+                "scopes": [s for s in scopes if isinstance(s, str)],
+                "since": since if isinstance(since, int) else 0,
+                "error": self._error,
+                "relink": self.needs_relink(),
+                "services": self.services(),
+                "extra_pending": self._extra_alive(),
+                "extra_error": self._extra_error,
+            }
+
+    def gmail_state(self) -> dict:
+        with self._lock:
+            state = self._load().get("gmail")
+            return dict(state) if isinstance(state, dict) else {}
+
+    def save_gmail_state(self, state: dict) -> None:
+        with self._lock:
+            data = self._load()
+            if not data.get("refresh_token"):
+                raise GoogleError("not_connected")
+            data["gmail"] = dict(state)
+            self._save(data)
+
+    # ------------------------------------------------------------------ connexion
+    def _client_fields(self, client_id: str, client_secret: str, builtin: bool, scheme: bool = False) -> dict:
+        """Ce que le fichier garde du client : l'intégré n'y laisse jamais son secret (relu dans le code)."""
+        if builtin:
+            fields = {"client_id": client_id, "client_source": "builtin"}
+            if scheme:
+                fields["redirect_mode"] = "scheme"
+            return fields
+        return {"client_id": client_id, "client_secret": client_secret, "client_source": "colle"}
+
+    @staticmethod
+    def _store_client(data: dict, fields: dict) -> None:
+        data.pop("client_secret", None)
+        data.pop("redirect_mode", None)
+        data.update(fields)
+
+    def _refresh_secret(self, data: dict) -> str:
+        """Secret du rafraîchissement : celui du code pour un client intégré (s'il a le même identifiant), sinon le fichier."""
+        if data.get("client_source") == "builtin":
+            if data.get("redirect_mode") == "scheme":
+                return ""   # client Android : aucun secret, jamais envoyé
+            current = None
+            if self._builtin is not None:
+                try:
+                    current = self._builtin()
+                except Exception as error:  # noqa: BLE001
+                    log.warning("google : client intégré illisible (%s)", type(error).__name__)
+            if current and current[0] == data.get("client_id"):
+                return current[1]
+            return ""
+        return str(data.get("client_secret") or "")
+
+    def begin(self, client_id: str, client_secret: str, builtin: bool = False, redirect: str | None = None) -> dict:
+        """Démarre une connexion. `redirect` (URI à schéma personnalisé, client intégré Android) : aucun écouteur loopback
+        n'est ouvert, aucun secret n'est gardé ni envoyé ; le retour arrive par `callback`. Sans `redirect` : loopback (1.49)."""
+        if not isinstance(client_id, str) or not CLIENT_ID_RE.match(client_id):
+            raise GoogleError("bad_client")
+        if not isinstance(client_secret, str) or not CLIENT_SECRET_RE.match(client_secret):
+            raise GoogleError("bad_client")
+        scheme = redirect is not None
+        if scheme and not isinstance(redirect, str):
+            raise GoogleError("bad_client")
+        with self._lock:
+            if self.connected() and not self.needs_relink():
+                raise GoogleError("deja")
+            self._close_listener()
+            self._expired_state = ""
+            verifier = secrets.token_urlsafe(64)
+            state = secrets.token_urlsafe(32)
+            if scheme:
+                self._start_timer()
+                client_secret, port_note = "", "retour par schéma"
+            else:
+                server = self._open_listener()
+                port = server.server_address[1]
+                redirect = f"http://127.0.0.1:{port}/oauth"
+                port_note = f"port {port}"
+            self._pending = {
+                "state": state, "verifier": verifier, "client_id": client_id, "client_secret": client_secret,
+                "redirect": redirect, "expires": self.clock() + PENDING_S, "builtin": bool(builtin), "scheme": scheme,
+                "state_logged": False,
+            }
+            data = self._load()
+            data["version"] = 1
+            self._store_client(data, self._client_fields(client_id, client_secret, bool(builtin), scheme and bool(builtin)))
+            self._save(data)
+            self._error = ""
+            query = urllib.parse.urlencode({
+                "client_id": client_id, "redirect_uri": redirect, "response_type": "code", "scope": " ".join(SCOPES),
+                "state": state, "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
+                "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
+            })
+            log.info("google : connexion commencée (%s)", port_note)
+            return {"auth_url": f"{AUTH_URL}?{query}", "expires_s": PENDING_S}
+
+    def begin_extra(self, service: str, client_id: str, redirect: str) -> dict:
+        """1.51 : consentement supplémentaire (Drive) pour un compte DÉJÀ relié par le client intégré en mode « scheme ».
+        Même attente que `begin` (state, PKCE S256, 600 s) ; `scope` = les portées de ce service seules, que Google ajoute
+        aux anciennes (`include_granted_scopes`). Rien n'est écrit dans le fichier avant le retour."""
+        if service not in EXTRA_SERVICES or not isinstance(redirect, str) or not redirect:
+            raise GoogleError("bad_client")
+        if not isinstance(client_id, str) or not CLIENT_ID_RE.match(client_id):
+            raise GoogleError("bad_client")
+        with self._lock:
+            data = self._load()
+            if not data.get("refresh_token"):
+                raise GoogleError("not_connected")
+            if (data.get("client_source") != "builtin" or data.get("redirect_mode") != "scheme"
+                    or data.get("client_id") != client_id):
+                raise GoogleError("bad_client")
+            self._close_listener()
+            self._expired_state = self._expired_extra = ""
+            verifier = secrets.token_urlsafe(64)
+            state = secrets.token_urlsafe(32)
+            self._start_timer()
+            self._pending = {
+                "state": state, "verifier": verifier, "client_id": client_id, "client_secret": "", "redirect": redirect,
+                "expires": self.clock() + PENDING_S, "builtin": True, "scheme": True, "state_logged": False,
+                "extra": service,
+            }
+            self._extra_error = ""
+            query = urllib.parse.urlencode({
+                "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
+                "scope": " ".join(SCOPES_BY_SERVICE[service]), "state": state,
+                "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
+                "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
+                "include_granted_scopes": "true",
+            })
+            log.info("google : accès supplémentaire commencé (%s)", service)
+            return {"auth_url": f"{AUTH_URL}?{query}", "expires_s": PENDING_S}
+
+    def _open_listener(self) -> ThreadingHTTPServer:
+        auth = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:  # noqa: N802 (nom imposé)
+                parts = urllib.parse.urlsplit(self.path)
+                if parts.path != "/oauth":
+                    self._reply(404, KO_PAGE)
+                    return
+                query = {k: v[0] for k, v in urllib.parse.parse_qs(parts.query).items() if v}
+                self._reply(200 if auth.handle_callback(query) else 400, None)
+
+            def _reply(self, status: int, page: str | None) -> None:
+                if page is None:
+                    page = OK_PAGE if status == 200 else KO_PAGE
+                body = page.encode("utf-8")
+                self.send_response(status)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, *args: object) -> None:  # aucune ligne : l'adresse porte le code
+                return
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        server.daemon_threads = True
+        threading.Thread(target=server.serve_forever, name="google-oauth", daemon=True).start()
+        self._server = server
+        self._start_timer()
+        return server
+
+    def _start_timer(self) -> None:
+        """Minuteur d'expiration de l'attente (les deux modes de retour)."""
+        timer = threading.Timer(PENDING_S, self._expire)
+        timer.daemon = True
+        timer.start()
+        self._timer = timer
+
+    def _expire(self) -> None:
+        with self._lock:
+            pending = self._pending
+            if pending is not None:
+                self._pending = None
+                self._expired_state = str(pending["state"])
+                self._expired_extra = str(pending.get("extra") or "")
+                if self._expired_extra:
+                    self._refuse_extra(self._expired_extra, "expired")
+                else:
+                    self._error = "expired"
+                    log.warning("google : connexion refusée (expired)")
+            self._close_listener()
+
+    def _close_listener(self) -> None:
+        server, timer = self._server, self._timer
+        self._server = self._timer = None
+        if timer is not None:
+            timer.cancel()
+        if server is not None:
+            threading.Thread(target=self._shutdown, args=(server,), daemon=True).start()
+
+    @staticmethod
+    def _shutdown(server: ThreadingHTTPServer) -> None:
+        try:
+            server.shutdown()
+            server.server_close()
+        except OSError:
+            pass
+
+    def handle_callback(self, query: dict[str, str]) -> bool:
+        """Retour du navigateur (écouteur loopback). Vrai si le compte est relié. Aucun contenu de la requête n'est journalisé."""
+        return self._process(query, precise=False) == ""
+
+    def callback(self, query: dict[str, str]) -> str:
+        """Retour par schéma d'URI (POST /api/google/callback). Rend "" si le compte est relié, sinon un code :
+        state, denied, exchange, bad_client, network, expired, no_pending. `state` faux : l'attente reste ouverte."""
+        return self._process(query, precise=True)
+
+    def _process(self, query: dict[str, str], precise: bool) -> str:
+        with self._lock:
+            pending = self._pending
+            if pending is None:
+                if not precise:
+                    return self._refuse("state")
+                return self._late_return(query)
+            if self.clock() >= pending["expires"]:
+                if precise:
+                    self._pending = None
+                    self._expired_state = self._expired_extra = ""
+                    self._close_listener()
+                if pending.get("extra") and precise:
+                    return self._refuse_extra(str(pending["extra"]), "expired")
+                return self._refuse("expired" if precise else "state")
+            if not hmac.compare_digest(str(query.get("state", "")).encode(), pending["state"].encode()):
+                if precise:   # un retour forgé n'écrase pas l'état affiché et ne journalise qu'une fois par attente
+                    if not pending["state_logged"]:
+                        pending["state_logged"] = True
+                        log.warning("google : connexion refusée (state)")
+                    return "state"
+                return self._refuse("state")  # la connexion reste ouverte : un inconnu ne la ferme pas
+            self._pending = None  # un seul essai par connexion
+            if pending.get("extra"):
+                return self._finish_extra(pending, query)
+            if query.get("error") or not query.get("code"):
+                self._close_listener()
+                return self._refuse("denied")
+            try:
+                tokens = self._exchange(pending, query["code"])
+            except GoogleError as error:
+                self._close_listener()
+                label = "exchange" if error.code in ("exchange", "bad_client") else error.code
+                return self._refuse(error.code, error.detail, label)
+            self._close_listener()
+            now = int(self.clock())
+            data = self._load()
+            granted = str(tokens.get("scope", "")).split()
+            self._store_client(data, self._client_fields(
+                pending["client_id"], pending["client_secret"], bool(pending.get("builtin")),
+                bool(pending.get("scheme")) and bool(pending.get("builtin"))))
+            data.update({
+                "version": 1, "refresh_token": tokens["refresh_token"], "access_token": tokens["access_token"],
+                "access_expires": now + _lifetime(tokens.get("expires_in")),
+                "scopes": [s for s in granted if s in KNOWN_SCOPES] or list(SCOPES), "connected_at": now,
+            })
+            data.setdefault("gmail", {})
+            self._save(data)
+            self._error = ""
+            log.info("google : connecté (%d portées)", len(data["scopes"]))
+            return ""
+
+    def _finish_extra(self, pending: dict, query: dict[str, str]) -> str:
+        """Retour d'un consentement supplémentaire. En cas de refus ou d'échec RIEN n'est effacé : seul `extra_error` change."""
+        service = str(pending["extra"])
+        if query.get("error") or not query.get("code"):
+            self._close_listener()
+            return self._refuse_extra(service, "denied")
+        try:
+            tokens = self._exchange(pending, query["code"], need_refresh=False)
+        except GoogleError as error:
+            self._close_listener()
+            return self._refuse_extra(service, "exchange" if error.code in ("exchange", "bad_client") else error.code,
+                                      error.detail)
+        self._close_listener()
+        data = self._load()
+        if not data.get("refresh_token"):
+            return self._refuse_extra(service, "not_connected")
+        granted = {s for s in str(tokens.get("scope", "")).split() if s in KNOWN_SCOPES}
+        old = data.get("scopes") if isinstance(data.get("scopes"), list) else []
+        if not all(scope in granted or scope in old for scope in SCOPES_BY_SERVICE[service]):
+            return self._refuse_extra(service, "denied")   # case décochée chez Google : l'accès n'a pas été donné
+        data["scopes"] = [s for s in KNOWN_SCOPES if s in granted or s in old]
+        data["access_token"] = tokens["access_token"]
+        data["access_expires"] = int(self.clock()) + _lifetime(tokens.get("expires_in"))
+        if tokens.get("refresh_token"):
+            data["refresh_token"] = tokens["refresh_token"]
+        self._save(data)
+        self._extra_error = ""
+        log.info("google : accès %s accordé", service)
+        return ""
+
+    def _refuse_extra(self, service: str, code: str, detail: str = "") -> str:
+        self._extra_error = code
+        log.warning("google : accès %s refusé (%s%s)", service, code, ", " + detail if detail else "")
+        return code
+
+    def _late_return(self, query: dict[str, str]) -> str:
+        """Retour par schéma sans attente : « expired » (une fois) si c'est celui de l'attente expirée, sinon « no_pending ».
+        N'écrase jamais l'état affiché (`_error`) ; journal « expired » déjà écrit par `_expire`, « no_pending » une fois par minute."""
+        expired = self._expired_state
+        if expired and hmac.compare_digest(str(query.get("state", "")).encode(), expired.encode()):
+            self._expired_state = ""
+            if self._expired_extra:
+                self._extra_error = "expired"
+                self._expired_extra = ""
+            else:
+                self._error = "expired"
+            return "expired"
+        now = self.clock()
+        if now - self._last_noise >= 60:
+            self._last_noise = now
+            log.warning("google : connexion refusée (no_pending)")
+        return "no_pending"
+
+    def _refuse(self, code: str, detail: str = "", label: str = "") -> str:
+        """Note l'échec et rend son code. Le journal ne porte que son libellé (le code, ou « exchange » pour un échec du
+        point d'échange) et, pour l'échange, le champ « error » de Google."""
+        self._error = code
+        label = label or code
+        if detail:
+            log.warning("google : connexion refusée (%s, %s)", label, detail)
+        else:
+            log.warning("google : connexion refusée (%s)", label)
+        return code
+
+    def _exchange(self, pending: dict, code: str, need_refresh: bool = True) -> dict:
+        form = {
+            "code": code, "client_id": pending["client_id"], "redirect_uri": pending["redirect"],
+            "grant_type": "authorization_code", "code_verifier": pending["verifier"],
+        }
+        if pending["client_secret"] and not pending.get("scheme"):
+            form["client_secret"] = pending["client_secret"]
+        status, body = self._token_call(form)
+        tokens = _json(body)
+        detail = _google_error_field(tokens)
+        if status == 401 or tokens.get("error") == "invalid_client":
+            raise GoogleError("bad_client", detail)
+        if status != 200 or not tokens.get("access_token") or (need_refresh and not tokens.get("refresh_token")):
+            raise GoogleError("exchange", detail)
+        return tokens
+
+    def _token_call(self, form: dict[str, str]) -> tuple[int, bytes]:
+        headers = {"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"}
+        try:
+            return self.fetch("POST", TOKEN_URL, headers, urllib.parse.urlencode(form).encode("ascii"), HTTP_TIMEOUT_S)
+        except Exception:  # noqa: BLE001 (toute panne de transport = réseau)
+            raise GoogleError("network") from None
+
+    # ------------------------------------------------------------------ jetons
+    def access_token(self) -> str:
+        with self._lock:
+            data = self._load()
+            refresh = data.get("refresh_token")
+            if not refresh:
+                raise GoogleError("not_connected")
+            token, expires = data.get("access_token"), data.get("access_expires")
+            if token and isinstance(expires, (int, float)) and expires - self.clock() > REFRESH_MARGIN_S:
+                return str(token)
+        return self._refresh_unlocked(fresh_ok=True)
+
+    def force_refresh(self) -> str:
+        """Nouveau jeton d'accès sans regarder l'échéance (après un 401)."""
+        with self._lock:
+            if not self._load().get("refresh_token"):
+                raise GoogleError("not_connected")
+        return self._refresh_unlocked(fresh_ok=False)
+
+    def _refresh_unlocked(self, fresh_ok: bool) -> str:
+        """Rafraîchit SANS tenir `_lock` pendant l'appel réseau (le statut et les réglages ne l'attendent plus) ; un seul
+        rafraîchissement à la fois. Au retour, l'état est relu : une déconnexion survenue entre-temps n'est jamais défaite."""
+        with self._refresh_lock:
+            with self._lock:
+                data = self._load()
+                if not data.get("refresh_token"):
+                    raise GoogleError("not_connected")
+                token, expires = data.get("access_token"), data.get("access_expires")
+                if fresh_ok and token and isinstance(expires, (int, float)) and expires - self.clock() > REFRESH_MARGIN_S:
+                    return str(token)   # un autre fil vient de le faire
+                dead = self._dead
+                if dead and dead[0] == data["refresh_token"] and self.clock() - dead[1] < DEAD_RETRY_S:
+                    raise GoogleError(dead[2])   # même jeton déjà refusé : aucun appel, aucune ligne de journal
+                form = {"client_id": data.get("client_id", ""), "refresh_token": data["refresh_token"], "grant_type": "refresh_token"}
+                secret = self._refresh_secret(data)
+                if secret:
+                    form["client_secret"] = secret
+                used = data["refresh_token"]
+            try:
+                status, body = self._token_call(form)
+            except GoogleError as error:
+                self._error = error.code
+                log.warning("google : appel en échec (%s)", error.code)
+                raise
+            reply = _json(body)
+            if status != 200 or not reply.get("access_token"):
+                code = "revoked" if reply.get("error") == "invalid_grant" else (
+                    "bad_client" if reply.get("error") == "invalid_client" else _error_code(status, body))
+                self._error = code
+                if code in ("revoked", "bad_client"):
+                    self._dead = (used, self.clock(), code)
+                log.warning("google : appel en échec (%s)", code)
+                raise GoogleError(code)
+            lifetime = _lifetime(reply.get("expires_in"))
+            with self._lock:
+                latest = self._load()
+                if latest.get("refresh_token") != used:
+                    raise GoogleError("not_connected")   # déconnecté ou reconnecté pendant l'appel : rien n'est réécrit
+                latest["access_token"] = reply["access_token"]
+                latest["access_expires"] = int(self.clock()) + lifetime
+                self._save(latest)
+                self._error = ""
+                self._dead = None
+            log.info("google : jeton rafraîchi")
+            return str(reply["access_token"])
+
+    # ------------------------------------------------------------------ fin
+    def disconnect(self) -> bool:
+        """Révoque (si possible) puis efface le fichier. Vrai si Google a confirmé la révocation."""
+        with self._lock:
+            data = self._load()
+            self._pending = None
+            self._expired_state = ""
+            self._close_listener()
+            revoked = False
+            token = data.get("refresh_token") or data.get("access_token")
+            if token:
+                try:
+                    status, _ = self.fetch(
+                        "POST", REVOKE_URL, {"Content-Type": "application/x-www-form-urlencoded"},
+                        urllib.parse.urlencode({"token": token}).encode("ascii"), HTTP_TIMEOUT_S)
+                    revoked = status == 200
+                except Exception:  # noqa: BLE001
+                    revoked = False
+            try:
+                self.path.unlink()
+            except OSError:
+                pass
+            self._error = ""
+            log.info("google : déconnecté (révocation %s)", "oui" if revoked else "non")
+            return revoked
+
+    def close(self) -> None:
+        with self._lock:
+            self._pending = None
+            self._close_listener()
+
+
+def api_json(auth: GoogleAuth, method: str, url: str, payload: dict | None = None, allow: tuple[int, ...] = ()) -> tuple[int, dict]:
+    """Appel JSON authentifié d'une API Google. Rend (statut, objet). Lève GoogleError (network, quota, http_<n>, ...).
+
+    Les statuts de `allow` ne lèvent pas (l'appelant les traite). Un 401 déclenche un seul nouveau jeton.
+    """
+    host = urllib.parse.urlsplit(url).hostname or ""
+    if host not in ALLOWED_HOSTS or not url.startswith("https://"):
+        raise GoogleError("network")
+    body = json.dumps(payload).encode("utf-8") if payload is not None else None
+    retried, attempt = False, 0
+    while attempt < 2:
+        token = auth.access_token() if attempt == 0 else auth.force_refresh()
+        headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
+        if body is not None:
+            headers["Content-Type"] = "application/json; charset=utf-8"
+        try:
+            status, raw = auth.fetch(method, url, headers, body, HTTP_TIMEOUT_S)
+        except Exception:  # noqa: BLE001
+            log.warning("google : appel en échec (network)")
+            raise GoogleError("network") from None
+        if status == 401 and attempt == 0:
+            attempt = 1
+            continue
+        if 200 <= status < 300:
+            return status, _json(raw)
+        if status in allow:
+            return status, _json(raw)
+        if method == "GET" and status in RETRY_STATUSES and not retried:
+            retried = True   # une seule reprise, lectures seulement : jamais une création rejouée
+            log.info("google : lecture retentée (%s)", _error_code(status, raw))
+            time.sleep(RETRY_PAUSE_S)
+            continue
+        code = _error_code(status, raw)
+        log.warning("google : appel en échec (%s)", code)
+        raise GoogleError(code)
+    raise GoogleError("http_401")

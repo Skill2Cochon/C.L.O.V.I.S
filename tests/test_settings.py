@@ -6,8 +6,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, journal, phone, policy, server, whatsnew
+from clovis import agent as agent_module
+from clovis import attachments, journal, phone, policy, server, whatsnew
 
 NEW_KEYS = {"memory_mode", "memory_days", "journal_mode", "journal_raw_days", "journal_days", "action_mode",
             "action_fixed", "action_ceiling", "copilot_apps", "copilot_cross", "copilot_ask_window_s",
@@ -26,7 +26,7 @@ NEW_KEYS = {"memory_mode", "memory_days", "journal_mode", "journal_raw_days", "j
             "mute_listen_silence_min",
             "notif_levels", "server_wakelock", "listen_auto_actions",   # 1.48 : niveaux, verrou de veille, actions d'office
             "topo_mode", "topo_quiet_ask", "topo_vibrate", "drive_mode",
-            "topo_auto", "topo_format", "topo_length",   # 19.5 : topo fabriqué par Jarvis
+            "topo_auto", "topo_format", "topo_length",   # 19.5 : topo fabriqué par Clovis
             "routine_bonjour", "topo_locked_voice", "copilot_locked_voice",   # 1.51 + 1.57 : topo audio du matin
             "routines_mode", "routines_private",   # 1.53 : moteur de routines
             "routines_voice",   # 1.58 : routines créées et modifiées à la voix
@@ -49,10 +49,10 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)  # port libre : 8765 peut être pris
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)  # port libre : 8765 peut être pris
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -65,7 +65,7 @@ def call(path, key=None, body=None):
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -278,7 +278,7 @@ def test_legacy_error_messages_are_unchanged():
                                            ({"source": "autre"}, "page"), ({"source": 3}, "page"), ({}, "page")])
 def test_chat_source_is_passed_to_the_agent(srv, monkeypatch, body, expected):
     seen = []
-    monkeypatch.setattr(server.JarvisHandler.agent, "submit", lambda text, ids, source: seen.append(source))
+    monkeypatch.setattr(server.ClovisHandler.agent, "submit", lambda text, ids, source: seen.append(source))
     status, _ = call("/api/chat", srv, {"text": "bonjour", **body})
     assert status == 202 and seen == [expected]
 
@@ -433,7 +433,7 @@ def test_the_new_settings_travel_through_the_config_route(srv):
 def test_the_six_new_settings_have_one_line_each_in_the_actions_group():
     from pathlib import Path
 
-    page = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+    page = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
     kinds = {"media_phrases": "bool", "media_app": "text", "volume_step": "int", "volume_ring_zero": "enum",
              "clock_skip_ui": "bool", "maps_mode": "enum"}
     for key, kind in kinds.items():

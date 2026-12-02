@@ -7,8 +7,8 @@ import urllib.parse
 
 import pytest
 
-from jarvis import gcal
-from jarvis.google_auth import GoogleAuth, GoogleError
+from clovis import gcal
+from clovis.google_auth import GoogleAuth, GoogleError
 
 
 class Fake:

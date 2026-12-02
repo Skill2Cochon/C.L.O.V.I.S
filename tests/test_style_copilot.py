@@ -1,7 +1,7 @@
 """1.35 : le style dans les propositions du copilote (D7, I6). Faux modèle, textes inventés."""
 import json
 
-from jarvis import agent_style, copilot_analysis as ca, llm, style, style_store
+from clovis import agent_style, copilot_analysis as ca, llm, style, style_store
 from tests.test_copilot import make_briefing
 
 SLANG = ["wesh frr t'es où", "wesh j'arrive ouiii", "ok frr à ce soir 😂", "wesh tkt 😂", "j'arrive frr 🔥"]

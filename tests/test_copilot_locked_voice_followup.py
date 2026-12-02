@@ -5,8 +5,8 @@ import json
 import time
 from types import SimpleNamespace
 
-from jarvis import agent_briefing, agent_loop, llm, server
-from jarvis.memory import BRIEFING_USER_PREFIX
+from clovis import agent_briefing, agent_loop, llm, server
+from clovis.memory import BRIEFING_USER_PREFIX
 from tests.test_copilot import request, srv  # noqa: F401
 from tests.test_copilot_locked_voice import deliver, events, ready, setting
 
@@ -16,7 +16,7 @@ BLOCK_MARK = "Résumé :"   # ligne du bloc de données du dossier (jamais dans 
 def _wait_idle(key, count=1, timeout=5.0):
     end = time.time() + timeout
     while time.time() < end:
-        if sum(1 for e in events(key) if e.get("type") == "idle") >= count and not server.JarvisHandler.agent.busy:
+        if sum(1 for e in events(key) if e.get("type") == "idle") >= count and not server.ClovisHandler.agent.busy:
             return
         time.sleep(0.02)
     raise AssertionError("agent jamais au repos")
@@ -39,7 +39,7 @@ def _deliver_then_ask(srv_, monkeypatch, mode, body):
     sent = _capture(monkeypatch)
     status, _ = deliver(key, bid, check="accepte", locked=True)
     assert status == 202
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     agent.desk.lock.update(True)
     assert request("/api/chat", key, {"text": "répète", "source": "voix", **body})[0] == 202
     _wait_idle(key, 2)
@@ -74,7 +74,7 @@ def test_open_phone_shows_the_dossier(srv, monkeypatch):
     setting(copilot_locked_voice="voix_reconnue")
     sent = _capture(monkeypatch)
     assert deliver(key, bid, check="accepte", locked=True)[0] == 202
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     agent.desk.lock.update(False)
     request("/api/chat", key, {"text": "répète", "source": "voix"})
     _wait_idle(key, 2)
@@ -100,7 +100,7 @@ def test_outgoing_drops_briefing_messages_only_when_hidden():
 def test_retained_parle_by_voice_emits_the_user_event(srv):
     key, _, bid = ready(srv)
     setting(copilot_locked_voice="voix_reconnue")
-    server.JarvisHandler.agent.desk.lock.update(True)
+    server.ClovisHandler.agent.desk.lock.update(True)
     assert request("/api/chat", key, {"text": "parle", "source": "voix"})[0] == 202
     types = [e.get("type") for e in events(key)]
     assert types.count("user") == 1 and types.index("user") < types.index("reply")

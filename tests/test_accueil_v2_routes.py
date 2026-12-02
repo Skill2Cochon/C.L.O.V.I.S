@@ -8,8 +8,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, intro, intro_store, llm, phone, policy, server, whatsnew
+from clovis import agent as agent_module
+from clovis import attachments, intro, intro_store, llm, phone, policy, server, whatsnew
 
 FIRST_DAY = "2026-11-26"
 
@@ -19,7 +19,7 @@ def call(path, key=None, body=None, raw=None):
     request = urllib.request.Request("http://127.0.0.1:%d%s" % (server.PORT, path), data=data,
                                      method="GET" if data is None else "POST")
     if key:
-        request.add_header("X-Jarvis-Key", key)
+        request.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -45,24 +45,24 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(llm, "chat", lambda api_key, messages, tools, model=llm.DEFAULT_MODEL:
                         {"role": "assistant", "content": "D'accord."})
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    server.JarvisHandler.topo_desk = None
-    server.JarvisHandler.trial = server.onboarding_trial.TrialLock()
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    server.ClovisHandler.topo_desk = None
+    server.ClovisHandler.trial = server.onboarding_trial.TrialLock()
     config = server.load_config()
     config.update({"onboarding_done": "on", "deepseek_key": "sk-essai"})
     server.save_config(config)
     store = intro_store.IntroStore(tmp_path / intro_store.FILE_NAME, server.load_config)
     store.mutate(lambda led, today: (intro.empty(FIRST_DAY, False), None))   # installation neuve ancienne
-    server.JarvisHandler.agent.intro = store
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.agent.intro = store
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield config["pair_key"], store, bus, tmp_path
     httpd.shutdown()
     httpd.server_close()
-    server.JarvisHandler.agent.intro = None
+    server.ClovisHandler.agent.intro = None
 
 
 GETS = ("/api/intro?moment=open", "/api/intro?moment=poll")
@@ -100,7 +100,7 @@ def test_whatsnew_is_due_until_the_user_says_got_it(srv):
 
 def test_open_judges_the_fixed_fallbacks_once_and_keeps_the_same_card_until_it_is_shown(srv, monkeypatch):
     key, store, _, _ = srv
-    monkeypatch.setattr("jarvis.agent_intro.facts", lambda agent: intro.Facts(hour=21))
+    monkeypatch.setattr("clovis.agent_intro.facts", lambda agent: intro.Facts(hour=21))
     status, view = call("/api/intro?moment=open", key)
     assert status == 200 and view["pending"]["id"] == "battery" and view["pending"]["voice"] is False
     assert view["pending"]["subject"] == "la batterie"
@@ -114,7 +114,7 @@ def test_open_judges_the_fixed_fallbacks_once_and_keeps_the_same_card_until_it_i
 
 def test_open_during_the_welcome_judges_nothing(srv, monkeypatch):
     key, _, _, _ = srv
-    monkeypatch.setattr("jarvis.agent_intro.facts", lambda agent: intro.Facts(hour=21))
+    monkeypatch.setattr("clovis.agent_intro.facts", lambda agent: intro.Facts(hour=21))
     server.save_config({**server.load_config(), "onboarding_done": "off"})
     assert call("/api/intro?moment=open", key)[1]["pending"] is None
 
@@ -122,7 +122,7 @@ def test_open_during_the_welcome_judges_nothing(srv, monkeypatch):
 def test_open_for_an_installed_user_proposes_no_fixed_fallback(srv, monkeypatch):
     key, store, _, _ = srv
     store.mutate(lambda led, today: (intro.empty(FIRST_DAY, True), None))
-    monkeypatch.setattr("jarvis.agent_intro.facts", lambda agent: intro.Facts(hour=21))
+    monkeypatch.setattr("clovis.agent_intro.facts", lambda agent: intro.Facts(hour=21))
     assert call("/api/intro?moment=open", key)[1]["pending"] is None
 
 
@@ -164,7 +164,7 @@ def test_decide_choices_and_errors(srv):
 
 def test_never_on_an_access_line_calls_note_never_for_every_access_behind_it(srv):
     key, _, _, _ = srv
-    desk = server.JarvisHandler.agent.access
+    desk = server.ClovisHandler.agent.access
     asked = []
     desk.note_never = lambda access_id: asked.append(access_id)
     call("/api/intro/decide", key, {"id": "calls_sms", "choice": "never"})
@@ -278,7 +278,7 @@ def test_a_new_install_gets_its_ledger_at_the_end_of_the_welcome_and_not_at_a_re
 
 def test_without_a_store_the_routes_answer_503(srv):
     key, _, _, _ = srv
-    server.JarvisHandler.agent.intro = None
+    server.ClovisHandler.agent.intro = None
     assert call("/api/intro?moment=poll", key)[0] == 503 and call("/api/intro/shown", key, {"id": "battery"})[0] == 503
 
 
@@ -286,7 +286,7 @@ def test_without_a_store_the_routes_answer_503(srv):
 
 def test_the_request_counter_moves_for_chat_stop_and_deliver(srv):
     key, _, _, _ = srv
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     before = agent.requests
     assert call("/api/chat", key, {"text": "suivant"})[0] == 202
     assert agent.requests == before + 1
@@ -318,7 +318,7 @@ class FakeTopo:
 
 def test_bonjour_taken_by_the_topo_raises_the_card_after_the_202(srv, monkeypatch):
     key, store, bus, _ = srv
-    server.JarvisHandler.topo_desk = FakeTopo()
+    server.ClovisHandler.topo_desk = FakeTopo()
     try:
         assert call("/api/chat", key, {"text": "Bonjour", "source": "voix"}) == (202, {"ok": True, "topo": True})
         deadline = time.time() + 5   # l'événement part juste après la réponse 202
@@ -330,4 +330,4 @@ def test_bonjour_taken_by_the_topo_raises_the_card_after_the_202(srv, monkeypatc
         time.sleep(0.2)
         assert len([e for e in bus.since(0, 0) if e["type"] == "intro"]) == 1   # pas réduit à « bonjour » : aucune carte
     finally:
-        server.JarvisHandler.topo_desk = None
+        server.ClovisHandler.topo_desk = None

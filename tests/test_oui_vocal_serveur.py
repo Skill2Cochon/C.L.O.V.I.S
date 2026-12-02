@@ -11,8 +11,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import phone, phone_bridge, policy, server, voice_proof
+from clovis import agent as agent_module
+from clovis import phone, phone_bridge, policy, server, voice_proof
 
 KEY = b"cle-d-essai-du-pont"
 
@@ -22,7 +22,7 @@ def test_key_is_never_the_real_one():
 
 
 def proof_for(card_id, nonce, verdict="accepte"):
-    message = "jarvis-verdict\n%s\n%s\n%s" % (card_id, nonce, verdict)
+    message = "clovis-verdict\n%s\n%s\n%s" % (card_id, nonce, verdict)
     return hmac.new(KEY, message.encode("utf-8"), hashlib.sha256).hexdigest()
 
 
@@ -40,14 +40,14 @@ def srv(monkeypatch, tmp_path):
     server.save_config({**server.load_config(), "confirm_mode": policy.CONFIRM_ALWAYS, "deepseek_key": "k",
                         "portal_token": "t"})
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
-    server.JarvisHandler.agent.stop()
+    server.ClovisHandler.agent.stop()
     httpd.shutdown()
     httpd.server_close()
 
@@ -55,7 +55,7 @@ def srv(monkeypatch, tmp_path):
 def post(key, path, body):
     request = urllib.request.Request("http://127.0.0.1:%d%s" % (server.PORT, path),
                                      data=json.dumps(body).encode("utf-8"), method="POST")
-    request.add_header("X-Jarvis-Key", key)
+    request.add_header("X-Clovis-Key", key)
     request.add_header("Content-Type", "application/json; charset=utf-8")
     try:
         with urllib.request.urlopen(request, timeout=10) as response:
@@ -68,7 +68,7 @@ class Card:
     """Une carte d'accord en attente sur l'agent du serveur ; `answer` : (accepté, refusal) une fois répondue."""
 
     def __init__(self):
-        self.agent = server.JarvisHandler.agent
+        self.agent = server.ClovisHandler.agent
         self.result = []
         self.thread = threading.Thread(target=lambda: self.result.append(self.agent._confirm("SMS", "SMS à Sam : « a »")),
                                        daemon=True)
@@ -93,7 +93,7 @@ class Card:
 def replies(key):
     status, body = None, None
     request = urllib.request.Request("http://127.0.0.1:%d/api/events?since=0&wait=0" % server.PORT)
-    request.add_header("X-Jarvis-Key", key)
+    request.add_header("X-Clovis-Key", key)
     with urllib.request.urlopen(request, timeout=10) as response:
         body = json.loads(response.read().decode("utf-8"))
     return [event["data"] for event in body["events"] if event["type"] == "reply"]
@@ -145,7 +145,7 @@ def test_voice_yes_without_proof_keeps_card_and_says_finger(srv):
     card = Card()
     status, body = post(srv, "/api/chat", {"text": "oui", "verdict": True, "id": card.id})
     assert status == 202 and body == {"ok": False, "finger": True}
-    assert server.JarvisHandler.agent.awaiting_confirmation
+    assert server.ClovisHandler.agent.awaiting_confirmation
     said = replies(srv)
     assert said[-1] == {"text": voice_proof.UNVERIFIED, "expects_answer": False}
     card.finish()
@@ -159,7 +159,7 @@ def test_voice_yes_with_a_failing_class_says_its_phrase(srv, kind, phrase):
     status, body = post(srv, "/api/chat", {"text": "oui", "verdict": True, "id": card.id,
                                            "voice_verdict": kind, "voice_proof": ""})
     assert status == 202 and body == {"ok": False, "finger": True}
-    assert server.JarvisHandler.agent.awaiting_confirmation
+    assert server.ClovisHandler.agent.awaiting_confirmation
     assert replies(srv)[-1]["text"] == getattr(voice_proof, phrase)
     card.finish()
 
@@ -179,7 +179,7 @@ def test_proof_of_other_card_or_nonce_fails(srv):
         status, body = post(srv, "/api/chat", {"text": "oui", "verdict": True, "id": card.id,
                                                "voice_verdict": "accepte", "voice_proof": proof})
         assert (status, body) == (202, {"ok": False, "finger": True})
-    assert server.JarvisHandler.agent.awaiting_confirmation
+    assert server.ClovisHandler.agent.awaiting_confirmation
     card.finish()
     # une preuve d'une carte passée ne vaut pas pour la suivante (même identifiant impossible : le nonce change)
     first = Card()
@@ -198,7 +198,7 @@ def test_voice_yes_for_a_wrong_or_missing_card_is_still_a_conflict(srv):
     for body in ({"text": "oui", "verdict": True}, {"text": "oui", "verdict": True, "id": card.id + 1},
                  {"text": "oui", "verdict": True, "id": "abc"}):
         assert post(srv, "/api/chat", body)[0] == 409
-    assert server.JarvisHandler.agent.awaiting_confirmation
+    assert server.ClovisHandler.agent.awaiting_confirmation
     card.finish()
     assert post(srv, "/api/chat", {"text": "oui", "verdict": True, "id": card.id,
                                    "voice_verdict": "accepte", "voice_proof": proof_for(card.id, card.nonce)})[0] == 409
@@ -208,8 +208,8 @@ def test_voice_yes_for_a_card_not_yet_shown_never_reaches_the_verdict(srv, monke
     """Relecture B2 : un « oui » qui vise l'identifiant de la PROCHAINE carte (pas encore émise) est refusé 409 tout de
     suite : il ne passe jamais par `_verdict`, qui pourrait accepter cette carte si elle apparaissait entre-temps."""
     reached = []
-    monkeypatch.setattr(server.JarvisHandler, "_verdict", lambda self, accepted, card_id: reached.append(card_id))
-    agent = server.JarvisHandler.agent
+    monkeypatch.setattr(server.ClovisHandler, "_verdict", lambda self, accepted, card_id: reached.append(card_id))
+    agent = server.ClovisHandler.agent
     next_id = agent.confirm_id + 1
     status, _ = post(srv, "/api/chat", {"text": "oui", "verdict": True, "id": next_id, "voice_verdict": "accepte",
                                         "voice_proof": proof_for(next_id, "")})
@@ -232,7 +232,7 @@ def test_spoken_yes_text_from_the_voice_needs_the_proof_too(srv):
     card = Card()
     status, body = post(srv, "/api/chat", {"text": "oui", "source": "voix"})
     assert (status, body) == (202, {"ok": False, "finger": True})
-    assert server.JarvisHandler.agent.awaiting_confirmation
+    assert server.ClovisHandler.agent.awaiting_confirmation
     assert replies(srv)[-1]["text"] == voice_proof.UNVERIFIED
     card.finish()
 
@@ -262,7 +262,7 @@ def test_typed_yes_and_api_confirm_unchanged(srv):
 
 def test_voice_yes_with_no_card_waiting_is_not_intercepted(srv, monkeypatch):
     seen = []
-    monkeypatch.setattr(server.JarvisHandler.agent, "submit", lambda text, ids, source: seen.append((text, source)))
+    monkeypatch.setattr(server.ClovisHandler.agent, "submit", lambda text, ids, source: seen.append((text, source)))
     status, body = post(srv, "/api/chat", {"text": "oui", "source": "voix"})
     assert status == 202 and seen == [("oui", "voix")]
 

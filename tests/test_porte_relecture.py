@@ -10,7 +10,7 @@ import time
 
 import pytest
 
-from jarvis import agent_cards, agent_loop, agent_provenance, agent_reply, memory, phone, policy, reply_route
+from clovis import agent_cards, agent_loop, agent_provenance, agent_reply, memory, phone, policy, reply_route
 from tests.test_porte_marqueur import (CHROME, CONTACTS, SAM, WHATSAPP, World, element, screen,  # noqa: F401
                                        world)
 
@@ -447,7 +447,7 @@ def test_m5_loose_rule_still_accepts_plain_sentences():
 # ---------------------------------------------------------------- M6 : la carte montre l'invisible
 
 def test_m6_card_shows_invisible_and_direction_chars():
-    from jarvis import agent as agent_module
+    from clovis import agent as agent_module
     events = []
     real = agent_module.Agent(lambda: {}, lambda kind, data: events.append((kind, data)))
     real._wait_timeout = lambda: 0.01

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import server
+from clovis import server
 from tests import notif_harness as nh
 from tests.test_topo_store import DAY, SHA, World
 
@@ -18,7 +18,7 @@ def env(monkeypatch, tmp_path):
     harness = nh.start(monkeypatch, tmp_path)
     world = World(tmp_path / "world")
     world.desk._bus = harness.bus
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     world.drive.publish()
     world.fetch()
     yield harness, world
@@ -69,7 +69,7 @@ def test_events_response_has_audio_field(env):
 
 def test_events_audio_is_null_without_desk(env):
     harness, _ = env
-    server.JarvisHandler.topo_desk = None
+    server.ClovisHandler.topo_desk = None
     assert harness.call("/api/events?since=0&wait=0")[1]["audio"] is None
 
 

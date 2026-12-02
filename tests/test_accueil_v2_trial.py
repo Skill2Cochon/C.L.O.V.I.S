@@ -1,7 +1,7 @@
 """Accueil v2 (cahier 3.2, F-D5) : verrou de l'essai « Hey Jarvis ». Mémoire vive seulement, 60 s au plus."""
 import time
 
-from jarvis import onboarding_trial, server
+from clovis import onboarding_trial, server
 from tests.test_accueil_v2_routes import call, srv  # noqa: F401  (fixture du serveur de test)
 
 
@@ -53,7 +53,7 @@ def test_invalid_bodies_are_refused(srv):
 
 def test_while_the_lock_is_set_a_voice_request_gets_409_and_never_reaches_the_agent(srv):
     key, _, bus, _ = srv
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     call("/api/onboarding/trial", key, {"on": True})
     before, last = agent.requests, bus.last_id
     assert call("/api/chat", key, {"text": "quelle heure est-il", "source": "voix"}) == (409, {"error": "essai en cours"})
@@ -65,8 +65,8 @@ def test_while_the_lock_is_set_a_voice_request_gets_409_and_never_reaches_the_ag
 def test_while_the_lock_is_set_a_written_request_goes_through(srv):
     key, *_ = srv
     call("/api/onboarding/trial", key, {"on": True})
-    assert call("/api/chat", key, {"text": "bonjour Jarvis", "source": "page"})[0] == 202
-    assert call("/api/chat", key, {"text": "bonjour Jarvis"})[0] == 202   # source absente : page
+    assert call("/api/chat", key, {"text": "bonjour Clovis", "source": "page"})[0] == 202
+    assert call("/api/chat", key, {"text": "bonjour Clovis"})[0] == 202   # source absente : page
 
 
 def test_while_the_lock_is_set_the_copilot_delivery_gets_409(srv):
@@ -88,7 +88,7 @@ def test_lifting_the_lock_restores_both_paths(srv):
 def test_the_lock_expires_alone_on_the_server(srv, monkeypatch):
     key, *_ = srv
     clock = Clock()
-    monkeypatch.setattr(server.JarvisHandler, "trial", onboarding_trial.TrialLock(clock))
+    monkeypatch.setattr(server.ClovisHandler, "trial", onboarding_trial.TrialLock(clock))
     call("/api/onboarding/trial", key, {"on": True})
     assert call("/api/chat", key, {"text": "salut", "source": "voix"})[0] == 409
     clock.now += 61

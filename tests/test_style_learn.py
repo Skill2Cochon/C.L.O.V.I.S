@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import llm, style_learn, style_store
+from clovis import llm, style_learn, style_store
 
 NOW = 1_764_500_000.0
 GOOD = json.dumps({"lignes": ["Tu écris court et direct.", "Tu tutoies toujours tes proches.",
@@ -128,7 +128,7 @@ def test_second_try_within_24h_is_refused(store, fake):
 
 def test_log_has_no_text_nor_portrait_line(store, fake, caplog):
     fill(store)
-    with caplog.at_level(logging.INFO, logger="jarvis.style"):
+    with caplog.at_level(logging.INFO, logger="clovis.style"):
         style_learn.learn_once(store, lambda: {}, None, lambda: NOW)
     text = "\n".join(r.getMessage() for r in caplog.records)
     assert "portraits appris, 1 registres, un portrait général, 2 par le modèle" in text

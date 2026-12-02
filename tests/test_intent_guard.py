@@ -2,7 +2,7 @@
 ces gestes réversibles (même traitement que `device` dans les trois `confirm_mode`)."""
 import pytest
 
-from jarvis import policy
+from clovis import policy
 
 SEARCH = {"action": "search", "query": "du jazz"}
 

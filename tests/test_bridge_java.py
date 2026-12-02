@@ -1,9 +1,9 @@
 """Dialogue Python <-> Java du pont (lot 3 ; spec §5 et §8). Marqueur `java` : sauté sans JDK.
 
 Écrit en L1 (piste SERVEUR), actif dès que la piste APP livre en L2 :
-- `android/check/app/jarvis/pocket/BridgeContractCheck.java`, lancé avec le chemin de la fixture en argument
+- `android/check/app/clovis/pocket/BridgeContractCheck.java`, lancé avec le chemin de la fixture en argument
   (`../tests/fixtures`, relatif à `android/`) ; code de sortie 0 = contrat respecté ;
-- `android/check/app/jarvis/pocket/BridgeServeCheck.java` : `BridgeHttp` + `BridgeAuth` + `BridgeRouter` avec un faux
+- `android/check/app/clovis/pocket/BridgeServeCheck.java` : `BridgeHttp` + `BridgeAuth` + `BridgeRouter` avec un faux
   `PhoneActions`, lié à 127.0.0.1 sur le port donné en premier argument (Host attendu `127.0.0.1:<port>`), secret lu
   sur l'entrée standard (une ligne), écrit `PRET <port>` sur sa sortie quand il écoute, s'arrête quand l'entrée se ferme.
   Le faux `PhoneActions` rend pour la batterie `{"percentage": 50, "status": "CHARGING", ...}` et accepte le volume.
@@ -17,13 +17,13 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import phone, phone_bridge, phone_compare
+from clovis import phone, phone_bridge, phone_compare
 
 pytestmark = pytest.mark.java
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
-CHECKS = ANDROID / "check" / "app" / "jarvis" / "pocket"
+CHECKS = ANDROID / "check" / "app" / "clovis" / "pocket"
 SOURCES = ANDROID / "src"
 SECRET = "Q" * 30 + "r-_" + "s" * 10
 
@@ -53,7 +53,7 @@ def _compile(check: str, out: Path) -> None:
 def test_java_contract_check_agrees_with_the_fixture(tmp_path):
     _compile("BridgeContractCheck", tmp_path)
     done = subprocess.run([str(JDK / "java"), "-Dfile.encoding=UTF-8", "-cp", str(tmp_path),
-                           "app.jarvis.pocket.BridgeContractCheck", "../tests/fixtures"],
+                           "app.clovis.pocket.BridgeContractCheck", "../tests/fixtures"],
                           cwd=str(ANDROID), capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, (done.stdout + done.stderr)[-2000:]
 
@@ -69,13 +69,13 @@ def test_python_client_talks_to_the_java_router(tmp_path, monkeypatch):
     _compile("BridgeServeCheck", tmp_path)
     port = _free_port()
     java = subprocess.Popen([str(JDK / "java"), "-Dfile.encoding=UTF-8", "-cp", str(tmp_path),
-                             "app.jarvis.pocket.BridgeServeCheck", str(port)],
+                             "app.clovis.pocket.BridgeServeCheck", str(port)],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     try:
         java.stdin.write(SECRET + "\n")
         java.stdin.flush()
         assert java.stdout.readline().strip() == "PRET %d" % port
-        secrets_dir = tmp_path / "jarvis"
+        secrets_dir = tmp_path / "clovis"
         secrets_dir.mkdir()
         (secrets_dir / "bridge.json").write_text('{"secret": "%s"}\n' % SECRET, encoding="utf-8")
         monkeypatch.setattr(phone_bridge, "BRIDGE_URL", "http://127.0.0.1:%d" % port)
@@ -143,7 +143,7 @@ def test_permission_request_codes_are_unique():
     import re
     pattern = re.compile(r"static\s+final\s+int\s+(REQ_\w+|REQUEST_CODE)\s*=\s*(\d+)\s*;")
     seen: dict[int, str] = {}
-    for path in sorted((SOURCES / "app" / "jarvis" / "pocket").glob("*.java")):
+    for path in sorted((SOURCES / "app" / "clovis" / "pocket").glob("*.java")):
         for name, value in pattern.findall(path.read_text(encoding="utf-8")):
             owner = f"{path.stem}.{name}"
             assert int(value) not in seen, f"code {value} partagé par {seen.get(int(value))} et {owner}"

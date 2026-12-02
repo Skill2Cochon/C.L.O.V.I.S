@@ -6,8 +6,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from jarvis import topo_rules
-from jarvis.topo_rules import Card
+from clovis import topo_rules
+from clovis.topo_rules import Card
 
 TZ = timezone(timedelta(hours=1))
 DAY = "2026-11-28"

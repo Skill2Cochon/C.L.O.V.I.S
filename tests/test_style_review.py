@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from jarvis import agent_style, notes, phone, style, style_harvest, style_restyle, style_store
+from clovis import agent_style, notes, phone, style, style_harvest, style_restyle, style_store
 from tests.test_style import SLANG, Clock, T0, batch_of, make_store
 from tests.test_style_harvest import BOOK, NUMBER, row, serve_rows
 from tests.test_style_reply import FINAL, ORIGINAL, build, reply, sms_briefing
@@ -13,10 +13,10 @@ from tests.test_style_tool import make, quentin_key, say, style_call
 DAY = 24 * 3600.0
 
 
-# ---------------------------------------------------------------- SMS de Jarvis : jamais repris comme exemple
+# ---------------------------------------------------------------- SMS de Clovis : jamais repris comme exemple
 
 @pytest.mark.parametrize("days", [8, 40])
-def test_a_jarvis_sms_is_never_harvested_later(tmp_path, monkeypatch, days):
+def test_a_clovis_sms_is_never_harvested_later(tmp_path, monkeypatch, days):
     store, clock = make_store(tmp_path)
     body = "Bonjour, je serai en retard de dix minutes"
     store.mark_own(style.fingerprint("", body))
@@ -38,34 +38,34 @@ def test_own_fingerprint_is_added_to_seen_even_when_it_expires(tmp_path, monkeyp
     assert style_harvest.candidates(rows, BOOK, store, T0)[0] == []
 
 
-def test_an_uncertain_notification_send_still_marks_the_text_as_jarvis_own(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    sms_briefing(jarvis)
+def test_an_uncertain_notification_send_still_marks_the_text_as_clovis_own(tmp_path, monkeypatch):
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    sms_briefing(clovis)
     from tests.test_style_reply import SMS
-    jarvis._briefing = jarvis._briefing.__class__(**{**jarvis._briefing.__dict__, "package": SMS})
-    with FakeApp(jarvis.desk.outbox, lambda kind: "unknown"):
-        result = reply(monkeypatch, jarvis)
+    clovis._briefing = clovis._briefing.__class__(**{**clovis._briefing.__dict__, "package": SMS})
+    with FakeApp(clovis.desk.outbox, lambda kind: "unknown"):
+        result = reply(monkeypatch, clovis)
     assert "incertain" in result and store.is_own(style.fingerprint("", FINAL))
 
 
-def test_a_failing_send_sms_still_marks_the_text_as_jarvis_own(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+def test_a_failing_send_sms_still_marks_the_text_as_clovis_own(tmp_path, monkeypatch):
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
 
     def boom(number, text):
         raise phone.PhoneError("504")
     monkeypatch.setattr(phone, "send_sms", boom)
     FakeLLM(monkeypatch, [tool_call("send_sms", number="+32471556677", text=ORIGINAL)])
-    jarvis.handle("envoie un sms à ce numéro pour dire que je serai là ce soir")
+    clovis.handle("envoie un sms à ce numéro pour dire que je serai là ce soir")
     assert store.is_own(style.fingerprint("", FINAL))
 
 
 # ---------------------------------------------------------------- deux destinataires dans un tour
 
 def test_the_same_text_for_two_people_is_prepared_for_each(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._exchange, jarvis._request_text = "t-1", "dis-leur que je serai là"
-    a = agent_style.prepare(jarvis, "Alice", "+32471556677", WA, ORIGINAL, [])
-    b = agent_style.prepare(jarvis, "Bob", "+32479998877", WA, ORIGINAL, [])
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._exchange, clovis._request_text = "t-1", "dis-leur que je serai là"
+    a = agent_style.prepare(clovis, "Alice", "+32471556677", WA, ORIGINAL, [])
+    b = agent_style.prepare(clovis, "Bob", "+32479998877", WA, ORIGINAL, [])
     assert a.pkey and b.pkey and a.pkey != b.pkey and len(model.calls) == 2
 
 
@@ -127,27 +127,27 @@ def test_restyle_leaves_long_or_multiline_texts_alone(monkeypatch):
 # ---------------------------------------------------------------- question de registre en attente
 
 def test_a_pending_question_does_not_classify_for_an_unrelated_request(tmp_path, monkeypatch):
-    jarvis, book, store, clock = make(tmp_path, monkeypatch)
-    jarvis._style_pending = {quentin_key(): ("Quentin Lumbago", clock(), "ancien-tour")}
-    out = say(monkeypatch, jarvis, "appelle mon ami Paul", [style_call(action="set_register", contact="Quentin",
+    clovis, book, store, clock = make(tmp_path, monkeypatch)
+    clovis._style_pending = {quentin_key(): ("Quentin Lumbago", clock(), "ancien-tour")}
+    out = say(monkeypatch, clovis, "appelle mon ami Paul", [style_call(action="set_register", contact="Quentin",
                                                                          register="ami")])
     assert out and out[0].startswith("Refusé") and store.register_of(quentin_key()) == ""
 
 
 def test_a_short_answer_classifies_once(tmp_path, monkeypatch):
-    jarvis, book, store, clock = make(tmp_path, monkeypatch)
-    jarvis._style_pending = {quentin_key(): ("Quentin Lumbago", clock(), "ancien-tour")}
-    out = say(monkeypatch, jarvis, "ami", [style_call(action="set_register", contact="Quentin", register="ami")])
+    clovis, book, store, clock = make(tmp_path, monkeypatch)
+    clovis._style_pending = {quentin_key(): ("Quentin Lumbago", clock(), "ancien-tour")}
+    out = say(monkeypatch, clovis, "ami", [style_call(action="set_register", contact="Quentin", register="ami")])
     assert out == ["Registre enregistré : ami. Renvoie le message."]
-    assert agent_style._pending(jarvis) == {}
+    assert agent_style._pending(clovis) == {}
 
 
 @pytest.mark.parametrize("elapsed, accepted", [(599, True), (601, False)])
 def test_a_pending_question_expires_after_ten_minutes(tmp_path, monkeypatch, elapsed, accepted):
-    jarvis, book, store, clock = make(tmp_path, monkeypatch)
-    jarvis._style_pending = {quentin_key(): ("Quentin Lumbago", clock.now, "ancien-tour")}
+    clovis, book, store, clock = make(tmp_path, monkeypatch)
+    clovis._style_pending = {quentin_key(): ("Quentin Lumbago", clock.now, "ancien-tour")}
     clock.now += elapsed
-    say(monkeypatch, jarvis, "ami", [style_call(action="set_register", contact="Quentin", register="ami")])
+    say(monkeypatch, clovis, "ami", [style_call(action="set_register", contact="Quentin", register="ami")])
     assert (store.register_of(quentin_key()) == "ami") is accepted
 
 
@@ -213,22 +213,22 @@ def test_three_examples_of_the_person_are_needed(mine, scope):
 # ---------------------------------------------------------------- texte dicté
 
 def test_a_dictated_example_is_masked_in_the_request_line(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._briefing = __import__("tests.test_reply_capture", fromlist=["x"]).briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent"):
-        reply(monkeypatch, jarvis, request="réponds : Je serai là ce soir", text=ORIGINAL)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._briefing = __import__("tests.test_reply_capture", fromlist=["x"]).briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent"):
+        reply(monkeypatch, clovis, request="réponds : Je serai là ce soir", text=ORIGINAL)
     assert store.counts()["inconnu"]["dicte"] == 1
-    assert ORIGINAL not in jarvis._asked and jarvis._asked.startswith(notes.REQUEST_MARK.split("%")[0])
+    assert ORIGINAL not in clovis._asked and clovis._asked.startswith(notes.REQUEST_MARK.split("%")[0])
 
 
 def _contact_reads_at_send(tmp_path, monkeypatch, **config):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, examples=(), **config)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, examples=(), **config)
     reads, seen_at_send = [], []
     real = phone.contacts
     monkeypatch.setattr(phone, "contacts", lambda: reads.append(1) or real())
     monkeypatch.setattr(phone, "send_sms", lambda number, text: seen_at_send.append(len(reads)))
     FakeLLM(monkeypatch, [tool_call("send_sms", number="+32471556677", text=ORIGINAL)])
-    jarvis.handle("envoie un sms au +32471556677 : Je serai là ce soir")
+    clovis.handle("envoie un sms au +32471556677 : Je serai là ce soir")
     return seen_at_send, model.calls
 
 

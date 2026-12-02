@@ -13,7 +13,7 @@ import time
 
 import pytest
 
-from jarvis import lock_check, outbox, phone, policy, server, topo
+from clovis import lock_check, outbox, phone, policy, server, topo
 from tests.test_topo_store import DAY, SHA, World
 from tests.test_topo_voice import received
 
@@ -31,7 +31,7 @@ def locked_lock() -> outbox.DeviceLock:
 
 # ---------------------------------------------------------------- vérification bornée (module commun)
 def test_a_rendered_screen_lifts_a_stale_lock_and_logs_without_content(caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.lock")
+    caplog.set_level(logging.INFO, logger="clovis.lock")
     lock = locked_lock()
     assert lock_check.verify_unlocked(lock, lambda: APP_SCREEN) is True
     assert lock.locked is False
@@ -126,7 +126,7 @@ def test_the_server_wires_the_verifier_on_the_topo_desk():
 
 def test_the_reply_path_keeps_the_same_proof():
     """Réponses retenues (1.37) : même preuve d'écran, le module commun n'est pas dupliqué."""
-    from jarvis import agent_reply
+    from clovis import agent_reply
     source = inspect.getsource(agent_reply.note_unlocked)
     assert "lock_check.lift_by_screen" in source
 
@@ -266,7 +266,7 @@ def test_never_waits_on_a_thread_that_holds_the_desk_lock(w):
 
 
 def test_a_failing_verifier_keeps_the_refusal(w, caplog):
-    caplog.set_level(logging.WARNING, logger="jarvis.topo")
+    caplog.set_level(logging.WARNING, logger="clovis.topo")
     received(w)
 
     def broken() -> bool:

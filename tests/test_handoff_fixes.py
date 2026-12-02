@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import handoff, handoff_files, lifecycle
+from clovis import handoff, handoff_files, lifecycle
 from tests import handoff_harness as hh
 from tests.test_handoff_export import Clock, env  # noqa: F401  (fixture `env`)
 
@@ -18,7 +18,7 @@ NO_REPLY = (ConnectionError, http.client.HTTPException)
 
 
 def guards() -> list:
-    return [t for t in threading.enumerate() if t.name == "jarvis-handoff-guard"]
+    return [t for t in threading.enumerate() if t.name == "clovis-handoff-guard"]
 
 
 def fake_time(monkeypatch, on_sleep) -> None:
@@ -166,7 +166,7 @@ def test_o3_stop_is_not_sent_before_the_reply_is_written(env, monkeypatch):   # 
 
 def test_c3_failures_after_the_open_are_counted_logged_but_the_session_is_served(env, caplog):   # noqa: F811
     env.manifest()
-    with caplog.at_level(logging.INFO, logger="jarvis.handoff"):
+    with caplog.at_level(logging.INFO, logger="clovis.handoff"):
         for _ in range(7):
             bad = env.client.call("chunk", {"session": env.client.session, "name": "memory.json", "offset": 0,
                                             "length": 5}, key=hh.mac("mauvaise", "x"))
@@ -296,7 +296,7 @@ def _pass_through_cases(env):
         "en-tête manquant": (path, missing),
         "Origin": (path, headers(Origin="http://x")),
         "Referer": (path, headers(Referer="http://x")),
-        "X-Jarvis-Key": (path, headers(**{"X-Jarvis-Key": "k"})),
+        "X-Clovis-Key": (path, headers(**{"X-Clovis-Key": "k"})),
         "Transfer-Encoding": (path, headers(**{"Transfer-Encoding": "chunked"})),
         "Content-Length trop grand": (path, headers(**{"Content-Length": "70000"})),
         "hôte inconnu": (path, headers(Host="exemple.invalide")),
@@ -305,7 +305,7 @@ def _pass_through_cases(env):
     }
 
 
-@pytest.mark.parametrize("case", ["en-tête manquant", "Origin", "Referer", "X-Jarvis-Key", "Transfer-Encoding",
+@pytest.mark.parametrize("case", ["en-tête manquant", "Origin", "Referer", "X-Clovis-Key", "Transfer-Encoding",
                                   "Content-Length trop grand", "hôte inconnu", "query", "route inconnue"])
 def test_c7_pass_through_cases_read_neither_the_body_nor_the_keys(env, monkeypatch, case):   # noqa: F811
     spies, touched = [], []

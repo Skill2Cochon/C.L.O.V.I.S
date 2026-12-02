@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from jarvis import copilot, notif_wait, phone, phone_bridge, server
-from jarvis.copilot import Copilot
+from clovis import copilot, notif_wait, phone, phone_bridge, server
+from clovis.copilot import Copilot
 
 
 class Counter:
@@ -58,7 +58,7 @@ def make(tmp_path, granted):
 
 
 def test_with_the_access_granted_no_periodic_read_is_made(phone_calls, tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     watcher, cop, _ = make(tmp_path, True)
     run_watcher(watcher, 0.8)
     assert phone_calls.notifications == 1          # la relecture unique du démarrage, puis plus rien (0,8 s = 16 périodes)
@@ -104,7 +104,7 @@ def test_the_call_event_reads_the_call_log_once_and_nothing_else_does(phone_call
 
 
 def test_a_bridge_reconnection_gives_exactly_one_more_read(phone_calls, tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     watcher, cop, _ = make(tmp_path, True)
     run_watcher(watcher, 0.8, during=lambda: watcher.request_reread("reconnexion"))
     assert phone_calls.notifications == 2
@@ -112,7 +112,7 @@ def test_a_bridge_reconnection_gives_exactly_one_more_read(phone_calls, tmp_path
 
 
 def test_without_the_access_the_15_second_safety_net_stays(phone_calls, tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     watcher, cop, _ = make(tmp_path, False)
     run_watcher(watcher, 0.6)
     assert phone_calls.notifications >= 4          # 1.47 : sondage périodique (ici 0,05 s au lieu de 15 s)
@@ -222,7 +222,7 @@ def poll_once(monkeypatch, items):
 
 
 def test_poll_drops_unchecked_apps_before_the_feed_and_the_copilot(levels_config, monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     items = [notice(OUTLOOK, nid=1), notice(GMAIL, nid=2), notice(TEAMS, nid=3), notice("com.whatsapp", nid=4)]
     bus, spy, watcher = poll_once(monkeypatch, items)
     events = bus.since(0, 0)
@@ -234,14 +234,14 @@ def test_poll_drops_unchecked_apps_before_the_feed_and_the_copilot(levels_config
 
 
 def test_poll_with_only_unchecked_apps_emits_nothing_and_logs_nothing_private(levels_config, monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     bus, spy, _ = poll_once(monkeypatch, [notice(OUTLOOK), notice(TEAMS, nid=2)])
     assert bus.since(0, 0) == []
     assert "Secret" not in " ".join(r.getMessage() for r in caplog.records)
 
 
 def test_a_checked_outlook_passes_and_nothing_is_logged_when_nothing_is_dropped(levels_config, monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     levels_config["notif_levels"][OUTLOOK] = "inform"
     bus, spy, _ = poll_once(monkeypatch, [notice(OUTLOOK), notice(GMAIL, nid=2)])
     assert [e["data"]["app"] for e in bus.since(0, 0)] == [OUTLOOK, GMAIL]
@@ -255,7 +255,7 @@ def test_an_unchecked_notification_is_still_marked_seen_so_checking_it_later_doe
 
 # ------------------------------------------------------------------ 1.69 (correction) : sondage filtré et copilote
 
-JARVIS = "app.jarvis.pocket"
+CLOVIS = "app.clovis.pocket"
 
 
 def real_copilot(tmp_path, config):
@@ -268,13 +268,13 @@ def wa_notice(title, text, nid, tag):
             "content": text, "tag": tag}
 
 
-def test_a_message_read_on_the_phone_still_cancels_its_file_when_only_jarvis_is_left(levels_config, monkeypatch, tmp_path, caplog):
+def test_a_message_read_on_the_phone_still_cancels_its_file_when_only_clovis_is_left(levels_config, monkeypatch, tmp_path, caplog):
     caplog.set_level(logging.INFO)
     levels_config["notif_levels"]["com.whatsapp"] = "inform"
     monkeypatch.setattr(phone, "contacts", lambda: [])
     cop = real_copilot(tmp_path, levels_config)
     watcher = server.NotificationWatcher(server.EventBus(), cop, None, lambda: True)
-    own = notice(JARVIS, title="Jarvis", text="En marche", nid=99)
+    own = notice(CLOVIS, title="Clovis", text="En marche", nid=99)
     init = wa_notice("Init", "init", 1, "ti")
     lists = iter([[own, init], [own, init, wa_notice("Paul", "salut", 2, "tp")], [own], [own], [own]])
     monkeypatch.setattr(phone, "notifications", lambda: next(lists))
@@ -285,14 +285,14 @@ def test_a_message_read_on_the_phone_still_cancels_its_file_when_only_jarvis_is_
     assert not [r for r in caplog.records if "suspecte" in r.getMessage()]
 
 
-def test_a_really_empty_list_after_a_list_with_only_jarvis_is_suspect_and_cancels_nothing(levels_config, monkeypatch, tmp_path, caplog):
-    """Constat 1 (contre-relecture) : la garde juge la liste BRUTE précédente (Jarvis y compris), pas les seules applis gérées."""
+def test_a_really_empty_list_after_a_list_with_only_clovis_is_suspect_and_cancels_nothing(levels_config, monkeypatch, tmp_path, caplog):
+    """Constat 1 (contre-relecture) : la garde juge la liste BRUTE précédente (Clovis y compris), pas les seules applis gérées."""
     caplog.set_level(logging.INFO)
     levels_config["notif_levels"]["com.whatsapp"] = "inform"
     monkeypatch.setattr(phone, "contacts", lambda: [])
     cop = real_copilot(tmp_path, levels_config)
     watcher = server.NotificationWatcher(server.EventBus(), cop, None, lambda: True)
-    own = notice(JARVIS, title="Jarvis", text="En marche", nid=99)
+    own = notice(CLOVIS, title="Clovis", text="En marche", nid=99)
     lists = iter([[own], [own], [], [], []])
     monkeypatch.setattr(phone, "notifications", lambda: next(lists))
     watcher._poll()
@@ -326,7 +326,7 @@ def test_a_really_empty_phone_list_is_still_judged_suspect(levels_config, monkey
 
 
 def test_the_dropped_line_is_written_only_when_the_count_changes(levels_config, monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.server")
+    caplog.set_level(logging.INFO, logger="clovis.server")
     bus, spy = server.EventBus(), SpyCopilot()
     watcher = server.NotificationWatcher(bus, spy, None, lambda: True)
     watcher._first_pass = False

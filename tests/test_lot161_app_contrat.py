@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis import agent_media, phone, phone_bridge, policy
+from clovis import agent_media, phone, phone_bridge, policy
 from tests.test_agent_media import ROUTES_NEW, YTM, Env
 from tests.test_audio_control import command, env as topo_env, played, push  # noqa: F401  (fixture `topo_env`)
 from tests.test_phone_bridge import CONTRACT

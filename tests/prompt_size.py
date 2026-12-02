@@ -26,10 +26,10 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import (agent_access, agent_budget, agent_calendar, agent_capacites, agent_connector, agent_drive, agent_kept, agent_media, agent_notifs,
+from clovis import (agent_access, agent_budget, agent_calendar, agent_capacites, agent_connector, agent_drive, agent_kept, agent_media, agent_notifs,
                     agent_pending, agent_routines, agent_style, agent_tasks, agent_topo, llm, memory, notes, notif_ledger, phone, policy, routines, style,
                     style_store)
-from jarvis import agent as agent_module
+from clovis import agent as agent_module
 from tests.test_access import Bridge, Mono, Phone, tool_call
 
 FAKE_KEY = "sk-essai-invente-zz"
@@ -336,7 +336,7 @@ class Run:
 def run_case(case: Case) -> Run:
     """Joue le cas et rend la mesure de CHAQUE appel au modèle (mémoire sans fichier ; magasins de notes, de style et
     bureau des routines dans un dossier temporaire, comme `server.build_agent` et `server.serve`)."""
-    with tempfile.TemporaryDirectory(prefix="jarvis-mesure-") as folder:
+    with tempfile.TemporaryDirectory(prefix="clovis-mesure-") as folder:
         return _run_case(case, Path(folder) / notes.FILE_NAME, Path(folder) / style.FILE_NAME)
 
 
@@ -372,33 +372,33 @@ def _run_case(case: Case, notes_path: Path, style_path: Path) -> Run:
         if case.memory_full:
             mem._topics = _full_topics(clock())
         store = notes.NotesStore(notes_path, lambda: config, clock)
-        jarvis = agent_module.Agent(lambda: config, lambda kind, data: None, clock=clock, memory=mem,
+        clovis = agent_module.Agent(lambda: config, lambda kind, data: None, clock=clock, memory=mem,
                                     access_desk=desk, notes_store=store)
-        jarvis._style = style_store.StyleStore(style_path, lambda: config, clock)   # comme server.build_agent
-        jarvis._routines = routines.RoutineDesk(notes_path.with_name(routines.FILE_NAME), lambda: config)   # comme `server.wire_notifications`
+        clovis._style = style_store.StyleStore(style_path, lambda: config, clock)   # comme server.build_agent
+        clovis._routines = routines.RoutineDesk(notes_path.with_name(routines.FILE_NAME), lambda: config)   # comme `server.wire_notifications`
         if case.topo is not None:   # 1.58 : comme `server.serve` (`agent_obj._topo = desk`) ; l'offre suit `inactive_reason`
-            jarvis._topo = _TopoDesk(case.topo == "on")
+            clovis._topo = _TopoDesk(case.topo == "on")
         if case.kept:   # 1.72 : comme `server.serve` (`agent._listen_kept = lambda: notes_store.list(strict=True)`) ; rien de gardé
-            jarvis._listen_kept = lambda: []
+            clovis._listen_kept = lambda: []
         if case.ledger:   # comme `server.wire_notifications` : le serveur donne TOUJOURS un registre à l'agent
-            jarvis._ledger = notif_ledger.Ledger(notes_path.with_name(notif_ledger.FILE_NAME), clock)
+            clovis._ledger = notif_ledger.Ledger(notes_path.with_name(notif_ledger.FILE_NAME), clock)
         if case.drive:   # 1.54 : le concentrateur ne rend qu'un compte relié avec la portée Drive (aucun réseau)
-            jarvis._google = types.SimpleNamespace(available=True, connected=lambda: True, has_scope=lambda s: s == "drive")
+            clovis._google = types.SimpleNamespace(available=True, connected=lambda: True, has_scope=lambda s: s == "drive")
             mp.setattr(agent_calendar, "offered", lambda agent: False)   # compte relié : l'outil agenda l'est aussi, il n'est mesuré dans aucun cas
         if case.google is not None:   # 1.62 : agenda et tâches seulement (aucun réseau : le concentrateur est un faux)
-            jarvis._google = types.SimpleNamespace(available=True, connected=lambda: True,
+            clovis._google = types.SimpleNamespace(available=True, connected=lambda: True,
                                                    has_scope=lambda s: s in ("calendar", "tasks"))
         if case.unlocked:
-            jarvis.desk.lock.update(False)
+            clovis.desk.lock.update(False)
         if case.pending is not None:
-            jarvis._pending_info = lambda: case.pending
+            clovis._pending_info = lambda: case.pending
         if case.history_full:
-            jarvis._history = _full_history(case.past_messages)
+            clovis._history = _full_history(case.past_messages)
         for index, request in enumerate(case.requests):
             turn["n"] = index
             if index:
                 clock.now += TURN_GAP_S
-            jarvis.handle(request, source=case.source)
+            clovis.handle(request, source=case.source)
     return result
 
 

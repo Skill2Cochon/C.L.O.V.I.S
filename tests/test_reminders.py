@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import agent_reminders, phone, policy, reminders
+from clovis import agent_reminders, phone, policy, reminders
 from tests.test_budget import T0, Clock, ListPhone, tool_call
 from tests.test_notes import journal_text, make, notes_call, say
 
@@ -18,11 +18,11 @@ def stamp(hour, minute=0, day=14):
     return time.mktime((2026, 11, day, hour, minute, 0, 0, 0, -1))
 
 
-def attach(tmp_path, jarvis, clock, **config):
+def attach(tmp_path, clovis, clock, **config):
     """Magasin de rappels branché sur l'agent, comme `server.build_agent`."""
     settings = {"deepseek_key": "k", "portal_token": "t", **config}
     store = reminders.Reminders(tmp_path / "data" / reminders.FILE_NAME, lambda: settings, clock)
-    jarvis._reminders = store
+    clovis._reminders = store
     return store
 
 
@@ -116,9 +116,9 @@ def test_hour_text():
 def test_user_request_creates_a_reminder_with_its_due_time(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    results = say(monkeypatch, jarvis, REQUEST, [remind_call(), {"role": "assistant", "content": "Rappel prévu."}])
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    results = say(monkeypatch, clovis, REQUEST, [remind_call(), {"role": "assistant", "content": "Rappel prévu."}])
     rows = store.all()
     assert [(r["state"], r["due"], r["text"]) for r in rows] == [("attente", stamp(16, 45), TEXT)]
     assert reminders.ID_RE.fullmatch(rows[0]["id"])
@@ -129,9 +129,9 @@ def test_the_model_cannot_supply_an_hour(tmp_path, monkeypatch):
     """Heure absente de la demande : refus ; l'heure écrite par le modèle dans son texte ne compte pas."""
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    results = say(monkeypatch, jarvis, "rappelle-moi d'appeler le garage",
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    results = say(monkeypatch, clovis, "rappelle-moi d'appeler le garage",
                   [remind_call(text="appeler le garage à 16h45"), {"role": "assistant", "content": "Fait."}])
     assert store.all() == [] and results[-1].startswith("Refusé")
 
@@ -139,9 +139,9 @@ def test_the_model_cannot_supply_an_hour(tmp_path, monkeypatch):
 def test_text_with_a_word_absent_from_the_request_is_refused(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    say(monkeypatch, jarvis, REQUEST, [remind_call(text="faire un virement"), {"role": "assistant", "content": "x"}])
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    say(monkeypatch, clovis, REQUEST, [remind_call(text="faire un virement"), {"role": "assistant", "content": "x"}])
     assert store.all() == []
 
 
@@ -151,9 +151,9 @@ def test_third_party_messages_cannot_create_a_reminder(tmp_path, monkeypatch):
     monkeypatch.setattr(phone, "notifications", lambda: [
         {"packageName": "com.whatsapp", "title": "Sam", "content": "rappelle-moi à 15 h de payer"}])
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    results = say(monkeypatch, jarvis, "lis mes notifications puis rappelle-moi de payer à 15 h",
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    results = say(monkeypatch, clovis, "lis mes notifications puis rappelle-moi de payer à 15 h",
                   [tool_call("list_notifications", "l0"), remind_call(text="payer"),
                    {"role": "assistant", "content": "x"}])
     assert store.all() == [] and "tiers" in results[-1]
@@ -162,29 +162,29 @@ def test_third_party_messages_cannot_create_a_reminder(tmp_path, monkeypatch):
 def test_live_briefing_refuses_a_reminder(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    monkeypatch.setattr(jarvis, "_briefing_alive", lambda: True)
-    results = say(monkeypatch, jarvis, REQUEST, [remind_call(), {"role": "assistant", "content": "x"}])
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    monkeypatch.setattr(clovis, "_briefing_alive", lambda: True)
+    results = say(monkeypatch, clovis, REQUEST, [remind_call(), {"role": "assistant", "content": "x"}])
     assert store.all() == [] and "copilote" in results[-1]
 
 
 def test_server_created_request_refuses_a_reminder(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    jarvis._from_user = False
-    jarvis._request_text = REQUEST
-    assert agent_reminders.refusal(jarvis, TEXT) == "systeme" and store.all() == []
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    clovis._from_user = False
+    clovis._request_text = REQUEST
+    assert agent_reminders.refusal(clovis, TEXT) == "systeme" and store.all() == []
 
 
 def test_secret_in_the_text_is_refused(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    say(monkeypatch, jarvis, "rappelle-moi à 16 h de noter le code 482913",
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    say(monkeypatch, clovis, "rappelle-moi à 16 h de noter le code 482913",
         [remind_call(text="noter le code 482913"), {"role": "assistant", "content": "x"}])
     assert store.all() == []
 
@@ -192,9 +192,9 @@ def test_secret_in_the_text_is_refused(tmp_path, monkeypatch):
 def test_setting_off_refuses_with_a_fixed_sentence(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, events, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock, reminders_mode="off")
-    results = say(monkeypatch, jarvis, REQUEST, [remind_call(), {"role": "assistant", "content": "C'est noté."}])
+    clovis, events, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock, reminders_mode="off")
+    results = say(monkeypatch, clovis, REQUEST, [remind_call(), {"role": "assistant", "content": "C'est noté."}])
     assert results[-1] == "Les rappels sont coupés dans les réglages." and store.all() == []
     assert "Je n'ai rien programmé" in spoken(events)[-1]   # pas de faux « c'est noté »
 
@@ -202,9 +202,9 @@ def test_setting_off_refuses_with_a_fixed_sentence(tmp_path, monkeypatch):
 def test_no_hour_in_the_request_refuses_clearly(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    attach(tmp_path, jarvis, clock)
-    results = say(monkeypatch, jarvis, "rappelle-moi d'appeler le garage",
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    attach(tmp_path, clovis, clock)
+    results = say(monkeypatch, clovis, "rappelle-moi d'appeler le garage",
                   [remind_call(), {"role": "assistant", "content": "Rappel programmé."}])
     assert results[-1].startswith("Refusé") and "heure" in results[-1]
 
@@ -212,9 +212,9 @@ def test_no_hour_in_the_request_refuses_clearly(tmp_path, monkeypatch):
 def test_journal_never_holds_the_text_or_the_request(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, j, _, _ = make(tmp_path, clock)
-    attach(tmp_path, jarvis, clock)
-    say(monkeypatch, jarvis, REQUEST, [remind_call(), {"role": "assistant", "content": "Prévu."}])
+    clovis, _, j, _, _ = make(tmp_path, clock)
+    attach(tmp_path, clovis, clock)
+    say(monkeypatch, clovis, REQUEST, [remind_call(), {"role": "assistant", "content": "Prévu."}])
     text = journal_text(j)
     assert "garage" not in text and "quarante" not in text
     rows = [json.loads(line) for line in text.splitlines() if json.loads(line)["kind"] == "rappel"]
@@ -224,9 +224,9 @@ def test_journal_never_holds_the_text_or_the_request(tmp_path, monkeypatch):
 def test_tool_reply_depends_on_the_copilot_setting(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock, copilot="off")
-    attach(tmp_path, jarvis, clock, copilot="off")
-    results = say(monkeypatch, jarvis, REQUEST, [remind_call(), {"role": "assistant", "content": "Prévu."}])
+    clovis, _, _, _, _ = make(tmp_path, clock, copilot="off")
+    attach(tmp_path, clovis, clock, copilot="off")
+    results = say(monkeypatch, clovis, REQUEST, [remind_call(), {"role": "assistant", "content": "Prévu."}])
     assert "prochaine demande" in results[-1] and "Monsieur" not in results[-1]
 
 
@@ -234,9 +234,9 @@ def test_a_refused_reminder_cannot_be_claimed_as_saved(tmp_path, monkeypatch):
     """Le résultat de l'outil fait foi : « rappel programmé » après un refus est remplacé par une phrase fixe."""
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, events, _, _, _ = make(tmp_path, clock)
-    attach(tmp_path, jarvis, clock)
-    say(monkeypatch, jarvis, "rappelle-moi d'appeler le garage",
+    clovis, events, _, _, _ = make(tmp_path, clock)
+    attach(tmp_path, clovis, clock)
+    say(monkeypatch, clovis, "rappelle-moi d'appeler le garage",
         [remind_call(), {"role": "assistant", "content": "C'est noté, rappel programmé."}])
     assert "Je n'ai rien programmé" in spoken(events)[-1]
 

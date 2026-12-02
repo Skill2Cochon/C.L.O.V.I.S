@@ -1,5 +1,5 @@
 #!/data/data/com.termux/files/usr/bin/bash
-# Prépare Termux pour Jarvis : met à jour les paquets, installe Python et les commandes Termux:API.
+# Prépare Termux pour Clovis : met à jour les paquets, installe Python et les commandes Termux:API.
 # Lancé depuis le PC :  adb shell run-as com.termux /data/data/com.termux/files/usr/bin/bash /data/local/tmp/termux-setup.sh
 export PREFIX=/data/data/com.termux/files/usr
 export HOME=/data/data/com.termux/files/home

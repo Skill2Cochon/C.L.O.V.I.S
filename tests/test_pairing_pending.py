@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import pairing_pending, phone_bridge, runtime, server
+from clovis import pairing_pending, phone_bridge, runtime, server
 
 NEW = "A" * 20 + "b" * 20 + "_-9"          # 43 caractères
 OLD = "old-key-of-termux-mode"
@@ -260,7 +260,7 @@ def test_serve_passes_config_dir_and_config_functions(monkeypatch):
 # ---------------------------------------------------------------- compatibilité des formats avec le pont
 
 def test_pending_bridge_text_is_read_by_phone_bridge(tmp_path):
-    """Littéral partagé avec `PendingFiles` (Java) et `setup/jarvis-bridge-register` : une ligne JSON + saut de ligne."""
+    """Littéral partagé avec `PendingFiles` (Java) et `setup/clovis-bridge-register` : une ligne JSON + saut de ligne."""
     value = "Q" * 43
     path = tmp_path / "bridge.pending.json"
     path.write_text('{"secret": "%s"}\n' % value, encoding="utf-8", newline="")

@@ -3,10 +3,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "jarvis" / "ui" / "src"
+SRC = ROOT / "clovis" / "ui" / "src"
 JS = (SRC / "js" / "parole-envoi.js").read_text(encoding="utf-8")
 HTML = (SRC / "page.html").read_text(encoding="utf-8")
-ASSEMBLED = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+ASSEMBLED = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 
 
 def test_confirm_card_passes_nonce_and_keeps_line_breaks():

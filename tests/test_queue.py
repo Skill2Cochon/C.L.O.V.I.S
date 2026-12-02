@@ -7,8 +7,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import journal, llm, phone, policy, server
+from clovis import agent as agent_module
+from clovis import journal, llm, phone, policy, server
 
 
 # ---------------------------------------------------------------- outils de test
@@ -81,8 +81,8 @@ class ScriptedLLM:
 def make_agent(**config):
     events = []
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_ALWAYS, **config}
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)))
-    return jarvis, events
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)))
+    return clovis, events
 
 
 def wait_until(condition, timeout_s=5.0):
@@ -173,11 +173,11 @@ def test_wait_timeout_setting_is_bounded_with_sixty_seconds_by_default():
 
 @pytest.mark.unit
 def test_wait_timeout_follows_the_setting_under_the_hard_cap(monkeypatch):
-    jarvis, _ = make_agent(wait_timeout_s=25)
-    assert jarvis._wait_timeout() == 25
+    clovis, _ = make_agent(wait_timeout_s=25)
+    assert clovis._wait_timeout() == 25
     assert make_agent()[0]._wait_timeout() == 60
     monkeypatch.setattr(agent_module, "CONFIRM_TIMEOUT_S", 0.05)
-    assert jarvis._wait_timeout() == 0.05
+    assert clovis._wait_timeout() == 0.05
 
 
 # ---------------------------------------------------------------- file : prise, ordre, plafond
@@ -187,15 +187,15 @@ def test_request_during_a_turn_is_queued_then_runs(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {"première": [say("Un.")], "deuxième": [say("Deux.")]})
     model.hold("première")
-    jarvis, events = make_agent()
-    jarvis.submit("première")
+    clovis, events = make_agent()
+    clovis.submit("première")
     assert wait_until(lambda: "première" in model.entered)
-    jarvis.submit("deuxième")
+    clovis.submit("deuxième")
     assert of_kind(events, "queued") == [{"text": "deuxième", "position": 1, "priority": policy.PRIORITY_NORMAL}]
-    assert jarvis.queue_size == 1
+    assert clovis.queue_size == 1
     model.release("première")
-    assert wait_until(lambda: "Deux." in replies(events) and not jarvis.busy)
-    assert replies(events) == ["Un.", "Deux."] and jarvis.queue_size == 0
+    assert wait_until(lambda: "Deux." in replies(events) and not clovis.busy)
+    assert replies(events) == ["Un.", "Deux."] and clovis.queue_size == 0
     assert not any("Je termine d'abord" in str(data) for _, data in events)
 
 
@@ -204,19 +204,19 @@ def test_urgent_request_goes_to_the_head_of_the_queue(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
     model.hold("lis mes messages")
-    jarvis, events = make_agent()
-    jarvis.submit("lis mes messages")
+    clovis, events = make_agent()
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("regarde la météo")
-    jarvis.submit("et le calendrier")
-    jarvis.submit("urgent : allume la lampe")
-    jarvis.submit("vite, coupe le son")
+    clovis.submit("regarde la météo")
+    clovis.submit("et le calendrier")
+    clovis.submit("urgent : allume la lampe")
+    clovis.submit("vite, coupe le son")
     queued = of_kind(events, "queued")
     assert [(q["text"], q["position"], q["priority"]) for q in queued] == [
         ("regarde la météo", 1, "normale"), ("et le calendrier", 2, "normale"),
         ("urgent : allume la lampe", 1, "haute"), ("vite, coupe le son", 2, "haute")]
     model.release("lis mes messages")
-    assert wait_until(lambda: len(model.calls) == 5 and not jarvis.busy)
+    assert wait_until(lambda: len(model.calls) == 5 and not clovis.busy)
     assert model.calls == ["lis mes messages", "urgent : allume la lampe", "vite, coupe le son",
                            "regarde la météo", "et le calendrier"]
 
@@ -226,16 +226,16 @@ def test_queue_is_capped_at_five(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
     model.hold("en cours")
-    jarvis, events = make_agent()
-    jarvis.submit("en cours")
+    clovis, events = make_agent()
+    clovis.submit("en cours")
     assert wait_until(lambda: model.entered)
     for index in range(6):
-        jarvis.submit("demande numéro %d" % index)
-    assert jarvis.queue_size == agent_module.QUEUE_MAX == 5
+        clovis.submit("demande numéro %d" % index)
+    assert clovis.queue_size == agent_module.QUEUE_MAX == 5
     assert of_kind(events, "dropped") == [{"reason": "file_pleine", "text": "demande numéro 5"}]
     assert agent_module.QUEUE_FULL_SPOKEN in replies(events)
     model.release("en cours")
-    assert wait_until(lambda: not jarvis.busy and len(model.calls) == 6)
+    assert wait_until(lambda: not clovis.busy and len(model.calls) == 6)
     assert "demande numéro 5" not in model.calls
 
 
@@ -244,18 +244,18 @@ def test_urgent_request_on_a_full_queue_evicts_the_last_normal_one(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
     model.hold("en cours")
-    jarvis, events = make_agent()
-    jarvis.submit("en cours")
+    clovis, events = make_agent()
+    clovis.submit("en cours")
     assert wait_until(lambda: model.entered)
     for index in range(5):
-        jarvis.submit("demande numéro %d" % index)
-    jarvis.submit("urgent, appelle les secours")
+        clovis.submit("demande numéro %d" % index)
+    clovis.submit("urgent, appelle les secours")
     assert of_kind(events, "dropped") == [{"reason": "file_pleine", "text": "demande numéro 4"}]
     assert of_kind(events, "queued")[-1] == {"text": "urgent, appelle les secours", "position": 1,
                                              "priority": "haute"}
-    assert jarvis.queue_size == 5
+    assert clovis.queue_size == 5
     model.release("en cours")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
 
 
 @pytest.mark.unit
@@ -263,13 +263,13 @@ def test_long_texts_are_cut_to_eighty_characters_in_events(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
     model.hold("en cours")
-    jarvis, events = make_agent()
-    jarvis.submit("en cours")
+    clovis, events = make_agent()
+    clovis.submit("en cours")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("x" * 300)
+    clovis.submit("x" * 300)
     assert len(of_kind(events, "queued")[0]["text"]) <= 80
     model.release("en cours")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
 
 
 # ---------------------------------------------------------------- carte en attente : remplacement
@@ -278,17 +278,17 @@ def _card_pending(monkeypatch, first="envoie le message", **config):
     fake = FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {first: [tool_call("read_screen"), tool_call("tap", index=2)],
                                       "regarde la météo": [say("Il fait beau.")]})
-    jarvis, events = make_agent(**config)
-    jarvis.submit(first)
-    assert wait_until(lambda: jarvis.awaiting_confirmation)
-    return fake, model, jarvis, events
+    clovis, events = make_agent(**config)
+    clovis.submit(first)
+    assert wait_until(lambda: clovis.awaiting_confirmation)
+    return fake, model, clovis, events
 
 
 @pytest.mark.unit
 def test_new_request_while_a_card_waits_replaces_the_pending_request(monkeypatch):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
-    jarvis.submit("regarde la météo")
-    assert wait_until(lambda: "Il fait beau." in replies(events) and not jarvis.busy)
+    fake, model, clovis, events = _card_pending(monkeypatch)
+    clovis.submit("regarde la météo")
+    assert wait_until(lambda: "Il fait beau." in replies(events) and not clovis.busy)
     assert fake.taps == []
     assert of_kind(events, "dropped") == [{"reason": "remplacee", "text": "envoie le message"}]
     assert "Arrêté." not in replies(events)  # la demande remplacée se tait
@@ -298,28 +298,28 @@ def test_new_request_while_a_card_waits_replaces_the_pending_request(monkeypatch
 
 @pytest.mark.unit
 def test_a_verdict_given_through_submit_answers_the_card(monkeypatch):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
-    jarvis.submit("oui")
-    assert wait_until(lambda: fake.taps == [(100, 200)] and not jarvis.busy)
+    fake, model, clovis, events = _card_pending(monkeypatch)
+    clovis.submit("oui")
+    assert wait_until(lambda: fake.taps == [(100, 200)] and not clovis.busy)
     assert not of_kind(events, "dropped") and not of_kind(events, "queued")
 
 
 @pytest.mark.unit
 def test_a_bare_agreement_neither_answers_nor_replaces_the_card(monkeypatch):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
-    jarvis.submit("ok")
-    assert jarvis.awaiting_confirmation and fake.taps == [] and not of_kind(events, "dropped")
-    jarvis.stop()
-    assert wait_until(lambda: not jarvis.busy)
+    fake, model, clovis, events = _card_pending(monkeypatch)
+    clovis.submit("ok")
+    assert clovis.awaiting_confirmation and fake.taps == [] and not of_kind(events, "dropped")
+    clovis.stop()
+    assert wait_until(lambda: not clovis.busy)
     assert fake.taps == []
 
 
 @pytest.mark.unit
 def test_first_answer_wins_over_a_replacement(monkeypatch):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
-    assert jarvis.answer_confirmation(jarvis.confirm_id, True)
-    jarvis.submit("regarde la météo")
-    assert wait_until(lambda: "Il fait beau." in replies(events) and not jarvis.busy)
+    fake, model, clovis, events = _card_pending(monkeypatch)
+    assert clovis.answer_confirmation(clovis.confirm_id, True)
+    clovis.submit("regarde la météo")
+    assert wait_until(lambda: "Il fait beau." in replies(events) and not clovis.busy)
     assert fake.taps == [(100, 200)] and not of_kind(events, "dropped")
 
 
@@ -330,11 +330,11 @@ def test_replaced_card_is_journaled_without_execution(monkeypatch, tmp_path):
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_ALWAYS}
     j = journal.Journal(tmp_path / "journal", lambda: settings)
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=j)
-    jarvis.submit("envoie le message")
-    assert wait_until(lambda: jarvis.awaiting_confirmation)
-    jarvis.submit("regarde la météo")
-    assert wait_until(lambda: not jarvis.busy and len(replies(events)) >= 2)
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=j)
+    clovis.submit("envoie le message")
+    assert wait_until(lambda: clovis.awaiting_confirmation)
+    clovis.submit("regarde la météo")
+    assert wait_until(lambda: not clovis.busy and len(replies(events)) >= 2)
     lines = _journal_lines(tmp_path)
     assert fake.taps == []
     assert [line["answer"] for line in lines if line["kind"] == "carte"] == ["remplacee"]
@@ -347,8 +347,8 @@ def test_replaced_card_is_journaled_without_execution(monkeypatch, tmp_path):
 @pytest.mark.unit
 def test_unanswered_card_is_dropped_with_a_short_sentence(monkeypatch):
     monkeypatch.setattr(agent_module, "CONFIRM_TIMEOUT_S", 0.2)
-    fake, model, jarvis, events = _card_pending(monkeypatch)
-    assert wait_until(lambda: not jarvis.busy, 3)
+    fake, model, clovis, events = _card_pending(monkeypatch)
+    assert wait_until(lambda: not clovis.busy, 3)
     assert of_kind(events, "dropped") == [{"reason": "sans_reponse", "text": "envoie le message"}]
     assert replies(events)[-1] == agent_module.NO_ANSWER_SPOKEN == "Sans réponse, j'abandonne."
     assert fake.taps == [] and model.calls == ["envoie le message", "envoie le message"]  # le modèle n'est plus rappelé
@@ -361,12 +361,12 @@ def test_after_a_timeout_the_next_queued_request_runs(monkeypatch):
     model = ScriptedLLM(monkeypatch, {"envoie le message": [tool_call("read_screen"), tool_call("tap", index=2)],
                                       "regarde la météo": [say("Il fait beau.")]})
     model.hold("envoie le message")
-    jarvis, events = make_agent()
-    jarvis.submit("envoie le message")
+    clovis, events = make_agent()
+    clovis.submit("envoie le message")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("regarde la météo")  # mise en file AVANT la carte : elle attend son tour
+    clovis.submit("regarde la météo")  # mise en file AVANT la carte : elle attend son tour
     model.release("envoie le message")
-    assert wait_until(lambda: "Il fait beau." in replies(events) and not jarvis.busy)
+    assert wait_until(lambda: "Il fait beau." in replies(events) and not clovis.busy)
     assert fake.taps == []
     assert [d["reason"] for d in of_kind(events, "dropped")] == ["sans_reponse"]
     said = replies(events)
@@ -381,14 +381,14 @@ def test_stop_order_cuts_the_current_request_and_keeps_the_queue(monkeypatch):
     model = ScriptedLLM(monkeypatch, {"lis mes messages": [tool_call("read_screen"), say("Deux messages.")],
                                       "regarde la météo": [say("Il fait beau.")]})
     model.hold("lis mes messages")
-    jarvis, events = make_agent()
-    jarvis.submit("lis mes messages")
+    clovis, events = make_agent()
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("regarde la météo")
-    jarvis.submit("stop")
-    assert jarvis.queue_size == 1
+    clovis.submit("regarde la météo")
+    clovis.submit("stop")
+    assert clovis.queue_size == 1
     model.release("lis mes messages")
-    assert wait_until(lambda: "Il fait beau." in replies(events) and not jarvis.busy)
+    assert wait_until(lambda: "Il fait beau." in replies(events) and not clovis.busy)
     assert FORMULAS & set(replies(events)) and "Arrêté." not in replies(events)
     assert "Deux messages." not in replies(events)
     assert fake.taps == []
@@ -402,15 +402,15 @@ def test_cancel_all_empties_the_queue(monkeypatch, tmp_path):
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_ALWAYS}
     j = journal.Journal(tmp_path / "journal", lambda: settings)
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=j)
-    jarvis.submit("lis mes messages")
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=j)
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("regarde la météo")
-    jarvis.submit("et le calendrier")
-    jarvis.submit("Jarvis, annule tout")
-    assert jarvis.queue_size == 0
+    clovis.submit("regarde la météo")
+    clovis.submit("et le calendrier")
+    clovis.submit("Jarvis, annule tout")
+    assert clovis.queue_size == 0
     model.release("lis mes messages")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert model.calls == ["lis mes messages"]
     assert agent_module.CANCEL_ALL_SPOKEN in replies(events)
     assert any(line["kind"] == "file" and line["event"] == "videe" for line in _journal_lines(tmp_path))
@@ -418,9 +418,9 @@ def test_cancel_all_empties_the_queue(monkeypatch, tmp_path):
 
 @pytest.mark.unit
 def test_stop_order_during_a_card_refuses_it(monkeypatch):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
-    jarvis.submit("annule")
-    assert wait_until(lambda: not jarvis.busy)
+    fake, model, clovis, events = _card_pending(monkeypatch)
+    clovis.submit("annule")
+    assert wait_until(lambda: not clovis.busy)
     assert fake.taps == [] and FORMULAS & set(replies(events)) and "Arrêté." not in replies(events)
 
 
@@ -428,25 +428,25 @@ def test_stop_order_during_a_card_refuses_it(monkeypatch):
 def test_cancel_all_between_two_queued_requests_is_still_spoken(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {"lis mes messages": [say("Deux messages.")]})
-    jarvis, events = make_agent()
+    clovis, events = make_agent()
     between, resume = threading.Event(), threading.Event()
-    original = jarvis._next_queued
+    original = clovis._next_queued
 
     def paused_next():  # la demande en cours est finie, la suivante n'est pas encore prise
         between.set()
         resume.wait(5)
         return original()
 
-    monkeypatch.setattr(jarvis, "_next_queued", paused_next)
+    monkeypatch.setattr(clovis, "_next_queued", paused_next)
     model.hold("lis mes messages")
-    jarvis.submit("lis mes messages")
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("regarde la météo")
+    clovis.submit("regarde la météo")
     model.release("lis mes messages")
     assert between.wait(5)
-    jarvis.submit("annule tout")
+    clovis.submit("annule tout")
     resume.set()
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert model.calls == ["lis mes messages"]
     assert replies(events)[-1] == agent_module.CANCEL_ALL_SPOKEN
 
@@ -455,19 +455,19 @@ def test_cancel_all_between_two_queued_requests_is_still_spoken(monkeypatch):
 def test_cancel_all_before_the_first_request_starts_cancels_it(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
-    jarvis, events = make_agent()
+    clovis, events = make_agent()
     gate = threading.Event()
-    original = jarvis.handle
+    original = clovis.handle
 
     def late_handle(*args, **kwargs):  # le fil est parti mais la demande n'a pas encore commencé
         gate.wait(5)
         return original(*args, **kwargs)
 
-    monkeypatch.setattr(jarvis, "handle", late_handle)
-    jarvis.submit("lis mes messages")
-    jarvis.submit("annule tout")
+    monkeypatch.setattr(clovis, "handle", late_handle)
+    clovis.submit("lis mes messages")
+    clovis.submit("annule tout")
     gate.set()
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert model.calls == []
     assert agent_module.CANCEL_ALL_SPOKEN in replies(events)
 
@@ -482,14 +482,14 @@ def test_cancel_all_before_the_first_request_starts_cancels_it(monkeypatch):
 def test_an_abandon_to_a_free_agent_gets_a_short_formula_without_the_model(monkeypatch, form, formulas, text):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
-    jarvis, events = make_agent(address_form=form)
-    jarvis.submit(text)
+    clovis, events = make_agent(address_form=form)
+    clovis.submit(text)
     kinds = [k for k, _ in events]
     assert kinds == ["reply", "idle"] and of_kind(events, "reply")[0]["text"] in formulas
     assert of_kind(events, "reply")[0]["expects_answer"] is False
-    assert model.entered == [] and not jarvis.busy
-    jarvis.submit("regarde la météo")  # la demande suivante n'est pas coupée
-    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not jarvis.busy)
+    assert model.entered == [] and not clovis.busy
+    clovis.submit("regarde la météo")  # la demande suivante n'est pas coupée
+    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not clovis.busy)
 
 
 @pytest.mark.unit
@@ -497,28 +497,28 @@ def test_abandon_during_a_request_says_a_formula_and_cancel_all_keeps_its_phrase
     fake = FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {"lis mes messages": [tool_call("read_screen"), say("Deux messages.")]})
     model.hold("lis mes messages")
-    jarvis, events = make_agent()
-    jarvis.submit("lis mes messages")
+    clovis, events = make_agent()
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("Non, rien, oublie")
+    clovis.submit("Non, rien, oublie")
     model.release("lis mes messages")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert FORMULAS & set(replies(events)) and "Arrêté." not in replies(events)
     assert "Deux messages." not in replies(events) and fake.taps == []
     # l'ordre ne reste pas posé : un arrêt par bouton garde « Arrêté. »
-    jarvis.stop()
-    jarvis.submit("regarde la météo")
-    assert wait_until(lambda: not jarvis.busy)
+    clovis.stop()
+    clovis.submit("regarde la météo")
+    assert wait_until(lambda: not clovis.busy)
     assert "Arrêté." not in replies(events) and replies(events)[-1] == "Fait pour regarde la météo."
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("text", ["non rien oublie", "oublie", "stop"])
 def test_abandon_during_a_card_refuses_it_with_a_single_formula(monkeypatch, text):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
+    fake, model, clovis, events = _card_pending(monkeypatch)
     before = len(replies(events))
-    jarvis.submit(text)
-    assert wait_until(lambda: not jarvis.busy)
+    clovis.submit(text)
+    assert wait_until(lambda: not clovis.busy)
     spoken = replies(events)[before:]
     assert fake.taps == [] and len(spoken) == 1 and spoken[0] in FORMULAS
 
@@ -528,12 +528,12 @@ def test_the_stop_button_keeps_its_own_phrase(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {"lis mes messages": [say("Deux messages.")]})
     model.hold("lis mes messages")
-    jarvis, events = make_agent()
-    jarvis.submit("lis mes messages")
+    clovis, events = make_agent()
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.stop()
+    clovis.stop()
     model.release("lis mes messages")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert "Arrêté." in replies(events) and not FORMULAS & set(replies(events))
 
 
@@ -541,14 +541,14 @@ def test_the_stop_button_keeps_its_own_phrase(monkeypatch):
 def test_stop_order_to_a_free_agent_starts_nothing(monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
-    jarvis, events = make_agent()
-    jarvis.submit("stop")
-    jarvis.submit("Jarvis, annule tout")
+    clovis, events = make_agent()
+    clovis.submit("stop")
+    clovis.submit("Jarvis, annule tout")
     time.sleep(0.1)
-    assert model.entered == [] and not jarvis.busy
+    assert model.entered == [] and not clovis.busy
     assert of_kind(events, "idle")  # la page et l'app sortent de « réfléchit »
-    jarvis.submit("regarde la météo")  # un arrêt resté en suspens ne coupe pas la demande suivante
-    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not jarvis.busy)
+    clovis.submit("regarde la météo")  # un arrêt resté en suspens ne coupe pas la demande suivante
+    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not clovis.busy)
 
 
 # ---------------------------------------------------------------- sécurité : ordre lié à SA demande
@@ -559,15 +559,15 @@ def test_explicit_order_of_a_queued_request_never_serves_the_running_one(monkeyp
     ordered_tap = tool_call("tap", index=2, user_ordered=True, order_quote="envoie le message à Plume")
     model = ScriptedLLM(monkeypatch, {"lis l'écran": [tool_call("read_screen"), ordered_tap]})
     model.hold("lis l'écran")
-    jarvis, events = make_agent()
-    jarvis.submit("lis l'écran")
+    clovis, events = make_agent()
+    clovis.submit("lis l'écran")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("envoie le message à Plume")  # en file : son ordre ne vaut pas pour la demande en cours
+    clovis.submit("envoie le message à Plume")  # en file : son ordre ne vaut pas pour la demande en cours
     model.release("lis l'écran")
-    assert wait_until(lambda: jarvis.awaiting_confirmation)
+    assert wait_until(lambda: clovis.awaiting_confirmation)
     assert fake.taps == [] and not of_kind(events, "auto")
-    jarvis.answer_pending(False)
-    assert wait_until(lambda: not jarvis.busy)
+    clovis.answer_pending(False)
+    assert wait_until(lambda: not clovis.busy)
 
 
 # ---------------------------------------------------------------- journal et mémoire
@@ -587,13 +587,13 @@ def test_queue_events_are_journaled_redacted_and_each_request_is_its_own_turn(mo
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_ALWAYS}
     j = journal.Journal(tmp_path / "journal", lambda: settings)
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=j)
-    jarvis.submit("lis mes messages")
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=j)
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
     secret = "appelle le 0470 12 34 56 78 " + "z" * 200
-    jarvis.submit(secret)
+    clovis.submit(secret)
     model.release("lis mes messages")
-    assert wait_until(lambda: not jarvis.busy and len(model.calls) == 2)
+    assert wait_until(lambda: not clovis.busy and len(model.calls) == 2)
     lines = _journal_lines(tmp_path)
     queued = [line for line in lines if line["kind"] == "file" and line["event"] == "queued"]
     assert len(queued) == 1 and queued[0]["position"] == 1 and queued[0]["priority"] == "normale"
@@ -612,10 +612,10 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     server.save_config({**server.load_config(), "confirm_mode": policy.CONFIRM_ALWAYS, "deepseek_key": "k"})
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)  # port libre : 8765 peut être pris
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)  # port libre : 8765 peut être pris
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -628,7 +628,7 @@ def request(path, key=None, body=None):
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -641,7 +641,7 @@ def test_events_report_the_queue_and_chat_queues_while_busy(srv, monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
     model.hold("lis mes messages")
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     assert request("/api/events?since=0&wait=0", srv)[1]["queue"] == 0
     assert request("/api/chat", srv, {"text": "lis mes messages"})[0] == 202
     assert wait_until(lambda: model.entered)
@@ -658,7 +658,7 @@ def test_events_report_the_queue_and_chat_queues_while_busy(srv, monkeypatch):
 def test_cancel_all_through_chat_during_a_card(srv, monkeypatch):
     fake = FakePhone(monkeypatch)
     ScriptedLLM(monkeypatch, {"envoie le message": [tool_call("read_screen"), tool_call("tap", index=2)]})
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     assert request("/api/chat", srv, {"text": "envoie le message"})[0] == 202
     assert wait_until(lambda: agent.awaiting_confirmation)
     status, body = request("/api/chat", srv, {"text": "annule tout"})
@@ -671,7 +671,7 @@ def test_cancel_all_through_chat_during_a_card(srv, monkeypatch):
 def test_stop_through_chat_to_a_free_agent_never_reaches_the_model(srv, monkeypatch):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     assert request("/api/chat", srv, {"text": "stop"})[0] == 202
     time.sleep(0.1)
     assert model.entered == [] and not agent.busy
@@ -695,21 +695,21 @@ def test_wait_timeout_setting_over_http(srv):
 def test_t3_a_silence_or_a_spoken_stop_to_a_free_agent_says_nothing(monkeypatch, text, source):
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {})
-    jarvis, events = make_agent()
-    jarvis.submit(text, (), source)
-    assert [k for k, _ in events] == ["idle"] and model.entered == [] and not jarvis.busy
-    jarvis.submit("regarde la météo")   # la demande suivante n'est pas coupée
-    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not jarvis.busy)
+    clovis, events = make_agent()
+    clovis.submit(text, (), source)
+    assert [k for k, _ in events] == ["idle"] and model.entered == [] and not clovis.busy
+    clovis.submit("regarde la météo")   # la demande suivante n'est pas coupée
+    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not clovis.busy)
 
 
 @pytest.mark.unit
 def test_t3_a_typed_stop_and_cancel_all_keep_their_phrase_when_free(monkeypatch):
     FakePhone(monkeypatch)
     ScriptedLLM(monkeypatch, {})
-    jarvis, events = make_agent()
-    jarvis.submit("stop", (), "page")
+    clovis, events = make_agent()
+    clovis.submit("stop", (), "page")
     assert replies(events)[0] in FORMULAS
-    jarvis.submit("annule tout", (), "voix")
+    clovis.submit("annule tout", (), "voix")
     assert len(replies(events)) == 1   # revue 1.66 : agent libre = file vide, « annule tout » ne dit rien (table § 3.5)
 
 
@@ -719,15 +719,15 @@ def test_t3_a_silence_during_a_request_stops_it_without_a_word_and_keeps_the_que
     fake = FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {"lis mes messages": [say("Deux messages.")]})
     model.hold("lis mes messages")
-    jarvis, events = make_agent()
-    jarvis.submit("lis mes messages")
+    clovis, events = make_agent()
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("regarde la météo")
-    assert jarvis.queue_size == 1
-    jarvis.submit(text, (), source)
-    assert jarvis.queue_size == 1   # la file est gardée
+    clovis.submit("regarde la météo")
+    assert clovis.queue_size == 1
+    clovis.submit(text, (), source)
+    assert clovis.queue_size == 1   # la file est gardée
     model.release("lis mes messages")
-    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not jarvis.busy)
+    assert wait_until(lambda: "Fait pour regarde la météo." in replies(events) and not clovis.busy)
     assert replies(events) == ["Fait pour regarde la météo."]   # aucune formule, aucun « Arrêté. », « Deux messages. » non dit
     assert {"reason": "silence", "text": "lis mes messages"} in of_kind(events, "dropped")
     assert fake.taps == []
@@ -738,29 +738,29 @@ def test_t3_a_typed_stop_and_the_stop_button_and_cancel_all_keep_their_phrases(m
     FakePhone(monkeypatch)
     model = ScriptedLLM(monkeypatch, {"lis mes messages": [say("Deux messages.")]})
     model.hold("lis mes messages")
-    jarvis, events = make_agent()
-    jarvis.submit("lis mes messages")
+    clovis, events = make_agent()
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered)
-    jarvis.submit("stop", (), "page")
+    clovis.submit("stop", (), "page")
     model.release("lis mes messages")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert replies(events)[-1] in FORMULAS and not of_kind(events, "dropped")
     model.hold("lis mes messages")
     model.scripts["lis mes messages"] = [say("Deux messages.")]
-    jarvis.submit("lis mes messages")
+    clovis.submit("lis mes messages")
     assert wait_until(lambda: model.entered.count("lis mes messages") == 2)
-    jarvis.submit("annule tout", (), "voix")
+    clovis.submit("annule tout", (), "voix")
     model.release("lis mes messages")
-    assert wait_until(lambda: not jarvis.busy)
+    assert wait_until(lambda: not clovis.busy)
     assert replies(events)[-1] == agent_module.CANCEL_ALL_SPOKEN
 
 
 @pytest.mark.unit
 @pytest.mark.parametrize("source", ["voix", "page"])
 def test_t4_a_silence_during_a_card_refuses_it_and_says_nothing(monkeypatch, source):
-    fake, model, jarvis, events = _card_pending(monkeypatch)
+    fake, model, clovis, events = _card_pending(monkeypatch)
     before = len(replies(events))
-    jarvis.submit("silence", (), source)
-    assert wait_until(lambda: not jarvis.busy)
+    clovis.submit("silence", (), source)
+    assert wait_until(lambda: not clovis.busy)
     assert fake.taps == [] and replies(events)[before:] == []
-    assert jarvis._confirm_answer is False
+    assert clovis._confirm_answer is False

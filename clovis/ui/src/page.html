@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EFE6">
+<title>Clovis</title>
+<style>
+  :root {
+    --bg: #F4EFE6; --surface: #FBF8F2; --sunk: #EDE6DA; --text: #2A2622; --muted: #6A6158; --line: #E2D9CB;
+    --accent: #A9502D; --accent-2: #D98A63; --accent-soft: #F2E1D5; --on-accent: #FFFFFF;
+    --danger: #B3362A; --danger-soft: #F6DED8; --ok: #4E8A5B; --scrim: rgba(40, 28, 18, .32);
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Noto Serif", serif;
+    --sans: system-ui, "Google Sans", Roboto, "Segoe UI", sans-serif;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #1F1D1A; --surface: #2A2723; --sunk: #24211E; --text: #EDE7DD; --muted: #A99F92; --line: #3A3631;
+    --accent: #DE8A62; --accent-2: #EBA986; --accent-soft: #3B2B22; --on-accent: #1F1D1A;
+    --danger: #F08A7C; --danger-soft: #3A2421; --ok: #7CC18C; --scrim: rgba(0, 0, 0, .5);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; margin: 0; }
+
+  /* En-tête minimal : nom, état en un mot (+ file), connexions, nouvelle conversation, réglages */
+  header { display: flex; align-items: center; gap: 8px; padding: 10px 8px 0 18px; min-height: 48px; }
+  header h1 { font-size: 19px; }
+  #state-word { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  #state-word.live { color: var(--accent); }
+  #state-word.off { color: var(--danger); }
+  #queue-count { font-size: 12px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+  #queue-count[hidden] { display: none; }
+  .head-grow { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line); flex: none; }
+  .dot.on { background: var(--ok); } .dot.off { background: var(--danger); }
+  .icon-btn { background: none; border: 0; color: var(--muted); padding: 8px; border-radius: 12px; display: grid; place-items: center; }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .icon-btn:active { background: var(--sunk); }
+  .icon-btn[hidden] { display: none; }
+
+  /* Le rond : grand sur l'écran d'accueil, réduit en bandeau dès qu'il y a une conversation */
+  #orb-wrap { display: flex; align-items: center; gap: 10px; padding: 2px 18px 4px; }
+  #orb { width: 52px; height: 52px; flex: none; border-radius: 50%; border: 0; background: none; padding: 0; display: block;
+    transition: width .32s cubic-bezier(.2, .8, .2, 1), height .32s cubic-bezier(.2, .8, .2, 1); }
+  #orb canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+  #state { font-size: 14px; color: var(--muted); min-height: 20px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  body.empty #orb-wrap { flex-direction: column; padding: 4vh 24px 0; gap: 4px; }
+  body.empty #orb { width: min(200px, 50vw); height: min(200px, 50vw); }
+  body.empty #state { flex: none; text-align: center; font-family: var(--serif); font-size: 16px; }
+
+  /* Accueil (fil vide) : phrase d'accueil et suggestions à toucher */
+  #welcome { display: none; flex-direction: column; align-items: center; padding: 18px 20px 0; gap: 16px; }
+  body.empty #welcome { display: flex; }
+  #welcome h2 { font-size: 27px; text-align: center; line-height: 1.25; }
+  #suggestions { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; }
+  .sugg { text-align: left; background: var(--surface); border: 0; border-radius: 14px; padding: 11px 14px; font-size: 14.5px; color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line); }
+  .sugg:active { background: var(--sunk); }
+
+  /* Fil : demande en bulle discrète à droite, réponse en texte plein, gestes repliés, cartes compactes */
+  #feed { flex: 1; overflow-y: auto; padding: 8px 18px 14px; display: flex; flex-direction: column; gap: 14px; overscroll-behavior: contain; }
+  body.empty #feed { flex: 1 1 0; padding: 0; gap: 0; }
+  .msg { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.user { align-self: flex-end; max-width: 82%; background: var(--sunk); padding: 8px 14px; border-radius: 18px; }
+  .msg.clovis { align-self: stretch; font-size: 16px; line-height: 1.55; }
+  .msg.error { align-self: stretch; color: var(--danger); font-size: 14px; padding: 2px 0 2px 10px; box-shadow: inset 2px 0 0 var(--danger); }
+  .msg.dropped { align-self: stretch; color: var(--muted); font-size: 13px; padding: 2px 0 2px 10px; box-shadow: inset 2px 0 0 var(--line); }
+  .msg.clovis.own { align-self: stretch; color: var(--muted); font-size: 13px; padding: 2px 0 2px 10px; box-shadow: inset 2px 0 0 var(--line); }
+  .queue-pill { align-self: flex-end; margin-top: -10px; font-size: 12px; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 2px 10px; }
+  details.gestes { align-self: stretch; color: var(--muted); font-size: 13.5px; }
+  details.gestes summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 2px 0; min-height: 28px; }
+  details.gestes summary::-webkit-details-marker { display: none; }
+  details.gestes summary b { font-weight: 500; color: var(--text); flex: none; }
+  details.gestes summary .last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  details.gestes summary::after { content: ""; width: 7px; height: 7px; flex: none; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translateY(-2px); transition: transform .2s; }
+  details.gestes[open] summary::after { transform: rotate(-135deg) translateY(-1px); }
+  details.gestes .list-g { margin: 4px 0 0 2px; padding-left: 12px; box-shadow: inset 1.5px 0 0 var(--line); display: flex; flex-direction: column; gap: 3px; }
+  .step { font: 12px/1.45 ui-monospace, "Roboto Mono", monospace; color: var(--muted); overflow-wrap: anywhere; }
+  .card { align-self: stretch; background: var(--surface); border-radius: 14px; padding: 10px 13px; overflow-wrap: anywhere; font-size: 14.5px;
+    box-shadow: inset 0 0 0 1px var(--line); }
+  .card small { color: var(--muted); display: block; font-size: 11.5px; letter-spacing: .04em; margin-bottom: 2px; }
+  .card.note { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .card.confirm { box-shadow: inset 0 0 0 1.5px var(--accent); white-space: pre-wrap; }
+  .card.confirm small { color: var(--accent); text-transform: uppercase; letter-spacing: .06em; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .card .row { margin-top: 10px; }
+  #llm-test .row { flex-wrap: wrap; }   /* 1.62 reprise : trois boutons tiennent à 320 px */
+  .card .btn { padding: 9px 12px; font-size: 14.5px; }
+  .btn { flex: 1; border-radius: 14px; border: 0; background: var(--sunk); color: var(--text); font: inherit; font-size: 15px; font-weight: 500; padding: 11px 14px; }
+  .btn.yes { background: var(--accent); color: var(--on-accent); }
+  .btn:disabled { opacity: .45; }
+  .btn[hidden] { display: none; }
+  #to-bottom { position: absolute; left: 50%; transform: translateX(-50%); top: -46px; width: 36px; height: 36px; border-radius: 50%; border: 0;
+    background: var(--surface); color: var(--text); box-shadow: 0 2px 10px rgba(0, 0, 0, .14), inset 0 0 0 1px var(--line); display: grid; place-items: center; padding: 0; }
+  #to-bottom[hidden] { display: none; }
+  #to-bottom svg { width: 18px; height: 18px; }
+
+  /* Zone de saisie façon Claude : champ arrondi qui grandit, « + », micro, un seul bouton rond Envoyer / STOP */
+  footer { position: relative; padding: 4px 10px calc(10px + env(safe-area-inset-bottom)); }
+  .composer { background: var(--surface); border-radius: 24px; box-shadow: inset 0 0 0 1px var(--line), 0 1px 6px rgba(0, 0, 0, .05); padding: 6px 8px 6px; }
+  .composer:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent-2), 0 1px 6px rgba(0, 0, 0, .05); }
+  #text { display: block; width: 100%; resize: none; background: none; border: 0; color: var(--text); font: inherit; font-size: 16px; line-height: 1.4;
+    padding: 8px 8px 4px; outline: none; min-height: 38px; max-height: 148px; overflow-y: auto; }
+  #text::placeholder { color: var(--muted); }
+  .tools { display: flex; align-items: center; gap: 4px; }
+  .tools .grow { flex: 1; }
+  .tool { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; background: none; color: var(--muted); padding: 0; display: grid; place-items: center; }
+  .tool svg { width: 21px; height: 21px; }
+  .tool:active { background: var(--sunk); }
+  #attach { box-shadow: inset 0 0 0 1px var(--line); }
+  #mic.on { color: var(--accent); background: var(--accent-soft); }
+  #send, #stop { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; padding: 0; display: grid; place-items: center; }
+  #send { background: var(--sunk); color: var(--muted); }
+  #send.ready { background: var(--accent); color: var(--on-accent); }
+  #send svg { width: 20px; height: 20px; }
+  #stop { display: none; background: var(--text); color: var(--bg); }
+  #stop .sq { width: 12px; height: 12px; border-radius: 2.5px; background: currentColor; }
+  body.stoppable #stop { display: grid; }
+  body.stoppable #send { display: none; }
+  body.stoppable #send.ready { display: grid; width: 32px; height: 32px; background: var(--accent-soft); color: var(--accent); }
+  body.stoppable #send.ready svg { width: 17px; height: 17px; }
+  #chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 4px 2px; }
+  #chips:empty { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; background: var(--sunk);
+    border-radius: 10px; padding: 4px 4px 4px 10px; font-size: 13px; }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52vw; }
+  .chip button { background: none; border: 0; color: var(--muted); font-size: 13px; padding: 2px 7px; border-radius: 50%; }
+
+  /* Réglages : feuille, liste « Essentiels d'abord », une vue par catégorie */
+  #sheet { position: fixed; inset: 0; background: var(--scrim); display: none; align-items: flex-end; z-index: 5; }
+  #sheet.open { display: flex; }
+  #sheet .inner { background: var(--bg); width: 100%; max-height: 94vh; border-radius: 26px 26px 0 0; display: flex; flex-direction: column;
+    box-shadow: 0 -12px 34px rgba(0, 0, 0, .16); }
+  .sheet-scroll { overflow-y: auto; padding: 10px 18px calc(16px + env(safe-area-inset-bottom)); flex: 1; min-height: 0; }
+  .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 6px; }
+  .view[hidden] { display: none; }
+  .view-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 4px 0 14px; }
+  .view-head h2 { font-size: 26px; }
+  .linkbtn { border: 0; background: none; color: var(--accent); font-size: 14px; padding: 6px 2px; }
+  .back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px; }
+  .group-t { font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 6px 4px 8px; }
+  .list { display: flex; flex-direction: column; background: var(--surface); border-radius: 18px; overflow: hidden; }
+  .cat { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border: 0;
+    background: transparent; text-align: left; width: 100%; }
+  .cat[hidden] { display: none; }
+  .cat + .cat { box-shadow: 0 -1px 0 var(--line); }
+  .cat:active { background: var(--sunk); }
+  .cat .lbl { display: flex; flex-direction: column; min-width: 0; }
+  .cat .lbl b { font-weight: 500; font-size: 15.5px; }
+  .cat .lbl span { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chev { color: var(--muted); flex: none; width: 16px; height: 16px; }
+  details.adv { margin-top: 18px; }
+  details.adv summary { list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 10px 4px;
+    color: var(--muted); font-size: 14px; }
+  details.adv summary::-webkit-details-marker { display: none; }
+  details.adv summary::after { content: "+"; font-size: 18px; line-height: 1; }
+  details.adv[open] summary::after { content: "–"; }
+  .pane { background: var(--surface); border-radius: 18px; padding: 4px 16px 16px; margin-bottom: 14px; }
+  .pane[hidden] { display: none; }
+
+  label { display: block; font-size: 13.5px; color: var(--muted); margin: 14px 0 6px; }
+  input[type=password], input[type=number], input[type=text], select { width: 100%; background: var(--sunk); border: 0; border-radius: 12px; color: var(--text);
+    font: inherit; font-size: 15px; padding: 11px 13px; }
+  select:disabled { opacity: .5; }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  .toggle, .check { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+  .toggle input, .check input { appearance: none; -webkit-appearance: none; margin: 0; width: 44px; height: 26px; border-radius: 999px;
+    background: var(--line); position: relative; flex: none; transition: background .2s; }
+  .toggle input::after, .check input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .2s; }
+  .toggle input:checked, .check input:checked { background: var(--accent); }
+  .toggle input:checked::after, .check input:checked::after { transform: translateX(18px); }
+  .toggle input:disabled, .check input:disabled { opacity: .45; }
+  .hint { font-size: 12.5px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .perm { padding: 12px 0; border-top: 1px solid var(--line); }
+  .perm:first-of-type { border-top: 0; }
+  .perm-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .perm-name { font-size: 15px; font-weight: 600; }
+  .perm-state { font-size: 12.5px; color: var(--muted); }
+  .perm-state.ok { color: var(--accent); }
+  .perm .btn { margin-top: 8px; }
+  .hint:empty { display: none; }
+  .pane h3 { font-size: 15.5px; font-weight: 600; margin: 14px 0 0; }
+  .hint[hidden] { display: none; }
+  .field-error { color: var(--danger); }
+  .group[hidden], .field[hidden], .row[hidden] { display: none; }
+  .native-only { display: none; }
+  body.native .native-only { display: block; }
+  .about { font-family: var(--serif); font-size: 17px; margin-top: 12px; }
+
+  .seg { display: flex; background: var(--sunk); border-radius: 999px; padding: 3px; gap: 2px; }
+  .seg label { flex: auto; margin: 0; text-align: center; font-size: 13.5px; white-space: nowrap; color: var(--muted); padding: 8px 10px; border-radius: 999px; position: relative; }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .seg label:has(input:checked) { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, .1); }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+  .styles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .styles label { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; border-radius: 14px;
+    font-size: 12px; color: var(--muted); position: relative; }
+  .styles input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .styles canvas { width: 46px; height: 46px; display: block; }
+  .styles label:has(input:checked) { background: var(--accent-soft); color: var(--accent); }
+  .styles label:has(input:focus-visible) { outline: 2px solid var(--accent); }
+
+  #enroll { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: none; flex-direction: column;
+    justify-content: center; padding: 24px 24px calc(24px + env(safe-area-inset-bottom)); }
+  #enroll.open { display: flex; }
+  #enroll h2 { font-size: 24px; margin: 0 0 14px; }
+  #en-text { font-family: var(--serif); font-size: 19px; line-height: 1.55; margin: 0 0 20px; }
+  #en-bar { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; margin-bottom: 12px; }
+  #en-fill { display: block; height: 100%; width: 0; background: var(--accent); }
+  #en-count { font-size: 15px; color: var(--accent); min-height: 22px; }
+  #en-msg { min-height: 36px; font-size: 14px; }
+  #enroll .row { margin-top: 18px; }
+  #en-msg:empty { display: block; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* Écoute muette (1.36) : bandeau en haut, feuille du bas, menu « + », carte du fil. Couleurs et espacements de la page. */
+  .composer { position: relative; }
+  #listen-bar { margin: 6px 10px 0; padding: 4px 8px 4px 14px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); animation: listen-in .15s ease-out; }
+  #listen-bar[hidden] { display: none; }
+  .lb-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 44px; }
+  .lb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; animation: listen-pulse 2s ease-in-out infinite; }
+  #listen-word { font-size: 14.5px; font-weight: 500; }
+  #listen-meta { flex: 1 1 auto; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+  #listen-clear { margin-left: auto; }
+  #listen-bar .btn { flex: none; padding: 9px 12px; font-size: 14px; }
+  #listen-bar .btn.quiet { background: none; color: var(--muted); }
+  #power-line { padding: 0 18px 6px; font-size: 12.5px; color: var(--muted); }
+  #power-line[hidden] { display: none; }
+  #pending-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 18px 8px; }
+  #pending-card[hidden] { display: none; }
+  #pending-card .btn { flex: none; }
+  .nrow .perm-top select { width: 11em; flex: none; }
+  .nrow .perm-name { min-width: 0; overflow-wrap: anywhere; }
+  .perm .btn.inline { margin-top: 0; flex: none; padding: 7px 12px; font-size: 13.5px; }
+  #listen-sub { font-size: 12.5px; line-height: 1.45; color: var(--muted); padding: 0 0 6px 16px; }
+  #listen-sub[hidden], #listen-meta:empty { display: none; }
+  #listen-sheet { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: flex-end; z-index: 6; }
+  #listen-sheet[hidden] { display: none; }
+  #listen-sheet .inner { background: var(--bg); width: 100%; max-height: 90vh; border-radius: 26px 26px 0 0; display: flex; flex-direction: column;
+    box-shadow: 0 -12px 34px rgba(0, 0, 0, .16); animation: listen-up .2s ease-out; }
+  #listen-sheet-title { font-size: 24px; outline: none; }
+  #listen-sheet-body { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+  #listen-sheet-body p { margin: 0; font-size: 15.5px; line-height: 1.5; overflow-wrap: anywhere; }
+  .lprop { display: flex; flex-direction: column; gap: 4px; }
+  .lprop b { font-weight: 600; }
+  .lprop ul { margin: 2px 0 0; padding-left: 18px; }
+  .lprop .lbody { white-space: pre-wrap; color: var(--muted); font-size: 13.5px; }
+  .lprop .hint { margin-top: 2px; }
+  .card.listen { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .card.listen .linkbtn { flex: none; min-height: 40px; }
+  #attach-menu { position: absolute; left: 8px; bottom: calc(100% + 6px); min-width: 240px; background: var(--surface); border-radius: 16px; padding: 6px; z-index: 4;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .18), inset 0 0 0 1px var(--line); transform-origin: bottom left; animation: listen-pop .15s ease-out; }
+  #attach-menu[hidden] { display: none; }
+  #attach-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  #attach-menu button:hover, #attach-menu button:active { background: var(--sunk); }
+  @keyframes listen-in { from { opacity: 0; transform: translateY(-4px); } }
+  @keyframes listen-up { from { opacity: 0; transform: translateY(24px); } }
+  @keyframes listen-pop { from { opacity: 0; transform: scale(.95); } }
+  @keyframes listen-pulse { 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { #listen-bar, #listen-bar *, #listen-sheet, #listen-sheet *, #attach-menu { animation: none !important; transition: none !important; } }
+
+  /* Mini-lecteur (1.60) : barre en haut, sous l'en-tête, tant qu'un audio lancé par Clovis est en lecture ou en pause.
+     Couleurs, rayons et typographie : variables de la page (thèmes clair et sombre). */
+  #audio-bar { margin: 6px 10px 0; padding: 2px 6px 6px 14px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  #audio-bar[hidden] { display: none; }
+  .ab-main { display: flex; align-items: center; gap: 6px; min-height: 44px; }
+  #audio-label { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #audio-time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ab-btn { min-width: 44px; min-height: 44px; }
+  .ab-btn:disabled { opacity: .45; }
+  #audio-toggle { color: var(--accent); }
+  .ab-track { height: 3px; border-radius: 2px; background: var(--sunk); overflow: hidden; margin: 2px 8px 0 0; pointer-events: none; }
+  .ab-track[hidden] { display: none; }
+  #audio-fill { display: block; height: 100%; width: 0; background: var(--accent); transition: width 1s linear; }
+  #audio-note { font-size: 12.5px; color: var(--muted); padding-top: 2px; }
+  #audio-note:empty { display: none; }
+  #audio-note.err { color: var(--danger); }
+  @media (prefers-reduced-motion: reduce) { #audio-bar, #audio-bar * { animation: none !important; transition: none !important; } }
+
+  /* Accueil (lot 4, P1, piste B « conversation ») : plein écran tant que onboarding_done vaut off ; rien d'autre n'est affiché.
+     Classes préfixées ob- : aucune collision avec les styles de la page. */
+  body.ob-on > :not(#ob) { display: none !important; }
+  /* Le temps de savoir si l'accueil s'ouvre (au plus 3 s) : rien de l'écran principal ne s'affiche. */
+  body.ob-wait > :not(#ob) { visibility: hidden !important; }
+  #ob { position: fixed; inset: 0; z-index: 30; background: var(--bg); color: var(--text); display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); font: 15px/1.5 var(--sans); }
+  #ob[hidden] { display: none; }
+  #ob label { display: block; margin: 0; font-size: 14px; color: var(--muted); }
+  .ob-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ob-head { flex: none; padding: 10px 20px 10px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 1px 0 var(--line); }
+  .ob-id { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+  .ob-id canvas { width: 40px; height: 40px; flex: none; display: block; }
+  .ob-who { font-family: var(--serif); font-size: 19px; font-weight: 500; letter-spacing: -.01em; flex: 1; min-width: 0; }
+  .ob-count { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ob-dots { display: flex; gap: 5px; }
+  .ob-dots i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); transition: background-color 200ms ease-out; }
+  .ob-dots i.done { background: var(--accent-2); }
+  .ob-dots i.cur { background: var(--accent); }
+  #ob-feed { flex: 1; overflow-y: auto; padding: 4px 20px 28px; overscroll-behavior: contain; }
+  .ob-dock { flex: none; padding: 10px 20px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); box-shadow: 0 -1px 0 var(--line); }
+  .ob-dock:empty { display: none; }
+  .ob-why { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+  .ob-err { margin: 0; font-size: 14px; color: var(--danger); text-align: center; }
+  /* Plan B : les étapes faites tiennent sur UNE ligne, qu'on déplie pour en rouvrir une. */
+  .ob-past { box-shadow: 0 1px 0 var(--line); }
+  .ob-past-line { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px 2px; text-align: left; font-size: 15px; color: var(--text); }
+  .ob-past-line .ob-pk { color: var(--muted); flex: none; }
+  .ob-past-line .ob-pv { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ob-past-line::after { content: ""; width: 7px; height: 7px; flex: none; margin-right: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg) translateY(-2px); transition: transform 200ms ease-out; }
+  .ob-past.open > .ob-past-line::after { transform: rotate(-135deg) translateY(-1px); }
+  .ob-past-list { list-style: none; margin: 0; padding: 0 0 10px; }
+  .ob-past-list li { display: flex; align-items: center; gap: 10px; min-height: 48px; font-size: 15px; }
+  .ob-past-list li + li { box-shadow: 0 -1px 0 var(--line); }
+  .ob-past-list .ob-pk { color: var(--muted); flex: none; }
+  .ob-past-list .ob-pv { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ob-turn { padding-top: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .ob-say { font-family: var(--serif); font-size: 20px; line-height: 1.45; margin: 0; letter-spacing: -.005em; text-wrap: pretty; }
+  .ob-block { margin-top: 18px; display: flex; flex-direction: column; gap: 14px; }
+  .ob-turn.enter .ob-say { animation: ob-rise 240ms ease-out both; }
+  .ob-turn.enter .ob-say:nth-child(2) { animation-delay: 70ms; }
+  .ob-turn.enter .ob-block { animation: ob-rise 240ms ease-out 150ms both; }
+  @keyframes ob-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .ob-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ob-chip { min-height: 48px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 15.5px; transition: transform 160ms ease-out, background-color 160ms ease-out; }
+  .ob-chip:active { transform: scale(.97); }
+  .ob-chip[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .ob-chip:disabled { color: var(--muted); background: transparent; }
+  .ob-btn { min-height: 48px; border-radius: 14px; border: 0; background: var(--sunk); color: var(--text); font-size: 15.5px; font-weight: 500; padding: 10px 18px;
+    transition: transform 160ms ease-out, opacity 160ms ease-out; }
+  .ob-btn:active { transform: scale(.97); }
+  .ob-btn.yes { background: var(--accent); color: var(--on-accent); }
+  .ob-btn:disabled { opacity: .45; transform: none; }
+  .ob-btn.wide { width: 100%; }
+  .ob-row { display: flex; gap: 10px; }
+  .ob-row > .ob-btn { flex: 1; }
+  .ob-link { align-self: flex-start; border: 0; background: none; color: var(--accent); font-size: 15px; padding: 0 2px; min-height: 48px;
+    display: inline-flex; align-items: center; text-decoration: none; }
+  .ob-cancel { align-self: auto; min-height: 48px; min-width: 48px; justify-content: center; padding: 0 8px; color: var(--muted); }
+  .ob-cancel:disabled { opacity: .45; }
+  .ob-cancel[hidden] { display: none; }
+  .ob-muted { color: var(--muted); font-size: 14.5px; margin: 0; }
+  .ob-ok, .ob-bad { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+  .ob-ok::before, .ob-bad::before { content: ""; width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
+  .ob-ok::before { background: var(--ok); }
+  .ob-bad { color: var(--danger); }
+  .ob-bad::before { background: var(--danger); }
+  .ob-field { width: 100%; min-height: 48px; background: var(--surface); color: var(--text); border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line);
+    font-size: 16px; padding: 10px 14px; outline: none; }
+  .ob-field:focus { box-shadow: inset 0 0 0 1.5px var(--accent-2); }
+  .ob-inrow { display: flex; gap: 8px; margin-top: 6px; }
+  .ob-inrow .ob-field { flex: 1; min-width: 0; }
+  .ob-fielderr { color: var(--danger); font-size: 14px; margin: 6px 0 0; }
+  .ob-split { background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-split > div { padding: 14px 16px; }
+  .ob-split > div + div { box-shadow: 0 -1px 0 var(--line); }
+  .ob-split h3 { margin: 0 0 6px; font: 600 14px/1.35 var(--sans); color: var(--muted); }
+  .ob-split ul { margin: 0; padding: 0 0 0 18px; font-size: 15.5px; }
+  .ob-opts { display: flex; flex-direction: column; background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+  .ob-opt { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 12px 16px; min-height: 56px; }
+  .ob-opt + .ob-opt { box-shadow: 0 -1px 0 var(--line); }
+  .ob-opt:active { background: var(--sunk); }
+  .ob-opt .ob-rd { width: 20px; height: 20px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); margin-top: 2px; transition: box-shadow 160ms ease-out; }
+  .ob-opt[aria-checked="true"] .ob-rd { box-shadow: inset 0 0 0 6px var(--accent); }
+  .ob-opt .ob-tx { display: flex; flex-direction: column; min-width: 0; }
+  .ob-opt .ob-tx b { font-weight: 500; font-size: 16px; }
+  .ob-opt .ob-tx span { color: var(--muted); font-size: 14px; line-height: 1.4; }
+  .ob-warn { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); font-size: 15px; line-height: 1.45; }
+  .ob-perms { display: flex; flex-direction: column; gap: 10px; }
+  .ob-pcard { background: var(--surface); border-radius: 16px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .ob-pcard.req { box-shadow: inset 0 0 0 1px var(--line), inset 3px 0 0 var(--accent); }
+  .ob-pcard.blocked { background: var(--danger-soft); box-shadow: none; }
+  .ob-ptop { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .ob-ptop b { font-weight: 600; font-size: 16px; }
+  .ob-tag { font-size: 14px; color: var(--muted); white-space: nowrap; }
+  .ob-pcard.req .ob-tag { color: var(--accent); }
+  .ob-ph { font-family: var(--serif); font-size: 16.5px; line-height: 1.4; margin: 0; }
+  .ob-st { font-size: 14px; color: var(--muted); margin: 0; }
+  .ob-pcard .ob-row { margin-top: 6px; }
+  .ob-pdone { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 16px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-pdone .ob-tx, .ob-prow .ob-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ob-pdone .ob-tx b, .ob-prow .ob-tx b { font-weight: 500; font-size: 15.5px; }
+  .ob-pdone .ob-tx span, .ob-prow .ob-tx span { font-size: 14px; color: var(--muted); }
+  .ob-ck { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--ok); color: var(--bg); display: grid; place-items: center; }
+  .ob-ck svg { width: 14px; height: 14px; }
+  .ob-prow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 10px 16px; border: 0; border-radius: 16px; background: transparent; color: var(--text);
+    box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+  .ob-prow.blocked .ob-tx span { color: var(--danger); }
+  .ob-prow::after { content: ""; width: 7px; height: 7px; flex: none; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+  .ob-todo { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--line); }
+  .ob-todo.req { box-shadow: inset 0 0 0 2px var(--accent); }
+  .ob-later { width: 24px; height: 24px; flex: none; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .ob-sketch { width: 100%; height: auto; display: block; border-radius: 12px; background: var(--bg); }
+  .ob-ticks { display: flex; gap: 6px; }
+  .ob-ticks i { flex: 1; height: 10px; border-radius: 5px; background: var(--sunk); box-shadow: inset 0 0 0 1px var(--line); transition: background-color 200ms ease-out; }
+  .ob-ticks i.on { background: var(--accent); box-shadow: none; }
+  .ob-passage { font-family: var(--serif); font-size: 18px; line-height: 1.5; margin: 0; padding: 14px 16px; background: var(--surface); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-bar { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; }
+  .ob-bar span { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+  .ob-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 15.5px; }
+  .ob-sw input { appearance: none; -webkit-appearance: none; margin: 0; width: 44px; height: 26px; border-radius: 999px; background: var(--line); position: relative; flex: none; }
+  .ob-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform 200ms ease-out; }
+  .ob-sw input:checked { background: var(--accent); }
+  .ob-sw input:checked::after { transform: translateX(18px); }
+  #ob input[type=range] { min-height: 48px; }
+  #ob select.ob-field { appearance: auto; }
+  .ob-preview { display: grid; place-items: center; padding: 18px 0; background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+  /* Aperçu à la taille du rond de l'écran principal (body.empty #orb) : on voit le rond tel qu'il sera, et le banc
+     tools/orb-level-check.cjs mesure les deux à la même taille (à 132 px, Astrolabe ne passait pas). */
+  .ob-preview canvas { width: min(200px, 50vw); height: min(200px, 50vw); display: block; }
+  .ob-orbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .ob-orbchip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; padding: 8px 2px; border: 0; border-radius: 14px; background: transparent;
+    color: var(--muted); font-size: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-orbchip canvas { width: 44px; height: 44px; display: block; pointer-events: none; }
+  .ob-orbchip span { max-width: 100%; overflow-wrap: anywhere; }   /* tient à 360 px (mesuré) ; filet pour plus étroit */
+  .ob-orbchip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+  .ob-greyed { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 56px; padding: 12px 16px; border-radius: 16px;
+    background: var(--sunk); color: var(--muted); font-size: 15.5px; }
+  .ob-pill { font-size: 14px; padding: 2px 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); white-space: nowrap; }
+  .ob-recap { margin: 0; background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-recap > div { display: flex; justify-content: space-between; gap: 14px; padding: 12px 16px; font-size: 15.5px; }
+  .ob-recap > div + div { box-shadow: 0 -1px 0 var(--line); }
+  .ob-recap dt { color: var(--muted); flex: none; }
+  .ob-recap dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  .ob-plist { list-style: none; margin: 0; padding: 4px 16px; background: var(--surface); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-plist li { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: 15px; }
+  .ob-plist li + li { box-shadow: 0 -1px 0 var(--line); }
+  .ob-plist .ob-d { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .ob-plist .ob-d.ok { background: var(--ok); }
+  .ob-plist .ob-d.later { box-shadow: inset 0 0 0 1.5px var(--muted); }
+  .ob-plist .ob-nm { flex: 1; }
+  .ob-plist .ob-sv { color: var(--muted); font-size: 14px; }
+  @media (prefers-reduced-motion: reduce) { #ob *, #ob *::before, #ob *::after { animation: none !important; transition: none !important; } }
+  #replay-onboarding { min-height: 48px; }
+  #replay-hint { font-size: 14px; }
+  /* Accueil v2 (1.61) : essai, liste de contrôle, cartes du second accueil, page « Ce que je sais faire ». */
+  .ob-rond { align-self: center; width: 96px; height: 96px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--accent); display: grid; place-items: center; margin: 6px 0; }
+  .ob-rond i { width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); display: block; box-shadow: 0 0 0 8px var(--accent-soft); transition: transform 240ms ease-out; }
+  .ob-rond.heard i { background: var(--accent); transform: scale(1.12); }
+  .ob-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; background: var(--surface); border-radius: 18px; padding: 14px 16px; box-shadow: inset 0 0 0 1px var(--line); }
+  .ob-checks li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15.5px; }
+  @media (prefers-reduced-motion: reduce) { #ob *, .intro-card * { animation: none !important; transition: none !important; } }
+  .intro-card { background: var(--surface); border-radius: 16px; padding: 12px 14px; margin: 10px 0; box-shadow: inset 0 0 0 1px var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .intro-card.hl { box-shadow: inset 0 0 0 1px var(--accent); }
+  .intro-card b { font-weight: 600; font-size: 15px; }
+  .intro-card p, .intro-card ul, .intro-card summary { margin: 0; color: var(--muted); font-size: 14px; }
+  .intro-card ul { padding-left: 18px; }
+  .intro-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .intro-btn, .cap-btn { min-height: 44px; min-width: 44px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--sunk); color: var(--text); font-size: 14.5px; font-weight: 500; }
+  .intro-btn.main { background: var(--accent); color: var(--on-accent); }
+  .intro-link { min-height: 44px; border: 0; background: none; color: var(--accent); font-size: 14.5px; padding: 0 4px; }
+  .cap-list { background: var(--surface); border-radius: 16px; padding: 2px 12px; }
+  .cap-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; padding: 8px 0; min-height: 52px; }
+  .cap-row + .cap-row { box-shadow: 0 -1px 0 var(--line); }
+  .cap-row.dim { opacity: .55; }
+  .cap-row .hint { flex-basis: 100%; margin-top: 0; }
+  .cap-name { flex: 1; min-width: 140px; font-size: 14.5px; font-weight: 600; }
+  .cap-state { font-size: 13px; color: var(--muted); }
+  .cap-state.ready { color: var(--ok); }
+  .cap-state.todo { color: var(--accent); }
+</style>
+</head>
+<body class="empty">
+<header>
+  <h1 data-an>Clovis</h1>
+  <span id="state-word" aria-live="polite">Prêt</span>
+  <span id="queue-count" hidden></span>
+  <span class="head-grow"></span>
+  <span id="dot-key" class="dot" title="Clé DeepSeek"></span>
+  <span id="dot-portal" class="dot" title="Accès aux apps"></span>
+  <button class="icon-btn" id="new-chat" aria-label="Nouvelle conversation" hidden data-i18n-aria="new_chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
+    </svg>
+  </button>
+  <button class="icon-btn" id="open-settings" aria-label="Réglages" data-i18n-aria="nav_settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.7 1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.7 1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.7-1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2L4.1 8.7l1.7-2.9 2.3.8a7 7 0 0 1 1.7-1z"/>
+      <circle cx="12" cy="12" r="2.8"/>
+    </svg>
+  </button>
+</header>
+
+<div id="listen-bar" hidden>
+  <div class="lb-main">
+    <span class="lb-dot" aria-hidden="true"></span>
+    <span id="listen-word" role="status" aria-live="polite"></span>
+    <span id="listen-meta" aria-live="off"></span>
+    <button class="btn quiet" id="listen-clear" type="button" hidden data-i18n="listen_clear">Tout effacer</button>
+    <button class="btn" id="listen-stop" type="button" hidden data-i18n="listen_stop">Arrêter</button>
+  </div>
+  <div id="listen-sub" hidden></div>
+</div>
+
+<div id="audio-bar" role="region" aria-label="Lecture en cours" hidden>
+  <div class="ab-main">
+    <span id="audio-label"></span>
+    <span id="audio-time" aria-hidden="true"></span>
+    <button class="icon-btn ab-btn" id="audio-toggle" type="button" aria-label="Mettre en pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+    <button class="icon-btn ab-btn" id="audio-stop" type="button" aria-label="Couper la lecture"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+  </div>
+  <div class="ab-track" role="progressbar" aria-label="Avancement" aria-valuemin="0" hidden><span id="audio-fill"></span></div>
+  <div id="audio-note" role="status" aria-live="polite"></div>
+</div>
+
+<div id="power-line" class="hint" role="status" hidden>Économie d'énergie d'Android active : <span data-an>Clovis</span> au ralenti</div>
+<div id="pending-card" class="card" role="group" aria-label="Dossiers en attente" hidden>
+  <span id="pending-text"></span>
+  <button class="btn yes" id="pending-read" type="button" data-i18n="pending_read">Lire</button>
+</div>
+
+<div id="orb-wrap">
+  <button id="orb" aria-label="Parler à Clovis" data-i18n-aria="talk_to"><canvas id="orb-canvas" aria-hidden="true"></canvas></button>
+  <div id="state">Touche le cercle pour parler</div>
+</div>
+
+<section id="welcome" aria-label="Accueil" data-i18n-aria="welcome_label">
+  <h2 id="greeting">Bonjour. Que puis-je faire ?</h2>
+  <div id="suggestions"></div>
+</section>
+
+<main id="feed" aria-live="polite"></main>
+
+<footer>
+  <button id="to-bottom" aria-label="Revenir en bas de la conversation" hidden data-i18n-aria="to_bottom">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+  </button>
+  <div class="composer">
+    <div id="chips" aria-label="Pièces jointes en attente" data-i18n-aria="chips_aria"></div>
+    <textarea id="text" rows="1" placeholder="Écris à Clovis…" autocomplete="off" enterkeyhint="send" aria-label="Message à Clovis" data-i18n-aria="message_to" data-i18n-placeholder="composer_placeholder"></textarea>
+    <div class="tools">
+      <button class="tool" id="attach" aria-label="Joindre" data-i18n-aria="attach">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </button>
+      <input id="file" type="file" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json,.docx">
+      <button class="tool" id="mic" aria-label="Parler à Clovis" data-i18n-aria="talk_to">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>
+        </svg>
+      </button>
+      <span class="grow"></span>
+      <button id="send" aria-label="Envoyer" data-i18n-aria="send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
+      </button>
+      <button id="stop" aria-label="STOP : coupe la voix et l'action en cours"><span class="sq" aria-hidden="true"></span></button>
+    </div>
+      <div id="attach-menu" role="menu" aria-labelledby="attach" hidden>
+        <button type="button" role="menuitem" id="menu-file" data-i18n="menu_file">Joindre un fichier</button>
+        <button type="button" role="menuitem" id="menu-listen" data-i18n="menu_listen">Écouter la conversation</button>
+      </div>
+  </div>
+</footer>
+
+<div id="listen-sheet" role="dialog" aria-modal="true" aria-labelledby="listen-sheet-title" hidden>
+  <div class="inner">
+    <div class="sheet-scroll">
+      <div class="grab" aria-hidden="true"></div>
+      <div class="view-head"><h2 id="listen-sheet-title" tabindex="-1"></h2><button class="linkbtn" id="listen-close" type="button" data-i18n="nav_close">Fermer</button></div>
+      <div id="listen-sheet-body"></div>
+    </div>
+  </div>
+</div>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="set-title">
+  <div class="inner">
+    <div class="sheet-scroll" id="sheet-scroll">
+      <div class="grab" aria-hidden="true"></div>
+
+      <!-- Liste « Essentiels d'abord » -->
+      <section class="view" data-view="main">
+        <div class="view-head"><h2 id="set-title" data-i18n="nav_settings">Réglages</h2><button class="linkbtn" data-close data-i18n="nav_close">Fermer</button></div>
+        <div class="group-t">Essentiels</div>
+        <div class="list">
+          <button class="cat" data-cat="savoir"><span class="lbl"><b data-i18n="cat_know">Ce que je sais faire</b><span id="sum-savoir"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="apparence"><span class="lbl"><b data-i18n="cat_appearance">Apparence</b><span id="sum-apparence"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="assistant"><span class="lbl"><b data-i18n="cat_assistant">Assistant</b><span id="sum-assistant"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="voix"><span class="lbl"><b data-i18n="cat_voice">Voix</b><span id="sum-voix"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="eveil"><span class="lbl"><b data-i18n="cat_wake">Mot d'éveil</b><span id="sum-eveil"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="copilote"><span class="lbl"><b data-i18n="cat_copilot">Copilote</b><span id="sum-copilote"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="notifs" hidden><span class="lbl"><b data-i18n="cat_notifs">Notifications</b><span id="sum-notifs"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="ecoute" hidden><span class="lbl"><b data-i18n="cat_listen">Écoute</b><span id="sum-ecoute"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="modele"><span class="lbl"><b data-i18n="cat_model">Modèle et clé</b><span id="sum-modele"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="connexions"><span class="lbl"><b data-i18n="cat_connections">Connexions</b><span id="sum-connexions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+        </div>
+        <details class="adv" id="advanced"><summary>Avancés</summary>
+          <div class="list">
+            <button class="cat" data-cat="memoire"><span class="lbl"><b data-i18n="cat_memory">Mémoire et journal</b><span id="sum-memoire"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="actions"><span class="lbl"><b data-i18n="cat_actions">Actions</b><span id="sum-actions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="accords"><span class="lbl"><b data-i18n="cat_cards">Cartes d'accord</b><span id="sum-accords"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="apropos"><span class="lbl"><b data-i18n="cat_about">À propos</b><span id="sum-apropos"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          </div>
+          <div class="row" id="replay-row" hidden><button class="btn" id="replay-onboarding" data-i18n="replay_onboarding">Rejouer l'accueil</button></div>
+          <div class="hint" id="replay-hint" hidden data-i18n="replay_hint">Revoit les écrans d'accueil. Tu peux annuler à tout moment. Aucune autorisation ni aucun réglage n'est retiré.</div>
+        </details>
+      </section>
+
+      <section class="view" data-view="savoir" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_know">Ce que je sais faire</h2></div>
+        <div class="pane">
+          <div class="hint" data-i18n="know_hint">Tout ce que je peux faire pour toi. Rien ici n'est obligatoire.</div>
+          <div class="cap-list" id="cap-list" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="apparence" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_appearance">Apparence</h2></div>
+        <div class="pane">
+          <label>Thème</label>
+          <div class="seg" role="radiogroup" aria-label="Thème" data-i18n-aria="appearance_theme">
+            <label><input type="radio" name="theme" value="auto">Comme le téléphone</label>
+            <label><input type="radio" name="theme" value="light">Clair</label>
+            <label><input type="radio" name="theme" value="dark">Sombre</label>
+          </div>
+          <label>Style du rond</label>
+          <div class="styles" role="radiogroup" aria-label="Style du rond">
+            <label><input type="radio" name="orb-style" value="D"><canvas data-thumb="D" aria-hidden="true"></canvas>Couronne</label>
+            <label><input type="radio" name="orb-style" value="A"><canvas data-thumb="A" aria-hidden="true"></canvas>Astrolabe</label>
+            <label><input type="radio" name="orb-style" value="B"><canvas data-thumb="B" aria-hidden="true"></canvas>Galet</label>
+            <label><input type="radio" name="orb-style" value="C"><canvas data-thumb="C" aria-hidden="true"></canvas>Essaim</label>
+            <label><input type="radio" name="orb-style" value="E"><canvas data-thumb="E" aria-hidden="true"></canvas>Trait</label>
+          </div>
+          <label>Rond sensible au son</label>
+          <div class="seg" role="radiogroup" aria-label="Rond sensible au son">
+            <label><input type="radio" name="orb-sound" value="on">Oui</label>
+            <label><input type="radio" name="orb-sound" value="off">Non</label>
+          </div>
+          <div class="hint">Oui : le rond suit la voix que le micro entend et celle de <span data-an>Clovis</span>. Non : animation en boucle. Gardé sur ce téléphone.</div>
+        </div>
+      </section>
+
+      <section class="view" data-view="assistant" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_assistant">Assistant</h2></div>
+        <div class="pane group" id="grp-assistant" hidden><div id="fields-assistant"></div></div>
+        <div class="hint" id="assistant-empty">Aucun réglage disponible avec cette version de <span data-an>Clovis</span>.</div>
+      </section>
+
+      <section class="view" data-view="voix" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_voice">Voix</h2></div>
+        <div class="pane group" id="grp-voice">
+          <div class="toggle"><span>Réponses à voix haute</span><input id="opt-voice" type="checkbox"></div>
+          <div id="notif-read">
+            <div class="toggle"><span>Lire les messages quand le copilote est coupé</span><input id="opt-notif" type="checkbox"></div>
+            <div class="hint">Seules les notifications des applis réglées sur « Annoncer » sont lues (jamais un code ni un message de banque), et seulement si le copilote est coupé. Jeux, mises à jour et autres notifications ne sont jamais lues à voix haute.</div>
+          </div>
+          <label for="follow-up-mode">Écoute après une réponse de <span data-an>Clovis</span></label>
+          <select id="follow-up-mode" disabled>
+            <option value="question">Après une question (recommandé)</option>
+            <option value="always">Après chaque réponse</option>
+            <option value="never">Jamais</option>
+          </select>
+          <div class="hint" id="follow-up-hint">Le micro se rouvre tout seul, sans dire « Hey Jarvis », quand il attend ta réponse.</div>
+          <div class="hint field-error" id="err-follow" hidden></div>
+        </div>
+        <div class="pane native-only" id="native-voice">
+          <label for="voice-engine">Moteur vocal</label>
+          <select id="voice-engine"></select>
+          <label for="voice-name" data-i18n="cat_voice">Voix</label>
+          <select id="voice-name"></select>
+          <label for="voice-rate">Vitesse</label>
+          <input id="voice-rate" type="range" min="0.6" max="1.6" step="0.05" value="1">
+          <div class="row"><button class="btn" id="voice-preview">Écouter un essai</button></div>
+          <div data-fields="voice"></div>
+          <div class="toggle"><span>Dictée haute précision</span><input id="opt-precision" type="checkbox" checked></div>
+          <div class="hint" id="dictation-state"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="eveil" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_wake">Mot d'éveil</h2></div>
+        <div class="pane group" id="grp-wake" hidden><div id="fields-wake"></div></div>
+        <div class="pane native-only" id="native-box">
+          <div class="toggle"><span>Écoute du mot d'éveil</span><input id="opt-wake" type="checkbox"></div>
+          <div class="hint" id="wake-state"></div>
+          <div class="hint">Détecteur local et silencieux. Rien n'est envoyé tant que tu n'as pas dit le mot d'éveil.</div>
+          <div class="hint" id="vp-state"></div>
+          <div class="row"><button class="btn" id="vp-learn">Apprendre ma voix pour le mot d'éveil</button></div>
+          <label for="vp-sens">Sensibilité : <span id="vp-sens-label"></span></label>
+          <input id="vp-sens" type="range" min="-2" max="2" step="1" value="0">
+          <div class="row"><button class="btn" id="vp-forget">Oublier ma voix</button></div>
+          <div class="hint" id="pp-state"></div>
+          <div class="row"><button class="btn" id="pp-learn">Apprendre « parle »</button></div>
+          <div id="speaker-box" hidden>
+            <h3>Vérifier que c'est ta voix</h3>
+            <div class="hint" id="speaker-state" role="status"></div>
+            <div class="hint">Ne protège ni d'un enregistrement rejoué ni d'une voix clonée. Modèle de voix : WeSpeaker CAM++ (licence CC-BY 4.0). Aucun son n'est gardé.</div>
+            <div id="fields-speaker"></div>
+            <div class="row"><button class="btn" id="speaker-learn" type="button">Apprendre ma voix pour la vérification</button></div>
+            <div class="row"><button class="btn" id="speaker-forget" type="button">Effacer cette empreinte</button></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="copilote" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_copilot">Copilote</h2></div>
+        <div class="pane group" id="grp-copilot">
+          <div class="toggle"><span>Copilote proactif</span><input id="opt-copilot" type="checkbox" disabled></div>
+          <div class="hint" id="copilot-hint">Message privé ou appel manqué : Clovis prépare une réponse, puis te pose sa question de présence. Rien n'est dit à voix haute avant que tu répondes « Hey Jarvis, parle » (ou « parle » si le mot est appris).</div>
+          <div class="hint field-error" id="err-copilot" hidden></div>
+          <div id="fields-copilot"></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="notifs" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_notifs">Notifications</h2></div>
+        <div class="pane group" id="grp-notifs">
+          <label for="notif-search">Applications que <span data-an>Clovis</span> gère</label>
+          <div class="hint">Décochée : <span data-an>Clovis</span> ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.</div>
+          <input id="notif-search" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Chercher une appli" aria-label="Chercher une appli">
+          <div class="check"><span>Afficher les applis système</span><input id="notif-system" type="checkbox" aria-label="Afficher les applis système"></div>
+          <div class="hint" id="notif-state" role="status"></div>
+          <div class="hint field-error" id="notif-error" hidden></div>
+          <div id="notif-list"></div>
+        </div>
+        <div class="pane" id="ledger-box" hidden>
+          <label for="ledger-filter">Notifications reçues</label>
+          <div class="hint" id="ledger-counts"></div>
+          <div class="hint" id="ledger-expired" hidden></div>
+          <select id="ledger-filter" aria-label="Filtrer par état"></select>
+          <div class="hint field-error" id="ledger-error" hidden></div>
+          <div id="ledger-list"></div>
+          <div class="row"><button class="btn" id="ledger-refresh" type="button">Actualiser</button></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="ecoute" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_listen">Écoute</h2></div>
+        <div class="pane group" id="grp-listen" hidden>
+          <div id="fields-listen"></div>
+          <div class="hint" id="listen-missing" hidden>Ton app n'a pas encore l'écoute muette : elle arrive avec la prochaine version.</div>
+          <div class="hint" id="listen-notready" hidden>L'écoute n'est pas prête, rouvre la page dans un instant.</div>
+        </div>
+      </section>
+
+      <section class="view" data-view="modele" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_model">Modèle et clé</h2></div>
+        <div class="pane" id="llm-box">
+          <div id="llm-choice" hidden>
+            <div class="hint" id="llm-warn"></div>
+            <label for="llm-provider">Fournisseur du modèle</label>
+            <select id="llm-provider"></select>
+            <div class="hint" id="llm-line"></div>
+            <div id="llm-custom" hidden>
+              <label for="llm-base">Adresse du service</label>
+              <input id="llm-base" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… (se termine en général par /v1)">
+              <div class="hint field-error" id="llm-base-err" hidden>L'adresse doit commencer par https://</div>
+              <label for="llm-model">Nom du modèle</label>
+              <input id="llm-model" autocomplete="off" autocapitalize="off" spellcheck="false">
+            </div>
+            <div class="row" id="llm-page-row"><a class="linkbtn" id="llm-page" target="_blank" rel="noopener noreferrer"></a></div>
+          </div>
+          <label for="key" id="key-label">Clé API DeepSeek</label>
+          <input id="key" type="password" enterkeyhint="done" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <div class="hint" id="key-hint">Enregistrée uniquement sur ce téléphone. Laisse vide pour ne pas la changer. Entrée l'enregistre.</div>
+          <div class="hint" data-slot="key-health" aria-live="polite"></div>
+          <div id="llm-test" hidden>
+            <div class="row"><button class="btn" id="key-try">Essayer la clé</button><button class="btn yes" id="llm-use" hidden>Utiliser ce fournisseur</button><button class="btn" data-slot="key-forget" hidden>Oublier cette clé</button></div>
+            <div class="hint" id="key-result" aria-live="polite"></div>
+            <div class="hint" id="llm-sent"></div>
+            <div data-slot="llm-role-box" hidden>
+              <label>Rôle de ce fournisseur</label>
+              <select data-slot="llm-role">
+                <option value="principal">Principal</option>
+                <option value="1">Secours n° 1</option>
+                <option value="2">Secours n° 2</option>
+                <option value="3">Secours n° 3</option>
+                <option value="none">Non utilisé</option>
+              </select>
+              <div class="hint" data-slot="backup-help"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" data-view="connexions" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_connections">Connexions</h2></div>
+        <div class="pane" id="screen-hint-box" hidden>
+          <label>Écran</label>
+          <div class="hint" id="screen-hint"></div>
+        </div>
+        <div class="pane" id="google-box" hidden>
+          <label>Compte Google</label>
+          <div class="hint" id="google-state" role="status"></div>
+          <div class="hint">Avec ton compte, <span data-an>Clovis</span> range les publicités de ta boîte Gmail et lit ton agenda.</div>
+          <div id="google-easy" hidden>
+            <div class="hint">Google te demandera ton accord. Rien ne passe par Google tant que tu ne te connectes pas.</div>
+            <div class="row"><button class="btn yes" id="google-builtin" type="button">Se connecter avec Google</button></div>
+            <button class="linkbtn" id="google-own" type="button">Utiliser mon propre accès</button>
+          </div>
+          <div id="google-form">
+            <div class="hint">Colle l'identifiant et le secret d'un client « Application de bureau » créé dans ta console Google Cloud. Rien ne passe par Google tant que tu ne connectes pas.</div>
+            <label for="google-client-id">Identifiant du client</label>
+            <input id="google-client-id" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789-abc….apps.googleusercontent.com">
+            <label for="google-client-secret">Secret du client</label>
+            <input id="google-client-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="row"><button class="btn yes" id="google-connect" type="button">Connecter</button></div>
+          </div>
+          <div class="row"><button class="btn" id="google-disconnect" type="button" hidden>Déconnecter</button></div>
+          <div class="hint field-error" id="google-error" hidden></div>
+          <div id="google-log-box" hidden>
+            <label>Rangement des mails</label>
+            <div class="hint">Seules les publicités sont rangées, jamais à la corbeille. Tu peux annuler chaque rangement.</div>
+            <div id="google-log"></div>
+          </div>
+        </div>
+        <div class="pane" id="topo-box" hidden>
+          <label>Topo du matin</label>
+          <div class="hint" id="topo-state" role="status"></div>
+          <div class="row"><button class="btn yes" id="topo-drive" type="button" hidden>Ajouter l'accès au Drive</button></div>
+          <div class="row"><button class="btn yes" id="topo-drivefile" type="button" hidden>Ranger mes topos dans mon Drive</button></div>
+          <div class="hint field-error" id="topo-error" hidden></div>
+        </div>
+        <div class="pane group" id="grp-topo" hidden><div id="fields-topo"></div></div>
+      </section>
+
+      <section class="view" data-view="memoire" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_memory">Mémoire et journal</h2></div>
+        <div class="pane group" id="grp-memory" hidden><div id="fields-memory"></div></div>
+        <div class="pane group" id="grp-style" hidden><h3>Mon style d'écriture</h3>
+          <div class="hint">Ta façon d'écrire s'apprend seule, à partir de tes SMS envoyés et des messages que tu dictes. Elle sert quand un message est écrit pour toi. Tu n'as rien à remplir.</div>
+          <div class="toggle"><span>Écrire à ma façon</span><input id="style-on" type="checkbox"></div>
+          <div class="hint">Coupé : rien n'est appris et aucun message n'est réécrit.</div>
+          <div id="style-box"></div>
+          <div class="row"><button class="btn" id="style-forget" type="button">Tout oublier</button></div>
+          <div class="hint">Efface tout ce qui a été appris. L'apprentissage reprend avec tes prochains messages.</div>
+          <div class="hint field-error" id="style-error" hidden></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="actions" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_actions">Actions</h2></div>
+        <div class="pane group" id="grp-actions" hidden><div id="fields-actions"></div></div>
+      </section>
+
+      <section class="view" data-view="accords" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_cards">Cartes d'accord</h2></div>
+        <div class="pane">
+          <label for="confirm-mode" data-i18n="cat_cards">Cartes d'accord</label>
+          <select id="confirm-mode" disabled>
+            <option value="never">Aucune</option>
+            <option value="money_system">Argent, installation et réinitialisation seulement</option>
+            <option value="always">Toujours</option>
+          </select>
+          <div class="hint">Une carte Oui / Non n'apparaît que pour les gestes choisis ici. Les apps protégées restent toujours interdites.</div>
+          <div class="hint" id="confirm-warning" hidden><span data-an>Clovis</span> exécutera aussi les achats et les écrans de sécurité sans te demander.</div>
+          <div class="hint field-error" id="err-confirm" hidden></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="apropos" hidden>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_about">À propos</h2></div>
+        <div class="pane">
+          <div class="about">Clovis</div>
+          <div class="hint" id="app-version" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">Lecture du numéro de version…</div>
+          <button class="btn" id="report-problem" hidden>Signaler un problème</button>
+          <div class="hint" id="report-hint" hidden>Tu relis le rapport avant de le publier. Rien ne part tout seul.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="enroll" role="dialog" aria-modal="true" aria-labelledby="en-title">
+  <h2 id="en-title"></h2>
+  <p id="en-text"></p>
+  <div id="en-bar"><i id="en-fill"></i></div>
+  <div id="en-count" aria-live="polite"></div>
+  <div class="hint" id="en-msg" aria-live="polite"></div>
+  <div class="row">
+    <button class="btn" id="en-cancel" data-i18n="cancel">Annuler</button>
+    <button class="btn yes" id="en-action"></button>
+  </div>
+</div>
+
+<!-- Accueil (lot 4, P1, piste B « conversation »). Le serveur ne sert que « / » : ce bloc vit donc dans la page au lieu d'un
+     fichier onboarding.js. Il ne fait rien seul : le script principal l'appelle par window.clovisOnboarding.attach(ctx). -->
+<div id="ob" role="dialog" aria-modal="true" aria-label="Accueil de l'assistant" hidden data-i18n-aria="ob_aria">
+  <div class="ob-head">
+    <div class="ob-id">
+      <span class="ob-who" id="ob-who" data-i18n="ob_who">Votre assistant</span>
+      <span class="ob-count" id="ob-count"></span>
+      <button type="button" class="ob-link ob-cancel" id="ob-cancel" data-act="cancel" aria-label="Annuler l'accueil" hidden data-i18n="cancel" data-i18n-aria="ob_cancel_aria">Annuler</button>
+    </div>
+    <div class="ob-dots" id="ob-dots" aria-hidden="true"></div>
+  </div>
+  <main id="ob-feed"></main>
+  <div class="ob-dock" id="ob-dock"></div>
+  <p id="ob-live" class="ob-sr" aria-live="polite"></p>
+</div>
+<!-- @catalogues -->
+<script>
+(() => {
+  "use strict";
+<!-- @inclure js/i18n-page.js -->
+})();
+</script>
+<script>
+window.clovisOnboarding = (() => {
+  "use strict";
+<!-- @inclure js/ob-tables.js -->
+<!-- @inclure js/ob-ecrans.js -->
+<!-- @inclure js/ob-essai-voix.js -->
+<!-- @inclure js/ob-flux.js -->
+  return Object.freeze({ attach, catalog });
+})();
+</script>
+
+<script>
+(() => {
+  "use strict";
+<!-- @inclure js/base-apparence.js -->
+<!-- @inclure js/fil.js -->
+<!-- @inclure js/eveil-voix.js -->
+<!-- @inclure js/parole-envoi.js -->
+<!-- @inclure js/audio.js -->
+<!-- @inclure js/poll.js -->
+<!-- @inclure js/reglages-champs.js -->
+<!-- @inclure js/style.js -->
+<!-- @inclure js/acces.js -->
+<!-- @inclure js/modele-cle.js -->
+<!-- @inclure js/navigation.js -->
+<!-- @inclure js/accueil-fil.js -->
+<!-- @inclure js/ecoute.js -->
+<!-- @inclure js/notifs.js -->
+<!-- @inclure js/topo-google.js -->
+<!-- @inclure js/locuteur.js -->
+<!-- @inclure js/intro-capacites.js -->
+<!-- @inclure js/lancement.js -->
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis import agent_notifs, routines, server
+from clovis import agent_notifs, routines, server
 from tests.test_topo_store import DAY
 from tests.test_topo_voice import env, events, received, say  # noqa: F401 (fixture `env`)
 
@@ -36,9 +36,9 @@ def full(env, tmp_path):   # noqa: F811
     desk = routines.RoutineDesk(tmp_path / "routines.json", lambda: world.config, topo=world.desk, hub=None, phone=fake,
                                 say_fixed=lambda user, spoken: agent_notifs.say_fixed(harness.agent, user, spoken))
     world.desk.routine_owns_bonjour = desk.topo_serves_bonjour
-    server.JarvisHandler.routine_desk = desk
+    server.ClovisHandler.routine_desk = desk
     yield harness, world, desk, fake
-    server.JarvisHandler.routine_desk = None
+    server.ClovisHandler.routine_desk = None
 
 
 def replies(harness) -> list[str]:
@@ -68,7 +68,7 @@ def test_a_longer_phrase_goes_to_the_model(full):
     assert harness.submitted == ["bonne nuit et envoie un message à Marc"] and fake.calls == []
 
 
-def test_not_taken_as_the_answer_to_a_question_of_jarvis(full):
+def test_not_taken_as_the_answer_to_a_question_of_clovis(full):
     harness, world, desk, fake = full
     desk.toggle("r2", True)
     harness.agent._question_at = harness.agent._clock()
@@ -110,7 +110,7 @@ def test_bonjour_setting_off_at_first_start_then_on_is_served_like_1_51(env, tmp
     desk = routines.RoutineDesk(tmp_path / "fresh-routines.json", lambda: world.config, topo=world.desk, hub=None, phone=QuietPhone(),
                                 say_fixed=lambda user, spoken: agent_notifs.say_fixed(harness.agent, user, spoken))
     world.desk.routine_owns_bonjour = desk.topo_serves_bonjour
-    server.JarvisHandler.routine_desk = desk
+    server.ClovisHandler.routine_desk = desk
     try:
         received(world)
         assert desk.get("r1")[1]["routine"]["actif"] is False
@@ -118,7 +118,7 @@ def test_bonjour_setting_off_at_first_start_then_on_is_served_like_1_51(env, tmp
         assert say(harness, "bonjour", source="voix") == (202, {"ok": True, "topo": True})
         assert replies(harness) == ["Bonjour Monsieur."] and harness.submitted == []
     finally:
-        server.JarvisHandler.routine_desk = None
+        server.ClovisHandler.routine_desk = None
 
 
 def test_not_taken_during_an_approval_card(full, monkeypatch):

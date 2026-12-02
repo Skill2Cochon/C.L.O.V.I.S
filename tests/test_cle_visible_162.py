@@ -13,11 +13,11 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, key_health, llm, llm_failover, phone, providers, server
+from clovis import agent as agent_module
+from clovis import attachments, key_health, llm, llm_failover, phone, providers, server
 
 ROOT = Path(__file__).parent.parent
-HTML = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 KEY_MISTRAL = "mistralsecret0123456789wxyz"
 KEY_DEEP = "sk-deepsecret0123456789abcd"
 PREVIEW_MISTRAL = "••••wxyz"
@@ -80,10 +80,10 @@ def srv(monkeypatch, tmp_path):
     key_health.reset_all()
     llm_failover.reset()
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"], bus
@@ -96,7 +96,7 @@ def call(path, key=None, body=None):
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())

@@ -1,6 +1,6 @@
 """Écran « status » de l'accueil et lien de a1 (cahier notes internes, R5 et D10).
 
-La page est un seul bloc de jarvis/ui/index.html (window.jarvisOnboarding). On l'exécute par node avec un faux document :
+La page est un seul bloc de clovis/ui/index.html (window.clovisOnboarding). On l'exécute par node avec un faux document :
 getServerHost dit si le serveur est intégré (« app ») ou Termux ; une ancienne application n'a pas cette méthode."""
 import json
 import re
@@ -11,8 +11,8 @@ from pathlib import Path
 import pytest
 from _page_fr import NODE_I18N_STUB
 
-HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
-START = HTML.index("window.jarvisOnboarding = (() => {")
+HTML = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
+START = HTML.index("window.clovisOnboarding = (() => {")
 BLOCK = HTML[START:HTML.index("</script>", START)]
 
 TEXTE_APP = "Le serveur intégré ne m'a pas encore reconnu. Réessayez, ou revenez à Termux."
@@ -41,7 +41,7 @@ const ctx = {
   display: () => ({ sound: "on" }), paintOrb() {}, setDisplay() {}, onClosed() {},
 };
 (async () => {
-  const api = window.jarvisOnboarding.attach(ctx);
+  const api = window.clovisOnboarding.attach(ctx);
   await api.check();
   const dock = () => els["#ob-dock"].innerHTML, feed = () => els["#ob-feed"].innerHTML;
   const first = { feed: feed(), dock: dock() };
@@ -145,7 +145,7 @@ def test_a1_sans_lien_hors_mode_app_ou_sans_termux(host, methods):
 @pytest.mark.unit
 def test_a1_texte_inchange():
     r = _lancer("a1", PONT, APP_TERMUX)
-    assert "Bonjour, je suis Jarvis." in r["first"]["feed"] and "Reste sur ce téléphone" in r["first"]["feed"]
+    assert "Bonjour, je suis Clovis." in r["first"]["feed"] and "Reste sur ce téléphone" in r["first"]["feed"]
 
 
 @pytest.mark.unit

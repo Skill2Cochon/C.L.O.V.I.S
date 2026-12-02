@@ -1,4 +1,4 @@
-"""1.65 : UN SEUL numéro de version (jarvis/VERSION) pour l'app, le serveur et la page."""
+"""1.65 : UN SEUL numéro de version (clovis/VERSION) pour l'app, le serveur et la page."""
 import json
 import re
 import threading
@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, key_health, llm_failover, phone, server, version
+from clovis import agent as agent_module
+from clovis import attachments, key_health, llm_failover, phone, server, version
 
 ROOT = Path(__file__).parent.parent
-VERSION_FILE = ROOT / "jarvis" / "VERSION"
+VERSION_FILE = ROOT / "clovis" / "VERSION"
 BUILD = (ROOT / "android" / "build.sh").read_text(encoding="utf-8")
 MANIFEST = (ROOT / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")
-HTML = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 CHANGES = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
 
 
@@ -42,7 +42,7 @@ def test_version_rejects_malformed_numbers(bad):
 
 
 def test_build_script_reads_the_version_file_and_carries_no_number():
-    assert "jarvis/VERSION" in BUILD and "VERSION_CODE=$(( (VERSION_MAJOR - 1) * 1000 + VERSION_MINOR ))" in BUILD
+    assert "clovis/VERSION" in BUILD and "VERSION_CODE=$(( (VERSION_MAJOR - 1) * 1000 + VERSION_MINOR ))" in BUILD
     assert re.search(r"--version-code\s+\"\$VERSION_CODE\"\s+--version-name\s+\"\$VERSION_NAME\"", BUILD)
     assert not re.search(r"--version-(code|name)\s+[0-9]", BUILD)
     assert not re.search(r"versionCode=\?\"[0-9]", BUILD)
@@ -65,10 +65,10 @@ def srv(monkeypatch, tmp_path):
     key_health.reset_all()
     llm_failover.reset()
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -77,15 +77,15 @@ def srv(monkeypatch, tmp_path):
 
 
 def test_settings_route_renders_the_version(srv):
-    req = urllib.request.Request("http://127.0.0.1:%d/api/settings" % server.PORT, headers={"X-Jarvis-Key": srv})
+    req = urllib.request.Request("http://127.0.0.1:%d/api/settings" % server.PORT, headers={"X-Clovis-Key": srv})
     with urllib.request.urlopen(req, timeout=5) as response:
         body = json.loads(response.read().decode())
     assert body["version"] == version.VERSION
 
 
 def test_server_logs_its_version_once_at_start():
-    assert 'log.info("Jarvis %s écoute sur http://%s:%d", version_file.VERSION, HOST, PORT)' in (
-        ROOT / "jarvis" / "server.py").read_text(encoding="utf-8")
+    assert 'log.info("Clovis %s écoute sur http://%s:%d", version_file.VERSION, HOST, PORT)' in (
+        ROOT / "clovis" / "server.py").read_text(encoding="utf-8")
 
 
 def test_about_page_has_the_three_texts_and_compares_numbers_not_strings():
@@ -102,4 +102,4 @@ def test_latest_changelog_section_has_the_version_file_number():
     numbers = re.findall(r"^## ([0-9]+\.[0-9]+) \(", CHANGES, flags=re.M)
     assert numbers, "aucune section « ## X.Y (date) » dans CHANGELOG.md"
     latest = max(numbers, key=version.parse)
-    assert latest == version.VERSION, "une livraison a oublié d'avancer jarvis/VERSION ou d'écrire sa section"
+    assert latest == version.VERSION, "une livraison a oublié d'avancer clovis/VERSION ou d'écrire sa section"

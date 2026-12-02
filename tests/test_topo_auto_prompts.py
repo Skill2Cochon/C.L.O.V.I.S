@@ -5,12 +5,12 @@ from dataclasses import replace
 
 import pytest
 
-from jarvis import topo_facts, topo_prompts, topo_script
-from jarvis.topo_facts import MailLine, MailPlan, Replique
+from clovis import topo_facts, topo_prompts, topo_script
+from clovis.topo_facts import MailLine, MailPlan, Replique
 from tests.topo_auto_harness import TODAY, FakeModel, lawyer_google, new_maker, standard_google
 from tests.test_topo_auto_script import facts_of, run
 
-engine = pytest.importorskip("jarvis.topo_engine")   # module de l'autre agent du lot
+engine = pytest.importorskip("clovis.topo_engine")   # module de l'autre agent du lot
 
 
 # ---------------------------------------------------------------- consignes

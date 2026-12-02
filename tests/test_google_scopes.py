@@ -7,8 +7,8 @@ import urllib.parse
 
 import pytest
 
-from jarvis import google_auth, google_client, server
-from jarvis.google_auth import GoogleAuth, GoogleError
+from clovis import google_auth, google_client, server
+from clovis.google_auth import GoogleAuth, GoogleError
 from tests import notif_harness as nh
 
 ANDROID_ID = "123456789012-exempleexempleexempleexempleexem.apps.googleusercontent.com"
@@ -266,7 +266,7 @@ def test_a_new_attempt_clears_the_previous_extra_error(linked):
 
 def test_logs_carry_codes_only(linked, caplog):
     auth, net, _, _ = linked
-    caplog.set_level(logging.INFO, logger="jarvis.google")
+    caplog.set_level(logging.INFO, logger="clovis.google")
     _, query = begin_drive(auth)
     auth.callback({"state": query["state"], "error": "access_denied"})
     text = " ".join(r.getMessage() for r in caplog.records)
@@ -290,7 +290,7 @@ def _shipped(monkeypatch):
 def _link(h, monkeypatch):
     _shipped(monkeypatch)
     net = Net()
-    auth = server.JarvisHandler.google.auth
+    auth = server.ClovisHandler.google.auth
     auth.fetch = net
     body = h.call("/api/google/connect", {})[1]
     net.reply = (200, BASE_TOKENS)
@@ -334,7 +334,7 @@ def test_drivefile_connect_route_full_cycle(h, monkeypatch):
     assert services["drivefile"] is True and services["drive"] is False
     assert h.call("/api/google/drivefile/connect", {}) == (409, {"error": "deja"})
     assert h.call("/api/google/drive/connect", {})[0] == 200   # le Drive en lecture reste une autre demande
-    server.JarvisHandler.google.drop_scope("drivefile")   # le hub retire ce droit seul
+    server.ClovisHandler.google.drop_scope("drivefile")   # le hub retire ce droit seul
     assert h.call("/api/google/status")[1]["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False,
                                                            "drivefile": False}
 
@@ -358,7 +358,7 @@ def test_drive_connect_route_without_the_builtin_client_is_503(h, monkeypatch):
 
 
 def test_drive_connect_route_without_google_module_is_503(h):
-    server.JarvisHandler.google.auth = None
+    server.ClovisHandler.google.auth = None
     assert h.call("/api/google/drive/connect", {})[0] == 503
 
 

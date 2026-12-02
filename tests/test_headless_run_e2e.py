@@ -1,6 +1,6 @@
 """Banc de bout en bout (jury J1, lot 1) : le client « sans interface » de l'app contre le VRAI serveur.
 
-`HeadlessClient` rejoue pas à pas `android/src/app/jarvis/pocket/HeadlessRun.java` (lecture de `last_id`, envoi de la
+`HeadlessClient` rejoue pas à pas `android/src/app/clovis/pocket/HeadlessRun.java` (lecture de `last_id`, envoi de la
 demande, sondage long de /api/events, suivi d'une carte, fin de lot) et l'envoi du verdict de `WakeService.sendVerdict`
 / `onVerdictSent`. Toute règle copiée ici porte le nom de la méthode Java d'origine : si l'app change, ce banc doit
 changer avec elle. Le modèle et le téléphone sont simulés ; le serveur HTTP, l'agent et la file sont les vrais.
@@ -13,8 +13,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import llm, phone, phone_bridge, policy, server, voice_proof
+from clovis import agent as agent_module
+from clovis import llm, phone, phone_bridge, policy, server, voice_proof
 
 # Config.java : EVENTS_WAIT_S (envoyé tel quel ; le serveur le borne à LONG_POLL_S, réduit pour le banc).
 EVENTS_WAIT_S = 20
@@ -52,13 +52,13 @@ class HeadlessClient:
         self.confirm_nonce = ""                           # WakeBus.confirmNonce() (1.76)
         self.voice_verdict = "accepte"                    # classe rendue par la vérification de la voix (VerdictVoice)
 
-    # -------- HTTP (JarvisHttp)
+    # -------- HTTP (ClovisHttp)
 
     def _call(self, path, body=None):
         req = urllib.request.Request("http://127.0.0.1:%d%s" % (server.PORT, path),
                                      data=None if body is None else json.dumps(body).encode("utf-8"),
                                      method="GET" if body is None else "POST")
-        req.add_header("X-Jarvis-Key", self.key)
+        req.add_header("X-Clovis-Key", self.key)
         if body is not None:
             req.add_header("Content-Type", "application/json; charset=utf-8")
         try:
@@ -246,14 +246,14 @@ def srv(monkeypatch, tmp_path):
     server.save_config({**server.load_config(), "confirm_mode": policy.CONFIRM_ALWAYS, "deepseek_key": "k",
                         "portal_token": "t"})
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
-    server.JarvisHandler.agent.stop()
+    server.ClovisHandler.agent.stop()
     httpd.shutdown()
     httpd.server_close()
 
@@ -284,7 +284,7 @@ def test_headless_run_card_yes_end_to_end(srv, monkeypatch):
     assert client.verdicts == [HTTP_ACCEPTED]      # WakeService exige 202, pas seulement 2xx
     assert fake.taps == [(100, 200)]
     assert client.pending[0] == client.cards[0]["id"] and client.pending[-1] == ""
-    assert not server.JarvisHandler.agent.busy and server.JarvisHandler.agent.queue_size == 0
+    assert not server.ClovisHandler.agent.busy and server.ClovisHandler.agent.queue_size == 0
 
 
 @pytest.mark.integration
@@ -307,7 +307,7 @@ def test_verdict_needs_the_card_id_and_the_first_answer_wins(srv, monkeypatch):
         seen["sans_id"] = client.raw_chat({"text": "oui", "verdict": True})
         seen["mauvais_id"] = client.raw_chat({"text": "oui", "verdict": True, "id": wanted + 1})
         seen["id_texte"] = client.raw_chat({"text": "oui", "verdict": True, "id": "abc"})
-        seen["encore_en_attente"] = server.JarvisHandler.agent.awaiting_confirmation
+        seen["encore_en_attente"] = server.ClovisHandler.agent.awaiting_confirmation
         seen["premier"] = client.send_verdict(True, card["id"])
         seen["second"] = client.send_verdict(False, card["id"])
 
@@ -337,7 +337,7 @@ def test_queued_request_does_not_end_on_the_first_idle(srv, monkeypatch):
     assert second.types.count("idle") >= 2         # l'« idle » de la première demande ne termine pas le suivi
     texts = [text for _, text in second.said]
     assert "Fait pour lis mes messages." in texts and "Fait pour regarde la météo." in texts
-    assert not server.JarvisHandler.agent.busy and server.JarvisHandler.agent.queue_size == 0
+    assert not server.ClovisHandler.agent.busy and server.ClovisHandler.agent.queue_size == 0
 
 
 @pytest.mark.integration
@@ -349,7 +349,7 @@ def test_an_abandon_to_a_free_agent_is_seen_by_the_headless_client(srv, monkeypa
     assert client.ended_by == "fin" and model.entered == []
     assert client.said == []   # 1.66 (choix 2 du cahier silence) : un arrêt dit à la voix ne fait plus rien dire
     assert client.types[-1] == "idle" and "error" not in client.types
-    assert not server.JarvisHandler.agent.busy
+    assert not server.ClovisHandler.agent.busy
 
 
 @pytest.mark.integration
@@ -393,10 +393,10 @@ def check_card_contract(client, card):
 def test_bench_fails_when_the_card_contract_breaks(srv, monkeypatch, status_ok):
     FakePhone(monkeypatch)
     ScriptedLLM(monkeypatch, CARD_SCRIPT)
-    monkeypatch.setattr(server.JarvisHandler, "_verdict", _broken_verdict(status_ok))
+    monkeypatch.setattr(server.ClovisHandler, "_verdict", _broken_verdict(status_ok))
     # Relecture B2 : le vrai serveur rend 409 AVANT `_verdict` pour un « oui » sans identifiant ; le serveur cassé simulé
     # ici n'a pas ce garde-fou, sinon le contrat ne pourrait pas casser et le banc n'aurait rien à voir.
-    monkeypatch.setattr(server.JarvisHandler, "_unproven_voice_yes", lambda self, body: False)
+    monkeypatch.setattr(server.ClovisHandler, "_unproven_voice_yes", lambda self, body: False)
     failures = []
 
     def on_confirm(client, card):
@@ -404,7 +404,7 @@ def test_bench_fails_when_the_card_contract_breaks(srv, monkeypatch, status_ok):
             check_card_contract(client, card)
         except ContractError as error:
             failures.append(str(error))
-            server.JarvisHandler.agent.answer_pending(False)   # libère la carte pour finir le tour
+            server.ClovisHandler.agent.answer_pending(False)   # libère la carte pour finir le tour
 
     client = HeadlessClient(srv, on_confirm=on_confirm).run(SEND)
     assert len(failures) == 1 and client.ended_by == "fin"
@@ -418,7 +418,7 @@ def test_bench_accepts_any_2xx_for_the_request(srv, monkeypatch):
     """Défaut de la 1.7 : la demande ne doit pas être prise pour un refus parce que le statut n'est pas 200."""
     FakePhone(monkeypatch)
     ScriptedLLM(monkeypatch, {})
-    original = server.JarvisHandler._chat
+    original = server.ClovisHandler._chat
 
     def chat_200(self, body):
         real_json = self._json
@@ -427,6 +427,6 @@ def test_bench_accepts_any_2xx_for_the_request(srv, monkeypatch):
             original(self, body)
         finally:
             del self._json
-    monkeypatch.setattr(server.JarvisHandler, "_chat", chat_200)
+    monkeypatch.setattr(server.ClovisHandler, "_chat", chat_200)
     client = HeadlessClient(srv).run("quelle heure est-il")
     assert client.ended_by == "fin" and ("Fait pour quelle heure est-il." in [t for _, t in client.said])

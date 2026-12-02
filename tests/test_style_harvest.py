@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import people, phone, style, style_harvest, style_store
+from clovis import people, phone, style, style_harvest, style_store
 
 T0 = time.mktime((2026, 11, 19, 10, 0, 0, 0, 0, -1))
 BOOK = [{"name": "Quentin Lumbago", "number": "+32470112233"}]
@@ -68,7 +68,7 @@ def test_second_pass_adds_no_duplicate(tmp_path, monkeypatch):
     assert store.total() == 1 and len(store.seen_set()) == 1
 
 
-def test_sms_sent_by_jarvis_are_never_harvested(tmp_path, monkeypatch):
+def test_sms_sent_by_clovis_are_never_harvested(tmp_path, monkeypatch):
     store = make_store(tmp_path)
     store.mark_own(style.fingerprint("", "Je serai là ce soir"))
     serve_rows(monkeypatch, [row(body="Je serai là ce soir"), row(body="un vrai message")])
@@ -87,11 +87,11 @@ def test_received_time_becomes_the_example_time(tmp_path, monkeypatch):
 
 
 def test_log_line_has_numbers_only(tmp_path, monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.style")
+    caplog.set_level(logging.INFO, logger="clovis.style")
     store = make_store(tmp_path)
     serve_rows(monkeypatch, [row(body="wesh frr j'arrive"), row(address=STRANGER, body="salut Zorblax")])
     style_harvest.harvest_once(store, lambda: BOOK, lambda: T0)
-    lines = [r.getMessage() for r in caplog.records if r.name == "jarvis.style"]
+    lines = [r.getMessage() for r in caplog.records if r.name == "clovis.style"]
     assert lines == ["style : 2 SMS envoyés lus, 2 exemples gardés, 2 personnes"]
     assert store.harvest_info()["read"] == 2 and "wesh" not in caplog.text and "Zorblax" not in caplog.text
 

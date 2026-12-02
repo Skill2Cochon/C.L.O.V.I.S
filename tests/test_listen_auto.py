@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from jarvis import listen, listen_notes, llm, server
+from clovis import listen, listen_notes, llm, server
 from tests import notif_harness as nh
 
 QUOTE = "il faut que j'appelle le plombier demain matin"
@@ -112,7 +112,7 @@ def test_deciding_auto_a_non_auto_proposal_is_refused_without_side_effect(env):
 
 
 def test_an_auto_note_is_written_and_answers_with_the_undo_deadline(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.listen")
+    caplog.set_level(logging.INFO, logger="clovis.listen")
     session, _ = propose(env, prop())
     status, body = env[0].decide({"session": session, "index": 0, "accepted": True, "auto": True})
     assert status == 200 and body["done"] is True and body["id"]
@@ -172,7 +172,7 @@ def decided(env, *proposals):
 
 
 def test_undo_removes_the_note_once_and_then_says_already(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.listen")
+    caplog.set_level(logging.INFO, logger="clovis.listen")
     session = decided(env, prop())
     assert env[0].undo({"session": session, "index": 0}) == (200, {"done": True})
     assert env[0].notes()[1]["notes"] == []
@@ -280,7 +280,7 @@ def test_undo_session_rejects_a_bad_key(env):
 
 
 def test_undo_logs_numbers_and_types_never_a_title(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.listen")
+    caplog.set_level(logging.INFO, logger="clovis.listen")
     session, _ = propose(env, prop(title="Plombier secret"), prop(title="Autre secret"))
     for index in range(2):
         env[0].decide({"session": session, "index": index, "accepted": True, "auto": True})
@@ -386,7 +386,7 @@ def test_undo_latest_ignores_an_action_older_than_60_seconds(env):
 def h(monkeypatch, tmp_path):
     harness = nh.start(monkeypatch, tmp_path, {"mute_listen": "on", "keys": {"mistral": "cle"}})
     clock = Clock()
-    monkeypatch.setattr(server.JarvisHandler, "listen_desk", listen.ListenDesk(
+    monkeypatch.setattr(server.ClovisHandler, "listen_desk", listen.ListenDesk(
         server.load_config, listen_notes.ListenNotes(tmp_path / "ln.json", clock=lambda: 5e8), emit=harness.bus.emit,
         clock=clock, run=lambda fn: fn(), wall=lambda: 1.7e9 + clock.t, sweep_s=0,
         undo_job=harness.agent.desk.outbox.add_listen_undo))
@@ -470,7 +470,7 @@ def test_annule_in_the_chat_after_three_actions_undoes_all_and_says_once(h, monk
 
 def test_annule_says_incomplete_when_one_undo_fails(h, monkeypatch, tmp_path):
     agenda = Agenda()
-    monkeypatch.setattr(server.JarvisHandler, "listen_desk", listen.ListenDesk(
+    monkeypatch.setattr(server.ClovisHandler, "listen_desk", listen.ListenDesk(
         server.load_config, listen_notes.ListenNotes(tmp_path / "ln2.json", clock=lambda: 5e8), emit=h.bus.emit,
         clock=h.clock, run=lambda fn: fn(), wall=lambda: 1.7e9 + h.clock.t, sweep_s=0, agenda=agenda,
         undo_job=h.agent.desk.outbox.add_listen_undo))

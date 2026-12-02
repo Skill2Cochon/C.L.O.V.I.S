@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 
 
 def _entry() -> str:
@@ -28,4 +28,4 @@ def test_hint_is_plain_text() -> None:
     hint = re.search(r'hint: "([^"]*)"', entry)
     assert hint is not None
     assert "<" not in hint.group(1)
-    assert "Jarvis" in hint.group(1)
+    assert "Clovis" in hint.group(1)

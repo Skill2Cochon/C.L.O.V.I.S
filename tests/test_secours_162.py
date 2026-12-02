@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, key_health, llm, llm_failover, phone, policy, providers, server
+from clovis import agent as agent_module
+from clovis import attachments, key_health, llm, llm_failover, phone, policy, providers, server
 
 K_DEEP = "sk-deep-0123456789abcdef"
 K_ANTH = "sk-ant-api03-0123456789abcdef"
@@ -345,7 +345,7 @@ def test_phrase_is_never_said_outside_a_spoken_turn(monkeypatch):
 
 
 def test_agent_turn_marks_the_call_as_spoken_unless_a_briefing_is_alive():
-    source = (ROOT / "jarvis" / "agent_loop.py").read_text(encoding="utf-8")
+    source = (ROOT / "clovis" / "agent_loop.py").read_text(encoding="utf-8")
     assert "llm_failover.speaking(not agent._briefing_alive())" in source
 
 
@@ -353,7 +353,7 @@ def test_agent_turn_marks_the_call_as_spoken_unless_a_briefing_is_alive():
 
 def test_no_direct_llm_chat_call_outside_llm_py():
     pattern = re.compile(r"\bllm\.chat(_json)?\(")
-    for path in (ROOT / "jarvis").glob("*.py"):
+    for path in (ROOT / "clovis").glob("*.py"):
         if path.name != "llm.py":
             assert not pattern.search(path.read_text(encoding="utf-8")), path.name
 
@@ -368,7 +368,7 @@ def test_listen_on_another_provider_gets_no_backup(monkeypatch):
     with pytest.raises(llm.LLMError):
         llm.chat_json_config(other, MESSAGES)
     assert len(wire.sent) == 1 and "mistral" in wire.sent[0]["url"]
-    assert "llm_failover.chosen_config(" in (ROOT / "jarvis" / "listen.py").read_text(encoding="utf-8")
+    assert "llm_failover.chosen_config(" in (ROOT / "clovis" / "listen.py").read_text(encoding="utf-8")
 
 
 def test_a_backup_equal_to_the_principal_is_ignored(monkeypatch):
@@ -408,10 +408,10 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -424,7 +424,7 @@ def call(path, key=None, body=None):
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -454,7 +454,7 @@ def test_choosing_a_backup_as_principal_removes_it_from_the_list(srv):
 
 # ---------------------------------------------------------------- B12 / B13 : la page
 
-HTML = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 
 
 def test_page_has_the_role_selector_and_the_privacy_text():

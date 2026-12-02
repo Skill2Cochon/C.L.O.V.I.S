@@ -1,10 +1,10 @@
-"""1.68 : en mode intégré (`JARVIS_SERVER_HOST=app`), plus aucun sous-processus Termux ; `pdftotext` absent = erreur propre."""
+"""1.68 : en mode intégré (`CLOVIS_SERVER_HOST=app`), plus aucun sous-processus Termux ; `pdftotext` absent = erreur propre."""
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from jarvis import attachments, phone, power
+from clovis import attachments, phone, power
 
 
 def _boom(*args, **kwargs):
@@ -12,14 +12,14 @@ def _boom(*args, **kwargs):
 
 
 def test_run_is_not_applicable_in_app_mode(monkeypatch):
-    monkeypatch.setenv("JARVIS_SERVER_HOST", "app")
+    monkeypatch.setenv("CLOVIS_SERVER_HOST", "app")
     monkeypatch.setattr(power.subprocess, "run", _boom)
     assert power._run(power.LOCK_COMMAND) == "sans objet"
     assert power._run(power.UNLOCK_COMMAND) == "sans objet"
 
 
 def test_termux_helper_refuses_in_app_mode(monkeypatch):
-    monkeypatch.setenv("JARVIS_SERVER_HOST", "app")
+    monkeypatch.setenv("CLOVIS_SERVER_HOST", "app")
     monkeypatch.setattr(phone.subprocess, "run", _boom)
     with pytest.raises(phone.PhoneError) as caught:
         phone._termux("termux-battery-status")
@@ -27,7 +27,7 @@ def test_termux_helper_refuses_in_app_mode(monkeypatch):
 
 
 def test_termux_helper_unchanged_in_termux_mode(monkeypatch):
-    monkeypatch.delenv("JARVIS_SERVER_HOST", raising=False)
+    monkeypatch.delenv("CLOVIS_SERVER_HOST", raising=False)
     seen = []
 
     def run(command, **kwargs):

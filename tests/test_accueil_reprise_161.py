@@ -2,12 +2,12 @@
 import re
 from pathlib import Path
 
-from jarvis import access, agent_access, intro, onboarding_trial
-from jarvis.memory import Gesture
+from clovis import access, agent_access, intro, onboarding_trial
+from clovis.memory import Gesture
 from tests.test_access import make_agent
 from tests.test_accueil_v2_routes import call, srv  # noqa: F401  (fixture du serveur de test)
 
-HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 TODAY, TOMORROW, LATER = "2026-11-29", "2026-11-30", "2026-12-02"
 REQUEST = "trouve Zorbanette dans mes contacts"
 
@@ -38,47 +38,47 @@ def test_a_later_card_that_came_back_is_parked_by_a_second_later():
 # ---------------------------------------------------------------- sécurité D1, D2, D3 : la reprise
 
 def _open_with(monkeypatch, during, gestures=()):
-    jarvis, _, bridge, _ = make_agent(monkeypatch)
-    jarvis._request_text = REQUEST
-    jarvis._gestures = tuple(gestures)
-    real = jarvis.access._opener
+    clovis, _, bridge, _ = make_agent(monkeypatch)
+    clovis._request_text = REQUEST
+    clovis._gestures = tuple(gestures)
+    real = clovis.access._opener
 
     def opener(access_id):
-        during(jarvis)
+        during(clovis)
         return real(access_id)
 
-    jarvis.access._opener = opener
-    agent_access.open_page(jarvis, "contacts", "find_contact", agent_access.ORIGIN_FAILURE)
-    return jarvis.access._opened[0]
+    clovis.access._opener = opener
+    agent_access.open_page(clovis, "contacts", "find_contact", agent_access.ORIGIN_FAILURE)
+    return clovis.access._opened[0]
 
 
 def test_a_stop_during_the_opening_cancels_the_replay(monkeypatch):
-    def during(jarvis):
-        jarvis.note_request()
-        jarvis.stop()
+    def during(clovis):
+        clovis.note_request()
+        clovis.stop()
     page = _open_with(monkeypatch, during)
     assert page.replay == "" and page.request == ""
 
 
 def test_a_new_conversation_during_the_opening_cancels_the_replay(monkeypatch):
-    page = _open_with(monkeypatch, lambda jarvis: jarvis.reset())
+    page = _open_with(monkeypatch, lambda clovis: clovis.reset())
     assert page.replay == "" and page.request == ""
 
 
 def test_the_replay_is_kept_when_nothing_happens_during_the_opening(monkeypatch):
-    page = _open_with(monkeypatch, lambda jarvis: None)
+    page = _open_with(monkeypatch, lambda clovis: None)
     assert page.replay == REQUEST
 
 
 def test_no_replay_when_the_origin_turn_already_did_a_gesture(monkeypatch):
-    page = _open_with(monkeypatch, lambda jarvis: None, [Gesture("media", "pause", "fait")])
+    page = _open_with(monkeypatch, lambda clovis: None, [Gesture("media", "pause", "fait")])
     assert page.replay == ""
 
 
 def test_reads_and_failed_gestures_do_not_block_the_replay(monkeypatch):
     gestures = [Gesture("read_screen", "", "écran x"), Gesture("find_contact", "", "0 contacts"),
                 Gesture("media", "pause", "erreur : refus"), Gesture("tap", "", "refusé")]
-    page = _open_with(monkeypatch, lambda jarvis: None, gestures)
+    page = _open_with(monkeypatch, lambda clovis: None, gestures)
     assert page.replay == REQUEST
 
 
@@ -118,11 +118,11 @@ def test_the_dictation_card_does_not_offer_a_download_the_app_cannot_do():
 
 
 def test_the_status_screen_is_reachable_without_a_pairing_key():
-    assert "const onboarding = window.jarvisOnboarding &&" in HTML and "pairKey && window.jarvisOnboarding" not in HTML
+    assert "const onboarding = window.clovisOnboarding &&" in HTML and "pairKey && window.clovisOnboarding" not in HTML
 
 
 def test_the_key_probe_waits_longer_than_the_server_probe():
-    from jarvis import providers
+    from clovis import providers
     wait = int(re.search(r"TEST_WAIT_MS = (\d+);", HTML).group(1))
     assert wait > providers.PROBE_TIMEOUT_S * 1000
 
@@ -144,7 +144,7 @@ def test_reopen_turns_the_setting_back_on_for_routines_style_and_notes():
 def test_reopen_of_an_access_line_forgets_the_never_ask(srv):
     key = srv[0]
     forgotten = []
-    desk = __import__("jarvis.server", fromlist=["x"]).JarvisHandler.agent.access
+    desk = __import__("clovis.server", fromlist=["x"]).ClovisHandler.agent.access
     desk.forget_never = lambda access_id: forgotten.append(access_id)
     call("/api/intro/decide", key, {"id": "calls_sms", "choice": "reopen"})
     assert forgotten == list(intro.ACCESS_BEHIND["calls_sms"])

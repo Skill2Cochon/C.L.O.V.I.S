@@ -1,7 +1,7 @@
-"""Accueil v2 (cahier 4.1 à 4.3) : règles pures du second accueil (`jarvis/intro.py`). Aucun disque, aucun réseau."""
+"""Accueil v2 (cahier 4.1 à 4.3) : règles pures du second accueil (`clovis/intro.py`). Aucun disque, aucun réseau."""
 import pytest
 
-from jarvis import intro
+from clovis import intro
 
 TODAY = "2026-11-29"
 FIRST = "2026-11-29"

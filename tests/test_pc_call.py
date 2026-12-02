@@ -1,4 +1,4 @@
-"""1.41 f : `jarvis/pc_call.py` (validation, durée de vie, file, doublon, plafond, plage, hello). Aucun réseau, horloge simulée.
+"""1.41 f : `clovis/pc_call.py` (validation, durée de vie, file, doublon, plafond, plage, hello). Aucun réseau, horloge simulée.
 Textes et noms inventés."""
 import hashlib
 import hmac
@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import copilot, pc_call
+from clovis import copilot, pc_call
 
 T0 = time.mktime((2026, 11, 23, 10, 0, 0, 0, 0, -1))   # 10 h : dans la plage 8 h - 22 h
 ON = {"pc_link": "on", "pc_call": "on", "assistant_name": "Jarvis"}
@@ -49,7 +49,7 @@ def test_a_good_call_is_accepted_and_trimmed():
 
 
 @pytest.mark.parametrize("text", ["voir http://exemple.be", "va sur www.exemple.be", "écris à moi@exemple.be",
-                                  "ouvre exemple.com", "jarvis-lien://appairer#abc"])
+                                  "ouvre exemple.com", "clovis-lien://appairer#abc"])
 def test_a_link_is_refused(text):
     assert pc_call.validate(body(text=text)) == (None, "lien")
 
@@ -205,13 +205,13 @@ def test_clear_forgets_the_queue_but_not_the_ids_seen(box):
     assert store.accept(clean()).status == 409
 
 
-def test_the_answer_guard_lasts_60_seconds_and_dies_when_jarvis_spoke(box):
+def test_the_answer_guard_lasts_60_seconds_and_dies_when_clovis_spoke(box):
     store, _, _ = box
     assert store.guard_active(T0, 0.0) is False
     store.note_said(T0)
     assert store.guard_active(T0 + 59, T0) is True
     assert store.guard_active(T0 + 60, T0) is False
-    assert store.guard_active(T0 + 10, T0 + 5) is False   # Jarvis a parlé depuis : le « oui » répond à Jarvis
+    assert store.guard_active(T0 + 10, T0 + 5) is False   # Clovis a parlé depuis : le « oui » répond à Clovis
 
 
 # ---------------------------------------------------------------- hello, identifiants

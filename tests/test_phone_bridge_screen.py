@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent_reply, phone, phone_bridge, policy, server
+from clovis import agent_reply, phone, phone_bridge, policy, server
 from test_phone_bridge import CONTRACT, PNG, SECRET, FakeBridge, ok, write_secret
 
 SCREEN_ROUTES = ("/v1/state", "/v1/tap", "/v1/swipe", "/v1/text", "/v1/global", "/v1/key", "/v1/packages",
@@ -261,7 +261,7 @@ def test_accessibility_off_gives_a_clear_message(bridge, portal):
 def test_missing_call_permission_names_it(bridge, termux):
     app_mode()
     bridge.answers["/v1/call"] = (403, {"status": "error", "error": "Téléphone", "code": "permission"})
-    with pytest.raises(phone.PhoneError, match="Permission manquante pour Jarvis : Téléphone"):
+    with pytest.raises(phone.PhoneError, match="Permission manquante pour Clovis : Téléphone"):
         phone.call("0470000000")
     assert termux == []
 
@@ -270,7 +270,7 @@ def test_missing_call_permission_names_it(bridge, termux):
 
 def test_screen_reads_fall_back_to_the_portal_when_the_bridge_is_down(bridge, portal, caplog):
     app_mode()
-    caplog.set_level(logging.INFO, logger="jarvis.phone")
+    caplog.set_level(logging.INFO, logger="clovis.phone")
     phone_bridge.hello(fresh=True)    # routes vues
     bridge.sign = False               # puis le pont ne prouve plus rien
     phone_bridge.forget()             # cache vidé : le hello suivant échoue
@@ -288,7 +288,7 @@ def test_screen_writes_already_seen_never_fall_back(bridge, portal, termux, name
     phone_bridge.hello(fresh=True)
     bridge.sign = False
     path, args = WRITES[name]
-    with pytest.raises(phone.PhoneError, match="Le pont de Jarvis ne répond pas"):
+    with pytest.raises(phone.PhoneError, match="Le pont de Clovis ne répond pas"):
         getattr(phone, name)(*args)
     assert portal.calls == [] and termux == [] and bridge.count(path) == 0
 
@@ -305,7 +305,7 @@ def test_a_write_that_fails_in_flight_is_neither_replayed_nor_redone(bridge, por
         original(handler, nonce, status, payload)
         bridge.sign = True
     bridge.reply = unsigned_for_the_write
-    with pytest.raises(phone.PhoneError, match="Le pont de Jarvis ne répond pas"):
+    with pytest.raises(phone.PhoneError, match="Le pont de Clovis ne répond pas"):
         getattr(phone, name)(*args)
     assert bridge.count(path) == 1 and portal.calls == [] and termux == []
 
@@ -316,7 +316,7 @@ def test_press_and_swipe_already_seen_never_fall_back(bridge, portal):
     bridge.sign = False
     for action in (lambda: phone.press("j", "home"), lambda: phone.press("j", "delete"),
                    lambda: phone.swipe("j", phone.Screen("", "", (), 100, 100), "left")):
-        with pytest.raises(phone.PhoneError, match="Le pont de Jarvis ne répond pas"):
+        with pytest.raises(phone.PhoneError, match="Le pont de Clovis ne répond pas"):
             action()
     assert portal.calls == []
 
@@ -425,7 +425,7 @@ def test_fixture_stays_lf_and_without_private_content():
 
 def test_page_shows_the_screen_hint_as_text():
     """Mode `app`, accessibilité coupée : la phrase d'aide de /api/events arrive à l'écran, jamais comme du HTML."""
-    html = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+    html = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
     assert "data.screen_hint" in html
     assert 'id="screen-hint-box" hidden' in html
     assert '$("screen-hint").textContent = screenHint' in html

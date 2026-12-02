@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from jarvis import server, topo_routes
+from clovis import server, topo_routes
 from tests import notif_harness as nh
 from tests.test_topo_store import DAY, FACTS, MP3, SHA, World, at
 
@@ -16,7 +16,7 @@ from tests.test_topo_store import DAY, FACTS, MP3, SHA, World, at
 def env(monkeypatch, tmp_path):
     harness = nh.start(monkeypatch, tmp_path)
     world = World(tmp_path / "world")
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     yield harness, world
     harness.close()
 
@@ -34,7 +34,7 @@ def body_decide(**over) -> dict:
 def raw_get(harness, path: str, headers: dict | None = None):
     connection = http.client.HTTPConnection("127.0.0.1", harness.port, timeout=10)
     try:
-        connection.request("GET", path, headers={"X-Jarvis-Key": nh.KEY, **(headers or {})})
+        connection.request("GET", path, headers={"X-Clovis-Key": nh.KEY, **(headers or {})})
         reply = connection.getresponse()
         return reply.status, {k.lower(): v for k, v in reply.getheaders()}, reply.read()
     finally:
@@ -57,14 +57,14 @@ def test_every_route_needs_the_pairing_key(env, method, path):
 def test_a_foreign_host_header_is_refused(env):
     harness, _ = env
     connection = http.client.HTTPConnection("127.0.0.1", harness.port, timeout=5)
-    connection.request("GET", "/api/topo/state", headers={"X-Jarvis-Key": nh.KEY, "Host": "evil.example"})
+    connection.request("GET", "/api/topo/state", headers={"X-Clovis-Key": nh.KEY, "Host": "evil.example"})
     assert connection.getresponse().status == 401
     connection.close()
 
 
 def test_without_a_desk_every_route_is_503(env):
     harness, _ = env
-    server.JarvisHandler.topo_desk = None
+    server.ClovisHandler.topo_desk = None
     assert harness.call("/api/topo/state")[0] == 503 and harness.call("/api/topo/fetch", {"cause": "demande"})[0] == 503
 
 
@@ -341,7 +341,7 @@ def test_wait_with_topo_returns_the_part_and_wakes_on_a_new_revision(env):
     thread.start()
     time.sleep(0.3)
     received(world)   # le waker du bureau n'est pas celui de l'harnais : on le réveille comme `serve` le fait
-    world.desk.waker = server.JarvisHandler.waker
+    world.desk.waker = server.ClovisHandler.waker
     world.desk._touch()
     thread.join(10)
     status, reply = answer["reply"]

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import note_claim, note_tally
-from jarvis.note_tally import Attempt, Tally, tally
+from clovis import note_claim, note_tally
+from clovis.note_tally import Attempt, Tally, tally
 
 
 def good(action: str, key: str, *words: str) -> Attempt:
@@ -176,7 +176,7 @@ def test_attempts_without_any_record_is_empty():
 
 def test_record_never_in_trace_or_log(caplog):
     agent = SimpleNamespace(_exchange=1)
-    with caplog.at_level(logging.DEBUG, logger="jarvis.agent"), caplog.at_level(logging.DEBUG, logger="jarvis.trace"):
+    with caplog.at_level(logging.DEBUG, logger="clovis.agent"), caplog.at_level(logging.DEBUG, logger="clovis.trace"):
         note_tally.record(agent, good("add_item", "listesecrete", "motsecret"))
         text = note_tally.log_line(1, tally(note_tally.attempts(agent)), False)
     assert "motsecret" not in caplog.text and "listesecrete" not in caplog.text

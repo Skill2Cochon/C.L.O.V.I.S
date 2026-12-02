@@ -1,4 +1,4 @@
-"""1.68 : jarvis/*.py n'importe que des modules présents dans le Python d'Android (liste fermée, décidée)."""
+"""1.68 : clovis/*.py n'importe que des modules présents dans le Python d'Android (liste fermée, décidée)."""
 import ast
 from pathlib import Path
 
@@ -10,7 +10,7 @@ FORBIDDEN = {"multiprocessing", "curses", "readline", "ctypes", "tkinter", "sqli
 
 def imported_modules():
     found = {}
-    for path in sorted((ROOT / "jarvis").glob("*.py")):
+    for path in sorted((ROOT / "clovis").glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = []
             if isinstance(node, ast.Import):

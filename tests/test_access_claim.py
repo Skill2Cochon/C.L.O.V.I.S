@@ -1,7 +1,7 @@
 """1.29, volet B : garde pure contre une réponse qui dit l'écran inaccessible alors que l'état dit le contraire."""
 import pytest
 
-from jarvis import access, access_claim, memory, policy
+from clovis import access, access_claim, memory, policy
 
 TRUE_CLAIMS = [
     "L'écran reste illisible pour moi depuis tout à l'heure.",

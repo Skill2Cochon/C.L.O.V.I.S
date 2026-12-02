@@ -2,7 +2,7 @@
 absent des mots courants) ; le journal d'un refus ne dit que des nombres et des noms de règles."""
 import logging
 
-from jarvis import style, style_learn, style_portrait as sp
+from clovis import style, style_learn, style_portrait as sp
 
 SMALL = ("le la de du un et tu il ne pas sur par mon ton son van den der ben el al dr m mme").split()
 FIRST = "marc sophie karim julien nadia thomas claire rose pierre franck".split()
@@ -108,7 +108,7 @@ def test_validate_report_accepted_has_empty_summary():
 def test_learning_log_on_refusal_says_rules_only(caplog):
     lines = ["Tu salues karim.", "Tu parles à pierre.", "Tu dis « oui » parfois.", STYLE[0], STYLE[1]]
     import json
-    from jarvis import llm
+    from clovis import llm
     orig = (style_learn.llm.has_key, style_learn._call)
 
     def fake_call(config, messages, box):
@@ -116,7 +116,7 @@ def test_learning_log_on_refusal_says_rules_only(caplog):
     style_learn.llm.has_key = lambda c: True
     style_learn._call = fake_call
     try:
-        with caplog.at_level(logging.INFO, logger="jarvis.style"):
+        with caplog.at_level(logging.INFO, logger="clovis.style"):
             kept, why = style_learn._describe({}, ["salut ça va"], style.profile(["salut ça va"] * 10, SKIP), SKIP)
     finally:
         style_learn.llm.has_key, style_learn._call = orig

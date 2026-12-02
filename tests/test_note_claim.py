@@ -2,7 +2,7 @@
 été appelé, la réponse dite ne prétend pas que c'est noté : le résultat de l'outil fait foi, par le code."""
 import pytest
 
-from jarvis import llm, note_claim, notes
+from clovis import llm, note_claim, notes
 from tests.test_budget import ListPhone, scripted, tool_call
 from tests.test_notes import make, notes_call, say
 
@@ -60,8 +60,8 @@ def test_other_ways_of_promising_a_reminder_are_detected(text):
 
 def test_a_refusal_followed_by_cest_note_is_replaced(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses",
+    clovis, events, _, store, _ = make(tmp_path)
+    say(monkeypatch, clovis, "ajoute du lait aux courses",
         [notes_call(action="add_item", name="courses", text="virement urgent"),
          {"role": "assistant", "content": "C'est noté."}])
     assert store.entries() == []
@@ -71,17 +71,17 @@ def test_a_refusal_followed_by_cest_note_is_replaced(tmp_path, monkeypatch):
 
 def test_a_write_failure_followed_by_cest_note_is_replaced(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
+    clovis, events, _, store, _ = make(tmp_path)
     monkeypatch.setattr(store, "_save", lambda data: False)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses",
+    say(monkeypatch, clovis, "ajoute du lait aux courses",
         [notes_call(action="add_item", name="courses", text="lait"), {"role": "assistant", "content": "Je l'ai noté."}])
     assert final_reply(events) == note_claim.NOT_SAVED["ecriture"]
 
 
 def test_a_second_refusal_after_a_retry_by_the_model_still_counts(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses",
+    clovis, events, _, store, _ = make(tmp_path)
+    say(monkeypatch, clovis, "ajoute du lait aux courses",
         [notes_call("n1", action="add_item", name="courses", text="virement"),
          notes_call("n2", action="add_item", name="courses", text="lait, pain, virement"),
          {"role": "assistant", "content": "Tout est noté."}])
@@ -89,10 +89,10 @@ def test_a_second_refusal_after_a_retry_by_the_model_still_counts(tmp_path, monk
 
 
 def test_a_claim_without_any_tool_call_gets_one_retry_then_the_fixed_phrase(tmp_path, monkeypatch):
-    jarvis, events, _, store, _ = make(tmp_path)
+    clovis, events, _, store, _ = make(tmp_path)
     calls = count_calls(monkeypatch, [{"role": "assistant", "content": "C'est noté."},
                                       {"role": "assistant", "content": "Noté, c'est fait."}])
-    jarvis.handle("retiens que j'ai rendez-vous jeudi")
+    clovis.handle("retiens que j'ai rendez-vous jeudi")
     assert len(calls) == 2 and store.entries() == []
     assert final_reply(events) == note_claim.DEFAULT_REPLY
     assert any(m.get("content") == note_claim.RETRY_NOTE for m in calls[1])   # la relance a bien été envoyée
@@ -100,19 +100,19 @@ def test_a_claim_without_any_tool_call_gets_one_retry_then_the_fixed_phrase(tmp_
 
 def test_the_retry_can_lead_to_a_real_note(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
+    clovis, events, _, store, _ = make(tmp_path)
     calls = count_calls(monkeypatch, [{"role": "assistant", "content": "C'est noté."},
                                       notes_call(action="write_note", name="jeudi", text="rendez-vous jeudi"),
                                       {"role": "assistant", "content": "C'est noté."}])
-    jarvis.handle("note jeudi rendez-vous jeudi")
+    clovis.handle("note jeudi rendez-vous jeudi")
     assert store.find("jeudi")["text"] == "rendez-vous jeudi"
     assert final_reply(events) == "C'est noté." and len(calls) == 3
 
 
 def test_a_real_write_keeps_the_reply(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses",
+    clovis, events, _, store, _ = make(tmp_path)
+    say(monkeypatch, clovis, "ajoute du lait aux courses",
         [notes_call(action="add_item", name="courses", text="lait"), {"role": "assistant", "content": "C'est noté."}])
     assert [i["text"] for i in store.find("courses")["items"]] == ["lait"]
     assert final_reply(events) == "C'est noté."
@@ -120,34 +120,34 @@ def test_a_real_write_keeps_the_reply(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("reply", ["Ce n'est pas noté, redis-moi quoi.", "Message envoyé à Léo.", "Il est midi."])
 def test_other_replies_are_left_alone(tmp_path, monkeypatch, reply):
-    jarvis, events, _, _, _ = make(tmp_path)
+    clovis, events, _, _, _ = make(tmp_path)
     calls = count_calls(monkeypatch, [{"role": "assistant", "content": reply}])
-    jarvis.handle("quelle heure est-il")
+    clovis.handle("quelle heure est-il")
     assert final_reply(events) == reply and len(calls) == 1
 
 
 def test_with_notes_off_the_claim_gets_the_fixed_phrase_without_a_retry(tmp_path, monkeypatch):
-    jarvis, events, _, _, _ = make(tmp_path, notes_mode="off")
+    clovis, events, _, _, _ = make(tmp_path, notes_mode="off")
     calls = count_calls(monkeypatch, [{"role": "assistant", "content": "C'est noté."}])
-    jarvis.handle("retiens que j'ai rendez-vous jeudi")
+    clovis.handle("retiens que j'ai rendez-vous jeudi")
     assert len(calls) == 1 and final_reply(events) == note_claim.DEFAULT_REPLY
 
 
 # ---------------------------------------------------------------- une note et un rappel dans le même tour
 
-def with_reminders(tmp_path, jarvis):
-    from jarvis import reminders
+def with_reminders(tmp_path, clovis):
+    from clovis import reminders
     from tests.test_budget import Clock
     store = reminders.Reminders(tmp_path / "data" / reminders.FILE_NAME, lambda: {}, Clock())
-    jarvis._reminders = store
+    clovis._reminders = store
     return store
 
 
 def test_a_note_written_does_not_cover_a_refused_reminder(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    rem = with_reminders(tmp_path, jarvis)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses et rappelle-moi d'appeler le garage",
+    clovis, events, _, store, _ = make(tmp_path)
+    rem = with_reminders(tmp_path, clovis)
+    say(monkeypatch, clovis, "ajoute du lait aux courses et rappelle-moi d'appeler le garage",
         [notes_call("n1", action="add_item", name="courses", text="lait"),
          notes_call("n2", action="remind", text="appeler le garage"),
          {"role": "assistant", "content": "Noté, et je te le rappellerai à 16 h."}])
@@ -159,9 +159,9 @@ def test_a_note_written_does_not_cover_a_refused_reminder(tmp_path, monkeypatch)
 
 def test_a_reminder_written_does_not_cover_a_refused_note(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    rem = with_reminders(tmp_path, jarvis)
-    say(monkeypatch, jarvis, "rappelle-moi d'appeler le garage à 16 h 45 et ajoute du lait aux courses",
+    clovis, events, _, store, _ = make(tmp_path)
+    rem = with_reminders(tmp_path, clovis)
+    say(monkeypatch, clovis, "rappelle-moi d'appeler le garage à 16 h 45 et ajoute du lait aux courses",
         [notes_call("n1", action="remind", text="appeler le garage"),
          notes_call("n2", action="add_item", name="courses", text="virement"),
          {"role": "assistant", "content": "Les deux sont notés."}])
@@ -172,9 +172,9 @@ def test_a_reminder_written_does_not_cover_a_refused_note(tmp_path, monkeypatch)
 
 def test_a_note_written_does_not_cover_a_reminder_never_asked_of_the_tool(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    with_reminders(tmp_path, jarvis)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses et rappelle-le-moi à 16 h",
+    clovis, events, _, store, _ = make(tmp_path)
+    with_reminders(tmp_path, clovis)
+    say(monkeypatch, clovis, "ajoute du lait aux courses et rappelle-le-moi à 16 h",
         [notes_call("n1", action="add_item", name="courses", text="lait"),
          {"role": "assistant", "content": "C'est noté, je te préviendrai à 16 h."}])
     assert final_reply(events) == note_claim.PARTIAL_NO_REMIND
@@ -183,9 +183,9 @@ def test_a_note_written_does_not_cover_a_reminder_never_asked_of_the_tool(tmp_pa
 def test_a_refusal_replaces_the_reply_whatever_its_words(tmp_path, monkeypatch):
     """Le résultat de l'outil fait foi, pas un motif de texte : un refus remplace toujours la réponse."""
     ListPhone(monkeypatch)
-    jarvis, events, _, _, _ = make(tmp_path)
-    rem = with_reminders(tmp_path, jarvis)
-    say(monkeypatch, jarvis, "rappelle-moi d'appeler le garage",
+    clovis, events, _, _, _ = make(tmp_path)
+    rem = with_reminders(tmp_path, clovis)
+    say(monkeypatch, clovis, "rappelle-moi d'appeler le garage",
         [notes_call("n1", action="remind", text="appeler le garage"),
          {"role": "assistant", "content": "Parfait, à tout à l'heure !"}])
     assert rem.all() == [] and final_reply(events).startswith("Je n'ai rien programmé")
@@ -193,11 +193,11 @@ def test_a_refusal_replaces_the_reply_whatever_its_words(tmp_path, monkeypatch):
 
 
 def test_a_reminder_promise_without_any_tool_is_never_kept(tmp_path, monkeypatch):
-    jarvis, events, _, _, _ = make(tmp_path)
-    with_reminders(tmp_path, jarvis)
+    clovis, events, _, _, _ = make(tmp_path)
+    with_reminders(tmp_path, clovis)
     count_calls(monkeypatch, [{"role": "assistant", "content": "C'est programmé pour 16 h."},
                               {"role": "assistant", "content": "Je te le rappelle à 16 h."}])
-    jarvis.handle("rappelle-moi d'appeler le garage à 16 h")
+    clovis.handle("rappelle-moi d'appeler le garage à 16 h")
     assert final_reply(events) == note_claim.REMIND_DEFAULT
 
 
@@ -205,42 +205,42 @@ def test_mutation_without_the_guard_the_false_claims_get_through(tmp_path, monke
     """Retirer le branchement (ici : la décision garde toujours la réponse) fait échouer les trois premiers cas."""
     monkeypatch.setattr(note_claim, "judge", lambda *args, **kwargs: None)
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses",
+    clovis, events, _, store, _ = make(tmp_path)
+    say(monkeypatch, clovis, "ajoute du lait aux courses",
         [notes_call(action="add_item", name="courses", text="virement urgent"),
          {"role": "assistant", "content": "C'est noté."}])
     assert final_reply(events) == "C'est noté." and store.entries() == []   # le faux « noté » passe : la garde manquait
     monkeypatch.setattr(store, "_save", lambda data: False)
-    say(monkeypatch, jarvis, "ajoute du lait aux courses",
+    say(monkeypatch, clovis, "ajoute du lait aux courses",
         [notes_call(action="add_item", name="courses", text="lait"), {"role": "assistant", "content": "Je l'ai noté."}])
     assert final_reply(events) == "Je l'ai noté."
-    jarvis.handle("retiens que j'ai rendez-vous jeudi")
+    clovis.handle("retiens que j'ai rendez-vous jeudi")
     assert final_reply(events) != note_claim.DEFAULT_REPLY
 
 
 # ---------------------------------------------------------------- 22/11 (C3) : « noté » dans un compte rendu de lecture
 
 def test_a_reading_request_keeps_a_reply_that_uses_the_word_note(tmp_path, monkeypatch):
-    jarvis, events, _, _, _ = make(tmp_path)
+    clovis, events, _, _, _ = make(tmp_path)
     reply = "La conversation est notée comme urgente par Léo, il attend ta réponse."
     ListPhone(monkeypatch)   # 1.44 (R2) : le tour lit vraiment (un tour sans lecture ni outil devient SOFT_NOTE)
     count_calls(monkeypatch, [tool_call("read_screen"), {"role": "assistant", "content": reply}])
-    jarvis.handle("relis la conversation et donne-moi ton avis")
+    clovis.handle("relis la conversation et donne-moi ton avis")
     assert final_reply(events) == reply
 
 
 def test_a_note_request_without_a_tool_is_still_replaced(tmp_path, monkeypatch):
-    jarvis, events, _, store, _ = make(tmp_path)
+    clovis, events, _, store, _ = make(tmp_path)
     count_calls(monkeypatch, [{"role": "assistant", "content": "C'est noté."}, {"role": "assistant", "content": "C'est noté."}])
-    jarvis.handle("note que le rendez-vous est jeudi")
+    clovis.handle("note que le rendez-vous est jeudi")
     assert store.entries() == [] and final_reply(events) == note_claim.DEFAULT_REPLY
 
 
 def test_a_bare_yes_after_an_offer_to_note_keeps_the_guard(tmp_path, monkeypatch):
     """Relecture 22/11 : « oui » à « je le note ? » puis « c'est noté » sans outil reste remplacé."""
-    jarvis, events, _, store, _ = make(tmp_path)
+    clovis, events, _, store, _ = make(tmp_path)
     count_calls(monkeypatch, [{"role": "assistant", "content": "C'est noté."}, {"role": "assistant", "content": "C'est noté."}])
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert store.entries() == [] and final_reply(events) == note_claim.DEFAULT_REPLY
 
 
@@ -330,13 +330,13 @@ def test_asks_to_save_empty_request_is_doubt():
 # ---------------------------------------------------------------- 1.44, reprise après relectures
 
 def test_a_cut_reminder_is_kept_in_the_tally_and_never_hidden_by_a_note_success(tmp_path, monkeypatch):
-    from jarvis import reminders
+    from clovis import reminders
     from tests.test_budget import Clock
     ListPhone(monkeypatch)
-    jarvis, events, _, store, _ = make(tmp_path)
-    jarvis._reminders = reminders.Reminders(tmp_path / "data" / reminders.FILE_NAME,
+    clovis, events, _, store, _ = make(tmp_path)
+    clovis._reminders = reminders.Reminders(tmp_path / "data" / reminders.FILE_NAME,
                                             lambda: {"reminders_mode": "off"}, Clock())
-    say(monkeypatch, jarvis, "ajoute du lait aux courses et rappelle-moi dans 10 minutes d'appeler le garage",
+    say(monkeypatch, clovis, "ajoute du lait aux courses et rappelle-moi dans 10 minutes d'appeler le garage",
         [notes_call("n1", action="add_item", name="courses", text="lait"),
          notes_call("n2", action="remind", text="appeler le garage"),
          {"role": "assistant", "content": "C'est noté, avec un rappel dans 10 minutes."}])

@@ -9,7 +9,7 @@ import time
 
 import pytest
 
-from jarvis import agent_media, phone, server
+from clovis import agent_media, phone, server
 from tests import notif_harness as nh
 from tests.test_topo_voice import env as topo_env  # noqa: F401  (fixture : bureau du topo branché)
 from tests.test_topo_voice import events, played, received

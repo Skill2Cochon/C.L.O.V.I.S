@@ -2,8 +2,8 @@
 `agent_media.device_extra` (volume_up / volume_down) et la branche `volume` de `agent_tools.device` (appel direct)."""
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_media, agent_tools, phone, policy
+from clovis import agent as agent_module
+from clovis import agent_media, agent_tools, phone, policy
 
 RING_PHRASE = "Je laisse la sonnerie au plus bas ; pour le silencieux, dites-le."
 

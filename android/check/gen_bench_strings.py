@@ -39,9 +39,9 @@ def main(src, out_dir):
         name = node.get("name")
         names.append(name)
         texts[name] = unescape("".join(node.itertext()))
-    pkg_dir = os.path.join(out_dir, "app", "jarvis", "pocket")
+    pkg_dir = os.path.join(out_dir, "app", "clovis", "pocket")
     os.makedirs(pkg_dir, exist_ok=True)
-    lines = ["package app.jarvis.pocket;", "", "public final class R {", "    public static final class string {"]
+    lines = ["package app.clovis.pocket;", "", "public final class R {", "    public static final class string {"]
     for i, name in enumerate(names):
         lines.append("        public static final int %s = %d;" % (name, 1000 + i))
     lines += ["", "        private static final String[] T = {"]

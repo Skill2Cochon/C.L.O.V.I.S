@@ -132,11 +132,11 @@ def test_exclusion_rules(cut):
 def test_server_exclusions(cut, tmp_path):
     for rel in ("__init__.py", "guichet_client.py", "__pycache__/a.pyc", "VERSION", "ui/index.html", "ui/src/page.html",
                 "ui/src/js/a.js", "ui/guichet.js", "a.pyc"):
-        path = tmp_path / "jarvis" / rel
+        path = tmp_path / "clovis" / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(b"x")
-    names = set(cut.server_entries(tmp_path / "jarvis"))
-    assert names == {"app/jarvis/__init__.py", "app/jarvis/VERSION", "app/jarvis/ui/index.html"}
+    names = set(cut.server_entries(tmp_path / "clovis"))
+    assert names == {"app/clovis/__init__.py", "app/clovis/VERSION", "app/clovis/ui/index.html"}
 
 
 def test_tree_check_detects_mismatch_with_the_tarball(cut, tmp_path):
@@ -186,8 +186,8 @@ def built(cut, tmp_path_factory):
         pytest.skip("paquet Python Android absent")
     out1 = tmp_path_factory.mktemp("sortie1")
     out2 = tmp_path_factory.mktemp("sortie2")
-    res = cut.build(PREFIX, ROOT / "jarvis", out1, TARBALL)
-    cut.build(PREFIX, ROOT / "jarvis", out2, TARBALL)
+    res = cut.build(PREFIX, ROOT / "clovis", out1, TARBALL)
+    cut.build(PREFIX, ROOT / "clovis", out2, TARBALL)
     return out1, out2, res
 
 
@@ -201,7 +201,7 @@ def test_archive_content_and_exclusions(built):
     names = names_of(out)
     assert names == sorted(names)
     must = ["lib/python3.14/os.py", "lib/python3.14/encodings/__init__.py", "lib/python3.14/encodings/utf_8.py",
-            "app/jarvis/__main__.py", "app/jarvis/VERSION", "app/jarvis/ui/index.html"]
+            "app/clovis/__main__.py", "app/clovis/VERSION", "app/clovis/ui/index.html"]
     for name in must + [f"lib/python3.14/lib-dynload/{m}.cpython-314-aarch64-linux-android.so"
                         for m in ("_ssl", "_socket", "_hashlib", "select", "zlib", "_json", "_struct", "binascii", "math", "unicodedata",
                                   "_random", "_bisect", "_heapq", "_queue", "_posixsubprocess", "_zoneinfo", "_codecs_jp")]:
@@ -213,7 +213,7 @@ def test_archive_content_and_exclusions(built):
         assert not name.startswith(("lib/python3.14/test/", "lib/python3.14/idlelib/", "lib/python3.14/tkinter/",
                                     "lib/python3.14/turtledemo/", "lib/python3.14/ensurepip/", "lib/python3.14/venv/",
                                     "lib/python3.14/pydoc_data/", "lib/python3.14/site-packages/", "lib/python3.14/config-3.14-")), name
-        assert re.match(r"^(lib/python3\.14|app/jarvis)/", name), name
+        assert re.match(r"^(lib/python3\.14|app/clovis)/", name), name
         base = name.rsplit("/", 1)[-1]
         assert base.split(".", 1)[0] not in UNUSED_NATIVE or not base.endswith(".so"), name
         assert not base.startswith(("_test", "_ctypes_test", "_xxtestfuzz", "xxlimited", "xxsubtype")), name
@@ -244,7 +244,7 @@ def test_manifest_matches_real_archive(built):
 
 def test_stamp_format(built):
     out, _, _ = built
-    version = (ROOT / "jarvis" / "VERSION").read_text(encoding="utf-8").strip()
+    version = (ROOT / "clovis" / "VERSION").read_text(encoding="utf-8").strip()
     manifest_hash = hashlib.sha256((out / "py" / "MANIFEST.sha256").read_bytes()).hexdigest()[:8]
     assert (out / "py" / "STAMP").read_bytes() == f"{version}-{manifest_hash}\n".encode()
 
@@ -287,7 +287,7 @@ def test_extensions_are_aligned_16k_in_the_archive(built, elf):
             assert elf.read_elf(tmp).max_align >= 16384, name
 
 
-# Modules de jarvis/*.py introuvables en fichier : intégrés à libpython3.14.so (liste de config.c du paquet, vérifiée plus bas).
+# Modules de clovis/*.py introuvables en fichier : intégrés à libpython3.14.so (liste de config.c du paquet, vérifiée plus bas).
 BUILTIN = {"errno", "faulthandler", "itertools", "sys", "time"}
 
 
@@ -295,7 +295,7 @@ def test_every_import_of_the_server_is_in_the_archive(built):
     out, _, _ = built
     names = set(names_of(out))
     found = set()
-    for path in sorted((ROOT / "jarvis").glob("*.py")):
+    for path in sorted((ROOT / "clovis").glob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             if isinstance(node, ast.Import):
                 found.update(alias.name for alias in node.names)

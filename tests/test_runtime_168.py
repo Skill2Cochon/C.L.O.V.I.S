@@ -1,19 +1,19 @@
-"""1.68 : `jarvis/runtime.py`, seul lecteur de l'environnement (hôte du serveur, dossier de données, autorités TLS)."""
+"""1.68 : `clovis/runtime.py`, seul lecteur de l'environnement (hôte du serveur, dossier de données, autorités TLS)."""
 import os
 from pathlib import Path
 
 import pytest
 
-from jarvis import attachments, phone_bridge, runtime, server
+from clovis import attachments, phone_bridge, runtime, server
 
 
 def test_data_dir_default_is_the_old_constant():
-    assert runtime.data_dir(env={}) == Path.home() / ".jarvis"
+    assert runtime.data_dir(env={}) == Path.home() / ".clovis"
     if runtime.ENV_DATA_DIR not in os.environ:
-        assert server.CONFIG_DIR == Path.home() / ".jarvis"
+        assert server.CONFIG_DIR == Path.home() / ".clovis"
         assert server.CONFIG_FILE == server.CONFIG_DIR / "config.json"
-        assert phone_bridge.CONFIG_DIR == Path.home() / ".jarvis"
-        assert attachments.UPLOAD_DIR == Path.home() / ".jarvis" / "uploads"
+        assert phone_bridge.CONFIG_DIR == Path.home() / ".clovis"
+        assert attachments.UPLOAD_DIR == Path.home() / ".clovis" / "uploads"
 
 
 def test_data_dir_takes_an_absolute_env_value(tmp_path):
@@ -21,7 +21,7 @@ def test_data_dir_takes_an_absolute_env_value(tmp_path):
 
 
 def test_data_dir_ignores_an_empty_env():
-    assert runtime.data_dir(env={runtime.ENV_DATA_DIR: ""}) == Path.home() / ".jarvis"
+    assert runtime.data_dir(env={runtime.ENV_DATA_DIR: ""}) == Path.home() / ".clovis"
 
 
 @pytest.mark.parametrize("value", ["relatif/dossier", "dossier-relatif", "~/x"])

@@ -5,18 +5,18 @@ import sys
 import time
 from pathlib import Path
 
-from jarvis import journal, memory, people
+from clovis import journal, memory, people
 
 ROOT = Path(__file__).resolve().parent.parent
-FORBIDDEN = ("jarvis.journal", "jarvis.memory", "jarvis.people", "jarvis.agent", "jarvis.copilot_analysis",
-             "jarvis.copilot", "jarvis.style", "jarvis.guichet_client")
-LISTEN_MODULES = ("jarvis.listen", "jarvis.listen_analysis", "jarvis.listen_notes", "jarvis.listen_routes")
+FORBIDDEN = ("clovis.journal", "clovis.memory", "clovis.people", "clovis.agent", "clovis.copilot_analysis",
+             "clovis.copilot", "clovis.style", "clovis.guichet_client")
+LISTEN_MODULES = ("clovis.listen", "clovis.listen_analysis", "clovis.listen_notes", "clovis.listen_routes")
 
 
 def _loaded_after_import(*modules):
     code = ("import sys; sys.path.insert(0, %r)\n" % str(ROOT)
             + "".join("import %s\n" % m for m in modules)
-            + "print('\\n'.join(sorted(m for m in sys.modules if m.startswith('jarvis'))))")
+            + "print('\\n'.join(sorted(m for m in sys.modules if m.startswith('clovis'))))")
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     return set(done.stdout.split())
@@ -24,9 +24,9 @@ def _loaded_after_import(*modules):
 
 def test_listen_modules_never_load_journal_memory_people_or_agent_even_indirectly():
     loaded = _loaded_after_import(*LISTEN_MODULES)
-    assert {"jarvis.listen", "jarvis.listen_analysis"} <= loaded
+    assert {"clovis.listen", "clovis.listen_analysis"} <= loaded
     assert not loaded & set(FORBIDDEN), loaded & set(FORBIDDEN)
-    assert not any(name.startswith("jarvis.agent") for name in loaded)
+    assert not any(name.startswith("clovis.agent") for name in loaded)
 
 
 def test_each_module_alone_is_clean():

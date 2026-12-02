@@ -7,8 +7,8 @@ import urllib.parse
 
 import pytest
 
-from jarvis import gmail
-from jarvis.google_auth import GoogleAuth
+from clovis import gmail
+from clovis.google_auth import GoogleAuth
 
 GM = "https://gmail.googleapis.com/gmail/v1/users/me"
 
@@ -113,7 +113,7 @@ def test_ad_gets_label_and_leaves_inbox_never_trash(env):
     fake.add("m1", ["INBOX", "CATEGORY_PROMOTIONS"])
     gmail.sync(auth, known)
     assert fake.messages["m1"]["labelIds"] == ["CATEGORY_PROMOTIONS", "Label_7"]
-    assert fake.labels == [{"id": "Label_7", "name": "Jarvis/Publicité"}]
+    assert fake.labels == [{"id": "Label_7", "name": "Clovis/Publicité"}]
     sent = [c[2] for c in fake.calls if c[1].endswith("/modify")]
     assert sent == [{"addLabelIds": ["Label_7"], "removeLabelIds": ["INBOX"]}]
     assert not any("trash" in c[1].lower() or "TRASH" in json.dumps(c[2]) for c in fake.calls)
@@ -124,7 +124,7 @@ def test_ad_gets_label_and_leaves_inbox_never_trash(env):
 
 def test_existing_label_is_reused(env):
     auth, fake = env
-    fake.labels.append({"id": "Label_3", "name": "Jarvis/Publicité"})
+    fake.labels.append({"id": "Label_3", "name": "Clovis/Publicité"})
     auth.save_gmail_state({"history_id": "100"})
     fake.add("m1", ["INBOX", "CATEGORY_PROMOTIONS"])
     gmail.sync(auth, known)

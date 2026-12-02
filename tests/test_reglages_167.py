@@ -11,10 +11,10 @@ from pathlib import Path
 import pytest
 from _page_fr import NODE_I18N_STUB
 
-from jarvis import access
+from clovis import access
 
-HTML = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
-OB_START = HTML.index("window.jarvisOnboarding = (() => {")
+HTML = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
+OB_START = HTML.index("window.clovisOnboarding = (() => {")
 OB = HTML[OB_START:HTML.index("</script>", OB_START)]
 MAIN = HTML[HTML.index("</script>", OB_START):]
 NODE = shutil.which("node")
@@ -192,7 +192,7 @@ def test_r9_routines_are_in_the_actions_view():
 # ---------------------------------------------------------------- R10 + R13 : réglage mort et libellé périmé
 def test_r13_wifi_toggle_gone_and_backend_label_fixed():
     assert "cap-wifi" not in HTML and "stt_download_wifi_only" not in HTML and "téléchargement en Wi-Fi seulement" not in HTML
-    assert 'app: "Application Jarvis" }' in HTML and "Application Jarvis (en développement)" not in HTML
+    assert 'app: "Application Clovis" }' in HTML and "Application Clovis (en développement)" not in HTML
     assert "encore en développement" not in HTML
     assert "startSttDownload" in HTML and "dictation-state" in HTML   # la ligne de téléchargement reste
 
@@ -454,7 +454,7 @@ CHAMPS_JS = _cut(MAIN, "  const APP_LABELS", "    renderSummaries();\n  }\n\n") 
 @pytest.mark.skipif(NODE is None, reason="node absent")
 def test_node_speaker_check_moves_to_wake_when_the_speaker_box_is_hidden():
     prelude = FAKE_DOM.replace(FAKE_DOM[FAKE_DOM.index("const el ="):FAKE_DOM.index("const withName")], "") + r"""
-let wakeName = "Jarvis", assistantName = "Jarvis"; let box = true;
+let wakeName = "Jarvis", assistantName = "Clovis"; let box = true;
 let native = { getAppSettings: () => ({}), setAppSetting: () => true };
 const nativeJson = () => null, nativeCall = () => true, api = async () => ({}), listenUsable = () => false;
 const speakerBoxShown = () => box;
@@ -492,7 +492,7 @@ const handler = (name) => ({
 function stub(name) { return new Proxy(function () {}, handler(name)); }
 const store = {};
 const localStorage = { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: (k) => { delete store[k]; } };
-const win = { jarvisOnboarding: undefined, JarvisNative: undefined, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
+const win = { clovisOnboarding: undefined, ClovisNative: undefined, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
   location: { hash: "", pathname: "/", href: "" }, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, devicePixelRatio: 1, innerWidth: 400, innerHeight: 800 };
 const document = new Proxy({ body: stub("body"), documentElement: stub("html"), hidden: false, visibilityState: "visible", title: "" }, {
   get(t, p) { return p in t ? t[p] : (p === "addEventListener" ? () => {} : stub("document." + String(p))); }, set() { return true; } });
@@ -508,7 +508,7 @@ const sandbox = new Proxy(globals, { has: () => true, get: (t, p) => (p in t ? t
 vm.createContext(sandbox);
 let failure = null;
 try { vm.runInContext(process.env.MAIN_JS, sandbox, { timeout: 8000 }); } catch (error) { failure = String(error && error.stack || error); }
-process.stdout.write(JSON.stringify({ failure, theme: store.jarvisTheme === undefined }));
+process.stdout.write(JSON.stringify({ failure, theme: store.clovisTheme === undefined }));
 setImmediate(() => process.exit(0));
 """
 
@@ -528,8 +528,8 @@ def test_without_catalog_the_page_keeps_local_fallbacks():
 
 
 def test_184_the_topo_box_follows_its_switch_at_once():
-    """1.84 : allumer « Topo fabriqué par Jarvis » relit l'état du topo, donc montre le bouton de rangement sans rouvrir."""
-    source = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "src" / "js" / "reglages-champs.js").read_text(encoding="utf-8")
+    """1.84 : allumer « Topo fabriqué par Clovis » relit l'état du topo, donc montre le bouton de rangement sans rouvrir."""
+    source = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "src" / "js" / "reglages-champs.js").read_text(encoding="utf-8")
     assert 'if (def.key === "topo_auto" || def.key === "topo_mode") topoLoad();' in source
     assert source.index("serverSettings = Object.assign({}, serverSettings, saved);") < source.index('def.key === "topo_auto" ||')
     assert "facturation active" not in source

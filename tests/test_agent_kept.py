@@ -1,6 +1,6 @@
 """1.72 (D2-b, D2-c) : l'outil `listen_kept` (relire ce qu'une écoute a gardé) et son enfermement par la barrière Drive.
 
-Lecteur factice fourni à l'agent (`agent._listen_kept`) : ni `jarvis.listen` ni `jarvis.listen_notes`. Les tests qui exigent le
+Lecteur factice fourni à l'agent (`agent._listen_kept`) : ni `clovis.listen` ni `clovis.listen_notes`. Les tests qui exigent le
 câblage (`agent_tools.dispatch`, `agent_loop.tools`, `agent_capacites`, `server.py`) sont ceux de T2b."""
 import json
 import logging
@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_briefing, agent_drive, agent_kept, agent_tools, copilot_voice, intro, memory, policy
+from clovis import agent as agent_module
+from clovis import agent_briefing, agent_drive, agent_kept, agent_tools, copilot_voice, intro, memory, policy
 from tests.test_access import tool_call
 from tests.test_agent_drive import Hub, Rows, build_turn
 
@@ -208,7 +208,7 @@ def test_fixed_refusals_never_call_the_reader(agent, caplog):
     agent_briefing.set_hidden(agent, True)
     assert run(agent) == ("Refusé : téléphone verrouillé. Dis qu'il faut le déverrouiller pour entendre ce qui est gardé.")
     assert agent._listen_kept.calls == 0 and not agent_drive.marked(agent)
-    assert [r.getMessage() for r in caplog.records if r.name == "jarvis.agent"] == [
+    assert [r.getMessage() for r in caplog.records if r.name == "clovis.agent"] == [
         "gardé : refus (systeme)", "gardé : refus (copilote)", "gardé : refus (verrouille)"]
 
 
@@ -227,7 +227,7 @@ def test_reader_error_logs_the_type_only(agent, caplog):
     caplog.set_level(logging.INFO)
     agent._listen_kept = Reader(error=OSError("C:\\Users\\x\\" + SECRET))
     assert run(agent) == "Erreur : ce qui est gardé est illisible pour l'instant."
-    assert [r.getMessage() for r in caplog.records if r.name == "jarvis.agent"] == ["gardé : illisible (OSError)"]
+    assert [r.getMessage() for r in caplog.records if r.name == "clovis.agent"] == ["gardé : illisible (OSError)"]
     assert SECRET not in caplog.text and not agent_drive.marked(agent)
 
 
@@ -236,7 +236,7 @@ def test_log_line_has_counts_only(agent, caplog):
     agent._listen_kept = Reader([entry("resume", SECRET, [SECRET]), entry("note", SECRET, at=NOW - 1),
                                  entry("note", "b", at=NOW - 2), entry("liste", "c", ["d"], at=NOW - 3)])
     run(agent)
-    assert [r.getMessage() for r in caplog.records if r.name == "jarvis.agent"] == [
+    assert [r.getMessage() for r in caplog.records if r.name == "clovis.agent"] == [
         "gardé : relu (1 résumés, 2 notes, 1 listes)"]
     assert SECRET not in caplog.text
 
@@ -252,7 +252,7 @@ def test_same_turn_refuses_any_effect_tool(agent, caplog, monkeypatch):
     assert answer == ("Refusé : ce tour a relu ce que l'écoute a gardé (paroles de tiers) ; rien n'est envoyé, écrit, "
                       "appelé ni lancé. Dis-le à l'utilisateur : il peut le redire dans une nouvelle demande.")
     assert agent_drive.read_turn_refusal(agent, "recall", {}) is None
-    assert [r.getMessage() for r in caplog.records if r.name == "jarvis.drive"] == [
+    assert [r.getMessage() for r in caplog.records if r.name == "clovis.drive"] == [
         "ecoute : refus (outil à effet après lecture)"]
 
 
@@ -353,7 +353,7 @@ def test_c6_reader_error_logs_a_fixed_code_not_the_class_name(agent, caplog):
     def logged():
         return [r.getMessage() for r in caplog.records if r.getMessage().startswith("gardé : illisible")][-1]
 
-    caplog.set_level(logging.DEBUG, logger="jarvis.agent")
+    caplog.set_level(logging.DEBUG, logger="clovis.agent")
     seen = []
     for code in ("json", "disque", "forme"):
         agent._listen_kept = Reader(error=Unreadable(code))
@@ -370,12 +370,12 @@ def test_c6_reader_error_logs_a_fixed_code_not_the_class_name(agent, caplog):
 
 # ---------------------------------------------------------------- isolation et Drive inchangé
 def test_module_never_loads_listen_modules():
-    code = ("import sys; sys.path.insert(0, %r)\nimport jarvis.agent_kept\n"
-            "print('\\n'.join(sorted(m for m in sys.modules if m.startswith('jarvis.listen'))))" % str(ROOT))
+    code = ("import sys; sys.path.insert(0, %r)\nimport clovis.agent_kept\n"
+            "print('\\n'.join(sorted(m for m in sys.modules if m.startswith('clovis.listen'))))" % str(ROOT))
     done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
     assert done.stdout.split() == []
-    source = (ROOT / "jarvis" / "agent_kept.py").read_text(encoding="utf-8")
+    source = (ROOT / "clovis" / "agent_kept.py").read_text(encoding="utf-8")
     assert "mute_listen" not in source and not re.search(r"^\s*(from|import)\s+.*listen", source, re.M)
     assert len(source.splitlines()) < 200 and "\r" not in source
 
@@ -427,7 +427,7 @@ def test_dispatch_refuses_a_tool_that_is_not_offered(agent):
 
 
 def test_step_and_journal_never_carry_the_arguments(agent):
-    from jarvis import agent_loop
+    from clovis import agent_loop
     events, rows = [], []
     agent._emit = lambda kind, data: events.append((kind, data))
     agent._log = lambda kind, **fields: rows.append((kind, fields))
@@ -449,12 +449,12 @@ def test_real_turn_through_the_loop_locks_the_effect_tools(monkeypatch):
 
 
 def test_serve_gives_the_agent_a_strict_reader_of_the_notes_file(monkeypatch, tmp_path):
-    from jarvis import lifecycle, listen_notes, server
+    from clovis import lifecycle, listen_notes, server
     from tests.test_lifecycle_168 import _start_real_serve
     lifecycle.set_stopper(None)
     thread, httpd = _start_real_serve(monkeypatch, tmp_path)
     try:
-        reader = server.JarvisHandler.agent._listen_kept
+        reader = server.ClovisHandler.agent._listen_kept
         assert callable(reader) and reader() == []
         store = listen_notes.ListenNotes(tmp_path / listen_notes.FILE_NAME)
         store.add("note", "Titre", ["a"], "0123456789abcdef")
@@ -472,9 +472,9 @@ def test_serve_gives_the_agent_a_strict_reader_of_the_notes_file(monkeypatch, tm
 
 
 def test_wiring_is_in_the_server_and_the_agent_modules_import_nothing_from_the_listening():
-    source = (ROOT / "jarvis" / "server.py").read_text(encoding="utf-8")
+    source = (ROOT / "clovis" / "server.py").read_text(encoding="utf-8")
     assert "_listen_kept = lambda: notes_store.list(strict=True)" in source
     for name in ("agent_loop", "agent_tools", "agent_capacites"):
-        text = (ROOT / "jarvis" / (name + ".py")).read_text(encoding="utf-8")
+        text = (ROOT / "clovis" / (name + ".py")).read_text(encoding="utf-8")
         assert not re.search(r"^\s*(from|import)\s+.*\blisten", text, re.M), name
         assert "\r" not in text

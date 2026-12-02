@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from jarvis import lifecycle, runtime, server
+from clovis import lifecycle, runtime, server
 from tests import notif_harness as nh
 from tests.test_lifecycle_168 import _start_real_serve
 
@@ -25,7 +25,7 @@ def _clean(monkeypatch):
 
 
 def test_termux_installs_no_handler(monkeypatch):
-    monkeypatch.delenv("JARVIS_SERVER_HOST", raising=False)
+    monkeypatch.delenv("CLOVIS_SERVER_HOST", raising=False)
     before = signal.getsignal(signal.SIGTERM)
     assert lifecycle.install_signal_handler() is False
     assert signal.getsignal(signal.SIGTERM) is before
@@ -33,7 +33,7 @@ def test_termux_installs_no_handler(monkeypatch):
 
 def test_app_installs_sigterm_handler_that_stops_with_a_ceiling(monkeypatch, _clean, caplog):
     caplog.set_level(logging.INFO)
-    monkeypatch.setenv("JARVIS_SERVER_HOST", "app")
+    monkeypatch.setenv("CLOVIS_SERVER_HOST", "app")
     stopped = threading.Event()
     lifecycle.set_stopper(stopped.set)
     assert lifecycle.install_signal_handler() is True
@@ -51,7 +51,7 @@ def test_app_installs_sigterm_handler_that_stops_with_a_ceiling(monkeypatch, _cl
 
 def test_app_handler_outside_main_thread_is_logged_not_fatal(monkeypatch, caplog):
     caplog.set_level(logging.INFO)
-    monkeypatch.setenv("JARVIS_SERVER_HOST", "app")
+    monkeypatch.setenv("CLOVIS_SERVER_HOST", "app")
     before = signal.getsignal(signal.SIGTERM)
     result = []
     worker = threading.Thread(target=lambda: result.append(lifecycle.install_signal_handler()))
@@ -64,7 +64,7 @@ def test_app_handler_outside_main_thread_is_logged_not_fatal(monkeypatch, caplog
 
 def test_signal_failure_is_logged_not_fatal(monkeypatch, caplog):
     caplog.set_level(logging.INFO)
-    monkeypatch.setenv("JARVIS_SERVER_HOST", "app")
+    monkeypatch.setenv("CLOVIS_SERVER_HOST", "app")
 
     def refuse(*args):
         raise OSError("non")

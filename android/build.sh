@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compile l'APK Jarvis sans Gradle : aapt2 -> javac -> d8 -> zipalign -> apksigner.
+# Compile l'APK Clovis sans Gradle : aapt2 -> javac -> d8 -> zipalign -> apksigner.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,14 +24,14 @@ SHERPA_AAR="$ROOT/libs/sherpa-onnx-static-link-onnxruntime-2.0.1.aar"
 # Chemins au format Windows pour les outils natifs
 win() { cygpath -m "$1"; }
 
-# Numéro de version UNIQUE (30/11) : jarvis/VERSION, le même pour l'app, le serveur et la page.
-# versionCode = (majeur - 1) * 1000 + mineur, comme jarvis/version.py (1.65 -> 65 ; 2.0 -> 1000).
-VERSION_FILE="$ROOT/../jarvis/VERSION"
-[ -f "$VERSION_FILE" ] || { echo "ERREUR : jarvis/VERSION manque (numéro de version unique)" >&2; exit 1; }
+# Numéro de version UNIQUE (30/11) : clovis/VERSION, le même pour l'app, le serveur et la page.
+# versionCode = (majeur - 1) * 1000 + mineur, comme clovis/version.py (1.65 -> 65 ; 2.0 -> 1000).
+VERSION_FILE="$ROOT/../clovis/VERSION"
+[ -f "$VERSION_FILE" ] || { echo "ERREUR : clovis/VERSION manque (numéro de version unique)" >&2; exit 1; }
 VERSION_NAME="$(tr -d ' \r\n' < "$VERSION_FILE")"
-[[ "$VERSION_NAME" =~ ^([0-9]+)\.([0-9]+)$ ]] || { echo "ERREUR : jarvis/VERSION mal formé (attendu majeur.mineur)" >&2; exit 1; }
+[[ "$VERSION_NAME" =~ ^([0-9]+)\.([0-9]+)$ ]] || { echo "ERREUR : clovis/VERSION mal formé (attendu majeur.mineur)" >&2; exit 1; }
 VERSION_MAJOR=$((10#${BASH_REMATCH[1]})); VERSION_MINOR=$((10#${BASH_REMATCH[2]}))
-{ [ "$VERSION_MAJOR" -ge 1 ] && [ "$VERSION_MINOR" -lt 1000 ]; } || { echo "ERREUR : jarvis/VERSION hors bornes" >&2; exit 1; }
+{ [ "$VERSION_MAJOR" -ge 1 ] && [ "$VERSION_MINOR" -lt 1000 ]; } || { echo "ERREUR : clovis/VERSION hors bornes" >&2; exit 1; }
 VERSION_CODE=$(( (VERSION_MAJOR - 1) * 1000 + VERSION_MINOR ))
 echo "==> Version $VERSION_NAME (versionCode $VERSION_CODE)"
 # Le manifeste suit le fichier de version (aucun numéro en dur dans ce script).
@@ -60,12 +60,12 @@ echo "==> aapt2 link"
   "$(win "$BUILD/res.zip")"
 
 echo "==> garde vie privée de la mesure (aucun nom ni adresse de périphérique)"
-if grep -nE 'getProductName|getAddress|getDescription' "$ROOT"/src/app/jarvis/pocket/WakeChain*.java "$ROOT"/src/app/jarvis/pocket/WakeStats*.java; then
+if grep -nE 'getProductName|getAddress|getDescription' "$ROOT"/src/app/clovis/pocket/WakeChain*.java "$ROOT"/src/app/clovis/pocket/WakeStats*.java; then
   echo "ERREUR : méthode interdite dans la mesure de l'éveil (nom ou adresse de périphérique)"; exit 1
 fi
 
 echo "==> gardes de la voix (1.45 : le flux part par morceau, jamais par un réglage persistant du moteur)"
-POCKET="$ROOT/src/app/jarvis/pocket"
+POCKET="$ROOT/src/app/clovis/pocket"
 # 1. Les attributs audio du moteur sont persistants et ne s'effacent pas : interdits partout dans les sources.
 if grep -rn 'setAudioAttributes' "$ROOT/src" | grep -v '/TopoPlayer\.java:'; then
   echo "ERREUR : setAudioAttributes dans android/src (le flux de la voix passe par KEY_PARAM_STREAM, morceau par morceau)"; exit 1
@@ -126,21 +126,21 @@ if grep -n 'setWakeMode\|WAKE_LOCK\|WakeLock' "$POCKET"/Topo*.java; then topo_gu
 # Aucune écriture Google, aucune portée Drive dans l'app : le PC copie, le serveur local lit.
 if grep -n 'googleapis\|drive\.readonly' "$POCKET"/Topo*.java; then topo_guard "l'app ne parle jamais à Google pour le topo"; fi
 # Le topo ne part qu'au déverrouillage (USER_PRESENT) et la lecture ne vient que d'un play du serveur.
-grep -q 'lockReporter.addUnlockCallback(topo::onUnlock);' "$POCKET/JarvisCore.java" || topo_guard "le déverrouillage n'est plus branché sur le topo"
+grep -q 'lockReporter.addUnlockCallback(topo::onUnlock);' "$POCKET/ClovisCore.java" || topo_guard "le déverrouillage n'est plus branché sur le topo"
 [ "$(grep -c 'fireUnlock();' "$POCKET/DeviceLockReporter.java")" = 1 ] || topo_guard "fireUnlock doit être appelé une seule fois (USER_PRESENT)"
 [ "$(grep -c 'startPlayback(' "$POCKET/TopoCoordinator.java")" = 4 ] || topo_guard "startPlayback : une définition et trois appels seulement (décision, accord, commande)"
 if grep -n 'AlarmManager\|AlarmClock\|SET_ALARM' "$POCKET"/Topo*.java; then topo_guard "le topo ne touche jamais à l'alarme"; fi
 # Aucune permission ajoutée : 18.
 [ "$(grep -c '<uses-permission' "$ROOT/AndroidManifest.xml")" = 18 ] || topo_guard "le manifeste doit garder 18 permissions"
-grep -q "android:versionCode=\"$VERSION_CODE\"" "$ROOT/AndroidManifest.xml" || topo_guard "versionCode du manifeste : $VERSION_CODE (jarvis/VERSION)"
+grep -q "android:versionCode=\"$VERSION_CODE\"" "$ROOT/AndroidManifest.xml" || topo_guard "versionCode du manifeste : $VERSION_CODE (clovis/VERSION)"
 # 1.61 (relecture) : bump() (la page prend la main, STOP de la page, écoute muette) coupe aussi le suivi d'une routine.
 grep -A2 'int bump()' "$POCKET/CoreRuns.java" | grep -q 'signalRuns.decrementAndGet()' || topo_guard "CoreRuns.bump doit couper le suivi de routine (signalRuns)"
 
 echo "==> gardes de la télécommande média, du minuteur et du guidage (1.52 : branchements que les bancs ne voient pas)"
 media_guard() { echo "ERREUR : garde média : $1"; exit 1; }
 # Tout lancement d'activité depuis l'arrière-plan passe par le service d'accessibilité lié (current() + onWorker + launch), jamais un startActivity direct.
-if grep -nE 'startActivity|PendingIntent' "$POCKET/AndroidMediaActions.java"; then media_guard "AndroidMediaActions ne lance rien lui-même : tout passe par JarvisAccessibilityService.launch"; fi
-grep -q 'JarvisAccessibilityService.current();' "$POCKET/AndroidMediaActions.java" || media_guard "le lancement doit lire JarvisAccessibilityService.current() (nul = 503 a11y_off)"
+if grep -nE 'startActivity|PendingIntent' "$POCKET/AndroidMediaActions.java"; then media_guard "AndroidMediaActions ne lance rien lui-même : tout passe par ClovisAccessibilityService.launch"; fi
+grep -q 'ClovisAccessibilityService.current();' "$POCKET/AndroidMediaActions.java" || media_guard "le lancement doit lire ClovisAccessibilityService.current() (nul = 503 a11y_off)"
 grep -q 'service.onWorker(() -> {' "$POCKET/AndroidMediaActions.java" || media_guard "le lancement doit passer par onWorker"
 grep -q 'ScreenRules.NODE_WAIT_MS' "$POCKET/AndroidMediaActions.java" || media_guard "le lancement doit attendre ScreenRules.NODE_WAIT_MS"
 # La télécommande passe par le composant de MessageListener (aucune permission MEDIA_CONTENT_CONTROL).
@@ -185,17 +185,17 @@ echo "==> gardes du cœur (1.48, lot A : un hôte toujours présent, possédé p
 core_guard() { echo "ERREUR : garde du cœur : $1"; exit 1; }
 for pat in 'new ListenDriver(' 'new OutboxWatcher(' 'new WaitWatcher(' 'PowerWatch.start(' 'new CopilotBridge(' 'new DeviceLockReporter(' 'new TopoCoordinator(' 'CommandGate.install('; do
   FOUND="$(grep -rlF "$pat" "$ROOT/src" || true)"
-  [ "$(printf '%s\n' "$FOUND" | grep -c .)" = 1 ] && printf '%s\n' "$FOUND" | grep -q '/JarvisCore\.java$' \
-    || core_guard "« $pat » doit n'apparaître que dans JarvisCore.java"
+  [ "$(printf '%s\n' "$FOUND" | grep -c .)" = 1 ] && printf '%s\n' "$FOUND" | grep -q '/ClovisCore\.java$' \
+    || core_guard "« $pat » doit n'apparaître que dans ClovisCore.java"
 done
 if grep -nE 'class (ListenHost|ServiceSide)\b' "$POCKET/WakeService.java"; then core_guard "WakeService ne doit plus contenir ListenHost ni ServiceSide"; fi
-grep -q 'core = JarvisCore\.start(this);' "$POCKET/BridgeService.java" || core_guard "BridgeService ne crée plus le cœur"
+grep -q 'core = ClovisCore\.start(this);' "$POCKET/BridgeService.java" || core_guard "BridgeService ne crée plus le cœur"
 grep -q 'core\.stop();' "$POCKET/BridgeService.java" || core_guard "BridgeService n'arrête plus le cœur"
 [ "$(wc -l < "$POCKET/WakeService.java")" -lt 2500 ] || core_guard "WakeService dépasse 2 500 lignes"
 # Reprise 2 : l'arrêt de l'écoute des appels tourne AVANT le removeCallbacksAndMessages(null) du cœur (fil principal).
 grep -q 'if (android\.os\.Looper\.myLooper() == main\.getLooper()) {' "$POCKET/ListenCalls.java" || core_guard "ListenCalls.shutdown doit appeler stopAll tout de suite sur le fil principal"
 # Reprise 2 : démarrage du cœur atomique (ce qui a démarré est arrêté sur échec) et retenté par le pont.
-grep -q 'core\.stop();' "$POCKET/JarvisCore.java" || core_guard "JarvisCore.start doit arrêter un cœur à moitié démarré"
+grep -q 'core\.stop();' "$POCKET/ClovisCore.java" || core_guard "ClovisCore.start doit arrêter un cœur à moitié démarré"
 grep -q 'CoreRoute\.coreStartWanted(core != null, destroyed)' "$POCKET/BridgeService.java" || core_guard "BridgeService ne retente plus le cœur"
 grep -q 'giveUp(MSG_NO_CORE, CoreRoute\.giveUpClearsSetting(true))' "$POCKET/WakeService.java" || core_guard "sans cœur, le réglage du mot d'éveil ne doit pas être effacé"
 # Reprise 2 : widget Silence sans service = arrêt complet du cœur ; dictée : SttHolder seul propriétaire de son état.
@@ -222,7 +222,7 @@ grep -q 'CommandGate\.run(' "$POCKET/PresenceTap.java" || parle_guard "PresenceT
 grep -q 'CommandGate\.run(' "$POCKET/ParleMic.java" || parle_guard "ParleMic ne passe plus par le contrôle de voix"
 if grep -nE 'CommandGate\.run\([^,]+, *[^,]+, *(true|unlocked)' "$POCKET/PresenceTap.java" "$POCKET/ParleMic.java"; then parle_guard "un « parle » ne prend jamais le passage écran du contrôle de voix"; fi
 grep -q 'ParleMic\.commandGate()' "$POCKET/WakeService.java" || parle_guard "la fenêtre « parle » du fil de veille ne passe plus par le contrôle de voix"
-grep -q 'new ParleMic(this, context)' "$POCKET/JarvisCore.java" || parle_guard "le cœur ne crée plus le micro court"
+grep -q 'new ParleMic(this, context)' "$POCKET/ClovisCore.java" || parle_guard "le cœur ne crée plus le micro court"
 grep -q 'core\.parle()\.open(mode)' "$POCKET/CoreCopilotSide.java" || parle_guard "le micro court n'est plus ouvert par le cœur"
 # Reprise 2 : mode du micro réel (service arrêté compris), micro de la page, économiseur, fil de veille encore vivant.
 grep -q 'ParleWindowPlan\.micModeAllows(mode, unlocked)' "$POCKET/CopilotCoordinator.java" || parle_guard "la fenêtre ne lit plus le mode du micro"
@@ -243,36 +243,36 @@ rm -rf "$BENCH_R"; mkdir -p "$BENCH_R"
 "$ROOT/../.venv/Scripts/python.exe" -I "$(win "$ROOT/check/gen_bench_strings.py")" "$(win "$ROOT/res/values-fr/strings.xml")" "$(win "$BENCH_R")"
 
 mkdir -p "$BUILD/check"
-"$JBIN/javac" -encoding UTF-8 -d "$(win "$BUILD/check")"   "$(win "$ROOT/src/app/jarvis/pocket/WakePhrase.java")"   "$(win "$ROOT/check/app/jarvis/pocket/WakePhraseCheck.java")"
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check")" app.jarvis.pocket.WakePhraseCheck
+"$JBIN/javac" -encoding UTF-8 -d "$(win "$BUILD/check")"   "$(win "$ROOT/src/app/clovis/pocket/WakePhrase.java")"   "$(win "$ROOT/check/app/clovis/pocket/WakePhraseCheck.java")"
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check")" app.clovis.pocket.WakePhraseCheck
 
 echo "==> bancs du copilote et du mot d'éveil (java pur ; android.jar seulement pour compiler CopilotWatcher, jamais chargé)"
 for c in NotifLevelsCheck NotifSeenCheck NotifyQueueCheck WaitPlanCheck PowerPolicyCheck CallListenPolicyCheck AutoActionsCheck CommandGateCheck ParleWindowPlanCheck ParleAudioCheck UnansweredPolicyCheck CopilotTraceCheck PresenceGateCheck CopilotWatcherCheck CopilotQuietCheck PresenceDecisionCheck PresenceWindowCheck PresenceTapCheck PresenceFallbackCheck WakeDecisionCheck VoiceprintChoiceCheck WakeNameCheck MessageRulesCheck RunDeadlineCheck AppSettingsCheck SpokenLedgerCheck ReplyRulesCheck OutboxLedgerCheck LockSyncCheck LockPulseCheck CaptureNameCheck LevelMeterCheck UiCallCheck FollowUpHoldCheck FollowUpTimingCheck PhraseEndCheck VoiceTraceCheck EventFollowCheck LangGuardCheck RequestTraceCheck AttemptBookCheck TraceFileCheck TraceViewCheck WidgetDecisionCheck CommandParleCheck WorkDecisionCheck MediaRulesCheck MediaIntentsCheck ClockPlansCheck ListenTuningCheck ListenPhraseCheck SliceQueueCheck SliceCutterCheck ListenStateCheck CallRouteCheck ListenRulesCheck ListenActionCheck ListenWireCheck ListenProbeStatsCheck ListenPiecesCheck ListenOfferGateCheck CallPromptCheck RingPlacementCheck VoiceStreamCheck VoiceRouteCheck MicModeCheck MicPlanCheck BargeInCheck WakeGateCheck WakeStatsCheck WakeStatsLineCheck WakeScoreTallyCheck HeyDriftCheck WakeRejectCheck HeyCueCheck WakeRetryCheck WakeWindowCheck WakeVerdictLogCheck LevelLiftCheck SpeechShareCheck WordShareCheck LearnTraceCheck WakeChainCheck SpeakerDecisionCheck CardNoticeCheck VoiceCheckCheck SpeakerAudioCheck SpeakerPrintCheck SpeakerSessionCheck SpeakerGateCheck WakeClipCheck WakeTailCheck EchoGateCheck WakeRecallCheck MicArbiterCheck SttLeasePlanCheck CoreRouteCheck OAuthReturnCheck TopoWireCheck TopoGateCheck TopoPlayStateCheck RoutineSignalsCheck LaunchProofCheck PythonFilesCheck CaFileCheck ServerLauncherCheck PendingFilesCheck PairingSlotsCheck PyLineCheck HostCheckCheck PageReloadCheck ChooserCheck TopoVoicesCheck MelSpectrumCheck BugReportCheck; do
-  "$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/$c.java")"
-  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check")" "app.jarvis.pocket.$c" | tail -1
+  "$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/$c.java")"
+  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check")" "app.clovis.pocket.$c" | tail -1
 done
 
 echo "==> bancs de la boucle d'écoute muette (java pur, doubles de ListenFakes ; compilés SANS android.jar)"
 mkdir -p "$BUILD/check-listen"
 for c in ListenLoopCheck ListenLoopFaultCheck ListenWorkerCheck ListenTraceCheck; do
-  "$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src")" -d "$(win "$BUILD/check-listen")" "$(win "$ROOT/check/app/jarvis/pocket/$c.java")" "$(win "$ROOT/check/app/jarvis/pocket/ListenFakes.java")"
-  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-listen")" "app.jarvis.pocket.$c" | tail -1
+  "$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src")" -d "$(win "$BUILD/check-listen")" "$(win "$ROOT/check/app/clovis/pocket/$c.java")" "$(win "$ROOT/check/app/clovis/pocket/ListenFakes.java")"
+  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-listen")" "app.clovis.pocket.$c" | tail -1
 done
 
 echo "==> bancs du pont local (lot 3, L2 à L5 ; java pur, compilés SANS android.jar : aucune dépendance Android)"
 mkdir -p "$BUILD/check-bridge"
 for c in BridgeJsonCheck BridgeAuthCheck BridgeHttpCheck BridgeRouterCheck BridgeFormatCheck PhoneAccessStateCheck SmsRulesCheck ScreenDumpCheck ScreenRulesCheck BridgeScreenCheck BridgeContractCheck BridgeServeCheck SilenceOrderCheck HandoffWireCheck HandoffPlanCheck HandoffStoreCheck HandoffSessionCheck HandoffImportCheck; do
-  "$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -d "$(win "$BUILD/check-bridge")" "$(win "$ROOT/check/app/jarvis/pocket/$c.java")"
+  "$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -d "$(win "$BUILD/check-bridge")" "$(win "$ROOT/check/app/clovis/pocket/$c.java")"
 done
 for c in BridgeJsonCheck BridgeAuthCheck BridgeHttpCheck BridgeRouterCheck BridgeFormatCheck PhoneAccessStateCheck SmsRulesCheck ScreenDumpCheck ScreenRulesCheck BridgeScreenCheck HandoffStoreCheck HandoffSessionCheck HandoffImportCheck; do
-  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" "app.jarvis.pocket.$c" | tail -1
+  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" "app.clovis.pocket.$c" | tail -1
 done
 # Contrat figé (lu, jamais écrit). BridgeServeCheck est lancé par tests/test_bridge_java.py (dialogue Python <-> Java).
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" app.jarvis.pocket.BridgeContractCheck "$(win "$ROOT/../tests/fixtures")" | tail -1
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" app.clovis.pocket.BridgeContractCheck "$(win "$ROOT/../tests/fixtures")" | tail -1
 # 1.66 (B1) : l'ordre de silence, constantes et 40 cas égaux au contrat tests/fixtures/silence_contract.json.
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" app.jarvis.pocket.SilenceOrderCheck "$(win "$ROOT/../tests/fixtures")" | tail -1
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" app.clovis.pocket.SilenceOrderCheck "$(win "$ROOT/../tests/fixtures")" | tail -1
 for c in HandoffWireCheck HandoffPlanCheck; do
-  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" "app.jarvis.pocket.$c" "$(win "$ROOT/../tests/fixtures")" | tail -1
+  "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check-bridge")" "app.clovis.pocket.$c" "$(win "$ROOT/../tests/fixtures")" | tail -1
 done
 
 echo "==> ONNX Runtime (AAR)"
@@ -294,8 +294,8 @@ JNA_JAR="$BUILD/jna/classes.jar"
 ls "$BUILD/vosk/jni/arm64-v8a/libvosk.so" "$BUILD/jna/jni/arm64-v8a/libjnidispatch.so" >/dev/null
 
 echo "==> banc de la capture de commande (1.33 ; CommandCapture référence Vosk et ONNX Runtime : jars à la compilation, android.jar jamais chargé)"
-"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/CommandCaptureCheck.java")"
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.jarvis.pocket.CommandCaptureCheck | tail -1
+"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/CommandCaptureCheck.java")"
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.clovis.pocket.CommandCaptureCheck | tail -1
 
 echo "==> banc d'équivalence du spectre (MelEquivalenceCheck : ancien modèle de référence contre MelSpectrum, puis vrai HotwordDetector ; jar ONNX Runtime bureau, hors APK)"
 DESKTOP_ORT="$ROOT/../tools/onnxruntime-desktop/onnxruntime-1.31.1.jar"
@@ -304,27 +304,27 @@ MEL_REFERENCE="$ROOT/../tools/spectre-reference"  # référence de banc PC (lice
 source "$ROOT/ort-bench.sh"
 if [ -f "$DESKTOP_ORT" ] && [ -d "$ROOT/assets/wake" ] && [ -f "$MEL_REFERENCE/melspectrogram.onnx" ]; then
   mkdir -p "$BUILD/check-mel"; ORT_JBIN="$(ort_jdk_bin "$JBIN")"; echo "(JDK du banc : $ORT_JBIN)"
-  "$ORT_JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$DESKTOP_ORT")" -d "$(win "$BUILD/check-mel")" "$(win "$ROOT/check/app/jarvis/pocket/MelEquivalenceCheck.java")"
+  "$ORT_JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$DESKTOP_ORT")" -d "$(win "$BUILD/check-mel")" "$(win "$ROOT/check/app/clovis/pocket/MelEquivalenceCheck.java")"
   run_ort_bench "$ORT_JBIN" "$(win "$BUILD/check-mel");$(win "$DESKTOP_ORT")" "$BUILD" "$(win "$MEL_REFERENCE")" "$(win "$ROOT/assets/wake")"
 else
   echo "(ignoré : jar ONNX Runtime bureau, assets/wake ou tools/spectre-reference/melspectrogram.onnx absent ; la référence n'est pas dans le dépôt public)"
 fi
 
 echo "==> banc de la grammaire oui / non et des mots SILENCE (1.66, B2 ; cas texte seulement, sans modèle Vosk)"
-"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/VerdictCheck.java")"; "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.jarvis.pocket.VerdictCheck | tail -1
-"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR");$(win "$SHERPA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/VerdictVoiceCheck.java")"; "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR");$(win "$SHERPA_JAR")" app.jarvis.pocket.VerdictVoiceCheck | tail -1
+"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/VerdictCheck.java")"; "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.clovis.pocket.VerdictCheck | tail -1
+"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR");$(win "$SHERPA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/VerdictVoiceCheck.java")"; "$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR");$(win "$SHERPA_JAR")" app.clovis.pocket.VerdictVoiceCheck | tail -1
 
 echo "==> banc de l'étage 2 de « parle » (1.33 bis ; cas texte et chaîne PresenceTap.judge, sans modèle ; le mode avec modèle et WAV reste hors build)"
-"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/PresenceVerifyCheck.java")"
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.jarvis.pocket.PresenceVerifyCheck | tail -1
+"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/PresenceVerifyCheck.java")"
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.clovis.pocket.PresenceVerifyCheck | tail -1
 
 echo "==> banc de l'aiguillage original / copie de l'étage 2 (1.57, D9 D10 D11 ; sans modèle Vosk)"
-"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/WakeRouteCheck.java")"
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.jarvis.pocket.WakeRouteCheck | tail -3
+"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/WakeRouteCheck.java")"
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.clovis.pocket.WakeRouteCheck | tail -3
 
 echo "==> banc de la fenêtre « parle » en grammaire seule (1.48, lot B ; ParleSession référence PresenceTap et Vosk : jars à la compilation)"
-"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/jarvis/pocket/ParleSessionCheck.java")"
-"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.jarvis.pocket.ParleSessionCheck | tail -1
+"$JBIN/javac" -encoding UTF-8 -sourcepath "$(win "$BENCH_R");$(win "$ROOT/src");$(win "$ROOT/check")" -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" -d "$(win "$BUILD/check")" "$(win "$ROOT/check/app/clovis/pocket/ParleSessionCheck.java")"
+"$JBIN/java" -Dfile.encoding=UTF-8 -cp "$(win "$BUILD/check");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR")" app.clovis.pocket.ParleSessionCheck | tail -1
 
 echo "==> sherpa-onnx (API Java + bibliothèque native liée statiquement à ONNX Runtime)"
 for f in "$SHERPA_JAR" "$SHERPA_AAR"; do
@@ -377,7 +377,7 @@ PROJECT_PY="$ROOT/../.venv/Scripts/python.exe"
 [ -x "$PROJECT_PY" ] || { echo "ERREUR : Python du projet introuvable ($PROJECT_PY) : il faut .venv pour découper le Python embarqué" >&2; exit 1; }
 [ -f "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz" ] && [ -d "$PYPKG/extrait/prefix" ] || { echo "ERREUR : paquet Python Android absent ($PYPKG)" >&2; exit 1; }
 PYOUT="$BUILD/python169"
-"$PROJECT_PY" -I "$(win "$PYEMB/decoupe_stdlib.py")" "$(win "$PYPKG/extrait/prefix")" "$(win "$ROOT/../jarvis")" "$(win "$PYOUT")" "$(win "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz")"
+"$PROJECT_PY" -I "$(win "$PYEMB/decoupe_stdlib.py")" "$(win "$PYPKG/extrait/prefix")" "$(win "$ROOT/../clovis")" "$(win "$PYOUT")" "$(win "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz")"
 # Alignement 16 Ko et architecture : chaque .so ajouté (bibliothèques natives, puis extensions de lib-dynload relues dans l'archive)
 PYSO=()
 for f in "$PYOUT/lib/arm64-v8a/"*.so; do PYSO+=("$(win "$f")"); done
@@ -408,17 +408,17 @@ echo "==> zipalign"
 echo "==> apksigner sign"
 "$BT/apksigner.bat" sign --ks "$(win "$KS")" --ks-key-alias "$ALIAS" \
   --ks-pass "file:$(win "$PASS_FILE")" \
-  --out "$(win "$BUILD/jarvis.apk")" "$(win "$BUILD/aligned.apk")"
+  --out "$(win "$BUILD/clovis.apk")" "$(win "$BUILD/aligned.apk")"
 
 echo "==> vérification"
-"$BT/apksigner.bat" verify --verbose "$(win "$BUILD/jarvis.apk")"
-"$BT/aapt2.exe" dump badging "$(win "$BUILD/jarvis.apk")" | grep -E "^package:|uses-permission"
+"$BT/apksigner.bat" verify --verbose "$(win "$BUILD/clovis.apk")"
+"$BT/aapt2.exe" dump badging "$(win "$BUILD/clovis.apk")" | grep -E "^package:|uses-permission"
 echo "==> garde de l'APK final (Python embarqué ; aucun melspectrogram : le spectre est calculé en Java)"
-APK_LIST="$("$JBIN/jar" tf "$(win "$BUILD/jarvis.apk")")"
+APK_LIST="$("$JBIN/jar" tf "$(win "$BUILD/clovis.apk")")"
 # V10 : liste lue UNE fois dans une variable, puis grep -q sur here-string (printf | grep -q rend 141 sous pipefail)
 for entry in assets/py/runtime.zip assets/py/MANIFEST.sha256 assets/py/STAMP lib/arm64-v8a/libpython3.14.so lib/arm64-v8a/libssl_python.so lib/arm64-v8a/libcrypto_python.so; do
   grep -qx -- "$entry" <<<"$APK_LIST" || { echo "ERREUR : $entry manque dans l'APK final (Python embarqué)" >&2; exit 1; }
 done
 ! grep -q 'melspectrogram' <<<"$APK_LIST" || { echo "ERREUR : melspectrogram présent dans l'APK final (le spectre est calculé en Java, la référence reste hors APK)" >&2; exit 1; }
-ls -l "$BUILD/jarvis.apk"
-echo "Taille finale de l'APK : $(stat -c %s "$BUILD/jarvis.apk") octets"
+ls -l "$BUILD/clovis.apk"
+echo "Taille finale de l'APK : $(stat -c %s "$BUILD/clovis.apk") octets"

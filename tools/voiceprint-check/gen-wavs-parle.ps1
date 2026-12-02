@@ -26,7 +26,7 @@ for ($i = 0; $i -lt $variants.Count; $i++) {
 # « Jarvis, parle » d'une traite (banc PresenceVerifyCheck, forme à deux mots de l'étage 2)
 $jp = @(@('+0%', '+0st'), @('+12%', '+1st'), @('-10%', '-1st'))
 for ($i = 0; $i -lt $jp.Count; $i++) {
-    Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='$($jp[$i][0])' pitch='$($jp[$i][1])'>Jarvis, parle</prosody>" (Join-Path $Out ("pos-jarvis-parle-{0}.wav" -f $i))
+    Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='$($jp[$i][0])' pitch='$($jp[$i][1])'>Clovis, parle</prosody>" (Join-Path $Out ("pos-clovis-parle-{0}.wav" -f $i))
 }
 
 # autres voix : toutes les voix françaises installées autres que Hortense ; à défaut, Zira (voix anglaise) disant « parle »
@@ -79,5 +79,5 @@ for ($i = 0; $i -lt $cmdNeg.Count; $i++) {
     Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='$rate'>$($cmdNeg[$i])</prosody>" (Join-Path $Out ("cmd-neg-{0:00}.wav" -f $i))
 }
 # « Jarvis » seul : sa fin (320 ms) + un bip + le mot reproduisent le début d'une commande (banc PresenceVerifyCheck, préambule)
-Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='+0%'>Jarvis</prosody>" (Join-Path $Out 'pre-jarvis.wav')
+Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='+0%'>Clovis</prosody>" (Join-Path $Out 'pre-clovis.wav')
 Write-Output "ok : $Out"

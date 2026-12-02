@@ -1,7 +1,7 @@
 """1.63 : magasin du style, portraits, compteur `fresh`, génération, « Tout oublier »."""
 import json
 
-from jarvis import style_harvest, style_store
+from clovis import style_harvest, style_store
 
 NOW = 1_764_500_000.0
 ENTRY = {"l": ["Tu écris court."], "n": 9, "at": 5, "how": "chiffres"}

@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from jarvis import pc_link
+from clovis import pc_link
 
 VECTEURS_CHEMIN = os.path.join(os.path.dirname(__file__), "fixtures", "pc_link_vecteurs.json")
 with open(VECTEURS_CHEMIN, encoding="utf-8") as _f:

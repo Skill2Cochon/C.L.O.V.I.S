@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from jarvis import phone, phone_bridge, phone_compare
+from clovis import phone, phone_bridge, phone_compare
 
 SECRETS = ("Zorbane Quillt", "+3255500123", "mot de passe inventé 4417", "com.exemple.zorbane")
 FLAGS = ("same_count", "same_keys", "same_types", "same_fingerprint", "same_order")

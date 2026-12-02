@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, listen, listen_notes, llm, phone, server
+from clovis import agent as agent_module
+from clovis import attachments, listen, listen_notes, llm, phone, server
 
 QUOTE = "il faut que j'appelle le plombier demain matin"
 BODY = "Salut. " + QUOTE + " pour la fuite. " + " ".join("mot%d" % i for i in range(40)) + "."
@@ -33,13 +33,13 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     monkeypatch.setattr(llm, "chat_json_config", lambda cfg, messages, max_tokens=600: REPLY)
     bus, clock = server.EventBus(), Clock()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    server.JarvisHandler.listen_desk = listen.ListenDesk(
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    server.ClovisHandler.listen_desk = listen.ListenDesk(
         server.load_config, listen_notes.ListenNotes(tmp_path / listen_notes.FILE_NAME), emit=bus.emit,
         context=lambda: "Repères", clock=clock, run=lambda fn: fn(), wall=lambda: 1.7e9 + clock.t)
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     config = server.load_config()
@@ -48,9 +48,9 @@ def srv(monkeypatch, tmp_path):
     yield config["pair_key"], clock, tmp_path, bus
     httpd.shutdown()
     httpd.server_close()
-    if server.JarvisHandler.listen_desk is not None:
-        server.JarvisHandler.listen_desk.close()
-    server.JarvisHandler.listen_desk = None
+    if server.ClovisHandler.listen_desk is not None:
+        server.ClovisHandler.listen_desk.close()
+    server.ClovisHandler.listen_desk = None
 
 
 def call(path, key=None, body=None):
@@ -58,7 +58,7 @@ def call(path, key=None, body=None):
                                      data=None if body is None else json.dumps(body).encode(),
                                      method="GET" if body is None else "POST")
     if key:
-        request.add_header("X-Jarvis-Key", key)
+        request.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -80,7 +80,7 @@ def test_every_route_needs_the_key(srv):
 def test_unknown_route_404_and_missing_desk_503(srv):
     key = srv[0]
     assert call("/api/listen/inconnue", key)[0] == 404 and call("/api/listen/inconnue", key, {})[0] == 404
-    server.JarvisHandler.listen_desk = None
+    server.ClovisHandler.listen_desk = None
     assert call("/api/listen/state", key)[0] == 503 and call("/api/listen/start", key, {})[0] == 503
 
 

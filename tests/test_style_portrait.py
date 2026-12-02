@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from jarvis import style, style_portrait as sp
+from clovis import style, style_portrait as sp
 
 GOOD = ["Tu écris court et direct.", "Tu tutoies toujours tes proches.", "Tu mets rarement un point final."]
 

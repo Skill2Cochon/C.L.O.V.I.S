@@ -1,6 +1,6 @@
 """Spectre mel du détecteur : le calcul Java est le SEUL. Marqueur `java` : sauté sans JDK.
 
-- `MelSpectrumCheck` (android/check/app/jarvis/pocket) est compilé avec les sources seules (aucun ONNX Runtime, aucun
+- `MelSpectrumCheck` (android/check/app/clovis/pocket) est compilé avec les sources seules (aucun ONNX Runtime, aucun
   android.jar) puis lancé ; code de sortie 0 attendu.
 - `MelEquivalenceCheck` lit l'ancien modèle dans tools/spectre-reference (référence de banc PC, hors APK et hors dépôt
   public) : test sauté proprement si elle manque.
@@ -21,8 +21,8 @@ pytestmark = pytest.mark.java
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
-POCKET = ANDROID / "src" / "app" / "jarvis" / "pocket"
-CHECKS = ANDROID / "check" / "app" / "jarvis" / "pocket"
+POCKET = ANDROID / "src" / "app" / "clovis" / "pocket"
+CHECKS = ANDROID / "check" / "app" / "clovis" / "pocket"
 SOURCES = ANDROID / "src"
 MAX_LINES = 400
 WAKE_SERVICE_LIMIT = 2498
@@ -53,7 +53,7 @@ def _compile_and_run(check: str, out: Path) -> None:
                            str(CHECKS / (check + ".java"))], capture_output=True, text=True, timeout=300,
                           encoding="utf-8", errors="replace")
     assert done.returncode == 0, done.stderr[-2000:]
-    done = subprocess.run([str(JDK / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(out), "app.jarvis.pocket." + check],
+    done = subprocess.run([str(JDK / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", str(out), "app.clovis.pocket." + check],
                           capture_output=True, text=True, timeout=300, encoding="utf-8", errors="replace")
     assert done.returncode == 0, (done.stdout + done.stderr)[-3000:]
     assert "ECHEC" not in done.stdout
@@ -73,7 +73,7 @@ def test_callers_build_the_detector_with_the_java_spectrum():
     assert "new HotwordDetector(embedding, wake)" in _text(POCKET / "VoiceEnroller.java")
     wake = _text(POCKET / "WakeService.java")
     assert "new HotwordDetector(readAsset(MODEL_EMBEDDING), readAsset(MODEL_WAKE))" in wake
-    assert wake.count('"JarvisSpectre", "spectre : calcul Java"') == 1
+    assert wake.count('"ClovisSpectre", "spectre : calcul Java"') == 1
 
 
 def test_old_model_is_gone_from_the_app():
@@ -201,7 +201,7 @@ def _run_equivalence(out: Path, *props: str) -> subprocess.CompletedProcess:
     _compile_equivalence(out, jdk)
     classpath = os.pathsep.join([str(out), str(ORT_JAR)])
     done = subprocess.run([str(jdk / "java"), "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-XX:ErrorFile=" + str(out / "hs_err_%p.log"),
-                           *props, "-cp", classpath, "app.jarvis.pocket.MelEquivalenceCheck", str(REFERENCE), str(MODELS)],
+                           *props, "-cp", classpath, "app.clovis.pocket.MelEquivalenceCheck", str(REFERENCE), str(MODELS)],
                           capture_output=True, text=True, timeout=300, encoding="utf-8", errors="replace", cwd=out)
     measured = any(word in done.stdout for word in ("ECHEC", "HORS", "MelEquivalenceCheck : "))
     if list(out.glob("hs_err_*.log")) and not measured:   # un échec déjà écrit n'est jamais caché par un plantage

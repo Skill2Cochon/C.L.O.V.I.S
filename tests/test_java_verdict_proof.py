@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-POCKET = ROOT / "android" / "src" / "app" / "jarvis" / "pocket"
+POCKET = ROOT / "android" / "src" / "app" / "clovis" / "pocket"
 MANIFEST = ROOT / "android" / "AndroidManifest.xml"
 
 
@@ -39,13 +39,13 @@ def test_no_new_setting_key():
                     "hide_confirm_when_locked", "voice_stream"}
     for name in ("VerdictVoice.java", "VerdictProof.java", "CardNotice.java"):
         text = _java(name)
-        assert "jarvis_app_settings" not in text, name
+        assert "clovis_app_settings" not in text, name
         assert "putString" not in text and "putBoolean" not in text, name
 
 
 def test_js_bridge_never_exposes_bridge_key():
-    bridge = _java("JarvisBridge.java")
-    for forbidden in ("VerdictProof", "verdictMac", "BridgeAuth", "jarvis_bridge", "voice_proof"):
+    bridge = _java("ClovisBridge.java")
+    for forbidden in ("VerdictProof", "verdictMac", "BridgeAuth", "clovis_bridge", "voice_proof"):
         assert forbidden not in bridge, forbidden
     # La page ne reçoit que l'identifiant et le nonce de la carte, jamais une preuve.
     assert "public void setConfirmPending(String id, String nonce)" in bridge
@@ -55,9 +55,9 @@ def test_js_bridge_never_exposes_bridge_key():
 def test_verdict_mac_message_is_the_cahier_one():
     auth = _java("BridgeAuth.java")
     nl = chr(92) + "n"   # la suite « barre oblique inverse + n » écrite dans la source Java
-    assert '"jarvis-verdict' + nl + '" + cardId + "' + nl + '" + nonce + "' + nl + 'accepte"' in auth
+    assert '"clovis-verdict' + nl + '" + cardId + "' + nl + '" + nonce + "' + nl + 'accepte"' in auth
     # Même formule en Python (celle du serveur) : le message exact, hex minuscule.
-    expected = hmac.new(b"A" * 43, b"jarvis-verdict\n12\nabcd\naccepte", hashlib.sha256).hexdigest()
+    expected = hmac.new(b"A" * 43, b"clovis-verdict\n12\nabcd\naccepte", hashlib.sha256).hexdigest()
     assert re.fullmatch(r"[0-9a-f]{64}", expected)
 
 

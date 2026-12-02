@@ -1,10 +1,10 @@
 """Bout en bout app Java <-> serveur Python (lot 3, 1.57). Marqueur `java` : sauté sans JDK.
 
-`android/check/app/jarvis/pocket/ServerTalkCheck.java` compile avec les VRAIES classes pures de l'app (`EventFollow`,
+`android/check/app/clovis/pocket/ServerTalkCheck.java` compile avec les VRAIES classes pures de l'app (`EventFollow`,
 `TopoWire`, `ListenWire`, `BridgeJson`) et parle HTTP au VRAI serveur, lancé ici dans son propre processus (port libre
 de 127.0.0.1, dossier de configuration temporaire, modèle et téléphone factices). La clé d'appairage passe sur l'entrée
 standard du banc, jamais en argument. Non couvert : tout ce qui demande Android (HeadlessRun avec Context,
-WakeService, JarvisHttp, voix, notifications) ; le transport HTTP du banc remplace JarvisHttp.
+WakeService, ClovisHttp, voix, notifications) ; le transport HTTP du banc remplace ClovisHttp.
 Nettoyage : seuls les processus lancés par ce test sont arrêtés, par leur PID (Popen), jamais par nom d'image.
 """
 import os
@@ -21,7 +21,7 @@ pytestmark = [pytest.mark.java, pytest.mark.integration]
 
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
-CHECK = ANDROID / "check" / "app" / "jarvis" / "pocket" / "ServerTalkCheck.java"
+CHECK = ANDROID / "check" / "app" / "clovis" / "pocket" / "ServerTalkCheck.java"
 SOURCES = ANDROID / "src"
 START_TIMEOUT_S = 120
 JAVA_TIMEOUT_S = 300
@@ -55,8 +55,8 @@ root, tmp = Path(sys.argv[1]), Path(sys.argv[2])
 sys.path[:0] = [str(root), str(root / "tests")]
 import pytest
 import notif_harness
-from jarvis import llm, listen, listen_notes, phone, phone_bridge, policy, server
-from jarvis import agent as agent_module
+from clovis import llm, listen, listen_notes, phone, phone_bridge, policy, server
+from clovis import agent as agent_module
 
 taps = tmp / "taps.txt"
 mp = pytest.MonkeyPatch()
@@ -93,7 +93,7 @@ harness = notif_harness.start(mp, tmp, config={"confirm_mode": policy.CONFIRM_AL
 print("PRET %d %s" % (harness.port, notif_harness.KEY), flush=True)
 sys.stdin.read()                              # le parent ferme l'entrée : arrêt propre
 harness.close()
-server.JarvisHandler.listen_desk.close()
+server.ClovisHandler.listen_desk.close()
 '''
 
 
@@ -128,7 +128,7 @@ def test_java_app_code_talks_to_the_real_python_server(tmp_path):
             encoding="utf-8", errors="replace")[-1500:]
         port, key = int(ready[1]), ready[2]
         done = subprocess.run([str(JDK / "java"), "-Dfile.encoding=UTF-8", "-cp", str(classes),
-                               "app.jarvis.pocket.ServerTalkCheck", str(port)], input=key + "\n", capture_output=True,
+                               "app.clovis.pocket.ServerTalkCheck", str(port)], input=key + "\n", capture_output=True,
                               timeout=JAVA_TIMEOUT_S, encoding="utf-8", errors="replace")
         output = done.stdout + done.stderr
         assert done.returncode == 0, output[-3000:]

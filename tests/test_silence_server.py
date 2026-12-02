@@ -6,13 +6,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import agent_access, llm, policy, server, whatsnew
-from jarvis import version as version_file
+from clovis import agent_access, llm, policy, server, whatsnew
+from clovis import version as version_file
 from tests.test_copilot import events_of, request, srv  # noqa: F401  (fixture `srv`)
 from tests.test_queue import make_agent
 
 ROOT = Path(__file__).parent.parent
-HTML = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 
 
 def model_calls(monkeypatch, reply="Fait."):
@@ -57,7 +57,7 @@ def test_t5_api_stop_silence_is_mute_and_never_calls_the_model(srv, monkeypatch)
     calls = model_calls(monkeypatch)
     assert request("/api/stop", key, {"silence": True})[0] == 200
     assert wait_for(lambda: "idle" in types(key)) and reply_texts(key) == [] and calls == []
-    assert not server.JarvisHandler.agent.busy
+    assert not server.ClovisHandler.agent.busy
 
 
 def test_t5_api_stop_voice_is_now_mute_too(srv, monkeypatch):
@@ -82,7 +82,7 @@ def test_t5_chat_silence_is_caught_first_and_the_model_is_never_called(srv, monk
     key, cop, clock = srv
     calls = model_calls(monkeypatch)
     desk = FakeDesk()
-    monkeypatch.setattr(server.JarvisHandler, "topo_desk", desk)
+    monkeypatch.setattr(server.ClovisHandler, "topo_desk", desk)
     status, raw = request("/api/chat", key, {"text": text, "source": "voix"})
     assert status == 202 and json.loads(raw) == {"ok": True, "silenced": True}
     assert wait_for(lambda: "idle" in types(key))
@@ -123,20 +123,20 @@ def test_t6_stop_the_music_is_not_a_silence_order(srv, monkeypatch):
 
 def test_t10_a_silence_is_never_replayed_after_an_access_grant(monkeypatch):
     model_calls(monkeypatch)
-    jarvis, events = make_agent()
+    clovis, events = make_agent()
     page = SimpleNamespace(access_id="mic", source="voix", origin=agent_access.ORIGIN_FAILURE, replay="silence",
-                           at=jarvis._clock(), counter=getattr(jarvis, "requests", 0), read_turn=False, quoted=False,
+                           at=clovis._clock(), counter=getattr(clovis, "requests", 0), read_turn=False, quoted=False,
                            briefing=False, ordinary=True)
-    monkeypatch.setattr(jarvis.access, "settings_guarded", lambda: False)
+    monkeypatch.setattr(clovis.access, "settings_guarded", lambda: False)
     for order in ("silence", "stop", "annule tout"):
-        assert agent_access.resume_text(jarvis, SimpleNamespace(**{**page.__dict__, "replay": order})) == ""
+        assert agent_access.resume_text(clovis, SimpleNamespace(**{**page.__dict__, "replay": order})) == ""
     sent, emitted = [], []
-    monkeypatch.setattr(jarvis, "submit", lambda *a, **k: sent.append(a))
-    agent_access._replay(jarvis, lambda kind, data: emitted.append((kind, data)), page, "silence")
+    monkeypatch.setattr(clovis, "submit", lambda *a, **k: sent.append(a))
+    agent_access._replay(clovis, lambda kind, data: emitted.append((kind, data)), page, "silence")
     assert sent == [] and emitted == []   # un silence est traité comme un stop : ni phrase, ni demande rejouée
 
 
-# ---------------------------------------------------------------- C2 : la version du lot vient de jarvis/VERSION
+# ---------------------------------------------------------------- C2 : la version du lot vient de clovis/VERSION
 
 def test_c2_whatsnew_release_is_the_single_version_number():
     assert whatsnew.RELEASE == version_file.VERSION
@@ -146,7 +146,7 @@ def test_c2_whatsnew_release_is_the_single_version_number():
 
 
 def test_c2_the_release_is_not_a_literal_any_more():
-    source = (ROOT / "jarvis" / "whatsnew.py").read_text(encoding="utf-8")
+    source = (ROOT / "clovis" / "whatsnew.py").read_text(encoding="utf-8")
     assert "RELEASE = version_file.VERSION" in source and 'RELEASE = "1.' not in source
 
 
@@ -167,7 +167,7 @@ def test_t9_a_quiet_reply_is_written_but_neither_spoken_nor_followed_up():
     start = HTML.index('case "reply":')
     block = HTML[start:HTML.index('case "auto"', start)]
     # 1.69 : la classe `own` choisit le style de la ligne ; la réponse reste écrite AVANT le test `quiet`
-    written = 'add(d.own === true ? "msg jarvis own" : "msg jarvis", d.text)'
+    written = 'add(d.own === true ? "msg clovis own" : "msg clovis", d.text)'
     assert "d.quiet === true" in block and written in block
     assert block.index(written) < block.index("d.quiet === true")
     quiet_branch = block[block.index("d.quiet === true"):]

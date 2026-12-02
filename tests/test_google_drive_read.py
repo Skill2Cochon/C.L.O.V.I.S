@@ -6,8 +6,8 @@ import urllib.parse
 
 import pytest
 
-from jarvis import google_drive
-from jarvis.google_auth import GoogleError
+from clovis import google_drive
+from clovis.google_auth import GoogleError
 
 DOC, SHEET = "application/vnd.google-apps.document", "application/vnd.google-apps.spreadsheet"
 FOLDER = "application/vnd.google-apps.folder"
@@ -74,7 +74,7 @@ def test_search_sends_a_name_and_text_query_without_trash_folders_and_the_topo_f
     assert found == [{"id": "A", "name": "Plan", "mimeType": "text/plain", "size": "10",
                       "modifiedTime": "2026-11-01T10:00:00Z"}]
     lookup, listing = params(auth.calls[0][1]), params(auth.calls[1][1])
-    assert lookup["q"] == ("name = 'Jarvis-topo' and mimeType = 'application/vnd.google-apps.folder' "
+    assert lookup["q"] == ("name = 'Clovis-topo' and mimeType = 'application/vnd.google-apps.folder' "
                            "and trashed = false")
     query = listing["q"]
     assert "(name contains 'plan' or fullText contains 'plan')" in query

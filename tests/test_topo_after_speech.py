@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from jarvis import server, topo
+from clovis import server, topo
 from tests.test_topo_start_check import FakeTimer
 from tests.test_topo_store import DAY, World
 

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Passation des données (cahier notes internes § 7) : `allowBackup="false"` coupe la sauvegarde en ligne,
-  PAS le transfert d'appareil à appareil, qui emporterait `files/home/.jarvis` (jeton Google, clés du modèle, mémoire).
+  PAS le transfert d'appareil à appareil, qui emporterait `files/home/.clovis` (jeton Google, clés du modèle, mémoire).
   Android 12 et plus : ni la sauvegarde en ligne ni le transfert d'appareil n'emportent rien (tous les domaines exclus).
   Effet réel sur un transfert non vérifié sur le téléphone.
 -->

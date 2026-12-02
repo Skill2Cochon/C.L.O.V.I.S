@@ -1,5 +1,5 @@
 """1.29, volet B : ligne d'état des accès toujours présente en moteur app, datée, qui dit aussi ce qui est accordé."""
-from jarvis import access, agent_access, policy
+from clovis import access, agent_access, policy
 from tests.test_access import Bridge, Phone, make_agent, screen, scripted
 
 NOW = "01 h 12"
@@ -45,7 +45,7 @@ def test_time_is_given_as_is_and_no_overclaim():
 
 def test_example_of_the_spec():
     assert access.state_line(_state(("battery",)), NOW) == (
-        "État des accès lu à 01 h 12 (vaut pour maintenant) : accordés : micro, notifications de Jarvis, "
+        "État des accès lu à 01 h 12 (vaut pour maintenant) : accordés : micro, notifications de Clovis, "
         "notifications, accessibilité, paramètres restreints, contacts, rôle d'assistant, journal d'appels, lecture "
         "des SMS, envoi de SMS, appels. Manquants : batterie (sans effet sur l'écran, les gestes, les messages ni les "
         "appels).")
@@ -53,18 +53,18 @@ def test_example_of_the_spec():
 
 def test_system_extra_termux_and_app(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
-    jarvis, _, _, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX)
-    assert agent_access.system_extra(jarvis) == ""
-    jarvis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=()))
-    extra = agent_access.system_extra(jarvis)
+    clovis, _, _, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX)
+    assert agent_access.system_extra(clovis) == ""
+    clovis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=()))
+    extra = agent_access.system_extra(clovis)
     assert "État des accès lu à" in extra and "Manquants" not in extra
 
 
 def test_line_reaches_the_model_when_nothing_is_missing(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     seen = scripted(monkeypatch, [{"role": "assistant", "content": "Bonjour."}])
-    jarvis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=()))
-    jarvis.handle("salut")
+    clovis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=()))
+    clovis.handle("salut")
     assert "État des accès lu à" in seen[0]["messages"][0]["content"]
 
 

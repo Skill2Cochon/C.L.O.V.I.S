@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import lifecycle, server
+from clovis import lifecycle, server
 from tests import notif_harness as nh
 
 
@@ -33,28 +33,28 @@ def test_request_stop_runs_the_stopper_in_another_thread():
     assert lifecycle.request_stop() is True
     assert done.wait(2)
     assert seen["thread"] is not threading.current_thread()
-    assert seen["thread"].daemon and seen["thread"].name == "jarvis-stop"
+    assert seen["thread"].daemon and seen["thread"].name == "clovis-stop"
 
 
 def _start_real_serve(monkeypatch, tmp_path, host=None):
     """`server.serve()` en vrai (port libre, dossier temporaire), comme `test_wait_route`."""
-    from jarvis import attachments, journal, phone, phone_bridge
+    from clovis import attachments, journal, phone, phone_bridge
     monkeypatch.setattr(journal, "_current", journal._current)   # `serve` configure le journal global : restauré après
     if host is None:
-        monkeypatch.delenv("JARVIS_SERVER_HOST", raising=False)
+        monkeypatch.delenv("CLOVIS_SERVER_HOST", raising=False)
     else:
-        monkeypatch.setenv("JARVIS_SERVER_HOST", host)
+        monkeypatch.setenv("CLOVIS_SERVER_HOST", host)
     monkeypatch.delenv("SSL_CERT_FILE", raising=False)
     monkeypatch.setattr(server, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(server, "CONFIG_FILE", tmp_path / "config.json")
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     monkeypatch.setattr(phone, "contacts", lambda: [])
     monkeypatch.setattr(phone_bridge, "_reconnect_hooks", [])
-    monkeypatch.setattr(phone_bridge, "CONFIG_DIR", tmp_path)   # 1.69 (R11) : jamais le vrai ~/.jarvis
+    monkeypatch.setattr(phone_bridge, "CONFIG_DIR", tmp_path)   # 1.69 (R11) : jamais le vrai ~/.clovis
     for name in nh.ATTRS:
-        monkeypatch.setattr(server.JarvisHandler, name, getattr(server.JarvisHandler, name, None), raising=False)
+        monkeypatch.setattr(server.ClovisHandler, name, getattr(server.ClovisHandler, name, None), raising=False)
     server.save_config({"pair_key": nh.KEY, "copilot_apps": ["com.whatsapp"]})
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "open_server", lambda *a, **k: httpd)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     thread = threading.Thread(target=server.serve, daemon=True)
@@ -78,7 +78,7 @@ def test_real_serve_stops_and_finally_runs(monkeypatch, tmp_path):
     closed = []
     try:
         # 1.69 (R11) : on enveloppe l'original, les vraies fermetures (fil du topo, minuteur d'écoute) ont lieu
-        for label, desk in (("listen", server.JarvisHandler.listen_desk), ("topo", server.JarvisHandler.topo_desk)):
+        for label, desk in (("listen", server.ClovisHandler.listen_desk), ("topo", server.ClovisHandler.topo_desk)):
             monkeypatch.setattr(desk, "close", (lambda label=label, real=desk.close: (closed.append(label), real())[1]))
         assert lifecycle.request_stop() is True
         thread.join(10)
@@ -114,7 +114,7 @@ def test_stopper_is_set_after_the_none_check(monkeypatch):
 
 
 def test_termux_main_installs_no_signal_handler(tmp_path):
-    from jarvis.__main__ import main
+    from clovis.__main__ import main
     before = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
     assert main([], serve=lambda: None, data_dir=tmp_path, env={}) == 0
     assert {s: signal.getsignal(s) for s in before} == before

@@ -33,7 +33,7 @@ class Modele:
         return None
 
     def chat(self, config: dict, messages: list[dict], tools: list[dict]) -> dict:
-        from jarvis import llm   # import tardif : le banc choisit d'abord quel `jarvis` charger (--avant)
+        from clovis import llm   # import tardif : le banc choisit d'abord quel `clovis` charger (--avant)
         if self.appels >= self.plafond:
             self.plafond_atteint = True
             raise llm.LLMError("banc : plafond d'appels atteint")
@@ -84,7 +84,7 @@ class ModeleNode(Modele):
         self._lignes.put(None)
 
     def _repondre(self, messages: list[dict], tools: list[dict]) -> dict:
-        from jarvis import llm
+        from clovis import llm
         self._id += 1
         try:
             self._proc.stdin.write(json.dumps({"id": self._id, "messages": messages, "tools": tools}) + "\n")

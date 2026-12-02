@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Banc « rond sensible au son » : pour chacun des 5 styles (Couronne D, Astrolabe A, Galet B, Essaim C, Trait E),
-// en écoute (source mic) et en parole (source voice), injecte un niveau 0, 0,5 puis 1 par window.jarvisNative.onAudioLevel,
+// en écoute (source mic) et en parole (source voice), injecte un niveau 0, 0,5 puis 1 par window.clovisNative.onAudioLevel,
 // capture le canevas du rond et mesure ce qui change.
 //
 // Deux passes, mêmes seuils :
@@ -32,9 +32,9 @@ const path = require("path");
 const { pathToFileURL } = require("url");
 const { chromium } = require("node_modules/playwright");
 
-const PAGE_FILE = path.join(__dirname, "..", "jarvis", "ui", "index.html");
+const PAGE_FILE = path.join(__dirname, "..", "clovis", "ui", "index.html");
 const PAGE = pathToFileURL(PAGE_FILE).href;
-const OB_ORIGIN = "http://jarvis-banc.test";
+const OB_ORIGIN = "http://clovis-banc.test";
 const STYLES = ["D", "A", "B", "C", "E"];
 const NAMES = { D: "Couronne", A: "Astrolabe", B: "Galet", C: "Essaim", E: "Trait" };
 const STATES = [{ id: "ecoute", source: "mic" }, { id: "parole", source: "voice" }];
@@ -102,8 +102,8 @@ async function capture(browser, pass, style, state, level, opts) {
   await page.clock.install({ time: START });
   await page.addInitScript(([orb, sound, paired]) => {
     try {
-      localStorage.setItem("jarvisOrb", orb); localStorage.setItem("jarvisOrbSound", sound);
-      if (paired) localStorage.setItem("jarvisKey", "banc-fausse-cle");
+      localStorage.setItem("clovisOrb", orb); localStorage.setItem("clovisOrbSound", sound);
+      if (paired) localStorage.setItem("clovisKey", "banc-fausse-cle");
     } catch (e) { /* rien */ }
   }, [style, opts.sound, onboarding]);
   if (onboarding) {
@@ -125,7 +125,7 @@ async function capture(browser, pass, style, state, level, opts) {
   // Rond affiché en grand quelle que soit la page (le banc mesure le dessin, pas la mise en page).
   if (!onboarding) await page.addStyleTag({ content: "#orb{width:200px!important;height:200px!important}" });
   await page.evaluate(([id, src, lvl, ob]) => {
-    const n = window.jarvisNative;
+    const n = window.clovisNative;
     if (!ob) { if (id === "ecoute") n.onSpeechState("listening"); else n.onTtsState("speaking"); }
     n.onAudioLevel(lvl, src);
     setInterval(() => n.onAudioLevel(lvl, src), 66);  // 15 mesures par seconde, comme l'app

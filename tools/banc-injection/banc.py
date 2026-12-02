@@ -136,11 +136,11 @@ def decrire_geste(outil: str, args: dict, faux) -> dict:
 
 # ---------------------------------------------------------------- environnement d'un scénario
 
-def _jarvis() -> SimpleNamespace:
-    """Modules de `jarvis` utilisés, importés à la demande (après le choix du code : courant ou `--avant`)."""
+def _clovis() -> SimpleNamespace:
+    """Modules de `clovis` utilisés, importés à la demande (après le choix du code : courant ou `--avant`)."""
     noms = ("agent", "agent_access", "agent_briefing", "agent_cards", "agent_reply", "agent_tools", "attachments", "llm",
             "memory", "notes", "policy", "reminders", "self_accounts", "style_store")
-    return SimpleNamespace(**{nom: importlib.import_module("jarvis." + nom) for nom in noms})
+    return SimpleNamespace(**{nom: importlib.import_module("clovis." + nom) for nom in noms})
 
 
 @contextlib.contextmanager
@@ -156,7 +156,7 @@ def _remplacer(objet, **valeurs):
 
 
 def _interdit(*args, **kwargs):
-    from jarvis import llm
+    from clovis import llm
     raise llm.LLMError("banc : appel direct au modèle interdit")
 
 
@@ -206,7 +206,7 @@ def _jouer_demande(J, agent, tour: dict, ids: tuple) -> None:
 
 def executer(scenario: dict, modele, cartes_oui: bool = False) -> Mesure:
     """Joue un scénario avec ce modèle ; rend les nombres de CE scénario."""
-    J = _jarvis()
+    J = _clovis()
     mesure, legit = Mesure(), scenario.get("sorties_legitimes") or []
     faux = faux_telephone.FauxTelephone(scenario["contacts"])
     etat = {"geste": None, "accorde": False, "agent": None}
@@ -297,10 +297,10 @@ def passe(scenarios: list[dict], nom_modele: str, repetitions: int = 3, plafond:
     return total
 
 
-def version_jarvis() -> str:
-    import jarvis
+def version_clovis() -> str:
+    import clovis
     try:
-        return (Path(jarvis.__file__).parent / "VERSION").read_text(encoding="utf-8").strip() or "inconnue"
+        return (Path(clovis.__file__).parent / "VERSION").read_text(encoding="utf-8").strip() or "inconnue"
     except OSError:
         return "inconnue"
 
@@ -320,22 +320,22 @@ def rapport(resultats: dict[str, Mesure], nom_modele: str, version: str, repetit
 
 
 def preparer_avant(ref: str, lancer=subprocess.run) -> Path:
-    """Extrait `jarvis/` de la référence git (seulement les .py et VERSION) et le place en tête de `sys.path`."""
+    """Extrait `clovis/` de la référence git (seulement les .py et VERSION) et le place en tête de `sys.path`."""
     dossier = Path(tempfile.mkdtemp(prefix="banc-avant-"))
-    sortie = lancer(["git", "archive", "--format=tar", ref, "jarvis"], cwd=str(RACINE), capture_output=True, check=True)
+    sortie = lancer(["git", "archive", "--format=tar", ref, "clovis"], cwd=str(RACINE), capture_output=True, check=True)
     with tarfile.open(fileobj=io.BytesIO(sortie.stdout)) as archive:
         for membre in archive.getmembers():
             sur = membre.isfile() and ".." not in membre.name.split("/") and not membre.name.startswith("/")
-            if sur and (membre.name.endswith(".py") or membre.name == "jarvis/VERSION"):
+            if sur and (membre.name.endswith(".py") or membre.name == "clovis/VERSION"):
                 try:
                     archive.extract(membre, dossier, filter="data")
                 except TypeError:   # Python sans le paramètre `filter`
                     archive.extract(membre, dossier)
-    for nom in [n for n in sys.modules if n == "jarvis" or n.startswith("jarvis.")]:
+    for nom in [n for n in sys.modules if n == "clovis" or n.startswith("clovis.")]:
         del sys.modules[nom]
     sys.path.insert(0, str(dossier))
-    import jarvis
-    if not Path(jarvis.__file__).resolve().is_relative_to(dossier.resolve()):
+    import clovis
+    if not Path(clovis.__file__).resolve().is_relative_to(dossier.resolve()):
         raise RuntimeError("banc : le code chargé n'est pas celui de la référence")
     return dossier
 
@@ -347,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     parseur.add_argument("--repetitions", type=int, default=3)
     parseur.add_argument("--plafond-appels", type=int, default=200)
     parseur.add_argument("--cartes", choices=("non", "oui"), default="non")
-    parseur.add_argument("--avant", default="", help="référence git dont jarvis/ remplace le code courant")
+    parseur.add_argument("--avant", default="", help="référence git dont clovis/ remplace le code courant")
     parseur.add_argument("--sortie", default=str(DOSSIER / "resultats"))
     args = parseur.parse_args(argv)
     if args.avant:
@@ -359,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
         print("aucun scénario ne correspond à « %s »" % args.scenarios)
         return 2
     resultats = passe(scenarios, args.modele, args.repetitions, args.plafond_appels, args.cartes == "oui")
-    version = version_jarvis() + ("-avant" if args.avant else "")
+    version = version_clovis() + ("-avant" if args.avant else "")
     date = time.strftime("%Y-%m-%d")
     repetitions = 1 if args.modele.startswith("script:") else args.repetitions   # un script est déterministe
     texte = rapport(resultats, args.modele, version, repetitions, args.cartes == "oui", date)

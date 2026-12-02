@@ -3,7 +3,7 @@ from pathlib import Path
 
 from tests.test_self_accounts import call, srv  # noqa: F401
 
-HTML = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 
 
 def test_t1_1_self_block_is_gone_from_the_page():

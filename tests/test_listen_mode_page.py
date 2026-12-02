@@ -4,9 +4,9 @@ La page est lue comme un texte (comme test_lang_guard_page.py) et confrontée au
 import re
 from pathlib import Path
 
-from jarvis import policy
+from clovis import policy
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 FIELDS_START = HTML.index("const FIELDS = [")
 FIELDS_END = HTML.index("\n  ];", FIELDS_START)
@@ -39,7 +39,7 @@ def _keys_of_141():
     if not zip_path.exists():
         return None
     with zipfile.ZipFile(zip_path) as z:
-        old = z.read("jarvis/ui/index.html").decode("utf-8")
+        old = z.read("clovis/ui/index.html").decode("utf-8")
     start = old.index("const FIELDS = [")
     block = old[start:old.index("\n  ];", start)]
     return [k for _, _, k in re.findall(r'^    \{ group: "(\w+)", where: "(\w+)", key: "(\w+)"', block, re.M)]

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis import topo_rules
+from clovis import topo_rules
 from tests.test_topo_store import DAY, FACTS, World, at
 
 

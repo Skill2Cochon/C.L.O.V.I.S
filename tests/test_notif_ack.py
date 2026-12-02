@@ -1,7 +1,7 @@
 """1.48 L2 : l'accusé de réception (`important`) et l'ordre « annule » : fonctions pures, phrase ENTIÈRE."""
 import pytest
 
-from jarvis import notif_ack
+from clovis import notif_ack
 
 
 @pytest.mark.parametrize("text", [

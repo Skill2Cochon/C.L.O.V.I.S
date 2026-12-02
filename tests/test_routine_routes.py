@@ -8,7 +8,7 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module, attachments, phone, routines, server
+from clovis import agent as agent_module, attachments, phone, routines, server
 
 
 @pytest.fixture
@@ -19,17 +19,17 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    server.JarvisHandler.routine_desk = routines.RoutineDesk(tmp_path / "routines.json", server.load_config)
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    server.ClovisHandler.routine_desk = routines.RoutineDesk(tmp_path / "routines.json", server.load_config)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
     httpd.shutdown()
     httpd.server_close()
-    server.JarvisHandler.routine_desk = None
+    server.ClovisHandler.routine_desk = None
 
 
 def call(path, key=None, body=None):
@@ -37,7 +37,7 @@ def call(path, key=None, body=None):
                                      data=None if body is None else json.dumps(body).encode(),
                                      method="GET" if body is None else "POST")
     if key:
-        request.add_header("X-Jarvis-Key", key)
+        request.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -83,7 +83,7 @@ def test_delete_and_reset(srv):
 
 
 def test_without_a_desk_503(srv):
-    server.JarvisHandler.routine_desk = None
+    server.ClovisHandler.routine_desk = None
     assert call("/api/routines", srv)[0] == 503
 
 
@@ -100,5 +100,5 @@ def test_signal_route_codes(srv):
 
 
 def test_signal_without_a_desk_503(srv):
-    server.JarvisHandler.routine_desk = None
+    server.ClovisHandler.routine_desk = None
     assert call("/api/routines/signal", srv, {"type": "chargeur", "etat": "branche"})[0] == 503

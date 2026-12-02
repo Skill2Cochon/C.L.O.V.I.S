@@ -7,8 +7,8 @@ from typing import Any
 
 import pytest
 
-from jarvis import pc_link
-from jarvis import pc_link_store as ps
+from clovis import pc_link
+from clovis import pc_link_store as ps
 
 SECRET = "secret-montant-synthetique-0123456789abcdef"
 KID = "m1"

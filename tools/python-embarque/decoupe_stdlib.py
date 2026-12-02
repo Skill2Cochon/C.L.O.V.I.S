@@ -1,13 +1,13 @@
-"""Découpe le Python 3.14.10 d'Android pour l'APK Jarvis (1.69).
+"""Découpe le Python 3.14.10 d'Android pour l'APK Clovis (1.69).
 
 Sorties dans <sortie> :
-  py/runtime.zip      lib/python3.14/** (bibliothèque standard élaguée) + app/jarvis/** (serveur), reproductible
+  py/runtime.zip      lib/python3.14/** (bibliothèque standard élaguée) + app/clovis/** (serveur), reproductible
   py/MANIFEST.sha256  "<sha256>  <chemin>" par fichier de l'archive, trié
-  py/STAMP            "<jarvis/VERSION>-<8 hex du SHA-256 du manifeste>"
+  py/STAMP            "<clovis/VERSION>-<8 hex du SHA-256 du manifeste>"
   lib/arm64-v8a/*.so  libpython3.14.so + bibliothèques demandées (NEEDED) par les extensions gardées
 
 Le paquet est une donnée non fiable : il est LU, jamais exécuté. Usage :
-  python decoupe_stdlib.py <prefix> <dossier jarvis> <sortie> <archive .tar.gz>
+  python decoupe_stdlib.py <prefix> <dossier clovis> <sortie> <archive .tar.gz>
 """
 import hashlib
 import shutil
@@ -100,15 +100,15 @@ def stdlib_entries(prefix: Path) -> dict:
     return {f"{STDLIB_DIR}/{rel}": root / rel for rel in list_files(root) if not is_excluded_stdlib(rel)}
 
 
-def server_entries(jarvis: Path) -> dict:
+def server_entries(clovis: Path) -> dict:
     entries = {}
-    for rel in list_files(jarvis):
+    for rel in list_files(clovis):
         parts = rel.split("/")
         if "__pycache__" in parts or rel.endswith((".pyc", ".pyo")):
             continue
         if parts[-1].startswith("guichet") or rel.startswith("ui/src/"):
             continue
-        entries[f"app/jarvis/{rel}"] = jarvis / rel
+        entries[f"app/clovis/{rel}"] = clovis / rel
     return entries
 
 
@@ -185,12 +185,12 @@ def stamp_text(version: str, manifest: bytes) -> str:
     return f"{version}-{sha256_bytes(manifest)[:8]}\n"
 
 
-def build(prefix: Path, jarvis: Path, out: Path, tarball: Path) -> dict:
-    prefix, jarvis, out, tarball = Path(prefix), Path(jarvis), Path(out), Path(tarball)
+def build(prefix: Path, clovis: Path, out: Path, tarball: Path) -> dict:
+    prefix, clovis, out, tarball = Path(prefix), Path(clovis), Path(out), Path(tarball)
     verify_tarball_sha(tarball, TARBALL_SHA256)
-    version_file = jarvis / "VERSION"
+    version_file = clovis / "VERSION"
     if not version_file.is_file():
-        raise PackageError("jarvis/VERSION manque")
+        raise PackageError("clovis/VERSION manque")
     version = version_file.read_text(encoding="utf-8").strip()
     stdlib = stdlib_entries(prefix)
     extensions = [path for name, path in stdlib.items() if name.startswith(f"{STDLIB_DIR}/lib-dynload/") and name.endswith(".so")]
@@ -201,9 +201,9 @@ def build(prefix: Path, jarvis: Path, out: Path, tarball: Path) -> dict:
         problem = elf_align.problem_of(path)
         if problem:
             raise PackageError(f"{path.name} : {problem}")
-    entries = {**stdlib, **server_entries(jarvis)}
-    if "app/jarvis/__main__.py" not in entries:
-        raise PackageError("jarvis/__main__.py manque")
+    entries = {**stdlib, **server_entries(clovis)}
+    if "app/clovis/__main__.py" not in entries:
+        raise PackageError("clovis/__main__.py manque")
     if out.exists():
         shutil.rmtree(out)
     (out / "py").mkdir(parents=True)
@@ -221,7 +221,7 @@ def build(prefix: Path, jarvis: Path, out: Path, tarball: Path) -> dict:
 
 def main(argv) -> int:
     if len(argv) != 4:
-        print("usage : decoupe_stdlib.py <prefix> <dossier jarvis> <sortie> <archive .tar.gz>", file=sys.stderr)
+        print("usage : decoupe_stdlib.py <prefix> <dossier clovis> <sortie> <archive .tar.gz>", file=sys.stderr)
         return 2
     try:
         result = build(Path(argv[0]), Path(argv[1]), Path(argv[2]), Path(argv[3]))

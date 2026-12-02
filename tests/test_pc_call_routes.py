@@ -7,9 +7,9 @@ import threading
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, journal, llm, notes, pc_call, phone, reminders, server
-from jarvis.copilot import Copilot
+from clovis import agent as agent_module
+from clovis import attachments, journal, llm, notes, pc_call, phone, reminders, server
+from clovis.copilot import Copilot
 from tests.test_budget import T0, Clock, ListPhone
 from tests.test_copilot import deliver_body, request
 
@@ -45,7 +45,7 @@ def box(monkeypatch, tmp_path):
     agent._reminders = store
     cop = Copilot(server.load_config, bus.emit, tmp_path / "copilot.json", clock)
     pcs = pc_call.PcCalls(server.load_config, clock)
-    h = server.JarvisHandler
+    h = server.ClovisHandler
     h.bus, h.agent, h.copilot, h.reminder_store, h.pc_store = bus, agent, cop, store, pcs
     httpd = server.ThreadingHTTPServer((server.HOST, 0), h)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
@@ -216,7 +216,7 @@ def test_the_pc_rank_never_reaches_the_briefings(box, monkeypatch):
 def test_a_real_briefing_id_still_goes_to_the_briefings(box, monkeypatch):
     key = box[0]
     seen = []
-    monkeypatch.setattr(server.JarvisHandler, "_deliver_briefing", lambda self, i, locked, via, check=None: seen.append((i, locked, via)) or (404, {}))
+    monkeypatch.setattr(server.ClovisHandler, "_deliver_briefing", lambda self, i, locked, via, check=None: seen.append((i, locked, via)) or (404, {}))
     post(key, deliver_body("b12", locked=True), "/api/copilot/deliver")
     assert seen == [("b12", True, "wake")]
 
@@ -287,7 +287,7 @@ def test_spoken_briefing_delivery_treats_an_unknown_lock_as_locked(box, monkeypa
     key, agent, cop, *_ = box
     seen = []
     monkeypatch.setattr(cop, "pending", lambda since, wait: {"enabled": True, "ready": [{"id": "b3", "kind": "message"}]})
-    monkeypatch.setattr(server.JarvisHandler, "_deliver_briefing",
+    monkeypatch.setattr(server.ClovisHandler, "_deliver_briefing",
                         lambda self, i, locked, via, check=None: seen.append((i, locked, via)) or (202, {}))
     if state is not None:
         agent.desk.lock.update(state)
@@ -296,7 +296,7 @@ def test_spoken_briefing_delivery_treats_an_unknown_lock_as_locked(box, monkeypa
 
 
 def test_only_a_known_false_is_unlocked():
-    from jarvis.outbox import DeviceLock
+    from clovis.outbox import DeviceLock
     lock = DeviceLock()
     assert lock.assumed_locked is True
     lock.update(True)
@@ -345,11 +345,11 @@ def test_a_card_in_waiting_keeps_its_yes(box, monkeypatch):
     assert "Répondez sur le PC." not in json.dumps(events)
 
 
-def test_once_jarvis_spoke_again_a_yes_answers_jarvis(box, monkeypatch):
+def test_once_clovis_spoke_again_a_yes_answers_clovis(box, monkeypatch):
     key, agent, clock, events = said_once(box)
-    from jarvis import fragment_guard
+    from clovis import fragment_guard
     clock.now += 10
-    fragment_guard.note_said(agent, True)   # Jarvis a posé une autre question depuis
+    fragment_guard.note_said(agent, True)   # Clovis a posé une autre question depuis
     submitted = []
     monkeypatch.setattr(agent, "submit", lambda text, ids=(), source="page": submitted.append(text))
     clock.now += 5
@@ -368,7 +368,7 @@ def test_a_locked_phone_still_reads_the_reminder_then_the_briefing_follows(box, 
     clock.now = T0 + 6
     seen = []
     monkeypatch.setattr(cop, "pending", lambda since, wait: {"enabled": True, "ready": [{"id": "b3", "kind": "message"}]})
-    monkeypatch.setattr(server.JarvisHandler, "_deliver_briefing",
+    monkeypatch.setattr(server.ClovisHandler, "_deliver_briefing",
                         lambda self, i, locked, via, check=None: seen.append((i, locked)) or (202, {}))
     say(key, "parle")
     assert "appeler le garage" in replies(events)[-1]["text"] and seen == []
@@ -400,7 +400,7 @@ def test_a_new_briefing_after_the_pc_message_gets_its_yes(box, monkeypatch):
     delivered = []
     monkeypatch.setattr(cop, "pending", lambda since, wait: {"enabled": True, "ready": [{"id": "b3", "kind": "message",
                                                                                             "age_s": 5}]})
-    monkeypatch.setattr(server.JarvisHandler, "_deliver_briefing",
+    monkeypatch.setattr(server.ClovisHandler, "_deliver_briefing",
                         lambda self, i, locked, via, check=None: delivered.append(i) or (202, {}))
     submitted = []
     monkeypatch.setattr(agent, "submit", lambda text, ids=(), source="page": submitted.append(text))

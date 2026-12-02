@@ -7,10 +7,10 @@ import time
 
 import pytest
 
-from jarvis import fragment_guard, server, topo, topo_rules
+from clovis import fragment_guard, server, topo, topo_rules
 from tests.test_topo_start_check import FakeTimer
 from tests.test_topo_store import DAY, FACTS, SHA, World, at
-from jarvis import agent_notifs, routines
+from clovis import agent_notifs, routines
 from tests import notif_harness as nh
 from tests.test_topo_voice import events, played, received
 from tests.test_topo_voice import say as _say
@@ -23,7 +23,7 @@ def env(request, monkeypatch, tmp_path):
     world = World(tmp_path / "world")
     world.desk._bus = harness.bus
     world.desk.say_fixed = lambda user, spoken: agent_notifs.say_fixed(harness.agent, user, spoken)
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     submitted: list[str] = []
     monkeypatch.setattr(harness.agent, "submit", lambda text, ids=(), source="page": submitted.append(text))
     harness.submitted = submitted
@@ -31,9 +31,9 @@ def env(request, monkeypatch, tmp_path):
         desk = routines.RoutineDesk(tmp_path / "routines.json", lambda: world.config, topo=world.desk, hub=None,
                                     say_fixed=lambda user, spoken: agent_notifs.say_fixed(harness.agent, user, spoken))
         world.desk.routine_owns_bonjour = desk.topo_serves_bonjour
-        server.JarvisHandler.routine_desk = desk
+        server.ClovisHandler.routine_desk = desk
     yield harness, world
-    server.JarvisHandler.routine_desk = None
+    server.ClovisHandler.routine_desk = None
     harness.close()
 
 
@@ -93,7 +93,7 @@ def test_routine_bonjour_off_sends_bonjour_to_the_model(env):
 
 # ---------------------------------------------------------------- branches du point 1
 def test_ready_topo_greets_then_plays(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     assert say(harness, "bonjour") == (202, {"ok": True, "topo": True})
@@ -132,7 +132,7 @@ def test_bonsoir_from_18h(env, hour, word):
 
 
 def test_not_received_says_not_ready_and_starts_a_fetch(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     assert say(harness, "bonjour")[1] == {"ok": True, "topo": True}
     assert replies(harness) == [HELLO + " " + NOT_READY]
@@ -265,7 +265,7 @@ def fresh_events(harness, since: int) -> list[str]:
 
 @pytest.mark.parametrize("check", ["accepte"])
 def test_voix_reconnue_plays_only_on_an_accepted_attestation(env, check, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     assert locked_say(harness, world, voice_check=check)[1] == {"ok": True, "topo": True}
@@ -279,7 +279,7 @@ def test_voix_reconnue_plays_only_on_an_accepted_attestation(env, check, caplog)
                                           ({"voice_check": True}, "controle_eteint"), ({"voice_check": "ACCEPTE"}, "controle_eteint"),
                                           ({"voice_check": ["accepte"]}, "controle_eteint"), ({"voice_check": 1}, "controle_eteint")])
 def test_voix_reconnue_refuses_everything_but_an_accepted_verdict(env, extra, reason, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     assert locked_say(harness, world, **extra)[1] == {"ok": True, "topo": True}
@@ -288,7 +288,7 @@ def test_voix_reconnue_refuses_everything_but_an_accepted_verdict(env, extra, re
 
 
 def test_jamais_refuses_even_an_accepted_verdict(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     world.config["topo_locked_voice"] = "jamais"
@@ -299,7 +299,7 @@ def test_jamais_refuses_even_an_accepted_verdict(env, caplog):
 
 @pytest.mark.parametrize("extra", [{}, {"voice_check": "refuse"}, {"voice_check": "eteint"}])
 def test_toujours_plays_without_any_check(env, extra, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     world.config["topo_locked_voice"] = "toujours"
@@ -443,7 +443,7 @@ def test_bonjour_during_a_turn_claims_the_topo_too(env, monkeypatch):
     assert world.desk.decide("deverrouillage", FACTS, at(8))["decision"] == "none"
 
 
-def test_bonjour_after_a_question_of_jarvis_is_an_answer(env):
+def test_bonjour_after_a_question_of_clovis_is_an_answer(env):
     harness, world = env
     received(world)
     fragment_guard.note_said(harness.agent, True, "Quel message pour Marc ?")
@@ -463,7 +463,7 @@ def test_bonjour_long_after_the_question_is_the_routine(env):
 def test_bonjour_after_a_copilot_call_is_an_answer(env, monkeypatch):
     harness, world = env
     received(world)
-    monkeypatch.setattr(server.JarvisHandler, "_call_recent", lambda self, with_pc=True, with_topo=True: True)
+    monkeypatch.setattr(server.ClovisHandler, "_call_recent", lambda self, with_pc=True, with_topo=True: True)
     assert say(harness, "bonjour")[1] == {"ok": True} and harness.submitted == ["bonjour"] and command(world) is None
 
 

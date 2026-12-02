@@ -5,11 +5,11 @@ from datetime import date
 
 import pytest
 
-from jarvis import topo_city, topo_facts, topo_formats
-from jarvis.topo_extract import Brief
-from jarvis.topo_facts import MailLine, MailPlan
-from jarvis.topo_mail import RawMail
-from jarvis.topo_weather import WeatherDay
+from clovis import topo_city, topo_facts, topo_formats
+from clovis.topo_extract import Brief
+from clovis.topo_facts import MailLine, MailPlan
+from clovis.topo_mail import RawMail
+from clovis.topo_weather import WeatherDay
 from tests.topo_auto_harness import (CALENDAR, GMAIL, LEVELS_CALENDAR_OFF, LEVELS_GMAIL_OFF, LEVELS_ON, TODAY, FakeAuth,
                                      FakeGoogle, filler, standard_google)
 
@@ -95,7 +95,7 @@ def raw(sender: str, subject: str, body: str = "bonjour", kind: str = "perso", m
 
 
 def test_personal_mails_become_fixed_sentences_with_two_voices():
-    from jarvis.topo_mail import MailBatch
+    from clovis.topo_mail import MailBatch
     plan = topo_facts.split_mails(MailBatch((raw("Paul Martin <p@ami.example>", "Dîner vendredi"),
                                               raw("jean@x.example", "Rapport")), ()))
     assert plan.lines == (MailLine("Paul Martin", "Dîner vendredi"), MailLine("jean", "Rapport"))
@@ -107,14 +107,14 @@ def test_personal_mails_become_fixed_sentences_with_two_voices():
 
 
 def test_mail_line_strips_links_and_numbers_and_stays_short():
-    from jarvis.topo_mail import MailBatch
+    from clovis.topo_mail import MailBatch
     plan = topo_facts.split_mails(MailBatch((raw("Paul <p@x.example>", "Voir https://x.example/a au 0475 12 34 56 " + "z" * 300),), ()))
     (line,) = plan.lines
     assert "x.example" not in line.objet and "0475" not in line.objet and len(line.objet) <= 120
 
 
 def test_five_mails_are_said_at_most_and_sensitive_ones_are_only_counted():
-    from jarvis.topo_mail import MailBatch
+    from clovis.topo_mail import MailBatch
     mails = tuple(raw(f"P{i} <p{i}@x.example>", f"Sujet {i}") for i in range(8))
     sensitive = (raw("Cabinet <a@x.example>", "Votre avocat", "litige"), raw("Banque <b@bank.example>", "Compte"))
     plan = topo_facts.split_mails(MailBatch(mails[:3] + sensitive + mails[3:], ()))
@@ -127,7 +127,7 @@ def test_five_mails_are_said_at_most_and_sensitive_ones_are_only_counted():
 
 
 def test_sensitive_newsletters_are_dropped_and_clean_ones_kept():
-    from jarvis.topo_mail import MailBatch
+    from clovis.topo_mail import MailBatch
     plan = topo_facts.split_mails(MailBatch((), (raw("Lettre <l@x.example>", "Édition", filler(50), "newsletter"),
                                                 raw("Clinique <c@x.example>", "Hôpital : actualités", filler(50), "newsletter"))))
     assert len(plan.newsletters) == 1 and plan.sensibles == 0
@@ -162,7 +162,7 @@ def test_exclusion_phrases_and_state_are_immutable():
 
 
 def test_dictated_exclusion_hides_the_mail():
-    from jarvis.topo_mail import MailBatch
+    from clovis.topo_mail import MailBatch
     batch = MailBatch((raw("Dupont <d@x.example>", "Bonjour"), raw("Paul <p@x.example>", "Salut")), ())
     assert [l.de for l in topo_facts.split_mails(batch, ("dupont",)).lines] == ["Paul"]
     assert topo_facts.split_mails(batch, ("dupont",)).sensibles == 1

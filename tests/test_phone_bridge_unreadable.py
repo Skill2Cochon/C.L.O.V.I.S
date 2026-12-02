@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from jarvis import access, phone_bridge
-from jarvis.phone_bridge import UNREADABLE_SCREEN_MESSAGE, BridgeError
+from clovis import access, phone_bridge
+from clovis.phone_bridge import UNREADABLE_SCREEN_MESSAGE, BridgeError
 
 
 def _body(code, error):
@@ -46,4 +46,4 @@ def test_message_says_it_is_not_a_missing_access_and_names_no_package():
     assert "ce n'est pas un manque d'accès" in UNREADABLE_SCREEN_MESSAGE
     assert "com." not in UNREADABLE_SCREEN_MESSAGE and "android" not in UNREADABLE_SCREEN_MESSAGE.lower()
     assert phone_bridge.CODE_MESSAGES["unreadable"] == UNREADABLE_SCREEN_MESSAGE
-    assert phone_bridge.UNREADABLE_MESSAGE == "Le pont de Jarvis a renvoyé une réponse illisible."
+    assert phone_bridge.UNREADABLE_MESSAGE == "Le pont de Clovis a renvoyé une réponse illisible."

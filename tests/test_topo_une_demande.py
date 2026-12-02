@@ -1,4 +1,4 @@
-"""29/11/2026 : « mon topo » en UNE demande. Fichier du jour absent du téléphone : Jarvis dit « Je vais le chercher. »,
+"""29/11/2026 : « mon topo » en UNE demande. Fichier du jour absent du téléphone : Clovis dit « Je vais le chercher. »,
 lance la relève à la demande et LIT le topo dès son arrivée (mécanisme de « bonjour », pas dupliqué) ; issue claire quand
 rien n'arrive ; phrases tolérantes à la dictée. Aucun réseau, aucune horloge réelle."""
 from __future__ import annotations
@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from jarvis import agent_notifs, server, topo, topo_rules
-from jarvis.google_auth import GoogleError
+from clovis import agent_notifs, server, topo, topo_rules
+from clovis.google_auth import GoogleError
 from tests import notif_harness as nh
 from tests.test_topo_store import DAY, FACTS, World, at
 from tests.test_topo_voice import events, received
@@ -61,7 +61,7 @@ def test_the_exact_phrases_keep_their_meaning():
         assert topo_rules.phrase(text, False) == "play"
 
 
-def test_the_assistant_name_is_stripped_like_jarvis():
+def test_the_assistant_name_is_stripped_like_clovis():
     assert topo_rules.phrase("Ada, mon topo", False, "Ada") == "play"
     assert topo_rules.phrase("hey Ada mon topos", False, "Ada") == "play"
     assert topo_rules.phrase("Ada, mon todo", False, "Ada") is None
@@ -332,7 +332,7 @@ def env(monkeypatch, tmp_path):
     world = World(tmp_path / "world")
     world.desk._bus = harness.bus
     world.desk.say_fixed = lambda user, spoken: agent_notifs.say_fixed(harness.agent, user, spoken)
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     submitted: list[str] = []
     monkeypatch.setattr(harness.agent, "submit", lambda text, ids=(), source="page": submitted.append(text))
     harness.submitted = submitted

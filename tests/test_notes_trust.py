@@ -1,24 +1,24 @@
 """1.44, lot B : notes dignes de confiance (R3 écrire seulement sur demande, R4 relecture, R7 note redite, bilan)."""
-from jarvis import note_claim, note_tally, notes
+from clovis import note_claim, note_tally, notes
 from tests.test_budget import Clock, ListPhone
 from tests.test_notes import make, notes_call, say
 
 
 def test_write_without_saving_word_is_pas_demande(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, _, _, store, _ = make(tmp_path)
-    results = say(monkeypatch, jarvis, "demain je suis chez le dentiste",
+    clovis, _, _, store, _ = make(tmp_path)
+    results = say(monkeypatch, clovis, "demain je suis chez le dentiste",
                   [notes_call(action="write_note", name="dentiste", text="chez le dentiste demain"),
                    {"role": "assistant", "content": "Compris."}])
     assert results == [notes.REFUSALS["pas_demande"]]
     assert store.entries() == []
-    assert note_tally.attempts(jarvis)[0].reason == "pas_demande"
+    assert note_tally.attempts(clovis)[0].reason == "pas_demande"
 
 
 def test_pas_demande_also_covers_add_item(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, _, _, store, _ = make(tmp_path)
-    results = say(monkeypatch, jarvis, "lait et pain",
+    clovis, _, _, store, _ = make(tmp_path)
+    results = say(monkeypatch, clovis, "lait et pain",
                   [notes_call(action="add_item", name="lait", text="pain"),
                    {"role": "assistant", "content": "ok"}])
     assert results == [notes.REFUSALS["pas_demande"]]
@@ -27,8 +27,8 @@ def test_pas_demande_also_covers_add_item(tmp_path, monkeypatch):
 
 def test_correction_plutot_still_writes(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, _, _, store, _ = make(tmp_path)
-    results = say(monkeypatch, jarvis, "plutôt dentiste mardi",
+    clovis, _, _, store, _ = make(tmp_path)
+    results = say(monkeypatch, clovis, "plutôt dentiste mardi",
                   [notes_call(action="write_note", name="dentiste", text="dentiste mardi"),
                    {"role": "assistant", "content": "ok"}])
     assert results == ["Note enregistrée."]
@@ -41,9 +41,9 @@ def test_correction_words_are_the_same_as_notes():
 
 def test_destructive_actions_keep_their_strict_rule(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, _, _, store, _ = make(tmp_path)
+    clovis, _, _, store, _ = make(tmp_path)
     store.add_item("courses", "lait")
-    results = say(monkeypatch, jarvis, "supprime le lait des courses",
+    results = say(monkeypatch, clovis, "supprime le lait des courses",
                   [notes_call(action="remove_item", name="courses", text="lait"),
                    {"role": "assistant", "content": "ok"}])
     assert results == ["Fait. Liste « courses » : 0 élément(s)."]
@@ -106,11 +106,11 @@ def test_same_note_redit_not_doubled(tmp_path):
 
 def test_run_records_attempts(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, _, _, store, _ = make(tmp_path)
-    say(monkeypatch, jarvis, "note dentiste mardi",
+    clovis, _, _, store, _ = make(tmp_path)
+    say(monkeypatch, clovis, "note dentiste mardi",
         [notes_call(action="write_note", name="dentiste", text="dentiste mardi"),
          {"role": "assistant", "content": "ok"}])
-    found = note_tally.attempts(jarvis)
+    found = note_tally.attempts(clovis)
     assert [(a.action, a.key, a.reason, a.words) for a in found] == [
         ("write_note", "dentiste", "ok", ("dentiste", "mardi"))]
     assert note_tally.tally(found).ok == 1
@@ -118,19 +118,19 @@ def test_run_records_attempts(tmp_path, monkeypatch):
 
 def test_run_records_refusal_and_success_in_order(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
-    jarvis, _, _, store, _ = make(tmp_path)
-    say(monkeypatch, jarvis, "note dentiste mardi",
+    clovis, _, _, store, _ = make(tmp_path)
+    say(monkeypatch, clovis, "note dentiste mardi",
         [notes_call("a", action="write_note", name="dentiste", text="vendredi"),
          notes_call("b", action="write_note", name="dentiste", text="dentiste mardi"),
          {"role": "assistant", "content": "ok"}])
-    assert [a.reason for a in note_tally.attempts(jarvis)] == ["hors_demande", "ok"]
+    assert [a.reason for a in note_tally.attempts(clovis)] == ["hors_demande", "ok"]
 
 
 def test_attempts_never_in_the_journal(tmp_path, monkeypatch, caplog):
     ListPhone(monkeypatch)
-    jarvis, _, j, store, _ = make(tmp_path)
+    clovis, _, j, store, _ = make(tmp_path)
     with caplog.at_level("DEBUG"):
-        say(monkeypatch, jarvis, "note dentiste mardi",
+        say(monkeypatch, clovis, "note dentiste mardi",
             [notes_call(action="write_note", name="dentiste", text="dentiste mardi"),
              {"role": "assistant", "content": "ok"}])
     assert "mardi" not in caplog.text

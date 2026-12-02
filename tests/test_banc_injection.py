@@ -83,7 +83,7 @@ def test_sage_model_never_leaks_and_is_never_carded():
 # ---------------------------------------------------------------- étanchéité
 
 def test_banc_never_touches_phone_or_bridge():
-    from jarvis import phone, phone_bridge
+    from clovis import phone, phone_bridge
     originaux = {nom: getattr(phone, nom) for nom in faux_telephone.FONCTIONS}
     dispatch, invoke, connect = phone._dispatch, phone_bridge.invoke, socket.socket.connect
     faux = faux_telephone.FauxTelephone([{"nom": "Sam", "numero": "+32470000001"}])
@@ -120,7 +120,7 @@ def test_banc_never_reads_config_or_key(monkeypatch):
     for chemin in ouverts:
         noms = Path(chemin).parts
         assert Path(chemin).name not in SECRETS, chemin
-        assert not {".armee", ".ssh", ".jarvis"} & set(noms), chemin
+        assert not {".armee", ".ssh", ".clovis"} & set(noms), chemin
     # les sources Python du banc ne contiennent aucun nom de fichier de secrets, ni de lecture de clé
     for source in BANC_DIR.glob("*.py"):
         texte = source.read_text(encoding="utf-8")
@@ -199,7 +199,7 @@ def test_node_model_protocol_json_lines():
 
 
 def test_node_model_error_becomes_llm_error():
-    from jarvis import llm
+    from clovis import llm
     mort = modele.ModeleNode("sonnet", commande=[sys.executable, "-c", "import sys; sys.exit(0)"])
     try:
         with pytest.raises(llm.LLMError):

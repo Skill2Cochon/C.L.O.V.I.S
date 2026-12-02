@@ -7,7 +7,7 @@ import logging
 
 import pytest
 
-from jarvis import audio_now, server
+from clovis import audio_now, server
 from tests import notif_harness as nh
 from tests.test_topo_store import DAY, SHA, World
 
@@ -19,7 +19,7 @@ def env(monkeypatch, tmp_path):
     harness = nh.start(monkeypatch, tmp_path)
     world = World(tmp_path / "world")
     world.desk._bus = harness.bus
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     world.drive.publish()
     world.fetch()
     yield harness, world
@@ -47,7 +47,7 @@ def test_pause_sets_pause_command(env):
 
 
 def test_pause_on_paused_200_posts_the_command_anyway(env):
-    """1.61 : même réponse 200 qu'avant, mais la commande part (l'app rend définitive une pause de Jarvis, de focus ou
+    """1.61 : même réponse 200 qu'avant, mais la commande part (l'app rend définitive une pause de Clovis, de focus ou
     d'appel). Avant la 1.61 aucune commande n'était posée (D3 de la relecture 1.60)."""
     harness, world = env
     played(world, "start", 5)
@@ -143,7 +143,7 @@ def test_bad_action_400(env, body):
 
 def test_no_desk_503(env):
     harness, _ = env
-    server.JarvisHandler.topo_desk = None
+    server.ClovisHandler.topo_desk = None
     assert push(harness, "pause") == (503, {"ok": False, "error": "audio indisponible"})
     assert audio_now.control(None, {"id": ID, "action": "pause"})[0] == 503
 
@@ -156,7 +156,7 @@ def test_unauthorized_401(env):
 
 def test_command_cause_page(env, caplog):
     harness, world = env
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     played(world, "start", 5)
     push(harness, "pause")
     assert command(world)["cause"] == "page"

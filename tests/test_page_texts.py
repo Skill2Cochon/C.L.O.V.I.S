@@ -1,16 +1,16 @@
 """Lot 4 P2 (spec v2-lot4 §5) : textes de la page au nom choisi, panneau Connexions, version lue, clé par fournisseur.
 
-Lecture de jarvis/ui/index.html comme un texte, confrontée aux contrats du serveur (providers.py, access.py). Le rendu
+Lecture de clovis/ui/index.html comme un texte, confrontée aux contrats du serveur (providers.py, access.py). Le rendu
 réel (Chromium sans affichage, « Jarvis » puis « Alba ») est vérifié à part, avec Playwright."""
 import re
 from pathlib import Path
 
 import pytest
 
-from jarvis import access, providers
+from clovis import access, providers
 
-HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
-OB_START = HTML.index("window.jarvisOnboarding = (() => {")
+HTML = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
+OB_START = HTML.index("window.clovisOnboarding = (() => {")
 MAIN = HTML[HTML.index("</script>", OB_START):]
 BODY = HTML[HTML.index("<body"):OB_START]
 
@@ -37,12 +37,13 @@ def _main_fn(name: str) -> str:
 
 
 @pytest.mark.unit
-def test_static_jarvis_words_are_all_rewritten_at_display():
+def test_static_clovis_words_are_all_rewritten_at_display():
     # Hors de l'accueil, chaque « Jarvis » fixe du HTML est soit un nœud data-an, soit un attribut réécrit par applyNames,
     # soit un texte réécrit par renderWakeTexts.
-    plain = re.sub(r"<span data-an>Jarvis</span>|<h1 data-an>Jarvis</h1>", "", BODY)
-    left = re.findall(r"[^\n]*\bJarvis\b[^\n]*", plain)
-    allowed = ('aria-label="Parler à Jarvis"', 'placeholder="Écris à Jarvis…"', 'id="follow-up-hint"', 'id="copilot-hint"')
+    plain = re.sub(r"<span data-an>Clovis</span>|<h1 data-an>Clovis</h1>", "", BODY)
+    left = re.findall(r"[^\n]*\bClovis\b[^\n]*", plain)
+    allowed = ('aria-label="Parler à Clovis"', 'placeholder="Écris à Clovis…"', 'id="follow-up-hint"', 'id="copilot-hint"',
+               '<div class="about">Clovis</div>')   # nom de l'app (fiche « À propos »), pas le nom réglable
     assert all(any(a in line for a in allowed) for line in left), left
     apply = _main_fn("function applyNames()")
     for needle in ('document.title = assistantName', 'querySelectorAll("[data-an]")', 'orb.setAttribute("aria-label"',
@@ -53,8 +54,8 @@ def test_static_jarvis_words_are_all_rewritten_at_display():
 
 @pytest.mark.unit
 def test_script_texts_take_the_chosen_name():
-    for literal in ('"Jarvis parle…"', '"Jarvis réfléchit…"', '"Jarvis est arrêté', '"Jarvis ne répond pas',
-                    '"Hey Jarvis" : "Jarvis"', "Ouvre Jarvis depuis Termux", 'en.word = en.target === "presence" ? "parle" : "Jarvis"'):
+    for literal in ('"Clovis parle…"', '"Clovis réfléchit…"', '"Clovis est arrêté', '"Clovis ne répond pas',
+                    '"Hey Jarvis" : "Clovis"', "Ouvre Clovis depuis Termux", 'en.word = en.target === "presence" ? "parle" : "Jarvis"'):
         assert literal not in MAIN, literal
     assert "const unpaired = () =>" in MAIN and "UNPAIRED" not in MAIN
     # Réglages : libellés, choix, aides et résumés passent tous par withName.
@@ -65,11 +66,12 @@ def test_script_texts_take_the_chosen_name():
 
 
 @pytest.mark.unit
-def test_name_defaults_to_jarvis_and_never_trusts_a_bad_value():
-    assert 'let assistantName = "Jarvis", wakeName = "Jarvis"' in MAIN
+def test_name_defaults_to_clovis_and_never_trusts_a_bad_value():
+    assert 'let assistantName = "Clovis", wakeName = "Jarvis"' in MAIN
     assert "const NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ]{2,20}$/;" in MAIN
     names = _main_fn("function setNames")
-    assert 'server || app || "Jarvis"' in names and 'app || server || "Jarvis"' in names
+    assert 'picked = server || app' in names and 'picked.toLowerCase() !== "jarvis" ? picked : "Clovis"' in names
+    assert 'app || server || "Jarvis"' in names
     assert "textContent = assistantName" in MAIN and "innerHTML" not in _main_fn("function applyNames()")
 
 

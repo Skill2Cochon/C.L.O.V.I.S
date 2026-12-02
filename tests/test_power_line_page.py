@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 
@@ -35,7 +35,7 @@ def _fn(name: str) -> str:
 
 
 def test_line_text_is_the_contract_text_and_starts_hidden():
-    assert re.search(r'<div id="power-line"[^>]* hidden>Économie d\'énergie d\'Android active : <span data-an>Jarvis</span> au ralenti</div>', HTML)
+    assert re.search(r'<div id="power-line"[^>]* hidden>Économie d\'énergie d\'Android active : <span data-an>Clovis</span> au ralenti</div>', HTML)
 
 
 def test_poll_feeds_the_line_from_events_and_only_true_shows_it():

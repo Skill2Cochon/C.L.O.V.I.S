@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from jarvis import topo, topo_rules
-from jarvis.google_auth import GoogleError
+from clovis import topo, topo_rules
+from clovis.google_auth import GoogleError
 from tests.test_topo_store import DAY, FACTS, MP3, World, at
 
 BAD = lambda n: {"sha256": str(n) * 64}   # fiche dont l'empreinte ne correspond pas au MP3 : refusée à la réception

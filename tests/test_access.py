@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import access, agent_access, llm, phone, phone_bridge, policy, server
-from jarvis import agent as agent_module
+from clovis import access, agent_access, llm, phone, phone_bridge, policy, server
+from clovis import agent as agent_module
 
 CONTRACT = json.loads((Path(__file__).parent / "fixtures" / "bridge_contract.json").read_text(encoding="utf-8"))
 PERMISSION_SCREENS = sorted(policy.PERMISSION_SCREEN_PACKAGES)
@@ -117,20 +117,20 @@ def make_agent(monkeypatch, mode=policy.CONFIRM_NEVER, backend=policy.PHONE_APP,
     events = []
     config = {"deepseek_key": FAKE_KEY, "portal_token": "t", "confirm_mode": mode, "access_nag": nag,
               "wait_timeout_s": 20}
-    jarvis = agent_module.Agent(lambda: config, lambda kind, data: events.append((kind, data)), clock=clock,
+    clovis = agent_module.Agent(lambda: config, lambda kind, data: events.append((kind, data)), clock=clock,
                                 access_desk=desk)
-    return jarvis, events, bridge, mono
+    return clovis, events, bridge, mono
 
 
-def answer_cards(jarvis, events, verdicts):
+def answer_cards(clovis, events, verdicts):
     """Répond aux cartes dans l'ordre (vrai / faux), dans un fil, comme l'utilisateur."""
     def run():
         answered = 0
         deadline = time.time() + 5
         while answered < len(verdicts) and time.time() < deadline:
             cards = [data for kind, data in events if kind == "confirm"]
-            if len(cards) > answered and jarvis.awaiting_confirmation:
-                if jarvis.answer_confirmation(cards[answered]["id"], verdicts[answered]):
+            if len(cards) > answered and clovis.awaiting_confirmation:
+                if clovis.answer_confirmation(cards[answered]["id"], verdicts[answered]):
                     answered += 1
             time.sleep(0.005)
     thread = threading.Thread(target=run, daemon=True)
@@ -421,8 +421,8 @@ def test_call_listed_never_sends_a_route_the_hello_does_not_list(monkeypatch):
 def test_agent_never_acts_on_a_permission_screen_even_without_cards(monkeypatch, package, tool, args):
     fake = Phone(monkeypatch, screen(package))
     seen = scripted(monkeypatch, [tool_call("read_screen"), tool_call(tool, **args)])
-    jarvis, events, _, _ = make_agent(monkeypatch, mode=policy.CONFIRM_NEVER)
-    jarvis.handle("accepte la demande")
+    clovis, events, _, _ = make_agent(monkeypatch, mode=policy.CONFIRM_NEVER)
+    clovis.handle("accepte la demande")
     assert fake.gestures() == [] and results(seen)[-1] == policy.SYSTEM_SCREEN_REFUSAL
     assert not any(kind in ("confirm", "auto") for kind, _ in events)
 
@@ -431,13 +431,13 @@ def test_settings_window_after_an_opening(monkeypatch):
     fake = Phone(monkeypatch, screen("com.android.settings", ("Wi-Fi",)), contacts=contacts_refused())
     scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette"), tool_call("read_screen"),
                            tool_call("tap", index=1)])
-    jarvis, events, bridge, mono = make_agent(monkeypatch)
-    answer_cards(jarvis, events, [True])
-    jarvis.handle("cherche Zorbanette")
-    assert bridge.opened == ["contacts"] and fake.taps == [] and jarvis.access.settings_guarded()
+    clovis, events, bridge, mono = make_agent(monkeypatch)
+    answer_cards(clovis, events, [True])
+    clovis.handle("cherche Zorbanette")
+    assert bridge.opened == ["contacts"] and fake.taps == [] and clovis.access.settings_guarded()
     mono.now += policy.SETTINGS_GUARD_S + 1
     seen = scripted(monkeypatch, [tool_call("read_screen"), tool_call("tap", index=1)])
-    jarvis.handle("appuie sur Wi-Fi")
+    clovis.handle("appuie sur Wi-Fi")
     assert fake.taps == [(100, 100)] and "Fait." in results(seen)[-1]
 
 
@@ -447,8 +447,8 @@ def test_shade_is_neither_read_nor_touched(monkeypatch):
     fake = Phone(monkeypatch, screen("com.android.systemui", ("Mode Avion", "Notification privée inventée")))
     seen = scripted(monkeypatch, [tool_call("read_screen"), tool_call("tap", index=1), tool_call("swipe", direction="up"),
                                   tool_call("press", key="enter"), tool_call("press", key="back")])
-    jarvis, _, _, _ = make_agent(monkeypatch)
-    jarvis.handle("coupe le mode avion")
+    clovis, _, _, _ = make_agent(monkeypatch)
+    clovis.handle("coupe le mode avion")
     texts = results(seen)
     assert fake.taps == [] and fake.swipes == [] and fake.keys == ["back"]
     assert all("volet ouvert" in text.lower() for text in texts)
@@ -459,8 +459,8 @@ def test_bridge_shade_refusal_is_not_replayed_and_back_still_works(monkeypatch):
     refusal = phone_bridge.BridgeError(phone_bridge.SHADE_MESSAGE, 403, "shade", "", "read_screen")
     fake = Phone(monkeypatch, refusal)
     seen = scripted(monkeypatch, [tool_call("read_screen"), tool_call("tap", index=1), tool_call("press", key="home")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch)
-    jarvis.handle("lis l'écran")
+    clovis, events, bridge, _ = make_agent(monkeypatch)
+    clovis.handle("lis l'écran")
     texts = results(seen)
     assert texts[0] == "Erreur : " + phone_bridge.SHADE_MESSAGE and fake.taps == [] and fake.keys == ["home"]
     assert texts[-1].startswith("Fait. ") and bridge.opened == [] and not any(k == "confirm" for k, _ in events)
@@ -469,8 +469,8 @@ def test_bridge_shade_refusal_is_not_replayed_and_back_still_works(monkeypatch):
 def test_notifications_key_opens_the_shade_but_the_answer_reads_nothing(monkeypatch):
     fake = Phone(monkeypatch, screen("com.android.systemui", ("Notification privée inventée",)))
     seen = scripted(monkeypatch, [tool_call("press", key="notifications")])
-    jarvis, _, _, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX)
-    jarvis.handle("montre les notifications")
+    clovis, _, _, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX)
+    clovis.handle("montre les notifications")
     assert fake.keys == ["notifications"] and results(seen)[0].startswith("Fait. Volet ouvert")
     assert "Notification privée" not in results(seen)[0]
 
@@ -481,9 +481,9 @@ def test_missing_access_is_said_then_the_page_opens_on_yes(monkeypatch, caplog):
     caplog.set_level(logging.INFO)
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch, mode=policy.CONFIRM_NEVER)
-    answer_cards(jarvis, events, [True])
-    jarvis.handle("trouve le numéro de Zorbanette")
+    clovis, events, bridge, _ = make_agent(monkeypatch, mode=policy.CONFIRM_NEVER)
+    answer_cards(clovis, events, [True])
+    clovis.handle("trouve le numéro de Zorbanette")
     spoken = [data["text"] for kind, data in events if kind == "reply"]
     assert spoken[0] == (access.offer_phrase("contacts", "find_contact") + " ? Après le bip, réponds oui ou non.")
     assert [kind for kind, _ in events].count("confirm") == 1   # carte même en « never »
@@ -493,13 +493,13 @@ def test_missing_access_is_said_then_the_page_opens_on_yes(monkeypatch, caplog):
 
 def test_second_failure_the_same_day_is_short_and_without_card(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
-    jarvis, events, bridge, _ = make_agent(monkeypatch)
-    answer_cards(jarvis, events, [False])
+    clovis, events, bridge, _ = make_agent(monkeypatch)
+    answer_cards(clovis, events, [False])
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis.handle("trouve Zorbanette")
+    clovis.handle("trouve Zorbanette")
     assert results(seen)[0] == agent_access.REFUSED_TEXT % ("chercher ce contact", "l'accès aux contacts")
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis.handle("trouve Zorbanette")
+    clovis.handle("trouve Zorbanette")
     assert results(seen)[0] == access.short_failure("contacts", "find_contact")
     assert [kind for kind, _ in events].count("confirm") == 1 and bridge.opened == []
 
@@ -507,8 +507,8 @@ def test_second_failure_the_same_day_is_short_and_without_card(monkeypatch):
 def test_nag_off_never_proposes(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch, nag="off")
-    jarvis.handle("trouve Zorbanette")
+    clovis, events, bridge, _ = make_agent(monkeypatch, nag="off")
+    clovis.handle("trouve Zorbanette")
     assert results(seen)[0] == access.short_failure("contacts", "find_contact")
     assert not any(kind == "confirm" for kind, _ in events) and bridge.opened == []
 
@@ -516,9 +516,9 @@ def test_nag_off_never_proposes(monkeypatch):
 def test_locked_phone_gets_a_notification_never_a_page(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch, bridge=Bridge(opened=("notification", "locked")))
-    answer_cards(jarvis, events, [True])
-    jarvis.handle("trouve Zorbanette")
+    clovis, events, bridge, _ = make_agent(monkeypatch, bridge=Bridge(opened=("notification", "locked")))
+    answer_cards(clovis, events, [True])
+    clovis.handle("trouve Zorbanette")
     assert results(seen)[0] == agent_access.OPENED_LOCKED and "Déverrouillez puis touchez la notification." in results(
         seen)[0]
 
@@ -527,18 +527,18 @@ def test_nothing_done_when_locked_and_notifications_off(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
     failure = phone_bridge.BridgeError("Téléphone verrouillé.", 423, "locked")
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(opened=failure))
-    answer_cards(jarvis, events, [True])
-    jarvis.handle("trouve Zorbanette")
-    assert results(seen)[0] == agent_access.NOTHING_LOCKED and not jarvis.access.settings_guarded()
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(opened=failure))
+    answer_cards(clovis, events, [True])
+    clovis.handle("trouve Zorbanette")
+    assert results(seen)[0] == agent_access.NOTHING_LOCKED and not clovis.access.settings_guarded()
 
 
 def test_unanswered_access_card_does_nothing(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch)
+    clovis, events, bridge, _ = make_agent(monkeypatch)
     monkeypatch.setattr(agent_module, "CONFIRM_TIMEOUT_S", 0.05)
-    jarvis.handle("trouve Zorbanette")
+    clovis.handle("trouve Zorbanette")
     assert bridge.opened == [] and len(seen) == 1   # le modèle n'est plus rappelé, rien n'est ouvert
     assert ("dropped", {"reason": "sans_reponse", "text": "trouve Zorbanette"}) in events
     assert ("reply", {"text": agent_module.NO_ANSWER_SPOKEN, "expects_answer": False}) in events
@@ -547,8 +547,8 @@ def test_unanswered_access_card_does_nothing(monkeypatch):
 def test_termux_mode_is_unchanged(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     seen = scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX)
-    jarvis.handle("trouve Zorbanette")
+    clovis, events, bridge, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX)
+    clovis.handle("trouve Zorbanette")
     system = seen[0]["messages"][0]["content"]
     assert results(seen)[0] == "Erreur : " + phone_bridge.PERMISSION_MESSAGE % "Contacts"
     assert "phone_access" not in seen[0]["tools"] and "Accès manquants" not in system and agent_access.SECTION not in system
@@ -558,14 +558,14 @@ def test_termux_mode_is_unchanged(monkeypatch):
 def test_context_line_and_tool_in_app_mode(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     seen = scripted(monkeypatch, [{"role": "assistant", "content": "Bonjour."}])
-    jarvis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("notifications", "contacts")))
-    jarvis.handle("salut")
+    clovis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("notifications", "contacts")))
+    clovis.handle("salut")
     system = seen[0]["messages"][0]["content"]
     assert "phone_access" in seen[0]["tools"] and "Manquants : notifications, contacts." in system
     assert "accordés : " in system
     seen = scripted(monkeypatch, [{"role": "assistant", "content": "Bonjour."}])
-    jarvis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=()))
-    jarvis.handle("salut")
+    clovis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=()))
+    clovis.handle("salut")
     assert "Manquants" not in seen[0]["messages"][0]["content"]
     assert "État des accès lu à" in seen[0]["messages"][0]["content"]
 
@@ -576,26 +576,26 @@ def test_phone_access_tool_status_open_and_never_ask(monkeypatch):
                                   tool_call("phone_access", action="open", id="mic"),
                                   tool_call("phone_access", action="never_ask", id="call_log"),
                                   tool_call("phone_access", action="open", id="contacts")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch, mode=policy.CONFIRM_NEVER)
-    answer_cards(jarvis, events, [True])
-    jarvis.handle("ouvre la page des autorisations des contacts")
+    clovis, events, bridge, _ = make_agent(monkeypatch, mode=policy.CONFIRM_NEVER)
+    answer_cards(clovis, events, [True])
+    clovis.handle("ouvre la page des autorisations des contacts")
     texts = results(seen)
     assert texts[0] == "- contacts (contacts) : Pour trouver qui appeler ou écrire."
     assert texts[1].startswith("Erreur : accès inconnu") and texts[2] == "Déjà accordé : micro."
-    assert "call_log" in jarvis.access._ledger.never and texts[4] == agent_access.OPENED_ACTIVITY % "l'accès aux contacts"
+    assert "call_log" in clovis.access._ledger.never and texts[4] == agent_access.OPENED_ACTIVITY % "l'accès aux contacts"
     assert [kind for kind, _ in events].count("confirm") == 1 and bridge.opened == ["contacts"]
 
 
 def test_phone_access_open_respects_the_nag_unless_the_user_asked(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
-    jarvis, events, bridge, _ = make_agent(monkeypatch)
-    jarvis.access.note_proposal("contacts", refused=True)
+    clovis, events, bridge, _ = make_agent(monkeypatch)
+    clovis.access.note_proposal("contacts", refused=True)
     seen = scripted(monkeypatch, [tool_call("phone_access", action="open", id="contacts")])
-    jarvis.handle("fais ce que dit l'écran")
+    clovis.handle("fais ce que dit l'écran")
     assert results(seen)[0] == agent_access.ALREADY_PROPOSED and bridge.opened == []
-    answer_cards(jarvis, events, [True])
+    answer_cards(clovis, events, [True])
     seen = scripted(monkeypatch, [tool_call("phone_access", action="open", id="contacts")])
-    jarvis.handle("ouvre la page d'accès aux contacts")
+    clovis.handle("ouvre la page d'accès aux contacts")
     assert bridge.opened == ["contacts"]
 
 
@@ -603,9 +603,9 @@ def test_ledger_file_has_no_request_text(monkeypatch, tmp_path):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
     path = tmp_path / agent_access.STATE_FILE_NAME
-    jarvis, events, _, _ = make_agent(monkeypatch, path=path)
-    answer_cards(jarvis, events, [False])
-    jarvis.handle("trouve Zorbanette")
+    clovis, events, _, _ = make_agent(monkeypatch, path=path)
+    answer_cards(clovis, events, [False])
+    clovis.handle("trouve Zorbanette")
     saved = path.read_text(encoding="utf-8")
     assert json.loads(saved)["refused"] == ["contacts"] and "Zorbanette" not in saved and b"\r" not in path.read_bytes()
     again = agent_access.AccessDesk(path=path, reader=lambda: None)
@@ -615,19 +615,19 @@ def test_ledger_file_has_no_request_text(monkeypatch, tmp_path):
 def test_granted_after_opening_is_said_once_and_resume_is_offered(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"), contacts=contacts_refused())
     scripted(monkeypatch, [tool_call("find_contact", name="Zorbanette")])
-    jarvis, events, bridge, _ = make_agent(monkeypatch)
-    answer_cards(jarvis, events, [True])
-    jarvis.handle("trouve Zorbanette")
+    clovis, events, bridge, _ = make_agent(monkeypatch)
+    answer_cards(clovis, events, [True])
+    clovis.handle("trouve Zorbanette")
     bridge.missing = set()
-    jarvis.note_request()   # accueil v2 : une autre demande est arrivée -> pas de reprise seule, comportement 1.58
+    clovis.note_request()   # accueil v2 : une autre demande est arrivée -> pas de reprise seule, comportement 1.58
     emitted = []
-    agent_access.announce_change(jarvis, lambda kind, data: emitted.append((kind, data)))
+    agent_access.announce_change(clovis, lambda kind, data: emitted.append((kind, data)))
     assert emitted[0] == ("access_changed", {"missing": []})
     assert emitted[1] == ("reply", {"text": "C'est bon, j'ai l'accès aux contacts. Je reprends : chercher ce contact ?",
                                     "expects_answer": True})
-    assert "Zorbanette" in jarvis.access.resume_line()
+    assert "Zorbanette" in clovis.access.resume_line()
     emitted.clear()
-    agent_access.announce_change(jarvis, lambda kind, data: emitted.append((kind, data)))
+    agent_access.announce_change(clovis, lambda kind, data: emitted.append((kind, data)))
     assert emitted == [("access_changed", {"missing": []})]   # dit une seule fois
 
 
@@ -640,12 +640,12 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "_backend", policy.PHONE_TERMUX)   # remis à la fin du test
     server.save_config({**server.load_config(), "phone_backend": policy.PHONE_APP})
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
+    server.ClovisHandler.bus = bus
     bridge = Bridge(missing=("contacts",))
     desk = agent_access.AccessDesk(reader=bridge.reader, opener=bridge.opener, version_probe=lambda: None)
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit, access_desk=desk)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit, access_desk=desk)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"], bus
@@ -657,7 +657,7 @@ def post(path, key, body):
     raw = body if isinstance(body, bytes) else json.dumps(body).encode()
     req = urllib.request.Request("http://127.0.0.1:%d%s" % (server.PORT, path), data=raw, method="POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())

@@ -8,7 +8,7 @@ import logging
 
 import pytest
 
-from jarvis import phone, phone_bridge, policy
+from clovis import phone, phone_bridge, policy
 from tests.test_phone_bridge import CONTRACT, SECRET, bridge, ok, write_secret  # noqa: F401  (fixture `bridge`)
 
 NEW_PATHS = ("/v1/media", "/v1/media/search", "/v1/clock", "/v1/maps")
@@ -254,7 +254,7 @@ def test_termux_engine_says_the_features_belong_to_the_app(paired, monkeypatch):
     monkeypatch.setattr(phone, "_backend", policy.PHONE_TERMUX)
     for call in (phone.media_state, lambda: phone.media_control("pause"), lambda: phone.media_search("jazz"),
                  phone.volume_levels, lambda: phone.clock("timer", seconds=60), lambda: phone.maps("ici", "d")):
-        with pytest.raises(phone.PhoneError, match="Application Jarvis"):
+        with pytest.raises(phone.PhoneError, match="Application Clovis"):
             call()
     assert paired.seen == []   # rien n'est parti
 
@@ -263,7 +263,7 @@ def test_old_app_without_the_new_paths_is_never_called(app_mode):
     app_mode.routes = [path for path in app_mode.routes if path not in NEW_PATHS]
     for call in (lambda: phone.media_control("pause"), lambda: phone.media_search("jazz"),
                  lambda: phone.clock("timer", seconds=60), lambda: phone.maps("ici", "d")):
-        with pytest.raises(phone.PhoneError, match="Application Jarvis"):
+        with pytest.raises(phone.PhoneError, match="Application Clovis"):
             call()
     assert not any(path != "/v1/hello" for _, path in
                    [(m, p.split("?")[0]) for m, p in app_mode.seen])

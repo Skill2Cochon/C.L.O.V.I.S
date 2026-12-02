@@ -1,9 +1,9 @@
-"""1.58 : règles PURES de la création de routine à la voix (`jarvis/routine_voice.py`). Aucun agent, aucun disque."""
+"""1.58 : règles PURES de la création de routine à la voix (`clovis/routine_voice.py`). Aucun agent, aucun disque."""
 import copy
 
 import pytest
 
-from jarvis import routine_rules, routine_voice as rv
+from clovis import routine_rules, routine_voice as rv
 
 FULL_WEEK = [1, 2, 3, 4, 5, 6, 7]
 
@@ -77,7 +77,7 @@ def test_build_new_defaults_phrase_to_name_and_full_week():
     assert built["declencheur"] == {"type": "phrase", "phrases": ["bonne soirée"]}
     assert built["conditions"] == {"heures": None, "jours": FULL_WEEK, "une_fois_par_jour": False}
     assert built["actions"] == [{"type": "saluer"}]
-    clean, error = routine_rules.validate(built, "jarvis")
+    clean, error = routine_rules.validate(built, "clovis")
     assert error is None and clean["nom"] == "bonne soirée"
 
 
@@ -110,7 +110,7 @@ def test_build_update_returns_a_new_object():
 def test_only_existing_action_types_pass():
     for kind in ("sms", "appel", "ouvrir_app", "routine", "tap", "inconnu"):
         built = rv.build_new({"name": "x y", "steps": [{"type": kind}]})
-        clean, error = routine_rules.validate(built, "jarvis")
+        clean, error = routine_rules.validate(built, "clovis")
         assert clean is None and error["champ"] == "actions[0]", kind
     assert set(rv.ACTIONS) == {"list", "create", "update", "enable", "disable", "delete"}
     assert set(rv.EFFECT_ACTIONS) <= set(routine_rules.ALLOWED_ACTIONS)

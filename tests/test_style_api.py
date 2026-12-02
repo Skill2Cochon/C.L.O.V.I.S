@@ -6,8 +6,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, phone, server, style, style_store
+from clovis import agent as agent_module
+from clovis import attachments, phone, server, style, style_store
 
 
 @pytest.fixture
@@ -18,15 +18,15 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    jarvis = agent_module.Agent(server.load_config, bus.emit)
-    jarvis._style = style_store.StyleStore(tmp_path / style.FILE_NAME, server.load_config)
-    server.JarvisHandler.agent = jarvis
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    clovis = agent_module.Agent(server.load_config, bus.emit)
+    clovis._style = style_store.StyleStore(tmp_path / style.FILE_NAME, server.load_config)
+    server.ClovisHandler.agent = clovis
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield server.load_config()["pair_key"], jarvis._style
+    yield server.load_config()["pair_key"], clovis._style
     httpd.shutdown()
     httpd.server_close()
 
@@ -36,7 +36,7 @@ def call(path, key=None, body=None):
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -93,7 +93,7 @@ def test_twenty_lines_are_accepted(srv):
 
 def test_post_without_store_is_503(srv):
     key, store = srv
-    server.JarvisHandler.agent._style = None
+    server.ClovisHandler.agent._style = None
     assert call("/api/style", key)[0] == 503
     assert call("/api/style/examples", key, {"register": "ami", "examples": []})[0] == 503
 
@@ -126,13 +126,13 @@ def test_forget_route(srv):
     key, store = srv
     assert call("/api/style/forget", body={})[0] == 401
     store.add("ami", "salut ça va bien", "sms")
-    server.JarvisHandler.agent._style_cache = ("x", "y")
+    server.ClovisHandler.agent._style_cache = ("x", "y")
     status, data = call("/api/style/forget", key=key, body={})
     assert status == 200 and data["ok"] is True and store.total() == 0
-    assert data["counts"]["ami"]["total"] == 0 and server.JarvisHandler.agent._style_cache is None
+    assert data["counts"]["ami"]["total"] == 0 and server.ClovisHandler.agent._style_cache is None
 
 
 def test_forget_without_store_is_503(srv):
     key, _ = srv
-    server.JarvisHandler.agent._style = None
+    server.ClovisHandler.agent._style = None
     assert call("/api/style/forget", key=key, body={})[0] == 503

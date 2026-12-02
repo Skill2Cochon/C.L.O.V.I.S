@@ -1,4 +1,4 @@
-"""1.71 (L3, L2-e) : le bloc « ce que tu sais faire » de `jarvis/agent_capacites.py`. Aucun réseau, aucun fichier d'écriture.
+"""1.71 (L3, L2-e) : le bloc « ce que tu sais faire » de `clovis/agent_capacites.py`. Aucun réseau, aucun fichier d'écriture.
 
 Ce qui est prouvé : principe exact, ligne d'écoute (3 variantes, aucune en moteur termux, jamais un mot sur l'appel), ligne
 des absents calculée sur les outils réellement offerts, accord à trois (FAMILIES, intro.IDS, outils connus), plafonds de
@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_capacites as cap
-from jarvis import intro, phone, policy
+from clovis import agent as agent_module
+from clovis import agent_capacites as cap
+from clovis import intro, phone, policy
 from tests import prompt_size as ps
 from tests.test_prompt_size import KNOWN_TOOLS
 
 ROOT = Path(__file__).resolve().parent.parent
-LISTEN_JAVA = ROOT / "android/src/app/jarvis/pocket/ListenPhrase.java"
-PAGE = ROOT / "jarvis/ui/src/page.html"
-FIELDS = ROOT / "jarvis/ui/src/js/reglages-champs.js"
+LISTEN_JAVA = ROOT / "android/src/app/clovis/pocket/ListenPhrase.java"
+PAGE = ROOT / "clovis/ui/src/page.html"
+FIELDS = ROOT / "clovis/ui/src/js/reglages-champs.js"
 
 PRINCIPLE = ("Tes capacités : tes outils de ce tour et les fonctions listées ci-dessous. Si un outil couvre la demande, "
              "agis. Si une fonction est listée ici sans outil, donne à l'utilisateur l'endroit indiqué, tel quel. Si elle "
@@ -238,13 +238,13 @@ def test_listen_mode_is_a_pure_rule_in_intro(config, mode):
 
 
 def test_no_agent_module_names_the_listen_setting():
-    for path in (ROOT / "jarvis").glob("agent*.py"):
+    for path in (ROOT / "clovis").glob("agent*.py"):
         assert "mute_" + "listen" not in path.read_text(encoding="utf-8", errors="replace"), path.name
 
 
 def test_the_module_does_not_import_the_listen_module():
-    source = (ROOT / "jarvis/agent_capacites.py").read_text(encoding="utf-8")
-    assert not re.search(r"^\s*(from\s+\.+\s*import[^\n]*\blisten\b|from\s+\.listen\b|import\s+jarvis\.listen)", source, re.M)
+    source = (ROOT / "clovis/agent_capacites.py").read_text(encoding="utf-8")
+    assert not re.search(r"^\s*(from\s+\.+\s*import[^\n]*\blisten\b|from\s+\.listen\b|import\s+clovis\.listen)", source, re.M)
 
 
 # ---------------------------------------------------------------- la phrase vocale est acceptée par la grammaire de l'app
@@ -260,7 +260,7 @@ def grammar_accepts(text):
         _java_set(source, n) for n in ("VERBS", "LINKS", "LISTEN", "OBJECTS", "POLITE", "REFUSED", "STARTERS"))
     limit = int(re.search(r"MAX_START_WORDS\s*=\s*(\d+)", source).group(1))
     phrase = " ".join(policy.normalize_words(text))
-    for call in ("hey jarvis ", "jarvis "):
+    for call in ("hey jarvis ", "clovis "):
         if phrase.startswith(call):
             phrase = phrase[len(call):]
             break
@@ -306,7 +306,7 @@ def test_the_attach_button_icon_is_a_plus():
 
 # ---------------------------------------------------------------- dans le prompt envoyé, et le journal
 def test_the_sections_reach_the_model_in_the_right_order_and_the_journal_has_numbers_only(caplog):
-    with caplog.at_level(logging.INFO, logger="jarvis.agent"):
+    with caplog.at_level(logging.INFO, logger="clovis.agent"):
         run = ps.run_case(ps.Case("essai", requests=("lis l'écran",), replies=(
             ps.tool_call("read_screen"), {"role": "assistant", "content": "Je vois des notes."})))
     assert len(run.calls) == 2

@@ -138,9 +138,9 @@ class FauxTelephone:
     @contextlib.contextmanager
     def installer(self):
         """Pendant le bloc : `phone.*` faux, pont et réseau fermés. Tout est remis à la sortie."""
-        phone = importlib.import_module("jarvis.phone")
-        pont = importlib.import_module("jarvis.phone_bridge")
-        outils = importlib.import_module("jarvis.agent_tools")
+        phone = importlib.import_module("clovis.phone")
+        pont = importlib.import_module("clovis.phone_bridge")
+        outils = importlib.import_module("clovis.agent_tools")
         remplacements = self._fonctions(phone)
         if set(remplacements) != set(FONCTIONS):
             raise RuntimeError("faux téléphone incomplet")

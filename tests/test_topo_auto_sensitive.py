@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from jarvis import topo_facts
-from jarvis.topo_mail import MailBatch, RawMail
+from clovis import topo_facts
+from clovis.topo_mail import MailBatch, RawMail
 from tests.topo_auto_harness import (TODAY, FakeAuth, FakeGoogle, FakeModel, filler, lawyer_google, new_maker,
                                      standard_google)
 

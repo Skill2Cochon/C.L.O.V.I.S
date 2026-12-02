@@ -1,0 +1,43 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# Enregistre le secret du pont de l'app Clovis (lot 3, notes internes §2). Jamais par TCP.
+# Appelé par l'app (intention RUN_COMMAND explicite vers com.termux) à chaque démarrage du pont.
+# Secret : entrée standard (RUN_COMMAND_STDIN), sinon premier argument. Il n'est jamais affiché ni journalisé.
+# Écrit ~/.clovis/bridge.pending.json (droits 600, écriture atomique) ; le serveur l'adopte (bridge.json) seulement
+# après un GET /v1/hello signé avec lui dont la preuve est bonne. Déjà adopté : sans effet.
+# Sortie : 0 = en attente ou déjà adopté ; 2 = secret mal formé ; 1 = écriture impossible.
+set -u
+umask 077
+
+SECRET=""
+if ! [ -t 0 ]; then
+  IFS= read -r -t 5 SECRET || true
+fi
+SECRET="${SECRET%$'\r'}"
+if [ -z "$SECRET" ] && [ -n "${1:-}" ]; then
+  SECRET="$1"
+fi
+
+if ! [[ "$SECRET" =~ ^[A-Za-z0-9_-]{43}=?$ ]]; then
+  echo "clovis-bridge-register : secret refusé (format)" >&2
+  exit 2
+fi
+
+DIR="$HOME/.clovis"
+mkdir -p "$DIR" || exit 1
+chmod 700 "$DIR" 2>/dev/null
+LINE="{\"secret\": \"$SECRET\"}"
+
+if [ -f "$DIR/bridge.json" ] && grep -qxF -- "$LINE" "$DIR/bridge.json"; then
+  rm -f "$DIR/bridge.pending.json"
+  echo "clovis-bridge-register : déjà enregistré"
+  exit 0
+fi
+
+TMP="$(mktemp "$DIR/.bridge.pending.XXXXXX")" || exit 1
+if printf '%s\n' "$LINE" >"$TMP" && chmod 600 "$TMP" && mv -f "$TMP" "$DIR/bridge.pending.json"; then
+  echo "clovis-bridge-register : secret en attente d'adoption"
+  exit 0
+fi
+rm -f "$TMP"
+echo "clovis-bridge-register : écriture impossible" >&2
+exit 1

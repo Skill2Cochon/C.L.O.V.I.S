@@ -7,7 +7,7 @@ import time
 
 import pytest
 
-from jarvis import people, style, style_store
+from clovis import people, style, style_store
 
 T0 = time.mktime((2026, 11, 19, 10, 0, 0, 0, 0, -1))
 
@@ -114,8 +114,8 @@ def test_formula_allowed_when_the_user_writes_it():
 def test_check_draft_list_signature_and_voice():
     batch = batch_of(SLANG)
     assert style.check_draft("- un\n- deux", "un deux " * 5, batch) == "liste"
-    assert style.check_draft("ok frr\n-- Jarvis", "ok frr " * 5, batch) == "signature"
-    assert style.check_draft("wesh Jarvis arrive", "wesh arrive " * 5, batch) == "signature"
+    assert style.check_draft("ok frr\n-- Clovis", "ok frr " * 5, batch) == "signature"
+    assert style.check_draft("wesh Clovis arrive", "wesh arrive " * 5, batch) == "signature"
     assert style.check_draft("vous êtes où vos amis", "où " * 15, batch) == "voix"
     formal = batch_of(["Bonjour, je vous rappelle.", "Merci pour votre retour."])
     assert style.check_draft("tu es où ton ami", "où " * 15, formal) == "voix"

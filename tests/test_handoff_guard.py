@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-JARVIS = ROOT / "jarvis"
+CLOVIS = ROOT / "clovis"
 SERVER_LINES_BEFORE = 1859 + 50   # 1.76 (sécurité des envois) : carte fidèle et preuve du « oui » vocal
 
 
@@ -30,17 +30,17 @@ def importers(root: Path, patterns: tuple[str, ...]) -> list[str]:
 
 
 def test_agent_modules_never_import_handoff():
-    assert importers(JARVIS, ("agent*.py", "copilot*.py", "routine*.py")) == []
+    assert importers(CLOVIS, ("agent*.py", "copilot*.py", "routine*.py")) == []
 
 
 def test_only_the_server_imports_handoff():
-    others = [n for n in importers(JARVIS, ("*.py",)) if not n.startswith("handoff")]   # handoff importe handoff_files
+    others = [n for n in importers(CLOVIS, ("*.py",)) if not n.startswith("handoff")]   # handoff importe handoff_files
     assert others == ["server.py"]
 
 
 def test_the_check_sees_an_import(tmp_path):
     (tmp_path / "agent_x.py").write_text("from . import handoff\n", encoding="utf-8")
-    (tmp_path / "copilot_y.py").write_text("import jarvis.handoff_files\n", encoding="utf-8")
+    (tmp_path / "copilot_y.py").write_text("import clovis.handoff_files\n", encoding="utf-8")
     (tmp_path / "routine_z.py").write_text("from .handoff import handle\n", encoding="utf-8")
     assert importers(tmp_path, ("agent*.py", "copilot*.py", "routine*.py")) == [
         "agent_x.py", "copilot_y.py", "routine_z.py"]
@@ -61,9 +61,9 @@ def _first_statement_is_hook(function: ast.FunctionDef, hook: str) -> bool:
 
 
 def test_hooks_before_authorized_and_server_grows_5_lines_max():
-    text = (ROOT / "jarvis" / "server.py").read_text(encoding="utf-8")
+    text = (ROOT / "clovis" / "server.py").read_text(encoding="utf-8")
     assert len(text.splitlines()) <= SERVER_LINES_BEFORE + 5
-    assert b"\r" not in (ROOT / "jarvis" / "server.py").read_bytes()
+    assert b"\r" not in (ROOT / "clovis" / "server.py").read_bytes()
     tree = ast.parse(text)
     assert _first_statement_is_hook(_method(tree, "do_POST"), "handle")
     assert _first_statement_is_hook(_method(tree, "do_GET"), "frozen")
@@ -73,11 +73,11 @@ def test_hooks_before_authorized_and_server_grows_5_lines_max():
     source = ast.get_source_segment(text, serve)
     assert "handoff.arm(stop, CONFIG_DIR)" in source
     assert source.index("stop = threading.Event()") < source.index("handoff.arm(stop, CONFIG_DIR)") \
-        < source.index("jarvis-watch")
+        < source.index("clovis-watch")
 
 
 def test_hooks_come_before_the_authorization():
-    text = (ROOT / "jarvis" / "server.py").read_text(encoding="utf-8")
+    text = (ROOT / "clovis" / "server.py").read_text(encoding="utf-8")
     for method in ("do_GET", "do_POST"):
         source = ast.get_source_segment(text, _method(ast.parse(text), method))
         assert source.index("handoff.") < source.index("_authorized()")
@@ -90,7 +90,7 @@ def test_manifest_still_18_permissions():
 
 def test_new_files_are_lf_and_within_the_size_limits():
     for name in ("handoff.py", "handoff_files.py", "handoff_auth.py"):
-        data = (JARVIS / name).read_bytes()
+        data = (CLOVIS / name).read_bytes()
         assert b"\r" not in data, name
         tree = ast.parse(data.decode("utf-8"))
         assert len(data.decode("utf-8").splitlines()) < 400, name

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 

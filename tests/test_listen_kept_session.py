@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import listen, listen_notes, listen_routes, llm
+from clovis import listen, listen_notes, listen_routes, llm
 from tests.test_listen_auto import BODY, QUOTE, Clock, prop
 
 WITNESS = "Zorblax"
@@ -185,7 +185,7 @@ def test_notes_survive_a_new_desk(env, monkeypatch):
 
 
 def test_c6_two_causes_give_two_distinct_codes_and_no_path(env, caplog, monkeypatch):
-    caplog.set_level(logging.DEBUG, logger="jarvis.listen")
+    caplog.set_level(logging.DEBUG, logger="clovis.listen")
     desk, path, store = env[0], env[4], env[0]._notes
 
     def code():
@@ -211,7 +211,7 @@ def test_c6_two_causes_give_two_distinct_codes_and_no_path(env, caplog, monkeypa
 
 
 def test_listen_journal_has_counts_only(env, caplog):
-    caplog.set_level(logging.DEBUG, logger="jarvis.listen")
+    caplog.set_level(logging.DEBUG, logger="clovis.listen")
     env[1]["mute_listen_keep"] = "resume_7j"
     session = hear(env, prop(kind="liste", title="Plombier", items=[ITEM]))
     env[0].decide({"session": session, "index": 0, "accepted": True})

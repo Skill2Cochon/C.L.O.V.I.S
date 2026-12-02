@@ -7,7 +7,7 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from jarvis import notif_levels, phone, policy, server
+from clovis import notif_levels, phone, policy, server
 
 KEY = "cle-de-test"
 DEFAULTS = {p: "inform" for p in ("com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.messaging",
@@ -80,7 +80,7 @@ def test_from_copilot_apps_keeps_other_packages_and_a_higher_level():
     assert levels["org.telegram.messenger"] == "ignore"
 
 
-# ------------------------------------------------------------------ 1.69 : applications que Jarvis gère
+# ------------------------------------------------------------------ 1.69 : applications que Clovis gère
 
 def test_pro_packages_are_outlook_and_teams():
     assert notif_levels.PRO_PACKAGES == (OUTLOOK, TEAMS)
@@ -132,7 +132,7 @@ def test_startup_migration_pro_logs_a_count_only_and_runs_once(tmp_path, monkeyp
     monkeypatch.setattr(server, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(server, "CONFIG_FILE", tmp_path / "config.json")
     server.save_config({"notif_levels": {**DEFAULTS, OUTLOOK: "inform", TEAMS: "inform"}})
-    with caplog.at_level("INFO", logger="jarvis.server"):
+    with caplog.at_level("INFO", logger="clovis.server"):
         server.migrate_pro_apps()
         server.migrate_pro_apps()
     lines = [r.getMessage() for r in caplog.records if "applis pro" in r.getMessage()]
@@ -149,8 +149,8 @@ def srv(tmp_path, monkeypatch):
     monkeypatch.setattr(server, "CONFIG_FILE", tmp_path / "config.json")
     monkeypatch.setattr(phone, "set_backend", lambda config: policy.PHONE_TERMUX)
     server.save_config({"pair_key": KEY})
-    http = ThreadingHTTPServer(("127.0.0.1", 0), server.JarvisHandler)
-    monkeypatch.setattr(server.JarvisHandler, "waker", None)
+    http = ThreadingHTTPServer(("127.0.0.1", 0), server.ClovisHandler)
+    monkeypatch.setattr(server.ClovisHandler, "waker", None)
     thread = threading.Thread(target=http.serve_forever, daemon=True)
     thread.start()
     yield http
@@ -161,7 +161,7 @@ def srv(tmp_path, monkeypatch):
 def call(path, http, body=None):
     request = urllib.request.Request("http://127.0.0.1:%d%s" % (http.server_address[1], path),
                                      data=None if body is None else json.dumps(body).encode(),
-                                     headers={"X-Jarvis-Key": KEY, "Content-Type": "application/json"})
+                                     headers={"X-Clovis-Key": KEY, "Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=10) as reply:
             return reply.status, json.loads(reply.read())
@@ -194,7 +194,7 @@ def test_the_old_page_copilot_apps_is_translated_into_levels(srv):
 
 def test_startup_migration_logs_one_line_and_writes_the_levels(srv, caplog):
     server.save_config({"pair_key": KEY, "copilot_apps": ["com.whatsapp"]})
-    with caplog.at_level("INFO", logger="jarvis.server"):
+    with caplog.at_level("INFO", logger="clovis.server"):
         server.migrate_notif_levels()
         server.migrate_notif_levels()
     lines = [r.getMessage() for r in caplog.records if "notif_levels migré" in r.getMessage()]
@@ -210,7 +210,7 @@ def test_packages_route_answers_503_unless_the_engine_is_the_app(srv):
 def test_packages_route_lists_sorted_by_label_with_a_cache(srv, monkeypatch):
     monkeypatch.setattr(phone, "set_backend", lambda config: policy.PHONE_APP)
     server.save_config({**server.load_config(), "phone_backend": "app"})
-    monkeypatch.setattr(server.JarvisHandler, "packages_cache", None)
+    monkeypatch.setattr(server.ClovisHandler, "packages_cache", None)
     calls = []
 
     def fake(token):
@@ -226,13 +226,13 @@ def test_packages_route_lists_sorted_by_label_with_a_cache(srv, monkeypatch):
                             {"package": "com.z.z", "label": "Zèbre", "system": False}]
     call("/api/packages", srv)
     assert len(calls) == 1   # cache de 10 minutes
-    monkeypatch.setattr(server.JarvisHandler, "packages_cache", None)
+    monkeypatch.setattr(server.ClovisHandler, "packages_cache", None)
 
 
 def test_packages_route_answers_503_when_the_bridge_fails(srv, monkeypatch):
     monkeypatch.setattr(phone, "set_backend", lambda config: policy.PHONE_APP)
     server.save_config({**server.load_config(), "phone_backend": "app"})
-    monkeypatch.setattr(server.JarvisHandler, "packages_cache", None)
+    monkeypatch.setattr(server.ClovisHandler, "packages_cache", None)
 
     def broken(token):
         raise phone.PhoneError("pont")

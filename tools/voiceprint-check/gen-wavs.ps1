@@ -19,11 +19,11 @@ $variants = @(
     @('-18%', '+3st'), @('+5%', '-3st'), @('+18%', '+0st'), @('-5%', '+2st'), @('+30%', '-2st'))
 for ($i = 0; $i -lt $variants.Count; $i++) {
     $r = $variants[$i][0]; $p = $variants[$i][1]
-    Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='$r' pitch='$p'>Jarvis</prosody>" (Join-Path $Out ("pos-fr-{0:00}.wav" -f $i))
+    Save-Ssml 'Microsoft Hortense Desktop' 'fr-FR' "<prosody rate='$r' pitch='$p'>Clovis</prosody>" (Join-Path $Out ("pos-fr-{0:00}.wav" -f $i))
 }
 # autre locuteur (anglais) : indicatif
-Save-Ssml 'Microsoft Zira Desktop' 'en-US' "<prosody rate='+0%'>Jarvis</prosody>" (Join-Path $Out 'other-en-jarvis.wav')
-Save-Ssml 'Microsoft Zira Desktop' 'en-US' "<prosody rate='-15%' pitch='+2st'>Jarvis</prosody>" (Join-Path $Out 'other-en-jarvis2.wav')
+Save-Ssml 'Microsoft Zira Desktop' 'en-US' "<prosody rate='+0%'>Clovis</prosody>" (Join-Path $Out 'other-en-clovis.wav')
+Save-Ssml 'Microsoft Zira Desktop' 'en-US' "<prosody rate='-15%' pitch='+2st'>Clovis</prosody>" (Join-Path $Out 'other-en-clovis2.wav')
 
 # parole normale française, même voix, hors mot d'éveil. calib = 20 s environ ; test-* = ~60 s hors étalonnage
 $calib = "Ce matin je me suis levé tôt pour aller au marché. J'arrive toujours un peu en retard mais le service est rapide. Le jardin derrière la maison est plein de fleurs, et il faudra penser à arroser demain soir. Un avis sur ce film ? Je vis à Paris depuis longtemps."

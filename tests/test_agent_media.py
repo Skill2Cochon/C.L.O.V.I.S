@@ -7,8 +7,8 @@ import json
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_media, agent_prompt, agent_tools, journal, phone, phone_bridge, policy
+from clovis import agent as agent_module
+from clovis import agent_media, agent_prompt, agent_tools, journal, phone, phone_bridge, policy
 
 ROUTES_NEW = frozenset({"/v1/media", "/v1/media/search", "/v1/clock", "/v1/maps"})
 YTM = "com.google.android.apps.youtube.music"
@@ -345,7 +345,7 @@ def test_the_journal_status_of_the_new_tools_holds_no_content(env):
 
 
 def test_the_agent_records_no_title_no_place_no_label(env):
-    from jarvis import agent_loop
+    from clovis import agent_loop
 
     class Rows:
         def __init__(self):
@@ -370,7 +370,7 @@ def test_the_agent_records_no_title_no_place_no_label(env):
 
 def _read_a_notification(env):
     """Passe par `agent_loop.record` comme un vrai tour : `list_notifications` marque le tour « a lu »."""
-    from jarvis import agent_loop
+    from clovis import agent_loop
     call = {"id": "c1", "function": {"name": "list_notifications", "arguments": "{}"}}
     agent_loop.record(env.agent, call, "Messages : 1 (texte de tiers)")
     assert env.agent._read_data
@@ -403,7 +403,7 @@ def test_pause_next_volume_and_lamp_stay_free_in_a_read_turn(env):
 
 
 def test_two_of_the_users_own_gestures_in_one_turn_do_not_block_each_other(env):
-    from jarvis import agent_loop
+    from clovis import agent_loop
     for name, args in (("device", {"action": "timer", "seconds": 600}), ("media", {"action": "search", "query": "jazz"})):
         env.run(name, **args)
         agent_loop.record(env.agent, {"id": "x", "function": {"name": name, "arguments": json.dumps(args)}}, "ok")

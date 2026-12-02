@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import handoff, handoff_files, lifecycle, phone_bridge, runtime, server
+from clovis import handoff, handoff_files, lifecycle, phone_bridge, runtime, server
 from tests import handoff_harness as hh
 from tests.handoff_harness import Client
 
@@ -53,12 +53,12 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(handoff, "SETTLE_S", 0.0)
     monkeypatch.setattr(handoff, "GUARD_TICK_S", 0.01)
     agent, listen = FakeAgent(), FakeListen()
-    monkeypatch.setattr(server.JarvisHandler, "agent", agent, raising=False)
-    monkeypatch.setattr(server.JarvisHandler, "listen_desk", listen, raising=False)
+    monkeypatch.setattr(server.ClovisHandler, "agent", agent, raising=False)
+    monkeypatch.setattr(server.ClovisHandler, "listen_desk", listen, raising=False)
     handoff.reset()
     stop = threading.Event()
     handoff.arm(stop, data)
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
     yield Env(data, httpd, stop, stops, agent, listen)
     httpd.shutdown()
@@ -105,7 +105,7 @@ def test_unsigned_or_bad_proof_is_401_like_no_key(env):
 def test_origin_or_referer_refused(env):
     for name in ("Origin", "Referer"):
         assert_like_no_key(env, env.client.call("open", {}, extra={name: "http://127.0.0.1:1"}))
-    assert_like_no_key(env, env.client.call("open", {}, extra={"X-Jarvis-Key": "mauvaise"}))
+    assert_like_no_key(env, env.client.call("open", {}, extra={"X-Clovis-Key": "mauvaise"}))
     assert_like_no_key(env, env.client.call("open", {}, extra={"Transfer-Encoding": "chunked"}))
     for _ in range(6):   # ce ne sont pas des échecs comptés : la porte reste ouverte
         env.client.call("open", {}, extra={"Origin": "http://x"})
@@ -180,10 +180,10 @@ def test_open_freezes_other_routes_503_and_sets_stop(env):
     assert reply.status == 200 and env.stop.is_set()
     assert env.client.verify("/api/handoff/open", reply)
     for path in ("/", "/api/events?since=0", "/api/copilot/pending"):
-        for headers in ({}, {"X-Jarvis-Key": hh.PAIR_KEY}):
+        for headers in ({}, {"X-Clovis-Key": hh.PAIR_KEY}):
             frozen = env.client.raw("GET", path, None, headers)
             assert frozen.status == 503 and frozen.json() == {"error": "passation en cours"}, path
-    for headers in ({}, {"X-Jarvis-Key": hh.PAIR_KEY}):
+    for headers in ({}, {"X-Clovis-Key": hh.PAIR_KEY}):
         body = json.dumps({"text": "coucou"}).encode()
         posted = env.client.raw("POST", "/api/chat", body, {**headers, "Content-Length": str(len(body))})
         assert posted.status == 503 and posted.json() == {"error": "passation en cours"}
@@ -307,7 +307,7 @@ def test_config_filtered(env):
 def test_google_pasted_client_not_exported(env, caplog, source, listed, word):
     (env.data / "google.json").write_text(json.dumps({"client_source": source, "client_secret": "cs-factice"}),
                                           encoding="utf-8")
-    with caplog.at_level(logging.INFO, logger="jarvis.handoff"):
+    with caplog.at_level(logging.INFO, logger="clovis.handoff"):
         body = env.client.open().json()
     assert ("google.json" in {f["name"] for f in body["files"]}) is listed and body["google"] == word
     assert "cs-factice" not in caplog.text and "colle" not in caplog.text.replace("client collé", "")
@@ -497,9 +497,9 @@ def test_idle_does_not_run_during_a_request(env, monkeypatch):
 
 
 def test_no_guard_thread_before_open(env):
-    assert not [t for t in threading.enumerate() if t.name == "jarvis-handoff-guard"]
+    assert not [t for t in threading.enumerate() if t.name == "clovis-handoff-guard"]
     env.manifest()
-    assert [t for t in threading.enumerate() if t.name == "jarvis-handoff-guard"][0].daemon
+    assert [t for t in threading.enumerate() if t.name == "clovis-handoff-guard"][0].daemon
 
 
 # ---------------------------------------------------------------- 18 à 21 : écriture, load_config, signatures, journal
@@ -523,7 +523,7 @@ def test_load_config_never_called(env, monkeypatch):
     monkeypatch.setattr(server, "load_config", forbidden)
     files = env.manifest()
     assert env.client.chunk("memory.json", 0, 5).status == 200
-    assert env.client.raw("GET", "/api/events?since=0", None, {"X-Jarvis-Key": hh.PAIR_KEY}).status == 503
+    assert env.client.raw("GET", "/api/events?since=0", None, {"X-Clovis-Key": hh.PAIR_KEY}).status == 503
     body = b"{}"
     assert env.client.raw("POST", "/api/chat", body, {"Content-Length": "2"}).status == 503
     assert env.client.finish(files).status == 200
@@ -556,7 +556,7 @@ def test_responses_signed_with_derived_handoff_key(env):
                                req["body"].encode()) != bridge_req
     assert phone_bridge.request_signature(key, "POST", "/api/handoff/chunk", vectors["time_ms"], vectors["nonce"],
                                           req["body"].encode()) != vectors["request_json"]["sig"]
-    assert vectors["proof"] == __import__("jarvis.pc_call", fromlist=["x"]).hello_proof(vectors["pair_key"],
+    assert vectors["proof"] == __import__("clovis.pc_call", fromlist=["x"]).hello_proof(vectors["pair_key"],
                                                                                          vectors["nonce"])
 
 
@@ -586,7 +586,7 @@ def test_request_signed_with_the_bridge_formula_is_refused(env):
 
 def test_log_has_no_value_nor_filename(env, caplog):
     import re
-    with caplog.at_level(logging.INFO, logger="jarvis.handoff"):
+    with caplog.at_level(logging.INFO, logger="clovis.handoff"):
         body = env.client.open().json()
         env.client.finish(body["files"])
         env.wait_stop()
@@ -599,7 +599,7 @@ def test_log_has_no_value_nor_filename(env, caplog):
         r"passation : ([\w.\-]+, \d+ octets(, \d+ entrées)?|journal, \d+ jours, \d+ octets|topo, \d+ fichiers, \d+ octets"
         r"|réglages, empreinte [0-9a-f]{12}|réglages, phone_backend (forcé|déjà app)|google, (copié|client collé, non copié)"
         r"|\d+ fichiers, \d+ octets, \d+ ignorés|ouverte|finie)")
-    messages = [r.getMessage() for r in caplog.records if r.name == "jarvis.handoff"]
+    messages = [r.getMessage() for r in caplog.records if r.name == "clovis.handoff"]
     assert messages and all(allowed.fullmatch(m) for m in messages), [m for m in messages if not allowed.fullmatch(m)]
     assert "passation : réglages, empreinte " + config_sha in messages
     assert "passation : journal, 2 jours, %d octets" % sum(

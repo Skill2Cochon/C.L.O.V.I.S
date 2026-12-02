@@ -1,7 +1,7 @@
 """Topo autonome A : lecture Gmail de 24 h, GET seulement, classement, plafonds. Faux transport, aucun réseau."""
 from __future__ import annotations
 
-from jarvis import gmail, topo_mail
+from clovis import gmail, topo_mail
 from tests.topo_auto_harness import FakeAuth, FakeGoogle, filler
 
 
@@ -43,7 +43,7 @@ def test_classification_personal_newsletter_and_exclusions():
     google, auth = build()
     batch = topo_mail.read_mails(auth, known, contacts_ok=True)
     assert [m.id for m in batch.personal] == ["m1", "m2", "m4"]   # carnet + List-Unsubscribe : reste une personne
-    assert [m.id for m in batch.newsletters] == ["m3", "m8"]      # INBOX et libellé « Jarvis/Publicité »
+    assert [m.id for m in batch.newsletters] == ["m3", "m8"]      # INBOX et libellé « Clovis/Publicité »
     # reçu, envoyé, promotion sans en-tête de liste, notification : écartés
     seen = {m.id for m in batch.personal + batch.newsletters}
     assert not seen & {"m5", "m6", "m7", "m9"}

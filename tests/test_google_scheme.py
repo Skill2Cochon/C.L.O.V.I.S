@@ -10,8 +10,8 @@ import urllib.parse
 
 import pytest
 
-from jarvis import google_auth, google_client, server
-from jarvis.google_auth import GoogleAuth
+from clovis import google_auth, google_client, server
+from clovis.google_auth import GoogleAuth
 from tests import notif_harness as nh
 
 ANDROID_ID = "123456789012-exempleexempleexempleexempleexem.apps.googleusercontent.com"
@@ -231,7 +231,7 @@ def test_builtin_connect_returns_a_scheme_redirect_and_opens_no_listener(h, monk
     assert status == 200
     query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(body["auth_url"]).query))
     assert query["redirect_uri"] == SCHEME_URI
-    assert server.JarvisHandler.google.auth._server is None
+    assert server.ClovisHandler.google.auth._server is None
 
 
 def test_pasted_connect_stays_on_loopback(h, monkeypatch):
@@ -239,13 +239,13 @@ def test_pasted_connect_stays_on_loopback(h, monkeypatch):
     status, body = h.call("/api/google/connect", {"client_id": PASTED_ID, "client_secret": PASTED_SECRET})
     query = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(body["auth_url"]).query))
     assert status == 200 and query["redirect_uri"].startswith("http://127.0.0.1:")
-    assert server.JarvisHandler.google.auth._server is not None
+    assert server.ClovisHandler.google.auth._server is not None
 
 
 def test_callback_route_full_cycle(h, monkeypatch):
     _shipped(monkeypatch)
     net = Net()
-    auth = server.JarvisHandler.google.auth
+    auth = server.ClovisHandler.google.auth
     auth.fetch = net
     body = h.call("/api/google/connect", {})[1]
     state = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(body["auth_url"]).query))["state"]
@@ -259,7 +259,7 @@ def test_callback_route_full_cycle(h, monkeypatch):
 
 def test_callback_route_reports_denied_and_exchange(h, monkeypatch):
     _shipped(monkeypatch)
-    auth = server.JarvisHandler.google.auth
+    auth = server.ClovisHandler.google.auth
     auth.fetch = Net()
     for payload, code in (({"error": "access_denied"}, "denied"), ({"code": "c"}, "exchange")):
         body = h.call("/api/google/connect", {})[1]
@@ -287,7 +287,7 @@ def test_callback_route_needs_the_pairing_key(h):
 
 def test_callback_never_logs_the_code_the_state_or_the_uri(h, monkeypatch, caplog):
     _shipped(monkeypatch)
-    auth = server.JarvisHandler.google.auth
+    auth = server.ClovisHandler.google.auth
     auth.fetch = Net()
     auth.fetch.reply = (400, {"error": "invalid_grant"})
     caplog.set_level(logging.DEBUG)
@@ -383,7 +383,7 @@ def test_builtin_client_in_loopback_mode_keeps_the_149_behaviour(h, monkeypatch)
     _loopback_builtin(monkeypatch)
     status = h.call("/api/google/status")[1]
     assert status["builtin"] is True and status["redirect"] == "loopback"
-    auth = server.JarvisHandler.google.auth
+    auth = server.ClovisHandler.google.auth
     net = Net()
     auth.fetch = net
     body = h.call("/api/google/connect", {})[1]
@@ -398,7 +398,7 @@ def test_builtin_client_in_loopback_mode_keeps_the_149_behaviour(h, monkeypatch)
 
 def test_unknown_redirect_mode_falls_back_to_loopback(h, monkeypatch):
     _loopback_builtin(monkeypatch, mode="inconnu")
-    assert server.JarvisHandler.google._redirect_mode() == "loopback"
+    assert server.ClovisHandler.google._redirect_mode() == "loopback"
     assert h.call("/api/google/status")[1]["redirect"] == "loopback"
 
 
@@ -410,7 +410,7 @@ def test_shipped_scheme_matches_the_manifest_and_the_java_class():
     manifest = (root / "AndroidManifest.xml").read_text(encoding="utf-8")
     block = re.search(r'<activity\s[^>]*android:name="\.OAuthRedirectActivity".*?</activity>', manifest, re.S).group(0)
     manifest_scheme = re.search(r'android:scheme="([^"]+)"', block).group(1)
-    java = (root / "src/app/jarvis/pocket/OAuthReturn.java").read_text(encoding="utf-8")
+    java = (root / "src/app/clovis/pocket/OAuthReturn.java").read_text(encoding="utf-8")
     java_scheme = re.search(r'SCHEME\s*=\s*"([^"]+)"', java).group(1)
     java_path = re.search(r'PATH\s*=\s*"([^"]+)"', java).group(1)
     expected = google_client.redirect_uri(ANDROID_ID)
@@ -420,7 +420,7 @@ def test_shipped_scheme_matches_the_manifest_and_the_java_class():
 
 def test_shipped_oauth_activity_only_forwards_a_valid_return():
     from pathlib import Path
-    src = (Path(__file__).resolve().parent.parent / "android/src/app/jarvis/pocket/OAuthRedirectActivity.java").read_text(encoding="utf-8")
+    src = (Path(__file__).resolve().parent.parent / "android/src/app/clovis/pocket/OAuthRedirectActivity.java").read_text(encoding="utf-8")
     guard = src.index("if (result == null)")
     assert guard < src.index("startActivity(back)") and guard < src.index("new Thread(")
     assert "finish();\n            return;" in src[guard:guard + 200]

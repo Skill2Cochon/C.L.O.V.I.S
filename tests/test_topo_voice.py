@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from jarvis import agent_notifs, server, topo
+from clovis import agent_notifs, server, topo
 from tests import notif_harness as nh
 from tests.test_topo_store import DAY, FACTS, SHA, World, at
 
@@ -14,7 +14,7 @@ def env(monkeypatch, tmp_path):
     world = World(tmp_path / "world")
     world.desk._bus = harness.bus   # comme `serve` : le bureau parle sur le bus du serveur
     world.desk.say_fixed = lambda user, spoken: agent_notifs.say_fixed(harness.agent, user, spoken)
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     submitted: list[str] = []
     monkeypatch.setattr(harness.agent, "submit", lambda text, ids=(), source="page": submitted.append(text))
     harness.submitted = submitted
@@ -163,7 +163,7 @@ def test_parle_after_noon_says_nothing_is_pending_instead_of_playing(env):
 
 def test_voice_logs_carry_no_phrase(env, caplog):
     import logging
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     say(harness, "mon topo")

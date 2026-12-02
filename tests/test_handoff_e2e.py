@@ -12,11 +12,11 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import handoff, lifecycle, runtime, server
+from clovis import handoff, lifecycle, runtime, server
 from tests import handoff_harness as hh
 
 ROOT = Path(__file__).resolve().parent.parent
-PACKAGE = "app/jarvis/pocket"
+PACKAGE = "app/clovis/pocket"
 
 
 def _tool(name: str) -> str | None:
@@ -68,12 +68,12 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(lifecycle, "stop_with_ceiling", lambda reason: stops.append(reason))   # jamais le vrai arrêt
     monkeypatch.setattr(handoff, "SETTLE_S", 0.0)
     monkeypatch.setattr(handoff, "GUARD_TICK_S", 0.01)
-    monkeypatch.setattr(server.JarvisHandler, "agent", FakeAgent(), raising=False)
-    monkeypatch.setattr(server.JarvisHandler, "listen_desk", FakeListen(), raising=False)
+    monkeypatch.setattr(server.ClovisHandler, "agent", FakeAgent(), raising=False)
+    monkeypatch.setattr(server.ClovisHandler, "listen_desk", FakeListen(), raising=False)
     handoff.reset()
     stop = threading.Event()
     handoff.arm(stop, data)
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
     yield data, httpd.server_address[1], stops, tmp_path / "home"
     httpd.shutdown()
@@ -89,7 +89,7 @@ def wait_stops(stops: list, timeout: float = 5.0) -> None:
 
 
 def run_client(classes, port: int, home: Path, mode: str = "place") -> subprocess.CompletedProcess:
-    return subprocess.run([JAVA, "-Dfile.encoding=UTF-8", "-cp", str(classes), "app.jarvis.pocket.HandoffE2E",
+    return subprocess.run([JAVA, "-Dfile.encoding=UTF-8", "-cp", str(classes), "app.clovis.pocket.HandoffE2E",
                            str(port), hh.BRIDGE_KEY, hh.PAIR_KEY, str(home), mode],
                           capture_output=True, text=True, timeout=180)
 
@@ -115,8 +115,8 @@ def test_java_client_copies_the_real_server_folder_byte_for_byte(env, classes):
     assert "RESULT ok=true raison=null fichiers=" in done.stdout and "google=copie" in done.stdout
     wait_stops(stops)
     assert stops == ["passation"], "arrêt demandé exactement une fois"
-    final = tree(home / ".jarvis")
-    assert not (home / ".jarvis.passation").exists()
+    final = tree(home / ".clovis")
+    assert not (home / ".clovis.passation").exists()
     assert ".complet" not in final and not [n for n in final if n.endswith(".part")]
     expected = {name: source[name] for name in hh.COPIED}
     expected.update({name: data_bytes for name, data_bytes in source.items() if name.startswith("journal/2026-11-2")})
@@ -137,4 +137,4 @@ def test_java_client_abort_after_open_stops_the_real_server(env, classes):
     assert "RESULT ok=false raison=place" in done.stdout
     wait_stops(stops)
     assert stops == ["passation"], "l'abandon (finish à zéros) libère Termux : un arrêt, pas deux"
-    assert not (home / ".jarvis").exists() and not (home / ".jarvis.passation" / ".complet").exists()
+    assert not (home / ".clovis").exists() and not (home / ".clovis.passation" / ".complet").exists()

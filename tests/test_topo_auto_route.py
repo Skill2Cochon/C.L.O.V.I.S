@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import server, topo_quota, topo_routes
+from clovis import server, topo_quota, topo_routes
 from tests import notif_harness as nh
 from tests.test_topo_auto_weather import Wire
 from tests.test_topo_store import World
@@ -20,7 +20,7 @@ RTOMORROW = "2026-11-29"
 def env(monkeypatch, tmp_path):
     harness = nh.start(monkeypatch, tmp_path)
     world = World(tmp_path / "world")
-    server.JarvisHandler.topo_desk = world.desk
+    server.ClovisHandler.topo_desk = world.desk
     monkeypatch.setattr(topo_routes, "_made", None)
     yield harness
     harness.close()
@@ -106,7 +106,7 @@ def test_route_accepts_today_and_tomorrow(env, monkeypatch, day):
 
 
 def test_route_without_google_is_503_and_calls_nothing(env, monkeypatch):
-    monkeypatch.setattr(server.JarvisHandler, "google", None)
+    monkeypatch.setattr(server.ClovisHandler, "google", None)
     assert env.call("/api/topo/essai", {"date": RDAY})[0] == 503
 
 
@@ -122,7 +122,7 @@ def test_default_maker_uses_the_server_wide_quota_and_a_contacts_function(env):
     env.call("/api/topo/essai", {"date": RDAY})
     maker = topo_routes._made[1]
     maker.join(20)
-    desk = server.JarvisHandler.topo_desk
+    desk = server.ClovisHandler.topo_desk
     assert maker._quota is topo_quota.shared(desk.dir, desk._clock)
     assert callable(maker._contacts_ok)
 

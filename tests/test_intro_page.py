@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import intro
+from clovis import intro
 
-HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 START = HTML.index("// --- second accueil (1.61")
 INTRO = HTML[START:HTML.index("// --- page « Ce que je sais faire »", START)]
 

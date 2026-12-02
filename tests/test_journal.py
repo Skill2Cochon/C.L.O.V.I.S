@@ -5,8 +5,8 @@ import time
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import journal, llm, phone, policy, privacy
+from clovis import agent as agent_module
+from clovis import journal, llm, phone, policy, privacy
 
 T0 = time.mktime((2026, 11, 14, 10, 0, 0, 0, 0, -1))
 DAY = 86400
@@ -105,8 +105,8 @@ def test_copilot_event_api_for_step_s2(tmp_path):
     ("call", agent_module.REFUSED, None, "refusé"),
     ("tap", agent_module.NO_ANSWER, "com.whatsapp", "sans réponse"),
     ("tap", agent_module.NOT_RUN, None, "non exécuté"),
-    ("open_app", "Erreur : app protégée (com.ing.banking). Jarvis ne l'ouvre pas.", None,
-     "erreur : app protégée (com.ing.banking). Jarvis ne l'ouvre pas."),
+    ("open_app", "Erreur : app protégée (com.ing.banking). Clovis ne l'ouvre pas.", None,
+     "erreur : app protégée (com.ing.banking). Clovis ne l'ouvre pas."),
     ("tap", "Erreur : l'écran a changé, l'élément [3] n'est plus le même. Écran actuel :\n[1] « Secret »", "p",
      "erreur : l'écran a changé, l'élément [3] n'est plus le même. Écran actuel :"),
 ])
@@ -194,11 +194,11 @@ def run_agent(tmp_path, monkeypatch, replies, text="lis mes notifications", sour
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_ALWAYS, **config}
     j = journal.Journal(tmp_path / "journal", lambda: settings, clock)
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), clock,
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), clock,
                                 journal_obj=j)
     scripted(monkeypatch, replies)
-    jarvis.handle(text, (), source)
-    return jarvis, events, lines_of(j)
+    clovis.handle(text, (), source)
+    return clovis, events, lines_of(j)
 
 
 def test_agent_writes_demande_gestes_carte_reponse_without_third_party_text(tmp_path, monkeypatch, fake_phone):
@@ -237,14 +237,14 @@ def test_agent_writes_an_error_line(tmp_path, monkeypatch, fake_phone):
 
 
 def test_attachment_is_only_named_in_the_journal(tmp_path, monkeypatch, fake_phone):
-    from jarvis import attachments
+    from clovis import attachments
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     saved = attachments.save_upload("note.txt", "text/plain", "contenu privé du fichier".encode())
     clock = Clock()
     j = journal.Journal(tmp_path / "journal", lambda: {"journal_mode": "on"}, clock)
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None, clock, journal_obj=j)
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None, clock, journal_obj=j)
     scripted(monkeypatch, [])
-    jarvis.handle("résume", [saved.id])
+    clovis.handle("résume", [saved.id])
     demande = lines_of(j)[0]
     assert demande["text"] == "résume [pièce jointe : note.txt]" and "privé" not in json.dumps(lines_of(j))
 
@@ -377,7 +377,7 @@ def test_maintenance_loop_runs_the_other_retention_jobs_and_survives_their_error
 
 
 def test_server_retention_jobs_purge_old_topics_and_old_notes(tmp_path):
-    from jarvis import memory, people, server
+    from clovis import memory, people, server
     clock = Clock()
     settings = {"memory_days": 1}
     mem = memory.Memory(tmp_path / "memory.json", lambda: settings, clock, launcher=lambda job: job())

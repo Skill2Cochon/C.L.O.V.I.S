@@ -1,7 +1,7 @@
 """Tests du format et de la longueur du topo autonome (version A)."""
 from __future__ import annotations
 
-from jarvis import topo_formats, topo_script, topo_facts
+from clovis import topo_formats, topo_script, topo_facts
 from tests.topo_auto_harness import FakeModel, standard_google, new_maker, TODAY
 
 DAY = "2026-12-02"

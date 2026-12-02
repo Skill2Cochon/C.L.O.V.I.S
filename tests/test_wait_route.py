@@ -4,7 +4,7 @@ import time
 
 import pytest
 
-from jarvis import notif_levels, notif_wait, server
+from clovis import notif_levels, notif_wait, server
 from tests import notif_harness as nh
 
 
@@ -51,7 +51,7 @@ def test_bad_parameters_are_refused(h, query):
 
 
 def test_no_copilot_gives_503(h, monkeypatch):
-    monkeypatch.setattr(server.JarvisHandler, "copilot", None)
+    monkeypatch.setattr(server.ClovisHandler, "copilot", None)
     assert h.call("/api/wait?wait=0") == (503, {"error": "copilote indisponible"})
 
 
@@ -140,7 +140,7 @@ def test_waker_wakes_every_waiter_and_a_timeout_returns(h):
 def test_serve_wires_the_registry_the_watcher_and_the_single_wait_channel(monkeypatch, tmp_path, caplog):
     """`server.serve()` en vrai (port libre, dossier temporaire) : tout ce que le contrat 1.48 branche y est."""
     import logging
-    from jarvis import attachments, journal, phone, phone_bridge
+    from clovis import attachments, journal, phone, phone_bridge
     monkeypatch.setattr(journal, "_current", journal._current)   # `serve` y pose son journal : remis à zéro à la fin
     monkeypatch.setattr(server, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(server, "CONFIG_FILE", tmp_path / "config.json")
@@ -148,9 +148,9 @@ def test_serve_wires_the_registry_the_watcher_and_the_single_wait_channel(monkey
     monkeypatch.setattr(phone, "contacts", lambda: [])
     monkeypatch.setattr(phone_bridge, "_reconnect_hooks", [])
     for name in nh.ATTRS:
-        monkeypatch.setattr(server.JarvisHandler, name, getattr(server.JarvisHandler, name, None), raising=False)
+        monkeypatch.setattr(server.ClovisHandler, name, getattr(server.ClovisHandler, name, None), raising=False)
     server.save_config({"pair_key": nh.KEY, "copilot_apps": ["com.whatsapp"]})
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "open_server", lambda *a, **k: httpd)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     caplog.set_level(logging.INFO)
@@ -168,7 +168,7 @@ def test_serve_wires_the_registry_the_watcher_and_the_single_wait_channel(monkey
             time.sleep(0.05)
         assert status == 200 and body["levels"]["apps"]["com.whatsapp"] == "inform"
         assert "org.telegram.messenger" not in body["levels"]["apps"]          # migré depuis l'ancienne liste
-        assert server.JarvisHandler.notif_watcher is not None and server.JarvisHandler.ledger is not None
+        assert server.ClovisHandler.notif_watcher is not None and server.ClovisHandler.ledger is not None
         text = caplog.text
         assert "réglages : notif_levels migré (9 paquets, 7 ignorés)" in text
         assert "registre : 0 entrées (0 nouvelles, 0 dites, 0 accusées, 0 rangées, 0 expirées)" in text

@@ -7,7 +7,7 @@ import logging
 
 import pytest
 
-from jarvis import server, topo
+from clovis import server, topo
 from tests.test_topo_start_check import FakeTimer, played
 from tests.test_topo_store import DAY, SHA, World
 
@@ -38,7 +38,7 @@ def retries() -> list[FakeTimer]:
 
 @pytest.mark.parametrize("text,cause", [("mon topo", "voix"), ("bonjour", "bonjour")])
 def test_no_command_during_the_turn_then_the_command_after_it(w, text, cause, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     assert w.desk.voice(text, deferred=True) is True
     assert command(w) is None
     (timer,) = retries()
@@ -148,7 +148,7 @@ def test_a_play_command_does_not_clear_another_pending_play(w):
 
 # ---------------------------------------------------------------- 1.71 C5 : les gardes sont relues à la pose différée
 def test_a_topo_switched_off_meanwhile_is_not_posted(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.desk.voice("mon topo", deferred=True)
     w.config["topo_mode"] = "off"
     fire_retries(w)

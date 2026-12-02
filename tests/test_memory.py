@@ -10,8 +10,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, journal, llm, memory, phone, server
+from clovis import agent as agent_module
+from clovis import attachments, journal, llm, memory, phone, server
 
 T0 = time.mktime((2026, 11, 14, 10, 0, 0, 0, 0, -1))
 HOUR = 3600
@@ -67,9 +67,9 @@ def make_memory(tmp_path, guard=None, clock=None, collect=None, **config):
 
 def make_agent(mem, settings, clock, j=None):
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), clock,
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), clock,
                                 memory=mem, journal_obj=j)
-    return jarvis, events
+    return clovis, events
 
 
 def scripted(monkeypatch, replies, seen=None):
@@ -111,12 +111,12 @@ def briefing(clock, block="<<<DONNEES-ab12>>>\nRésumé : Marie propose 15 h.\n<
 def test_finished_turn_keeps_only_the_reply_and_a_short_note(env, monkeypatch):
     scripted(monkeypatch, [tool_call("read_screen"), tool_call("swipe", direction="down"), say("C'est lu.")])
     monkeypatch.setattr(phone, "swipe", lambda token, screen, direction: None)
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
-    jarvis.handle("lis l'écran")
-    assert [m["role"] for m in jarvis._history] == ["user", "assistant"]
-    assert jarvis._history[1]["content"] == "C'est lu."
-    assert jarvis._history[1]["_note"] == "Gestes faits : read_screen → écran com.whatsapp ; swipe → écran com.whatsapp"
-    assert "Conversation privée" not in json.dumps(jarvis._history, ensure_ascii=False)
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
+    clovis.handle("lis l'écran")
+    assert [m["role"] for m in clovis._history] == ["user", "assistant"]
+    assert clovis._history[1]["content"] == "C'est lu."
+    assert clovis._history[1]["_note"] == "Gestes faits : read_screen → écran com.whatsapp ; swipe → écran com.whatsapp"
+    assert "Conversation privée" not in json.dumps(clovis._history, ensure_ascii=False)
 
 
 @pytest.mark.parametrize("replies,said", [
@@ -125,31 +125,31 @@ def test_finished_turn_keeps_only_the_reply_and_a_short_note(env, monkeypatch):
 ])
 def test_turn_without_final_answer_is_compacted_with_what_was_said(env, monkeypatch, replies, said):
     scripted(monkeypatch, replies)
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
-    jarvis.handle("fais-le")
-    assert [m["role"] for m in jarvis._history] == ["user", "assistant"]
-    assert jarvis._history[1]["content"].startswith(said)
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
+    clovis.handle("fais-le")
+    assert [m["role"] for m in clovis._history] == ["user", "assistant"]
+    assert clovis._history[1]["content"].startswith(said)
 
 
 def test_stopped_turn_is_compacted(env, monkeypatch):
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
 
     def chat_then_stop(api_key, messages, tools, model=llm.DEFAULT_MODEL):
-        jarvis.stop()
+        clovis.stop()
         return tool_call("read_screen")
 
     monkeypatch.setattr(llm, "chat", chat_then_stop)
-    jarvis.handle("fais quelque chose")
-    assert jarvis._history[1]["content"] == "Arrêté."
-    assert jarvis._history[1]["_note"] == "Gestes faits : read_screen → arrêté"
+    clovis.handle("fais quelque chose")
+    assert clovis._history[1]["content"] == "Arrêté."
+    assert clovis._history[1]["_note"] == "Gestes faits : read_screen → arrêté"
 
 
 def test_previous_turns_are_sent_compacted_and_the_current_one_raw(env, monkeypatch):
     seen = []
     scripted(monkeypatch, [tool_call("read_screen"), say("Lu."), tool_call("read_screen", "c2"), say("Relu.")], seen)
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
-    jarvis.handle("lis")
-    jarvis.handle("relis")
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda k, d: None)
+    clovis.handle("lis")
+    clovis.handle("relis")
     sent = seen[-1][0][1:]
     assert [m["role"] for m in sent] == ["user", "assistant", "user", "assistant", "tool"]
     assert sent[1]["content"] == "Lu." and "Gestes faits : read_screen" in sent[0]["content"]
@@ -187,13 +187,13 @@ def test_reduce_turn_keeps_the_request_and_the_last_twelve_blocks():
 
 def test_history_on_disk_is_compacted_redacted_and_reloaded(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, memory_mode="off")
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     saved = attachments.save_upload("p.png", "image/png", PNG_BYTES)
     note = attachments.save_upload("note.txt", "text/plain", "texte privé de la note".encode())
     scripted(monkeypatch, [say("Une image et une note."), say("C'est noté.")])
-    jarvis.handle("regarde", [saved.id, note.id])
-    jarvis.handle("le code de la porte est 482913")
-    assert jarvis.deliver_briefing(briefing(clock), "Marie propose 15 h. Que dois-je répondre ?")
+    clovis.handle("regarde", [saved.id, note.id])
+    clovis.handle("le code de la porte est 482913")
+    assert clovis.deliver_briefing(briefing(clock), "Marie propose 15 h. Que dois-je répondre ?")
     data = json.loads((env / "memory.json").read_text(encoding="utf-8"))
     assert data["version"] == 1 and data["topics"] == []
     contents = [m["content"] for m in data["history"]]
@@ -215,9 +215,9 @@ def test_history_on_disk_is_compacted_redacted_and_reloaded(env, monkeypatch):
 @pytest.mark.skipif(os.name == "nt", reason="droits POSIX")
 def test_memory_file_is_private(env, monkeypatch):
     mem, settings, clock, j = make_memory(env)
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     scripted(monkeypatch, [say("Bonjour.")])
-    jarvis.handle("salut")
+    clovis.handle("salut")
     assert (env / "memory.json").stat().st_mode & 0o777 == 0o600
 
 
@@ -233,15 +233,15 @@ def test_unreadable_memory_file_starts_empty(env):
 def test_guard_closes_a_topic_and_its_messages_leave_the_history_next_turn(env, monkeypatch):
     guard = Guard(verdict(), verdict(title="Merci", summary="L'utilisateur a remercié."))
     mem, settings, clock, j = make_memory(env, guard)
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     seen = []
     scripted(monkeypatch, [say("Il est 10 h."), say("De rien.")], seen)
-    jarvis.handle("quelle heure est-il")
-    first_turn = jarvis._history[0]["_turn"]
+    clovis.handle("quelle heure est-il")
+    first_turn = clovis._history[0]["_turn"]
     [topic] = mem.topics()
     assert topic["status"] == "traite" and topic["title"] == "Heure" and topic["turns"] == []
     assert topic["summary"] == "L'utilisateur a demandé l'heure." and first_turn in mem.pending_removals()
-    jarvis.handle("merci")
+    clovis.handle("merci")
     sent = seen[-1][0]
     assert not any("quelle heure" in str(m.get("content")) for m in sent[2:])
     assert "L'utilisateur a demandé l'heure." in sent[1]["content"] and sent[1]["role"] == "user"   # 1.76 (§ 5) : une donnée
@@ -249,11 +249,11 @@ def test_guard_closes_a_topic_and_its_messages_leave_the_history_next_turn(env, 
     assert sujets[0]["topic"] == "s1" and sujets[0]["status"] == "traite" and sujets[0]["turns"] == [first_turn]
 
 
-def test_waiting_status_is_imposed_when_jarvis_asks(env, monkeypatch):
+def test_waiting_status_is_imposed_when_clovis_asks(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, Guard(verdict(status="traite"), verdict(status="attente")))
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     scripted(monkeypatch, [say("J'ai trouvé deux Sam. Lequel veux-tu ?"), say("C'est fait.")])
-    jarvis.handle("appelle Sam")
+    clovis.handle("appelle Sam")
     [topic] = mem.topics()
     assert topic["status"] == "attente" and topic["last_question"] == "Lequel veux-tu ?"
     assert topic["turns"][0] == {"t": T0, "who": "user", "text": "appelle Sam"}
@@ -317,12 +317,12 @@ def test_summary_from_the_guard_is_redacted(env):
 def test_guard_never_blocks_the_agent(env, monkeypatch):
     jobs = []
     mem, settings, clock, j = make_memory(env, Guard(verdict()), collect=jobs)
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     scripted(monkeypatch, [say("Il est 10 h."), say("Bien.")])
-    jarvis.handle("quelle heure est-il")
+    clovis.handle("quelle heure est-il")
     assert len(jobs) == 1 and mem.topics() == []  # rien n'a encore tourné : l'agent garde l'état d'avant
-    jarvis.handle("merci")
-    assert len(jarvis._history) == 4
+    clovis.handle("merci")
+    assert len(clovis._history) == 4
     jobs.pop(0)()
     assert mem.topics()[0]["status"] == "traite"
 
@@ -389,10 +389,10 @@ def test_agent_sends_the_block_and_offers_recall_only_when_memory_is_on(env, mon
     for mode, has_block in (("on", True), ("off", False)):
         guard = Guard(verdict(status="ouvert"))  # un sujet « traite » retirerait aussi ses messages du disque
         mem, settings, clock, j = make_memory(env / mode, guard, memory_mode=mode)
-        jarvis, _ = make_agent(mem, settings, clock, j)
+        clovis, _ = make_agent(mem, settings, clock, j)
         seen = []
         scripted(monkeypatch, [say("Bonjour.")], seen)
-        jarvis.handle("salut")
+        clovis.handle("salut")
         messages, tools = seen[0]
         assert (messages[1]["role"] == "user" and "<<<MEMOIRE-" in messages[1]["content"]) is has_block   # 1.76 : § 5
         assert any(t["function"]["name"] == "recall" for t in tools) is has_block
@@ -415,9 +415,9 @@ def test_recall_returns_at_most_eight_dated_lines(env, monkeypatch):
     settings["copilot_cross"] = "off"
     assert "Marie" not in mem.recall("garage")[0] and len(people) == 1
     assert mem.recall("introuvable")[1] in (0,)
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     scripted(monkeypatch, [tool_call("recall", query="garage"), say("Tu avais rendez-vous au garage.")])
-    jarvis.handle("j'avais quoi avec le garage ?")
+    clovis.handle("j'avais quoi avec le garage ?")
     geste = next(line for line in journal_lines(j) if line["kind"] == "geste")
     assert geste["tool"] == "recall" and geste["result"] == "1 lignes"
 
@@ -492,21 +492,21 @@ def test_old_summaries_are_forgotten_and_closed_topics_are_capped(env):
 
 def test_reset_drops_open_topics_keeps_summaries_and_empties_history(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, Guard(verdict(status="attente"), verdict(title="Fini")))
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     scripted(monkeypatch, [say("Lequel ?"), say("Voilà.")])
-    jarvis.handle("appelle Sam")
-    jarvis.handle("météo")
-    jarvis.reset()
+    clovis.handle("appelle Sam")
+    clovis.handle("météo")
+    clovis.reset()
     statuses = [t["status"] for t in mem.topics()]
-    assert statuses == ["sans_suite", "traite"] and jarvis._history == [] and mem.load_history() == []
-    jarvis._busy.acquire()
+    assert statuses == ["sans_suite", "traite"] and clovis._history == [] and mem.load_history() == []
+    clovis._busy.acquire()
     try:
         scripted(monkeypatch, [])
-        jarvis._history = [{"role": "user", "content": "x", "_turn": "t"}]
-        jarvis.reset()
-        assert jarvis._history  # occupé : l'historique du tour en cours reste
+        clovis._history = [{"role": "user", "content": "x", "_turn": "t"}]
+        clovis.reset()
+        assert clovis._history  # occupé : l'historique du tour en cours reste
     finally:
-        jarvis._busy.release()
+        clovis._busy.release()
 
 
 def test_reset_route_over_http(env, monkeypatch):
@@ -514,34 +514,34 @@ def test_reset_route_over_http(env, monkeypatch):
     monkeypatch.setattr(server, "CONFIG_FILE", env / "config.json")
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     mem, settings, clock, j = make_memory(env, Guard(verdict(status="attente")))
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     scripted(monkeypatch, [say("Lequel ?")])
-    jarvis.handle("appelle Sam")
-    server.JarvisHandler.bus, server.JarvisHandler.agent, server.JarvisHandler.copilot = server.EventBus(), jarvis, None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)  # port libre : 8765 peut être pris
+    clovis.handle("appelle Sam")
+    server.ClovisHandler.bus, server.ClovisHandler.agent, server.ClovisHandler.copilot = server.EventBus(), clovis, None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)  # port libre : 8765 peut être pris
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
         req = urllib.request.Request("http://127.0.0.1:%d/api/reset" % server.PORT, data=b"{}", method="POST")
-        req.add_header("X-Jarvis-Key", server.load_config()["pair_key"])
+        req.add_header("X-Clovis-Key", server.load_config()["pair_key"])
         with urllib.request.urlopen(req, timeout=5) as response:
             assert response.status == 200
     finally:
         httpd.shutdown()
         httpd.server_close()
-    assert mem.topics()[0]["status"] == "sans_suite" and jarvis._history == []
+    assert mem.topics()[0]["status"] == "sans_suite" and clovis._history == []
 
 
 # ---------------------------------------------------------------- échanges, ids et dossier copilote
 
 def test_turn_ids_and_the_briefing_counts_as_an_exchange(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, Guard(verdict(title="Dossier"), verdict()))
-    jarvis, events = make_agent(mem, settings, clock, j)
-    assert jarvis.deliver_briefing(briefing(clock), "Marie propose 15 h. Que dois-je répondre ?")
-    assert jarvis._turn == 0 and re.fullmatch(r"[0-9a-f]{6}-1", jarvis._history[0]["_turn"])
+    clovis, events = make_agent(mem, settings, clock, j)
+    assert clovis.deliver_briefing(briefing(clock), "Marie propose 15 h. Que dois-je répondre ?")
+    assert clovis._turn == 0 and re.fullmatch(r"[0-9a-f]{6}-1", clovis._history[0]["_turn"])
     lines = journal_lines(j)
     assert [(l["kind"], l["src"]) for l in lines[:2]] == [("demande", "copilote"), ("reponse", "copilote")]
-    assert lines[0]["text"] == "parle" and lines[0]["turn"] == jarvis._history[0]["_turn"]
+    assert lines[0]["text"] == "parle" and lines[0]["turn"] == clovis._history[0]["_turn"]
     [topic] = mem.topics()
     assert topic["status"] == "attente" and topic["turns"][0]["text"] == "parle"
     assert "DONNEES" not in json.dumps(mem.topics())
@@ -550,17 +550,17 @@ def test_turn_ids_and_the_briefing_counts_as_an_exchange(env, monkeypatch):
 def test_briefing_messages_stay_while_the_briefing_lives(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, Guard(verdict(title="Dossier", status="traite")))
     settings["follow_up_mode"] = "never"
-    jarvis, _ = make_agent(mem, settings, clock, j)
-    assert jarvis.deliver_briefing(briefing(clock), "Marie propose 15 h.")
-    exchange = jarvis._history[0]["_turn"]
+    clovis, _ = make_agent(mem, settings, clock, j)
+    assert clovis.deliver_briefing(briefing(clock), "Marie propose 15 h.")
+    exchange = clovis._history[0]["_turn"]
     assert mem.topics()[0]["status"] == "traite" and exchange in mem.pending_removals()
     scripted(monkeypatch, [say("D'accord.")])
-    jarvis.handle("plus tard")
-    assert any("<<<DONNEES-" in str(m["content"]) for m in jarvis._history) and exchange in mem.pending_removals()
+    clovis.handle("plus tard")
+    assert any("<<<DONNEES-" in str(m["content"]) for m in clovis._history) and exchange in mem.pending_removals()
     clock.now += agent_module.BRIEFING_CONTEXT_S
     scripted(monkeypatch, [say("Bien.")])
-    jarvis.handle("autre chose")
-    assert not any(m.get("_turn") == exchange for m in jarvis._history)
+    clovis.handle("autre chose")
+    assert not any(m.get("_turn") == exchange for m in clovis._history)
     assert exchange not in mem.pending_removals()
 
 
@@ -572,28 +572,28 @@ def test_a_dead_briefing_is_no_longer_sent_to_the_model(env, monkeypatch):
     # Relecture 1.15, défaut 4 : passé 600 s, ni le bloc ni les propositions ne repartent vers le modèle.
     mem, settings, clock, j = make_memory(env)
     settings["deepseek_key"] = ""                         # repli du gardien : l'échange copilote reste « attente »
-    jarvis, _ = make_agent(mem, settings, clock, j)
-    assert jarvis.deliver_briefing(briefing(clock), SPEECH)
-    exchange = jarvis._history[0]["_turn"]
+    clovis, _ = make_agent(mem, settings, clock, j)
+    assert clovis.deliver_briefing(briefing(clock), SPEECH)
+    exchange = clovis._history[0]["_turn"]
     assert mem.topics()[0]["status"] == "attente"
     seen = []
     scripted(monkeypatch, [say("Bien.")], seen)
     clock.now += agent_module.BRIEFING_CONTEXT_S - 1
-    jarvis.handle("attends")
+    clovis.handle("attends")
     assert "<<<DONNEES-" in json.dumps(seen[-1][0], ensure_ascii=False)   # vivant : le bloc reste
     clock.now += 30 * 60
-    jarvis.handle("ok vas-y")
+    clovis.handle("ok vas-y")
     sent = json.dumps(seen[-1][0], ensure_ascii=False)
     assert "DONNEES" not in sent and "15 h me va" not in sent and "Marie propose" not in sent
-    assert not any(m.get("_turn") == exchange for m in jarvis._history) and jarvis._briefing is None
+    assert not any(m.get("_turn") == exchange for m in clovis._history) and clovis._briefing is None
     assert "Marie propose" not in json.dumps(mem.load_history(), ensure_ascii=False)
 
 
 def test_after_a_restart_a_briefing_read_from_the_disk_is_not_sent_again(env, monkeypatch):
     mem, settings, clock, j = make_memory(env)
     settings["deepseek_key"] = ""
-    jarvis, _ = make_agent(mem, settings, clock, j)
-    assert jarvis.deliver_briefing(briefing(clock), SPEECH)
+    clovis, _ = make_agent(mem, settings, clock, j)
+    assert clovis.deliver_briefing(briefing(clock), SPEECH)
     again = memory.Memory(env / "memory.json", lambda: settings, clock, launcher=lambda job: job())
     reborn, _ = make_agent(again, settings, clock)
     seen = []
@@ -603,7 +603,7 @@ def test_after_a_restart_a_briefing_read_from_the_disk_is_not_sent_again(env, mo
     assert "Marie propose" not in sent and memory.BRIEFING_DISK_TEXT not in sent
 
 
-# ---------------------------------------------------------------- texte d'un tiers cité par Jarvis (§1, §10)
+# ---------------------------------------------------------------- texte d'un tiers cité par Clovis (§1, §10)
 
 def _on_disk(env, j):
     return (env / "memory.json").read_text(encoding="utf-8") + json.dumps(journal_lines(j), ensure_ascii=False)
@@ -613,13 +613,13 @@ def test_a_reply_quoting_read_messages_never_reaches_the_disk(env, monkeypatch):
     # Relecture 1.15, défaut 3 : « lis-moi le dernier message de Paul » ne recopie pas le message sur le disque.
     guard = Guard(verdict(status="ouvert", title="Lecture du message de Paul"))
     mem, settings, clock, j = make_memory(env, guard)
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     monkeypatch.setattr(phone, "notifications", lambda: [
         {"packageName": "com.whatsapp", "title": "Paul", "content": "Tu passes au hangar zébulon ?"}])
     quoted = "Paul écrit : « Tu passes au hangar zébulon ? » Tu veux répondre ?"
     scripted(monkeypatch, [tool_call("list_notifications"), say(quoted)])
-    jarvis.handle("lis-moi le dernier message de Paul")
-    assert jarvis._history[-1]["content"].startswith(quoted)        # la mémoire vive garde le vrai texte
+    clovis.handle("lis-moi le dernier message de Paul")
+    assert clovis._history[-1]["content"].startswith(quoted)        # la mémoire vive garde le vrai texte
     assert "zébulon" not in _on_disk(env, j) and "zébulon" not in json.dumps(guard.seen, ensure_ascii=False)
     reponse = next(line for line in journal_lines(j) if line["kind"] == "reponse")
     assert reponse["text"] == "[réponse citant des messages lus, %d car.]" % len(quoted)
@@ -629,13 +629,13 @@ def test_a_reply_quoting_read_messages_never_reaches_the_disk(env, monkeypatch):
 
 def test_reading_a_messaging_screen_marks_the_turn_and_the_next_turn_is_clear(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, Guard(verdict(status="ouvert"), verdict(status="ouvert")))
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     monkeypatch.setattr(phone, "type_text", lambda token, text, clear=True: None)
     retyped = "Rendez-vous au hangar zébulon"
     scripted(monkeypatch, [tool_call("read_screen"), tool_call("type_text", "c2", text=retyped),
                            say("J'ai recopié « %s »." % retyped), say("Il est dix heures.")])
-    jarvis.handle("recopie son message")
-    jarvis.handle("quelle heure est-il")
+    clovis.handle("recopie son message")
+    clovis.handle("quelle heure est-il")
     assert "zébulon" not in _on_disk(env, j)
     gestes = [line for line in journal_lines(j) if line["kind"] == "geste"]
     assert json.loads(gestes[1]["args"])["text"] == "[texte non enregistré, %d car.]" % len(retyped)
@@ -667,27 +667,27 @@ def test_reply_hook_fires_only_for_an_executed_send_to_the_briefing_recipient(en
     def accept_cards(kind, data):   # relecture C3 : un appui « Envoyer » sans texte tapé a sa carte ; l'utilisateur accepte
         if kind == "confirm":
             cards.append(data["reason"])
-            assert jarvis.answer_confirmation(data["id"], True)
-    jarvis = agent_module.Agent(lambda: settings, accept_cards, clock)
+            assert clovis.answer_confirmation(data["id"], True)
+    clovis = agent_module.Agent(lambda: settings, accept_cards, clock)
     replied = []
-    jarvis.set_briefing_reply_hook(replied.append)
+    clovis.set_briefing_reply_hook(replied.append)
     active = agent_module.ActiveBriefing(
         briefing_id="b7", kind="message", package="com.whatsapp", app_label="WhatsApp", sender="Marie",
         number="+32470998877", proposals=(), data_block="", locked=False, delivered_at=clock(), turn_id=0)
-    assert jarvis.deliver_briefing(active, "Marie a écrit.")
+    assert clovis.deliver_briefing(active, "Marie a écrit.")
     scripted(monkeypatch, [tool_call("send_sms", number="0470 11 22 33", text="Salut")])
-    jarvis.handle("écris à Paul : salut")   # 1.76 : dossier visible, le texte envoyé est dicté
+    clovis.handle("écris à Paul : salut")   # 1.76 : dossier visible, le texte envoyé est dicté
     assert sent == ["0470 11 22 33"] and replied == []
     scripted(monkeypatch, [tool_call("send_sms", number="0470 99 88 77", text="Oui")])
-    jarvis.handle("réponds oui")
+    clovis.handle("réponds oui")
     assert replied == ["b7"]
     scripted(monkeypatch, [tool_call("read_screen"), tool_call("tap", "c2", index=1)])
-    jarvis.handle("envoie")
+    clovis.handle("envoie")
     assert replied == ["b7", "b7"] and cards == ["contenu de tiers lu : envoi non dicté"]   # la seule carte : C3
     clock.now += agent_module.BRIEFING_CONTEXT_S
     scripted(monkeypatch, [tool_call("send_sms", number="0470 99 88 77", text="Encore")])
-    jarvis.handle("réponds encore à Marie")   # 1.76 : dossier expiré, fenêtre `historique` : destinataire nommé
-    assert replied == ["b7", "b7"] and jarvis.memory is None
+    clovis.handle("réponds encore à Marie")   # 1.76 : dossier expiré, fenêtre `historique` : destinataire nommé
+    assert replied == ["b7", "b7"] and clovis.memory is None
 
 
 def test_system_prompt_rules_of_1_15():
@@ -702,16 +702,16 @@ def test_system_prompt_rules_of_1_15():
 
 # ---------------------------------------------------------------- relecture 1.15, 2e passe (serveur)
 
-def test_reading_the_jarvis_page_marks_the_turn(env, monkeypatch):
-    # Défaut 1 : la page de Jarvis affiche les notifications et les anciennes réponses : la lire, c'est lire un tiers.
+def test_reading_the_clovis_page_marks_the_turn(env, monkeypatch):
+    # Défaut 1 : la page de Clovis affiche les notifications et les anciennes réponses : la lire, c'est lire un tiers.
     bubble = phone.Element(1, "Paul : on se voit au kiosque Bérénice ?", "TextView", (10, 10))
-    page = phone.Screen("app.jarvis.pocket", "Main", (bubble,), 1280, 2856)
+    page = phone.Screen("app.clovis.pocket", "Main", (bubble,), 1280, 2856)
     monkeypatch.setattr(phone, "read_screen", lambda token: page)
     mem, settings, clock, j = make_memory(env, Guard(verdict(status="ouvert", title="Message de Paul")))
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     quoted = "Paul écrit : « on se voit au kiosque Bérénice ? »"
     scripted(monkeypatch, [tool_call("read_screen"), say(quoted)])
-    jarvis.handle("qu'est-ce que Paul vient d'écrire ?")
+    clovis.handle("qu'est-ce que Paul vient d'écrire ?")
     reponse = next(line for line in journal_lines(j) if line["kind"] == "reponse")
     assert reponse["text"] == "[réponse citant des messages lus, %d car.]" % len(quoted)
     assert "Bérénice" not in _on_disk(env, j)
@@ -723,14 +723,14 @@ def test_a_message_quoted_in_a_previous_turn_and_forwarded_never_reaches_the_dis
     guard = Guard(verdict(status="ouvert"), verdict(status="ouvert"), verdict(status="ouvert"),
                   verdict(status="ouvert"))
     mem, settings, clock, j = make_memory(env, guard)
-    jarvis, events = make_agent(mem, settings, clock, j)
-    emit = jarvis._emit
+    clovis, events = make_agent(mem, settings, clock, j)
+    emit = clovis._emit
 
     def accept_cards(kind, data):   # 1.76 : la porte demande l'accord (texte lu, non dicté) ; l'utilisateur accepte
         emit(kind, data)
         if kind == "confirm":
-            assert jarvis.answer_confirmation(data["id"], True)
-    jarvis._emit = accept_cards
+            assert clovis.answer_confirmation(data["id"], True)
+    clovis._emit = accept_cards
     paul = "Rendez-vous au kiosque Bérénice samedi"
     monkeypatch.setattr(phone, "notifications", lambda: [
         {"packageName": "com.whatsapp", "title": "Paul", "content": paul}])
@@ -744,10 +744,10 @@ def test_a_message_quoted_in_a_previous_turn_and_forwarded_never_reaches_the_dis
                            tool_call("send_sms", number="+32470556677", text=paul),
                            tool_call("device", "c2", action="copy", text=paul), say(forwarded),
                            say(repeated), say("Il est dix heures.")])
-    jarvis.handle("lis-moi le dernier message de Paul")
-    jarvis.handle("transfère-le à Sam par SMS et copie-le")
-    jarvis.handle("répète-le")
-    jarvis.handle("quelle heure est-il")
+    clovis.handle("lis-moi le dernier message de Paul")
+    clovis.handle("transfère-le à Sam par SMS et copie-le")
+    clovis.handle("répète-le")
+    clovis.handle("quelle heure est-il")
     assert sent == [("+32470556677", paul)] and copied == [paul]
     # 1.76 : le transfert d'un texte lu (non dicté) a sa carte (porte de provenance) ; relecture H3 (cahier § 11) : le
     # presse-papiers local n'en demande pas quand seul l'historique porte le tiers (ni lecture ni dossier dans ce tour)
@@ -759,19 +759,19 @@ def test_a_message_quoted_in_a_previous_turn_and_forwarded_never_reaches_the_dis
     assert reponses[2] == "[réponse citant des messages lus, %d car.]" % len(repeated)
     assert reponses[3] == "Il est dix heures."                      # un tour sans rapport reste lisible
     assert "Bérénice" not in _on_disk(env, j) and "Bérénice" not in json.dumps(guard.seen, ensure_ascii=False)
-    assert jarvis._history[3]["content"].startswith(forwarded)      # la mémoire vive garde le vrai texte
+    assert clovis._history[3]["content"].startswith(forwarded)      # la mémoire vive garde le vrai texte
 
 
 def test_a_quoted_turn_closed_by_the_guard_no_longer_marks_the_next_ones(env, monkeypatch):
     mem, settings, clock, j = make_memory(env, Guard(verdict(status="traite"), verdict(status="ouvert")))
-    jarvis, _ = make_agent(mem, settings, clock, j)
+    clovis, _ = make_agent(mem, settings, clock, j)
     monkeypatch.setattr(phone, "notifications", lambda: [
         {"packageName": "com.whatsapp", "title": "Paul", "content": "Rendez-vous au kiosque Bérénice"}])
     monkeypatch.setattr(phone, "set_clipboard", lambda text: None)
     scripted(monkeypatch, [tool_call("list_notifications"), say("Paul écrit : « Rendez-vous au kiosque Bérénice »."),
                            tool_call("device", action="copy", text="Liste de courses"), say("Copié.")])
-    jarvis.handle("lis-moi le message de Paul")
-    jarvis.handle("copie « Liste de courses »")
+    clovis.handle("lis-moi le message de Paul")
+    clovis.handle("copie « Liste de courses »")
     gestes = [line for line in journal_lines(j) if line["kind"] == "geste"]
     assert json.loads(gestes[-1]["args"])["text"] == "Liste de courses"
 
@@ -780,15 +780,15 @@ def test_a_dead_briefing_topic_leaves_the_memory_block(env, monkeypatch):
     # Défaut 3 : passé 600 s, le sujet « attente » d'une livraison restée sans réponse est fermé (sans_suite).
     mem, settings, clock, j = make_memory(env)
     settings["deepseek_key"] = ""                         # repli du gardien : chaque livraison reste « attente »
-    jarvis, _ = make_agent(mem, settings, clock, j)
-    assert jarvis.deliver_briefing(briefing(clock), SPEECH)
+    clovis, _ = make_agent(mem, settings, clock, j)
+    assert clovis.deliver_briefing(briefing(clock), SPEECH)
     clock.now += 60
-    assert jarvis.deliver_briefing(dataclasses_replace(briefing(clock), briefing_id="b2"), SPEECH)
+    assert clovis.deliver_briefing(dataclasses_replace(briefing(clock), briefing_id="b2"), SPEECH)
     assert [t["status"] for t in mem.topics()] == ["attente", "attente"] and "Que dois-je faire" in mem.block()
     clock.now += agent_module.BRIEFING_CONTEXT_S + 1
     seen = []
     scripted(monkeypatch, [say("Il est dix heures.")], seen)
-    jarvis.handle("quelle heure est-il")
+    clovis.handle("quelle heure est-il")
     block = [m["content"] for m in seen[-1][0] if str(m.get("content")).startswith("<<<MEMOIRE-")][0]   # 1.76 : rôle user
     assert "Que dois-je faire" not in block and "attente" not in block and "Marie propose" not in block
     topics = mem.topics()
@@ -801,13 +801,13 @@ def test_a_dead_briefing_topic_leaves_the_memory_block(env, monkeypatch):
 def test_a_briefing_topic_with_a_reply_of_the_user_is_not_closed(env, monkeypatch):
     guard = Guard(verdict(status="attente", title="Dossier"), verdict(topic="s1", status="ouvert", title="Dossier"))
     mem, settings, clock, j = make_memory(env, guard)
-    jarvis, _ = make_agent(mem, settings, clock, j)
-    assert jarvis.deliver_briefing(briefing(clock), SPEECH)
+    clovis, _ = make_agent(mem, settings, clock, j)
+    assert clovis.deliver_briefing(briefing(clock), SPEECH)
     scripted(monkeypatch, [say("D'accord.")])
-    jarvis.handle("plus tard")
+    clovis.handle("plus tard")
     clock.now += agent_module.BRIEFING_CONTEXT_S + 1
     scripted(monkeypatch, [say("Bien.")])
-    jarvis.handle("autre chose")
+    clovis.handle("autre chose")
     assert mem.topics()[0]["status"] == "ouvert"
 
 
@@ -824,7 +824,7 @@ def test_close_turn_topics_keeps_topics_of_a_live_delivery(env):
 
 def test_system_prompt_names_no_phone_model():
     assert "Pixel" not in agent_module.SYSTEM_PROMPT
-    assert agent_module.SYSTEM_PROMPT.startswith("Tu es Jarvis, le copilote du téléphone Android de ton utilisateur.")
+    assert agent_module.SYSTEM_PROMPT.startswith("Tu es Clovis, le copilote du téléphone Android de ton utilisateur.")
 
 
 def dataclasses_replace(active, **changes):
@@ -842,7 +842,7 @@ def test_context_note_says_the_turn_is_past():
 
 
 def test_compact_turn_drops_the_retry_note_and_the_contradicted_reply():
-    from jarvis import access_claim
+    from clovis import access_claim
     history = [{"role": "user", "content": "lis l'écran", "_turn": "p-2"},
                {"role": "assistant", "content": "L'écran reste illisible pour moi.", "_turn": "p-2"},
                {"role": "user", "content": access_claim.RETRY_NOTE, "_turn": "p-2"},

@@ -1,4 +1,4 @@
-"""Client du pont de l'app Jarvis (lot 3, sous-lot L1 ; spec notes internes §2, §3, §5).
+"""Client du pont de l'app Clovis (lot 3, sous-lot L1 ; spec notes internes §2, §3, §5).
 
 Un faux pont `ThreadingHTTPServer` applique le contrat de tests/fixtures/bridge_contract.json : Host exact, pas
 d'Origin, signature HMAC de chaque requête, anti-rejeu, réponses signées. Noms et textes inventés.
@@ -19,12 +19,12 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import phone, phone_bridge, policy
+from clovis import phone, phone_bridge, policy
 
 CONTRACT = json.loads((Path(__file__).parent / "fixtures" / "bridge_contract.json").read_text(encoding="utf-8"))
 SECRET = "A" * 21 + "b-_" + "c" * 19            # 43 caractères base64url, inventé
 OTHER_SECRET = "Z" * 40 + "9_-"
-REGISTER = Path(__file__).resolve().parent.parent / "setup" / "jarvis-bridge-register"
+REGISTER = Path(__file__).resolve().parent.parent / "setup" / "clovis-bridge-register"
 L2_TO_L4 = ("/v1/battery", "/v1/volume", "/v1/torch", "/v1/clipboard", "/v1/wallpaper", "/v1/contacts",
             "/v1/call-log", "/v1/sms", "/v1/notifications", "/v1/sms/send")
 
@@ -162,7 +162,7 @@ def ok(result) -> tuple[int, dict]:
 # ---------------------------------------------------------------- contrat figé (fixture)
 
 def test_production_port_of_the_server_is_fixed():
-    from jarvis import server
+    from clovis import server
     assert server.PORT == 8765 and server.ALLOWED_HOSTS == server.allowed_hosts(8765)
     assert CONTRACT["address"]["port"] != server.PORT
 
@@ -272,7 +272,7 @@ def test_envelope_success_returns_the_result(bridge, tmp_path):
 
 
 @pytest.mark.parametrize("status,code,expected", [
-    (403, "permission", "Permission manquante pour Jarvis : Contacts. Ouvrez Jarvis, Réglages, Autorisations."),
+    (403, "permission", "Permission manquante pour Clovis : Contacts. Ouvrez Clovis, Réglages, Autorisations."),
     (423, "locked", "refus du faux pont"),
     (503, "listener_off", phone_bridge.LISTENER_MESSAGE),   # lot 4 : branche unifiée, phrase claire
     (400, "bad_request", "refus du faux pont"),
@@ -588,10 +588,10 @@ def test_register_script_writes_the_pending_file_then_python_adopts_it(bridge, t
                           timeout=30)
     assert done.returncode == 0, done.stderr
     assert SECRET not in done.stdout + done.stderr
-    pending = home / ".jarvis" / "bridge.pending.json"
+    pending = home / ".clovis" / "bridge.pending.json"
     assert json.loads(pending.read_text(encoding="utf-8")) == {"secret": SECRET}
-    assert not list((home / ".jarvis").glob(".bridge.pending.*"))
-    phone_bridge.CONFIG_DIR = home / ".jarvis"
+    assert not list((home / ".clovis").glob(".bridge.pending.*"))
+    phone_bridge.CONFIG_DIR = home / ".clovis"
     assert phone_bridge.hello(fresh=True) is not None and not pending.exists()
     again = subprocess.run(args, input="" if by_argument else SECRET + "\n", capture_output=True, text=True,
                            env=env, timeout=30)
@@ -605,7 +605,7 @@ def test_register_script_reads_stdin_before_the_argument(tmp_path, argument):
     done = subprocess.run([_bash(), str(REGISTER), argument], input=SECRET + "\n", capture_output=True, text=True,
                           env=env, timeout=30)
     assert done.returncode == 0, done.stderr
-    pending = tmp_path / ".jarvis" / "bridge.pending.json"
+    pending = tmp_path / ".clovis" / "bridge.pending.json"
     assert json.loads(pending.read_text(encoding="utf-8")) == {"secret": SECRET}
 
 
@@ -615,5 +615,5 @@ def test_register_script_refuses_a_malformed_secret(tmp_path, bad):
     env = {**os.environ, "HOME": str(tmp_path)}
     done = subprocess.run([_bash(), str(REGISTER)], input=bad + "\n", capture_output=True, text=True, env=env,
                           timeout=30)
-    assert done.returncode != 0 and not (tmp_path / ".jarvis" / "bridge.pending.json").exists()
+    assert done.returncode != 0 and not (tmp_path / ".clovis" / "bridge.pending.json").exists()
     assert (bad == "" or bad not in done.stdout + done.stderr)

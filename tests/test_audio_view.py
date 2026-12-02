@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import pytest
 
-from jarvis import audio_now
+from clovis import audio_now
 from tests.test_topo_store import DAY, SHA, World
 
 KEYS = {"id", "source", "label", "state", "position_s", "age_s", "duration_s"}

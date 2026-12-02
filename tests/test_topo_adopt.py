@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import topo, topo_rules
-from jarvis.topo_rules import Card
+from clovis import topo, topo_rules
+from clovis.topo_rules import Card
 from tests.test_topo_store import DAY, FACTS, FakeHub, World, at
 
 AUDIO = (b"ID3" + bytes(range(256)) * 600)[:150_000]
@@ -76,7 +76,7 @@ def day_of(w: World) -> dict:
 
 # ---------------------------------------------------------------- adopt
 def test_adopt_stores_the_file_and_the_card_like_a_received_topo(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     before = w.desk.rev
     assert w.desk.adopt(card_of(), audio_file(w)) == "ok"
     assert w.file().read_bytes() == AUDIO and not (w.directory / "essai.part").exists()
@@ -247,7 +247,7 @@ def test_tick_kicks_the_auto_before_the_window_test(tmp_path):
 
 
 def test_a_failing_auto_kick_never_breaks_tick_and_logs_only_its_class(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.desk.auto.boom = True
     w.desk.tick()
     messages = [r.getMessage() for r in caplog.records]

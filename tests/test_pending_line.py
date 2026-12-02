@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import agent_pending, llm, server
+from clovis import agent_pending, llm, server
 from tests.test_copilot import events_of, make_ready_real, request, srv  # noqa: F401  (fixture `srv`)
 
 LINE = re.compile(r"\n\nDossiers du copilote prêts, pas encore présentés : \d+ \(le plus ancien il y a \d+ min\)\. "
@@ -149,7 +149,7 @@ def test_parle_without_a_dossier_gets_a_fixed_reply_without_the_model(srv, monke
     assert kinds == ["user", "reply", "idle"] and calls == []
     reply = [e for e in events if e["type"] == "reply"][0]["data"]
     assert reply == {"text": NOTHING, "expects_answer": False}
-    assert not server.JarvisHandler.agent.busy
+    assert not server.ClovisHandler.agent.busy
 
 
 @pytest.mark.parametrize("form,text", [("madame", "Rien en attente, madame."), ("aucune", "Rien en attente.")])
@@ -191,7 +191,7 @@ def test_the_strict_delivery_list_stays_closed_to_the_variants():
 def test_the_fixed_reply_leaves_the_model_history_alone(srv, monkeypatch):
     key, cop, clock = srv
     model_calls(monkeypatch)
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     before = list(agent._history)
     assert chat(key, "parle")[0] == 202
     assert list(agent._history) == before
@@ -201,7 +201,7 @@ def test_parle_during_a_card_does_not_deliver(srv, monkeypatch):
     key, cop, clock = srv
     bid = make_ready_real(cop, clock)
     calls = model_calls(monkeypatch)
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     agent._awaiting_confirmation = True
     try:
         status, raw = chat(key, "parle")
@@ -226,7 +226,7 @@ def test_mutation_without_the_voice_route_the_model_would_be_called(srv, monkeyp
     key, cop, clock = srv
     make_ready_real(cop, clock)
     calls = model_calls(monkeypatch)
-    monkeypatch.setattr(server.JarvisHandler, "_deliver_by_voice", lambda self, *args, **kwargs: False)
+    monkeypatch.setattr(server.ClovisHandler, "_deliver_by_voice", lambda self, *args, **kwargs: False)
     assert chat(key, "parle")[0] == 202
     assert wait_for(lambda: calls)
 
@@ -234,7 +234,7 @@ def test_mutation_without_the_voice_route_the_model_would_be_called(srv, monkeyp
 def test_mutation_without_the_nothing_branch_the_model_would_be_called(srv, monkeypatch):
     key, cop, clock = srv
     calls = model_calls(monkeypatch)
-    monkeypatch.setattr(server.JarvisHandler, "_say_nothing_pending", lambda self, *args: False)
+    monkeypatch.setattr(server.ClovisHandler, "_say_nothing_pending", lambda self, *args: False)
     assert chat(key, "parle")[0] == 202
     assert wait_for(lambda: calls)
 
@@ -242,7 +242,7 @@ def test_mutation_without_the_nothing_branch_the_model_would_be_called(srv, monk
 def test_the_reason_of_a_missed_delivery_is_logged_without_any_text(srv, monkeypatch, caplog):
     key, cop, clock = srv
     model_calls(monkeypatch)
-    with caplog.at_level("INFO", logger="jarvis.server"):
+    with caplog.at_level("INFO", logger="clovis.server"):
         chat(key, "parle")
         request("/api/config", key, {"copilot": "off"})
         chat(key, "parle")
@@ -253,12 +253,12 @@ def test_the_reason_of_a_missed_delivery_is_logged_without_any_text(srv, monkeyp
 
 
 def test_after_a_delivery_a_new_parle_goes_to_the_model_not_the_fixed_reply(srv, monkeypatch):
-    """1.32 : le dossier livré est vivant dans l'historique ; « oui parle » répond à Jarvis, pas de « Rien en attente »."""
+    """1.32 : le dossier livré est vivant dans l'historique ; « oui parle » répond à Clovis, pas de « Rien en attente »."""
     key, cop, clock = srv
     make_ready_real(cop, clock)
     calls = model_calls(monkeypatch)
     assert json.loads(chat(key, "parle")[1]) == {"ok": True, "delivered": True}
-    wait_for(lambda: not server.JarvisHandler.agent.busy)
+    wait_for(lambda: not server.ClovisHandler.agent.busy)
     status, raw = chat(key, "oui parle")
     assert status == 202 and json.loads(raw) == {"ok": True}
     assert wait_for(lambda: calls)
@@ -289,7 +289,7 @@ def test_a_spoken_stop_to_a_free_agent_says_nothing_since_1_66(srv, monkeypatch)
     calls = model_calls(monkeypatch)
     assert request("/api/stop", key, {"voice": True})[0] == 200
     assert wait_for(lambda: "idle" in [e["type"] for e in events_of(key)["events"]]) and calls == []
-    assert replies_of(key) == [] and not server.JarvisHandler.agent.busy
+    assert replies_of(key) == [] and not server.ClovisHandler.agent.busy
 
 
 def test_the_stop_button_stays_silent_when_nothing_runs(srv, monkeypatch):

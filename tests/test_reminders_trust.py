@@ -1,6 +1,6 @@
 """1.44, lot C : rappels de confiance. R3 (écrire seulement sur demande), R5 (rappel relu après écriture), R6 (pas de
 doublon), `record` dans `run`, messages d'échec propres aux rappels. Noms et textes inventés."""
-from jarvis import agent_reminders, note_tally, reminders
+from clovis import agent_reminders, note_tally, reminders
 from tests.test_budget import T0, Clock, ListPhone
 from tests.test_notes import make, say
 from tests.test_reminders import REQUEST, TEXT, attach, remind_call
@@ -31,27 +31,27 @@ def test_remind_without_saving_word_is_pas_demande(tmp_path, monkeypatch):
     """« demain à 9 h dentiste » : l'heure se lit, le texte est dans la demande, mais rien ne parle de rappel."""
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
-    results = say(monkeypatch, jarvis, "demain à 9 h dentiste",
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
+    results = say(monkeypatch, clovis, "demain à 9 h dentiste",
                   [remind_call(text="dentiste"), {"role": "assistant", "content": "x"}])
     assert store.all() == []
     assert "n'a pas demandé de noter" in results[-1]
-    assert agent_reminders.outcome(jarvis)[0] == "pas_demande"
+    assert agent_reminders.outcome(clovis)[0] == "pas_demande"
 
 
 def test_refusal_pas_demande_comes_after_tiers_and_correction_still_passes(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    attach(tmp_path, jarvis, clock)
-    jarvis._from_user = True
-    jarvis._request_text = "plutôt à seize heures appeler le garage"
-    assert agent_reminders.refusal(jarvis, TEXT) == ""
-    jarvis._request_text = "demain à 9 h appeler le garage"
-    assert agent_reminders.refusal(jarvis, TEXT) == "pas_demande"
-    jarvis._third_party = True
-    assert agent_reminders.refusal(jarvis, TEXT) == "tiers"
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    attach(tmp_path, clovis, clock)
+    clovis._from_user = True
+    clovis._request_text = "plutôt à seize heures appeler le garage"
+    assert agent_reminders.refusal(clovis, TEXT) == ""
+    clovis._request_text = "demain à 9 h appeler le garage"
+    assert agent_reminders.refusal(clovis, TEXT) == "pas_demande"
+    clovis._third_party = True
+    assert agent_reminders.refusal(clovis, TEXT) == "tiers"
 
 
 # ---------------------------------------------------------------- R5
@@ -123,10 +123,10 @@ def test_duplicate_is_found_even_when_the_store_is_full(tmp_path):
 def test_failure_message_is_reminder_not_note(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    store = attach(tmp_path, jarvis, clock)
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    store = attach(tmp_path, clovis, clock)
     _failing_readback(store)
-    results = say(monkeypatch, jarvis, REQUEST, [remind_call(), {"role": "assistant", "content": "x"}])
+    results = say(monkeypatch, clovis, REQUEST, [remind_call(), {"role": "assistant", "content": "x"}])
     assert results[-1] == agent_reminders.ERRORS["relecture"] and "écriture non relue" in results[-1]
     for key in ("vide", "trop_long", "plein", "fichier", "ecriture"):
         assert "rappel" in agent_reminders.ERRORS[key].lower() and "note" not in agent_reminders.ERRORS[key].lower()
@@ -135,10 +135,10 @@ def test_failure_message_is_reminder_not_note(tmp_path, monkeypatch):
 def test_run_records_attempts(tmp_path, monkeypatch):
     ListPhone(monkeypatch)
     clock = Clock()
-    jarvis, _, _, _, _ = make(tmp_path, clock)
-    attach(tmp_path, jarvis, clock)
-    say(monkeypatch, jarvis, REQUEST, [remind_call(text="faire un virement"), remind_call("r2"),
+    clovis, _, _, _, _ = make(tmp_path, clock)
+    attach(tmp_path, clovis, clock)
+    say(monkeypatch, clovis, REQUEST, [remind_call(text="faire un virement"), remind_call("r2"),
                                        {"role": "assistant", "content": "x"}])
-    tried = note_tally.attempts(jarvis)
+    tried = note_tally.attempts(clovis)
     assert [(a.action, a.key, a.reason) for a in tried] == [("remind", "", "hors_demande"), ("remind", "", "ok")]
     assert tried[1].words == tuple(agent_reminders.notes.words(TEXT))

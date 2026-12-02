@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import (agent_connector, agent_loop, agent_tasks, agent_tools, gtasks, listen, phone, policy)
+from clovis import agent as agent_module
+from clovis import (agent_connector, agent_loop, agent_tasks, agent_tools, gtasks, listen, phone, policy)
 
 CREATE_REQUEST = "ajoute un rendez-vous demain à 10 h chez le dentiste"
 TASK_REQUEST = "ajoute une tâche acheter du lait"

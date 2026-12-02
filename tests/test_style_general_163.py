@@ -3,13 +3,13 @@ import json
 import subprocess
 from pathlib import Path
 
-from jarvis import style, style_learn, style_portrait, style_store
+from clovis import style, style_learn, style_portrait, style_store
 from tests.test_style_api import call, srv  # noqa: F401
 from tests.test_style_learn import NOW, fake, fill, store  # noqa: F401
 from tests.test_style_reply import build, reply
 from tests.test_reply_capture import FakeApp, briefing_of
 
-HTML = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 JS = HTML[HTML.index("// Mon style d'écriture (1.63)"):HTML.index("// Champs d'avant 1.15")]
 ENTRY = {"l": ["Tu écris court."], "n": 9, "at": 5, "how": "chiffres"}
 
@@ -98,11 +98,11 @@ def test_portrait_for_order(tmp_path):
 
 
 def test_agent_gives_the_general_portrait_to_a_person_without_register(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     _put(store, {"general": {**ENTRY, "l": ["Tu es general."]}, "inconnu": {**ENTRY, "l": ["Tu es inconnu."]}})
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent"):
-        reply(monkeypatch, jarvis)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent"):
+        reply(monkeypatch, clovis)
     user = model.calls[0][1]["content"]
     block = user[user.index("<<<PORTRAIT-"):user.index("<<<FIN-PORTRAIT-")]
     assert "Portrait : Tu es general." in block and "Tu es inconnu." not in user

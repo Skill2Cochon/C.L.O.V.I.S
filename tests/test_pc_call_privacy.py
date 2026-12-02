@@ -1,4 +1,4 @@
-"""1.41 f : vie privée de `/api/pc/call`. Le texte du message et le nom du PC ne vont dans AUCUN journal (`jarvis.*`),
+"""1.41 f : vie privée de `/api/pc/call`. Le texte du message et le nom du PC ne vont dans AUCUN journal (`clovis.*`),
 aucun fichier du dossier de configuration (journal du copilote, `memory.json`, notes), ni l'historique de l'agent :
 structure seule (nombres, raisons fermées, marqueurs). Textes et noms inventés."""
 import json
@@ -8,9 +8,9 @@ import threading
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, journal, llm, memory, notes, pc_call, phone, reminders, server
-from jarvis.copilot import Copilot
+from clovis import agent as agent_module
+from clovis import attachments, journal, llm, memory, notes, pc_call, phone, reminders, server
+from clovis.copilot import Copilot
 from tests.test_budget import Clock, ListPhone
 from tests.test_copilot import deliver_body, request
 
@@ -42,7 +42,7 @@ def box(monkeypatch, tmp_path):
     agent = agent_module.Agent(server.load_config, bus.emit, clock, memory=mem, journal_obj=j, notes_store=notes_store)
     agent._reminders = reminders.Reminders(tmp_path / reminders.FILE_NAME, server.load_config, clock)
     cop = Copilot(server.load_config, bus.emit, tmp_path / "copilot.json", clock)
-    h = server.JarvisHandler
+    h = server.ClovisHandler
     h.bus, h.agent, h.copilot, h.reminder_store = bus, agent, cop, agent._reminders
     h.pc_store = pc_call.PcCalls(server.load_config, clock)
     httpd = server.ThreadingHTTPServer((server.HOST, 0), h)
@@ -84,14 +84,14 @@ def test_neither_the_text_nor_the_name_is_kept_anywhere(box, caplog):
 
 def test_the_log_lines_are_numbers_and_closed_reasons_only(box, caplog):
     key, agent, _ = box
-    caplog.set_level(logging.INFO, logger="jarvis.pc")
+    caplog.set_level(logging.INFO, logger="clovis.pc")
     agent.desk.lock.update(False)
     request("/api/pc/call", key, call(text=LEAKY_REFUSED, id="r1"))
     request("/api/pc/call", key, call())
     ready = json.loads(request("/api/copilot/pending?since=0&wait=0", key)[1])["ready"]
     request("/api/copilot/deliver", key, deliver_body(ready[-1]["id"], locked=True))
     request("/api/copilot/deliver", key, deliver_body(ready[-1]["id"]))
-    lines = [r.getMessage() for r in caplog.records if r.name == "jarvis.pc"]
+    lines = [r.getMessage() for r in caplog.records if r.name == "clovis.pc"]
     assert lines == ["pc : refus (lien)", "pc : appel accepté (%d car., priorité 3)" % len(SECRET_TEXT),
                      "pc : annoncé verrouillé", "pc : émis"]
 

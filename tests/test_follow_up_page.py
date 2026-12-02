@@ -8,8 +8,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parent.parent
-HTML = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
-BRIDGE = (ROOT / "android" / "src" / "app" / "jarvis" / "pocket" / "JarvisBridge.java").read_text(encoding="utf-8")
+HTML = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
+BRIDGE = (ROOT / "android" / "src" / "app" / "clovis" / "pocket" / "ClovisBridge.java").read_text(encoding="utf-8")
 
 
 def _function(name: str) -> str:

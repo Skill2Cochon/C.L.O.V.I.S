@@ -6,10 +6,10 @@ import re
 
 import pytest
 
-from jarvis import topo_facts, topo_script
-from jarvis.topo_extract import Brief, CallBudget, WRITE_CALLS_MAX
-from jarvis.topo_facts import AgendaItem, Replique, TaskItem
-from jarvis.topo_weather import WeatherDay
+from clovis import topo_facts, topo_script
+from clovis.topo_extract import Brief, CallBudget, WRITE_CALLS_MAX
+from clovis.topo_facts import AgendaItem, Replique, TaskItem
+from clovis.topo_weather import WeatherDay
 from tests.topo_auto_harness import TODAY, FakeModel, filler
 
 words_of = topo_script.words_of
@@ -275,7 +275,7 @@ def test_nothing_to_say_makes_no_call():
 
 def test_writing_log_line_holds_numbers_only(caplog):
     import logging
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     run(FakeModel())
     lines = [r.getMessage() for r in caplog.records]
     assert any(re.fullmatch(r"topo auto : ecriture \(appels \d+, mots \d+, cible \d+, retirees \d+\)", line) for line in lines)

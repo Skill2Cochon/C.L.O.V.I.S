@@ -20,7 +20,7 @@ FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef)
 
 
 def sources():
-    for path in sorted((ROOT / "jarvis").glob("*.py")):
+    for path in sorted((ROOT / "clovis").glob("*.py")):
         yield path, path.read_text(encoding="utf-8")
 
 

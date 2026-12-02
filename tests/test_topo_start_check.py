@@ -1,4 +1,4 @@
-"""1.71 L1-b : « pas parti » = Jarvis parle. Une lecture demandée (voix, bonjour, routine) sans `start` de l'app en 10 s fait
+"""1.71 L1-b : « pas parti » = Clovis parle. Une lecture demandée (voix, bonjour, routine) sans `start` de l'app en 10 s fait
 dire « Le topo n'a pas démarré. ». Aucun minuteur réel : `threading.Timer` est remplacé, aucun sommeil."""
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import logging
 
 import pytest
 
-from jarvis import server, topo
+from clovis import server, topo
 from tests.test_topo_store import DAY, SHA, World
 
 
@@ -60,7 +60,7 @@ def test_the_delay_is_ten_seconds():
 
 
 def test_a_voice_play_without_a_start_says_it_once(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     assert w.desk.voice("mon topo") is True
     (check,) = checks()
     before = len(said(w))
@@ -108,7 +108,7 @@ def test_a_new_command_replaces_the_check(w):
 
 
 def test_an_open_listening_session_says_nothing_but_logs(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.desk.listening = lambda: True
     w.desk.voice("mon topo")
     before = len(said(w))
@@ -237,7 +237,7 @@ def test_a_sentence_said_before_the_delay_postpones_the_check(w):
 
 
 def test_without_a_start_one_sentence_after_the_voice_is_over(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.desk._command_set("play", "voix", DAY, 0)
     (check,) = checks()
     w.mono.t += 8
@@ -245,7 +245,7 @@ def test_without_a_start_one_sentence_after_the_voice_is_over(w, caplog):
     before = len(said(w))
     w.mono.t += 2
     check.fire()
-    assert len(said(w)) == before   # la phrase de Jarvis est toute fraîche : rien encore
+    assert len(said(w)) == before   # la phrase de Clovis est toute fraîche : rien encore
     w.mono.t += 9   # la phrase a 11 s
     FakeTimer.made[-1].fire()
     assert said(w)[before:] == ["Le topo n'a pas démarré."]
@@ -257,7 +257,7 @@ def test_without_a_start_one_sentence_after_the_voice_is_over(w, caplog):
 
 
 def test_a_busy_agent_keeps_postponing_until_the_cap_then_gives_up(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.desk.busy = lambda: True
     w.desk._command_set("play", "voix", DAY, 0)
     before = len(said(w))

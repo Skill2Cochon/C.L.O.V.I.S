@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import style, style_portrait, style_restyle, style_store
+from clovis import style, style_portrait, style_restyle, style_store
 
-PAGE = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+PAGE = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 NOW = 1_764_500_000.0
 
 

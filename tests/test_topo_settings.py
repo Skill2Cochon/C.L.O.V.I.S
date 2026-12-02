@@ -8,8 +8,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, phone, policy, server
+from clovis import agent as agent_module
+from clovis import attachments, phone, policy, server
 
 KEYS = {"topo_mode": ("on", ("on", "off")), "topo_quiet_ask": ("oui", ("oui", "non")),
         "topo_vibrate": ("demande", ("demande", "joue")),
@@ -28,10 +28,10 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -44,7 +44,7 @@ def call(path, key=None, body=None):
                                      data=None if body is None else json.dumps(body).encode(),
                                      method="GET" if body is None else "POST")
     if key:
-        request.add_header("X-Jarvis-Key", key)
+        request.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(request, timeout=5) as response:
             return response.status, json.loads(response.read().decode())
@@ -96,6 +96,6 @@ def test_a_secret_never_appears_in_the_settings_view(srv):
 
 def test_valeurs_alignees_sur_topo_formats():
     """Les tuples de policy sont écrits en dur (pas d'import circulaire) : ils égalent ceux de topo_formats."""
-    from jarvis import topo_formats
+    from clovis import topo_formats
     assert policy.SETTINGS["topo_format"].values == topo_formats.FORMATS
     assert policy.SETTINGS["topo_length"].values == topo_formats.LENGTHS

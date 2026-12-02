@@ -7,7 +7,7 @@ import logging
 
 import pytest
 
-from jarvis import server
+from clovis import server
 
 
 class _Clock:
@@ -98,7 +98,7 @@ def test_second_launch_stops_before_building_anything(monkeypatch, caplog):
     for name in ("load_config", "settle_onboarding", "build_agent", "Copilot", "EventBus"):
         monkeypatch.setattr(server, name, lambda *a, _n=name, **k: built.append(_n))
     monkeypatch.setattr(server.attachments, "purge", lambda *a, **k: built.append("purge"))
-    with caplog.at_level(logging.INFO, logger="jarvis.server"):
+    with caplog.at_level(logging.INFO, logger="clovis.server"):
         server.serve()
     assert built == []
     assert "serveur déjà lancé : ce lancement s'arrête" in caplog.text

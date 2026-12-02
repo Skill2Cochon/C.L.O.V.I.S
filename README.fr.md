@@ -11,7 +11,7 @@
 
 <sub><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone (« petit valet ouvert et malin, dans ton téléphone »)</sub>
 
-**Un Jarvis, dans ton téléphone.** Tu lui parles, il agit dans tes applications. Gratuit, libre, avec le modèle d'IA que tu choisis.
+**Clovis, un assistant vocal dans ton téléphone.** Tu lui parles, il agit dans tes applications. Gratuit, libre, avec le modèle d'IA que tu choisis.
 
 *« Réponds à Paul que j'ai dix minutes de retard. » « Qu'est-ce que j'ai raté ? » « Silence. »*
 
@@ -63,7 +63,7 @@ Après un plantage, l'application propose le rapport d'elle-même. **Elle n'envo
 
 ## Ce qui manque
 
-- **Le mot d'éveil est toujours « Hey Jarvis »**, comme le nom que l'assistant se donne. « Hey Clovis » n'existe pas encore.
+- **Le mot d'éveil est toujours « Hey Jarvis »**, même si l'assistant s'appelle Clovis : le modèle « Hey Clovis » n'existe pas encore.
 - **Son modèle, `hey_jarvis_v0.1.onnx`, est sous CC BY-NC-SA 4.0** (usage non commercial). Il n'est pas dans ce dépôt.
 - **Une installation neuve n'est pas encore prouvée.** Le serveur tourne maintenant dans l'application par défaut, sans Termux, mais il n'a été prouvé que sur un téléphone venant d'une version plus ancienne.
 - **Un seul téléphone.** Android 11 ou plus, arm64. Les autres marques ne sont pas essayées ; l'interface est en français.

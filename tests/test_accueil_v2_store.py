@@ -1,11 +1,11 @@
-"""Accueil v2 (section 8) : ledger `~/.jarvis/intro.json` (`jarvis/intro_store.py`) et table des nouveautés."""
+"""Accueil v2 (section 8) : ledger `~/.clovis/intro.json` (`clovis/intro_store.py`) et table des nouveautés."""
 import json
 import os
 import time
 
 import pytest
 
-from jarvis import intro, intro_store, whatsnew
+from clovis import intro, intro_store, whatsnew
 
 TODAY = time.strftime("%Y-%m-%d")
 
@@ -111,7 +111,7 @@ def test_versions_are_increasing_with_three_lines_at_most_and_release_is_the_las
     versions = [whatsnew.parse(v) for v, _ in whatsnew.ENTRIES]
     assert None not in versions and versions == sorted(versions) and len(set(versions)) == len(versions)
     assert all(1 <= len(lines) <= whatsnew.MAX_LINES for _, lines in whatsnew.ENTRIES)
-    assert whatsnew.parse(whatsnew.ENTRIES[-1][0]) <= whatsnew.parse(whatsnew.RELEASE)   # 1.66 : RELEASE = jarvis/VERSION
+    assert whatsnew.parse(whatsnew.ENTRIES[-1][0]) <= whatsnew.parse(whatsnew.RELEASE)   # 1.66 : RELEASE = clovis/VERSION
     assert whatsnew.parse(whatsnew.PREVIOUS) < whatsnew.parse(whatsnew.RELEASE)
 
 

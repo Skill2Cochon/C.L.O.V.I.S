@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 GOOD_URL = "https://accounts.google.com/o/oauth2/v2/auth?client_id=x&scope=drive"
@@ -205,7 +205,7 @@ def test_the_drive_is_named_in_the_connected_services_line():
     assert out == "Gmail, Drive (lecture seule)"
 
 
-# ---------------------------------------------------------------- 19.5 : topo fabriqué par Jarvis
+# ---------------------------------------------------------------- 19.5 : topo fabriqué par Clovis
 def gs_auto(drive=False, drivefile=False, pending=""):
     return {"connected": True, "services": {**SERVICES, "drive": drive, "drivefile": drivefile}, "extra_pending": pending,
             "extra_error": ""}
@@ -217,7 +217,7 @@ def auto_state(**auto):
 
 def test_auto_on_does_not_require_the_pc_drive_to_be_active():
     view = _view(gs_auto(drivefile=True), auto_state(etat="pret", drive="fait"))
-    assert view["text"].startswith("Actif. Topo de Jarvis : prêt. Rangé dans ton Drive, dossier Jarvis puis Topos.")
+    assert view["text"].startswith("Actif. Topo de Clovis : prêt. Rangé dans ton Drive, dossier Clovis puis Topos.")
     assert view["button"] == "" and view["fileButton"] is False
     off = _view(gs_auto(), {"enabled": True, "reason": "", "today": None, "last_fetch": None, "rev": 1})
     assert off["button"] == "Ajouter l'accès au Drive" and off["text"].startswith("Inactif : accès au Drive manquant")
@@ -225,22 +225,22 @@ def test_auto_on_does_not_require_the_pc_drive_to_be_active():
     assert stale["button"] == "Ajouter l'accès au Drive"
 
 
-@pytest.mark.parametrize("etat,text", [("attente", "Topo de Jarvis : pas encore fait ce matin."),
-                                       ("ecriture", "Topo de Jarvis : en préparation."),
-                                       ("audio", "Topo de Jarvis : en préparation."),
-                                       ("pret", "Topo de Jarvis : prêt.")])
+@pytest.mark.parametrize("etat,text", [("attente", "Topo de Clovis : pas encore fait ce matin."),
+                                       ("ecriture", "Topo de Clovis : en préparation."),
+                                       ("audio", "Topo de Clovis : en préparation."),
+                                       ("pret", "Topo de Clovis : prêt.")])
 def test_auto_states_are_readable(etat, text):
     assert text in _view(gs_auto(drivefile=True), auto_state(etat=etat))["text"]
 
 
-@pytest.mark.parametrize("code,start", [("pas_de_cle", "Le topo de Jarvis a besoin d'une clé Gemini : ajoute-la dans les réglages du modèle."),
+@pytest.mark.parametrize("code,start", [("pas_de_cle", "Le topo de Clovis a besoin d'une clé Gemini : ajoute-la dans les réglages du modèle."),
                                         ("cle_refusee", "Google a refusé la clé Gemini"), ("quota", "Le quota de ta clé Gemini"),
-                                        ("plafond", "Le plafond de coût"), ("pas_de_modele", "Le topo de Jarvis a besoin d'un modèle"),
-                                        ("autre", "Le topo de Jarvis n'a pas pu être fabriqué aujourd'hui."),
-                                        ("<b>x</b>", "Le topo de Jarvis n'a pas pu être fabriqué aujourd'hui.")])
+                                        ("plafond", "Le plafond de coût"), ("pas_de_modele", "Le topo de Clovis a besoin d'un modèle"),
+                                        ("autre", "Le topo de Clovis n'a pas pu être fabriqué aujourd'hui."),
+                                        ("<b>x</b>", "Le topo de Clovis n'a pas pu être fabriqué aujourd'hui.")])
 def test_auto_failure_codes(code, start):
     text = _view(gs_auto(drivefile=True), auto_state(etat="echec", code=code))["text"]
-    assert start in text and "<b>" not in text and "Topo de Jarvis : prêt" not in text
+    assert start in text and "<b>" not in text and "Topo de Clovis : prêt" not in text
 
 
 def test_a_missing_key_is_said_even_before_the_first_try():
@@ -248,7 +248,7 @@ def test_a_missing_key_is_said_even_before_the_first_try():
     assert "a besoin d'une clé Gemini" in text and "pas encore fait" not in text
 
 
-@pytest.mark.parametrize("drive,text", [("fait", "Rangé dans ton Drive, dossier Jarvis puis Topos."),
+@pytest.mark.parametrize("drive,text", [("fait", "Rangé dans ton Drive, dossier Clovis puis Topos."),
                                         ("echec", "Le rangement dans ton Drive n'a pas abouti"),
                                         ("sans_droit", "Pas rangé dans ton Drive")])
 def test_auto_drive_sentences(drive, text):
@@ -294,7 +294,7 @@ def test_markup_and_fields_for_auto():
     assert len(re.findall(r'\bid="topo-drivefile"', HTML)) == 1 and ">Ranger mes topos dans mon Drive<" in HTML
     for key in ("topo_auto", "topo_format", "topo_length"):
         assert len(re.findall(r'key: "%s"' % key, HTML)) == 1, key
-    assert re.search(r'key: "topo_auto", kind: "bool", label: "Topo fabriqué par Jarvis"', HTML)
+    assert re.search(r'key: "topo_auto", kind: "bool", label: "Topo fabriqué par Clovis"', HTML)
     assert re.search(r'key: "topo_format".{0,200}Analyse à deux voix.{0,80}Briefing à une voix.{0,40}Critique.{0,40}Débat', HTML, re.S)
     assert re.search(r'key: "topo_length".{0,80}Court.{0,40}Normal.{0,40}Long', HTML, re.S)
     for key in ("topo_format", "topo_length"):

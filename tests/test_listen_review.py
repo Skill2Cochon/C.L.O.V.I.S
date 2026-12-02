@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from jarvis import listen, listen_analysis as analysis, listen_notes, listen_routes, llm, privacy
+from clovis import listen, listen_analysis as analysis, listen_notes, listen_routes, llm, privacy
 
 QUOTE = "il faut que j'appelle le plombier demain matin"
 WORDS = " ".join("mot%d" % i for i in range(40))
@@ -123,7 +123,7 @@ def test_setting_turned_off_before_the_stop_sends_nothing_to_the_model(env, capl
     assert send(desk, session, 1, BODY, source, hearing)[0] == 200
     clock.t += 120
     config["mute_listen"] = "off"
-    with caplog.at_level("DEBUG", logger="jarvis.listen"):
+    with caplog.at_level("DEBUG", logger="clovis.listen"):
         assert desk.stop({"session": session})[0] == 202
     status, result = desk.result({"session": session}, 0)
     assert not calls and status == 200 and result["proposals"] == [] and result["summary"] == ""
@@ -211,7 +211,7 @@ def test_a_decision_arriving_after_the_text_was_erased_is_a_409_never_an_error(e
     monkeypatch.setattr(desk, "_accept", failing)
     assert desk.decide({"session": session, "index": 0, "accepted": True})[0] == 500
     monkeypatch.setattr(desk, "_accept", real)
-    with caplog.at_level("DEBUG", logger="jarvis.listen"):
+    with caplog.at_level("DEBUG", logger="clovis.listen"):
         for accepted in (True, False):
             assert desk.decide({"session": session, "index": 0, "accepted": accepted}) == (409, {"error": "deja"})
     assert not [r for r in caplog.records if "décision" in r.getMessage()]

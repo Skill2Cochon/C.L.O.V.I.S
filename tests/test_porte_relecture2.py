@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from jarvis import agent_cards, agent_provenance, agent_reply, policy, reply_route
+from clovis import agent_cards, agent_provenance, agent_reply, policy, reply_route
 from tests.test_porte_marqueur import (CHROME, CONTACTS, SAM, WHATSAPP, World, element, screen,  # noqa: F401
                                        world)
 from tests.test_porte_relecture import (BUTTON, EDIT, MAMAN, TELEGRAM, asked, conversation,  # noqa: F401
@@ -89,7 +89,7 @@ def telegram_maman(world):
 
 
 def test_m2bis_chain_recent_target_keeps_the_number_of_the_message():
-    from jarvis import people
+    from clovis import people
     recent = reply_route.RecentIndex()
     recent.note(reply_route.RecentEntry("tg-maman", "Maman", TELEGRAM, ("k1",), 1000.0))
     book = [{"name": "Maman", "number": MAMAN}]

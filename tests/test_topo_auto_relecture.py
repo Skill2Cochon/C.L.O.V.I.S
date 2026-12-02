@@ -10,10 +10,10 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import topo_city, topo_facts, topo_formats, topo_script, topo_extract
-from jarvis.topo_extract import Brief, validate_brief
-from jarvis.topo_facts import AgendaItem, MailLine, MailPlan, TaskItem
-from jarvis.topo_weather import WeatherDay
+from clovis import topo_city, topo_facts, topo_formats, topo_script, topo_extract
+from clovis.topo_extract import Brief, validate_brief
+from clovis.topo_facts import AgendaItem, MailLine, MailPlan, TaskItem
+from clovis.topo_weather import WeatherDay
 from tests.topo_auto_harness import TODAY, FakeModel, filler, new_maker, standard_google
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -218,7 +218,7 @@ def test_briefing_prompts_have_one_voice_and_no_hosts():
 
 
 # ---------------------------------------------------------------- constats 13 et 14 : texte Java et garde
-POCKET = ROOT / "android/src/app/jarvis/pocket"
+POCKET = ROOT / "android/src/app/clovis/pocket"
 
 
 def test_the_sample_dialog_stops_the_synth_when_it_closes():
@@ -227,18 +227,18 @@ def test_the_sample_dialog_stops_the_synth_when_it_closes():
     assert "TopoSynth.stop();" in block
 
 
-def test_jarvis_voice_stops_the_sample_through_wakebus_and_wakeservice_is_untouched():
+def test_clovis_voice_stops_the_sample_through_wakebus_and_wakeservice_is_untouched():
     bus = (POCKET / "WakeBus.java").read_text(encoding="utf-8")
-    assert re.search(r"static void noteJarvisSpeaking\(\)", bus) and "TopoSynth.stop()" in bus
+    assert re.search(r"static void noteClovisSpeaking\(\)", bus) and "TopoSynth.stop()" in bus
     page = bus[bus.index("static void setActivitySpeaking"):]
-    assert "noteJarvisSpeaking();" in page[:300]
-    assert "noteJarvisSpeaking" in (POCKET / "ServiceVoice.java").read_text(encoding="utf-8")
+    assert "noteClovisSpeaking();" in page[:300]
+    assert "noteClovisSpeaking" in (POCKET / "ServiceVoice.java").read_text(encoding="utf-8")
     assert "TopoSynth" not in (POCKET / "WakeService.java").read_text(encoding="utf-8")
 
 
 def test_build_guard_covers_every_speak_call_with_a_named_exception():
     script = (ROOT / "android/build.sh").read_text(encoding="utf-8")
     assert "(ServiceVoice|SpeechController|TopoSynth)" in script and "engine.speak hors de TopoSynth" in script
-    pocket = ROOT / "android/src/app/jarvis/pocket"
+    pocket = ROOT / "android/src/app/clovis/pocket"
     makers = sorted(p.name for p in pocket.glob("*.java") if "new TextToSpeech(" in p.read_text(encoding="utf-8"))
     assert makers == ["ServiceVoice.java", "SpeechController.java", "TopoSynth.java"]

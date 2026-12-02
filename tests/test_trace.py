@@ -1,4 +1,4 @@
-"""1.28 : trace légère des durées d'un tour (logger `jarvis.trace`) : nombres et noms d'outils, jamais de texte."""
+"""1.28 : trace légère des durées d'un tour (logger `clovis.trace`) : nombres et noms d'outils, jamais de texte."""
 import json
 import logging
 import re
@@ -6,8 +6,8 @@ import time
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import llm, phone, policy, trace
+from clovis import agent as agent_module
+from clovis import llm, phone, policy, trace
 
 # Lot L3 (I11) : la ligne 1.28 est gardée telle quelle jusqu'au total ; le détail par geste vient après, en nombres.
 LINE_RE = re.compile(r"^tour [0-9A-Za-z_?-]+ : modèle \d+ \[[0-9, échec]*\] ms ; gestes \d+ \[[a-z_0-9 ,]*\] ms ; "
@@ -16,7 +16,7 @@ LINE_RE = re.compile(r"^tour [0-9A-Za-z_?-]+ : modèle \d+ \[[0-9, échec]*\] ms
 SECRET = "7311"
 
 
-# ---------------------------------------------------------------- aides (copiées de test_jarvis.py, réduites)
+# ---------------------------------------------------------------- aides (copiées de test_clovis.py, réduites)
 
 def make_screen(package="com.whatsapp", labels=("Rechercher", "Envoyer")):
     elements = tuple(
@@ -62,7 +62,7 @@ def make_agent(confirm_mode):
 
 
 def trace_records(caplog):
-    return [record for record in caplog.records if record.name == "jarvis.trace"]
+    return [record for record in caplog.records if record.name == "clovis.trace"]
 
 
 def assert_clean(record):
@@ -128,9 +128,9 @@ def test_turn_trace_has_no_text(monkeypatch, caplog):
     FakePhone(monkeypatch, [make_screen()])
     scripted_llm(monkeypatch, [tool_call("type_text", text="ARGUMENT_SECRET_7311"),
                                {"role": "assistant", "content": "REPONSE_SECRETE_7311"}])
-    jarvis = make_agent(policy.CONFIRM_NEVER)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    clovis = make_agent(policy.CONFIRM_NEVER)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     records = trace_records(caplog)
     assert len(records) == 1
     message = assert_clean(records[0])
@@ -142,9 +142,9 @@ def test_turn_trace_has_no_text(monkeypatch, caplog):
 def test_failed_model_still_traced(monkeypatch, caplog):
     FakePhone(monkeypatch, [make_screen()])
     scripted_llm(monkeypatch, [llm.LLMError("panne " + SECRET)])
-    jarvis = make_agent(policy.CONFIRM_NEVER)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    clovis = make_agent(policy.CONFIRM_NEVER)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     records = trace_records(caplog)
     assert len(records) == 1
     message = assert_clean(records[0])
@@ -155,7 +155,7 @@ def test_failed_model_still_traced(monkeypatch, caplog):
 def test_card_wait_is_not_gesture_time(monkeypatch, caplog):
     FakePhone(monkeypatch, [make_screen()])
     scripted_llm(monkeypatch, [tool_call("read_screen"), tool_call("tap", index=2)])
-    jarvis = make_agent(policy.CONFIRM_ALWAYS)
+    clovis = make_agent(policy.CONFIRM_ALWAYS)
     real = time.perf_counter
     # S3 (1.30) : l'horloge factice part à +1000 s ; un code qui lirait la vraie horloge (`from time import
     # perf_counter`) donnerait environ 1 000 000 ms et sortirait des bornes. Les différences mesurées ne changent pas.
@@ -170,9 +170,9 @@ def test_card_wait_is_not_gesture_time(monkeypatch, caplog):
 
     monkeypatch.setattr(trace.time, "perf_counter", fake_clock)
     monkeypatch.setattr(agent_module.time, "perf_counter", fake_clock)
-    monkeypatch.setattr(jarvis._confirm_event, "wait", fake_wait)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("envoie le message")
+    monkeypatch.setattr(clovis._confirm_event, "wait", fake_wait)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("envoie le message")
     records = trace_records(caplog)
     assert len(records) == 1
     message = assert_clean(records[0])
@@ -188,11 +188,11 @@ def test_card_wait_is_not_gesture_time(monkeypatch, caplog):
 def test_card_outside_a_request_has_its_own_line(monkeypatch, caplog):
     """Relecture 1.28 : une carte ouverte par le serveur hors demande (réponse retenue) sort sa propre ligne, sans texte,
     et ne s'ajoute pas à la trace du tour précédent."""
-    from jarvis import agent_reply
+    from clovis import agent_reply
 
     FakePhone(monkeypatch, [make_screen()])
     scripted_llm(monkeypatch, [{"role": "assistant", "content": "REPONSE_SECRETE_7311"}])
-    jarvis = make_agent(policy.CONFIRM_ALWAYS)
+    clovis = make_agent(policy.CONFIRM_ALWAYS)
     real = time.perf_counter
     offset = [1000.0]   # S3 (1.30) : départ à +1000 s, voir `test_card_wait_is_not_gesture_time`
 
@@ -209,12 +209,12 @@ def test_card_outside_a_request_has_its_own_line(monkeypatch, caplog):
 
     monkeypatch.setattr(trace.time, "perf_counter", fake_clock)
     monkeypatch.setattr(agent_module.time, "perf_counter", fake_clock)
-    monkeypatch.setattr(jarvis._confirm_event, "wait", fake_wait)
+    monkeypatch.setattr(clovis._confirm_event, "wait", fake_wait)
     monkeypatch.setattr(agent_reply, "announce_expired", lambda agent: None)
     monkeypatch.setattr(agent_reply, "offer_held", fake_offer)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
-        jarvis._system_drain()
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
+        clovis._system_drain()
     records = trace_records(caplog)
     assert len(records) == 2
     first, second = (assert_clean(record) for record in records)
@@ -289,9 +289,9 @@ def test_tap_detail_end_to_end(monkeypatch, caplog, stored, expected_wait):
     config = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_NEVER}
     if stored is not None:
         config["gesture_wait_ms"] = stored
-    jarvis = agent_module.Agent(lambda: config, lambda kind, data: None)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    clovis = agent_module.Agent(lambda: config, lambda kind, data: None)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     assert len(taps) == 1
     records = trace_records(caplog)
     assert len(records) == 1
@@ -310,9 +310,9 @@ def test_read_screen_counts_as_a_read_and_has_no_wait(monkeypatch, caplog):
     advancing_phone(monkeypatch, offset)
     fake_clock(monkeypatch, offset)
     scripted_llm(monkeypatch, [tool_call("read_screen")])
-    jarvis = make_agent(policy.CONFIRM_NEVER)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    clovis = make_agent(policy.CONFIRM_NEVER)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     message = assert_clean(trace_records(caplog)[0])
     gesture, wait, reread, read = detail_of(message, "read_screen")
     assert wait == 0 and reread == 0 and 100 <= read < 120 and gesture < 20
@@ -334,9 +334,9 @@ def test_failed_reread_is_still_measured(monkeypatch, caplog):
 
     monkeypatch.setattr(phone, "read_screen", read_screen)
     scripted_llm(monkeypatch, [tool_call("tap", index=2)])
-    jarvis = make_agent(policy.CONFIRM_NEVER)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    clovis = make_agent(policy.CONFIRM_NEVER)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     message = assert_clean(trace_records(caplog)[0])
     gesture, wait, reread, read = detail_of(message, "tap")
     assert 800 <= wait < 820 and 100 <= reread < 120 and 100 <= read < 120
@@ -352,10 +352,10 @@ def test_gesture_wait_goes_through_time_sleep(monkeypatch, caplog):
     monkeypatch.setattr(phone, "tap", lambda token, x, y: None)
     monkeypatch.setattr(agent_module.time, "sleep", slept.append)
     scripted_llm(monkeypatch, [tool_call("tap", index=2), {"role": "assistant", "content": "Fait."}])
-    jarvis = make_agent(policy.CONFIRM_NEVER)
+    clovis = make_agent(policy.CONFIRM_NEVER)
     started = time.monotonic()
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     elapsed = time.monotonic() - started
     assert slept == [0.8]
     message = assert_clean(trace_records(caplog)[0])
@@ -380,7 +380,7 @@ def test_gesture_wait_setting_is_bounded_with_800_by_default():
 def test_gesture_wait_setting_has_one_line_in_the_actions_group():
     from pathlib import Path
 
-    page = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+    page = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
     lines = [line for line in page.splitlines() if 'key: "gesture_wait_ms"' in line]
     assert len(lines) == 1
     assert 'group: "actions"' in lines[0] and 'where: "server"' in lines[0] and 'kind: "int"' in lines[0]
@@ -389,7 +389,7 @@ def test_gesture_wait_setting_has_one_line_in_the_actions_group():
 # ---------------------------------------------------------------- 1.52 : media et place connus de la trace
 
 def _trace_of_media_turn(monkeypatch, caplog, routes):
-    from jarvis import agent_media
+    from clovis import agent_media
 
     FakePhone(monkeypatch, [make_screen()])
     monkeypatch.setattr(phone, "_backend", policy.PHONE_APP)
@@ -398,9 +398,9 @@ def _trace_of_media_turn(monkeypatch, caplog, routes):
     monkeypatch.setattr(phone, "maps", lambda query, mode: {"via": "maps"})
     scripted_llm(monkeypatch, [tool_call("media", action="pause"), tool_call("place", query="LIEU_SECRET_7311", mode="d"),
                                {"role": "assistant", "content": "Terminé."}])
-    jarvis = make_agent(policy.CONFIRM_NEVER)
-    with caplog.at_level(logging.INFO, logger="jarvis.trace"):
-        jarvis.handle("DEMANDE_SECRETE_7311")
+    clovis = make_agent(policy.CONFIRM_NEVER)
+    with caplog.at_level(logging.INFO, logger="clovis.trace"):
+        clovis.handle("DEMANDE_SECRETE_7311")
     return assert_clean(trace_records(caplog)[0])
 
 

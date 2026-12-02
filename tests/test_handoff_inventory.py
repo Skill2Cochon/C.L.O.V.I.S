@@ -1,4 +1,4 @@
-"""Passation : liste blanche, filtrage, empreinte du manifeste (fonctions pures) et test 22 (AST de tout `jarvis/`)."""
+"""Passation : liste blanche, filtrage, empreinte du manifeste (fonctions pures) et test 22 (AST de tout `clovis/`)."""
 import ast
 import json
 import os
@@ -9,12 +9,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import handoff_files as hf
+from clovis import handoff_files as hf
 
-JARVIS = Path(__file__).resolve().parent.parent / "jarvis"
+CLOVIS = Path(__file__).resolve().parent.parent / "clovis"
 CONTRACT = json.loads((Path(__file__).parent / "fixtures" / "handoff_contract.json").read_text(encoding="utf-8"))
 
-# ---------------------------------------------------------------- test 22 : noms de fichiers de jarvis/, classés
+# ---------------------------------------------------------------- test 22 : noms de fichiers de clovis/, classés
 
 _CONSTANTS = {"FILE_NAME", "STATE_FILE_NAME", "STATE_FILE", "FICHIER"}
 _DERIVING = {"with_name", "with_suffix", "mkstemp"}
@@ -118,7 +118,7 @@ def unclassified(root: Path) -> dict[str, set[str]]:
 
 
 def test_every_file_constant_is_classified():
-    assert unclassified(JARVIS) == {}
+    assert unclassified(CLOVIS) == {}
 
 
 def test_unknown_name_in_a_fake_module_fails_the_check(tmp_path):
@@ -156,7 +156,7 @@ ARABIC_DAY = "\u0662\u0660\u0662\u0666-12-01"   # « 2026-12-01 » en chiffres a
 
 
 def test_c2_non_ascii_digits_are_not_names_nor_numbers(tmp_path):
-    from jarvis import handoff_auth
+    from clovis import handoff_auth
     assert not hf._JOURNAL.fullmatch(ARABIC_DAY + ".jsonl") and not hf._MP3.fullmatch("topo-" + ARABIC_DAY + ".mp3")
     assert hf._JOURNAL.fullmatch("2026-12-01.jsonl") and hf._MP3.fullmatch("topo-2026-12-01.mp3")
     for _, pattern in handoff_auth.FORMATS:

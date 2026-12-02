@@ -1,7 +1,7 @@
-"""1.52 : `python -m jarvis.media_probe` ne rend que des nombres, des codes et des états fixes (contrat § 14)."""
+"""1.52 : `python -m clovis.media_probe` ne rend que des nombres, des codes et des états fixes (contrat § 14)."""
 import pytest
 
-from jarvis import media_probe, phone, phone_bridge
+from clovis import media_probe, phone, phone_bridge
 
 TITLE = "Titre Inventé Zorba"
 

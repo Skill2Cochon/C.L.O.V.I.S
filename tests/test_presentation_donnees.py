@@ -5,8 +5,8 @@ délimiteurs, ligne du prompt sur le texte lu, croissance du prompt bornée. Tex
 import re
 import types
 
-from jarvis import agent as agent_module
-from jarvis import agent_drive, agent_loop, agent_prompt, llm, notes, privacy
+from clovis import agent as agent_module
+from clovis import agent_drive, agent_loop, agent_prompt, llm, notes, privacy
 from tests import prompt_size as ps
 from tests.test_budget import Clock
 

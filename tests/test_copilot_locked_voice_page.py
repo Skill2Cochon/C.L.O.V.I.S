@@ -1,9 +1,9 @@
 """1.57 : le sélecteur « Lire un message téléphone verrouillé » est dans la page (section Copilote), trois valeurs, aide."""
 from pathlib import Path
 
-from jarvis import policy
+from clovis import policy
 
-PAGE = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+PAGE = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 
 
 def entry():

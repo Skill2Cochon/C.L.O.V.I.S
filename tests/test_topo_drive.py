@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import topo_drive
-from jarvis.google_auth import GoogleError
+from clovis import topo_drive
+from clovis.google_auth import GoogleError
 
 DAY = date(2026, 12, 2)
 CARD = {"date": "2026-12-02", "fabriqué_à": "2026-12-02T05:20:00", "sha256": "a" * 64, "octets": 5, "durée_s": 780,
@@ -96,7 +96,7 @@ def test_chemin_complet_et_fiche(audio):
     result, folders = drive.shelf().store(DAY, audio, "mp3", CARD, {})
     assert result == {"code": "ok", "octets": len(AUDIO)}
     root, topos, month = (drive.items[folders[k]] for k in ("root", "topos", "2026-12"))
-    assert (root["name"], root["parent"]) == (topo_drive.DRIVE_ROOT_NAME, "root") and topo_drive.DRIVE_ROOT_NAME == "Jarvis"
+    assert (root["name"], root["parent"]) == (topo_drive.DRIVE_ROOT_NAME, "root") and topo_drive.DRIVE_ROOT_NAME == "Clovis"
     assert (topos["name"], topos["parent"]) == ("Topos", root["id"])
     assert (month["name"], month["parent"]) == ("2026-12", topos["id"])
     (n1, p1, m1, d1), (n2, p2, m2, d2) = drive.uploads

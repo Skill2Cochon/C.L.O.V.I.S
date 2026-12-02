@@ -6,8 +6,8 @@ import re
 
 import pytest
 
-from jarvis import google_upload
-from jarvis.google_auth import GoogleError
+from clovis import google_upload
+from clovis.google_auth import GoogleError
 
 
 class FakeAuth:
@@ -65,8 +65,8 @@ def test_envoi_multipart_complet():
 def test_frontiere_change_si_elle_est_dans_les_donnees(monkeypatch):
     seq = iter([bytes(16), bytes([1]) * 16])
     monkeypatch.setattr(google_upload.os, "urandom", lambda n: next(seq))
-    pris = b"..jarvis" + bytes(16).hex().encode()
-    assert google_upload._boundary(pris) == b"jarvis" + (bytes([1]) * 16).hex().encode()
+    pris = b"..clovis" + bytes(16).hex().encode()
+    assert google_upload._boundary(pris) == b"clovis" + (bytes([1]) * 16).hex().encode()
 
 
 def test_401_un_seul_nouveau_jeton():

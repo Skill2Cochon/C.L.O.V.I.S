@@ -1,9 +1,9 @@
-"""Assemble la page servie : `jarvis/ui/src/page.html` + fragments `jarvis/ui/src/js/*.js` -> `jarvis/ui/index.html`.
+"""Assemble la page servie : `clovis/ui/src/page.html` + fragments `clovis/ui/src/js/*.js` -> `clovis/ui/index.html`.
 
 Chaque ligne repère `<!-- @inclure js/<nom>.js -->` (seule sur sa ligne) est remplacée par le contenu exact du
 fragment. Tout se fait en octets : aucune conversion de fin de ligne.
 
-Usage : python tools/page/assembler.py            écrit jarvis/ui/index.html
+Usage : python tools/page/assembler.py            écrit clovis/ui/index.html
         python tools/page/assembler.py --verifier  compare, code de sortie 1 si différent
 """
 import json
@@ -12,8 +12,8 @@ import sys
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent.parent
-SRC = RACINE / "jarvis" / "ui" / "src"
-PAGE = RACINE / "jarvis" / "ui" / "index.html"
+SRC = RACINE / "clovis" / "ui" / "src"
+PAGE = RACINE / "clovis" / "ui" / "index.html"
 
 _REPERE = re.compile(rb"^<!-- @inclure (.*?) -->(\r?\n|\Z)", re.M)
 _NOM_OK = re.compile(r"js/[a-z0-9-]+\.js")

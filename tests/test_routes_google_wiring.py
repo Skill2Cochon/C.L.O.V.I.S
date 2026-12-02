@@ -9,8 +9,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import copilot_rules, google_wiring, llm, notif_ledger, server
-from jarvis.copilot import State
+from clovis import copilot_rules, google_wiring, llm, notif_ledger, server
+from clovis.copilot import State
 from tests import notif_harness as nh
 
 CLIENT_ID = "123456789012-abcdefgh12345678.apps.googleusercontent.com"
@@ -51,13 +51,13 @@ class FakeAuth:
 
 
 def fake_hub(harness, connected=False, mail=None):
-    hub = google_wiring.GoogleHub(server.CONFIG_DIR, server.load_config, harness.copilot, server.JarvisHandler.ledger,
+    hub = google_wiring.GoogleHub(server.CONFIG_DIR, server.load_config, harness.copilot, server.ClovisHandler.ledger,
                                   harness.copilot.cached_names)
     hub.auth = FakeAuth(connected)
     hub._auth_mod = SimpleNamespace(CLIENT_ID_RE=re.compile(r"^[0-9]{6,20}-[a-z0-9]{8,64}\.apps\.googleusercontent\.com$"),
                                     CLIENT_SECRET_RE=re.compile(r"^[\x21-\x7e]{0,100}$"), GoogleError=GErr)
     hub._mail_mod = mail
-    server.JarvisHandler.google = hub
+    server.ClovisHandler.google = hub
     return hub
 
 
@@ -149,11 +149,11 @@ def test_the_real_modules_answer_not_connected_without_any_network(h):
 # ------------------------------------------------------------------ modules absents : le serveur démarre quand même
 
 def test_a_missing_module_never_stops_the_server_and_every_route_says_unavailable(monkeypatch, tmp_path, caplog):
-    caplog.set_level(logging.WARNING, logger="jarvis.google")
+    caplog.set_level(logging.WARNING, logger="clovis.google")
     monkeypatch.setattr(google_wiring, "_load", lambda name: None)
     harness = nh.start(monkeypatch, tmp_path)
     try:
-        hub = server.JarvisHandler.google
+        hub = server.ClovisHandler.google
         assert not hub.available and not hub.connected()
         assert harness.call("/api/google/status")[1]["connected"] is False
         assert harness.call("/api/google/connect", {"client_id": CLIENT_ID, "client_secret": "s"}) == (
@@ -169,7 +169,7 @@ def test_a_missing_module_never_stops_the_server_and_every_route_says_unavailabl
 
 
 def test_a_module_that_fails_to_import_is_a_warning_not_a_crash(caplog):
-    caplog.set_level(logging.WARNING, logger="jarvis.google")
+    caplog.set_level(logging.WARNING, logger="clovis.google")
     assert google_wiring._load("module_qui_n_existe_pas") is None
     assert "module module_qui_n_existe_pas indisponible (ModuleNotFoundError)" in caplog.text
 
@@ -200,13 +200,13 @@ def test_an_ignored_gmail_never_starts_anything(h):
     h.call("/api/config", {"notif_levels": {GM: "ignore"}})
     h.copilot.queue_push(gmail_push("Paul"))
     h.copilot.process_pushes()
-    assert called == [] and [e["reason"] for e in server.JarvisHandler.ledger.entries()] == ["niveau_ignore"]
+    assert called == [] and [e["reason"] for e in server.ClovisHandler.ledger.entries()] == ["niveau_ignore"]
 
 
 def test_without_a_google_account_an_unknown_sender_is_filed_by_the_old_rule(h):
     h.copilot.queue_push(gmail_push("Boutique"))
     h.copilot.process_pushes()
-    assert not h.copilot._briefings and [e["reason"] for e in server.JarvisHandler.ledger.entries()] == ["hors_carnet"]
+    assert not h.copilot._briefings and [e["reason"] for e in server.ClovisHandler.ledger.entries()] == ["hors_carnet"]
 
 
 def item(identifier="m1", sender="Paul <paul@exemple.be>", subject="Dîner samedi", snippet="On se voit ?", category="perso"):
@@ -232,18 +232,18 @@ def test_a_personal_mail_becomes_a_copilot_dossier_like_a_message(h):
 def test_a_notification_mail_is_filed_at_inform_and_silent_and_announced_at_important(h):
     sync_with(h, notices=[item("m2", subject="Votre colis est parti", category="notif")], level="inform")
     sync_with(h, notices=[item("m3", subject="Nouvelle connexion", category="notif")], level="silent")
-    entries = {e["reason"]: e for e in server.JarvisHandler.ledger.entries()}
+    entries = {e["reason"]: e for e in server.ClovisHandler.ledger.entries()}
     assert set(entries) == {"", "niveau_silent"} and all(e["state"] == "rangee" for e in entries.values())
     assert not h.copilot._briefings
     sync_with(h, notices=[item("m4", subject="Facture à payer", category="notif")], level="important")
     (notice,) = h.copilot._briefings.values()
     assert notice.kind == "notice" and notice.analysis.summary == "Notification de Gmail : Facture à payer."
-    assert server.JarvisHandler.ledger.by_briefing(notice.id)["level"] == "important"
+    assert server.ClovisHandler.ledger.by_briefing(notice.id)["level"] == "important"
 
 
 def test_a_sync_error_changes_nothing(h):
     sync_with(h, personal=[item()], error="network")
-    assert not h.copilot._briefings and server.JarvisHandler.ledger.entries() == []
+    assert not h.copilot._briefings and server.ClovisHandler.ledger.entries() == []
 
 
 def test_a_sensitive_mail_is_never_spoken_nor_made_a_dossier(h):
@@ -274,7 +274,7 @@ def test_only_one_sync_runs_at_a_time_and_a_request_made_meanwhile_runs_again(h)
 
 
 def test_a_sync_that_raises_does_not_leave_the_hub_stuck(h, caplog):
-    caplog.set_level(logging.ERROR, logger="jarvis.google")
+    caplog.set_level(logging.ERROR, logger="clovis.google")
 
     def boom(auth, known, doubt):
         raise RuntimeError("réseau")

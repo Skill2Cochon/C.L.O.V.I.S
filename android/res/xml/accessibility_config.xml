@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Service d'accessibilité de Jarvis (lot 3, L5 ; notes internes §4). Moindre privilège : seul le changement de
+<!-- Service d'accessibilité de Clovis (lot 3, L5 ; notes internes §4). Moindre privilège : seul le changement de
      fenêtre est écouté, pas de flagRetrieveInteractiveWindows, isAccessibilityTool non déclaré (faux). -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     android:accessibilityEventTypes="typeWindowStateChanged"

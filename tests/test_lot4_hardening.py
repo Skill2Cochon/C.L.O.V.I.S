@@ -11,8 +11,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import llm, policy, providers
+from clovis import agent as agent_module
+from clovis import llm, policy, providers
 
 FAKE_KEY = "sk-faux-0123456789abcdef"
 
@@ -186,10 +186,10 @@ def test_stop_with_the_chosen_name_reaches_the_agent_without_calling_the_model(m
     monkeypatch.setattr(llm, "chat", lambda *args, **kwargs: calls.append(args) or {"role": "assistant",
                                                                                      "content": "ok"})
     settings = {"deepseek_key": "k", "portal_token": "t", "assistant_name": "Pégase"}
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)))
-    jarvis.submit("Pégase, stop")
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)))
+    clovis.submit("Pégase, stop")
     time.sleep(0.1)
-    assert calls == [] and not jarvis.busy
+    assert calls == [] and not clovis.busy
     assert any(kind == "idle" for kind, _ in events)
 
 

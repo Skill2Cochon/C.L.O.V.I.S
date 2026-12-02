@@ -1,10 +1,10 @@
 """1.58 reprise : un test par correction de la relecture (D1, G1/D2, D3, D4, D6)."""
 from __future__ import annotations
 
-from jarvis import own_requests, routine_voice as voice
+from clovis import own_requests, routine_voice as voice
 import pytest
 
-from jarvis import agent_routines as ar
+from clovis import agent_routines as ar
 from tests.test_agent_routines import Env, env, refused  # noqa: F401  (agent réel, bureau réel, carte simulée)
 
 
@@ -72,7 +72,7 @@ def test_d6_tool_not_offered_when_the_engine_is_off(env):
 
 def test_d5_a_dropped_routine_leaves_a_bad_copy(tmp_path):
     import json
-    from jarvis import routines
+    from clovis import routines
     config = {"copilot": "off"}
     desk = routines.RoutineDesk(tmp_path / "routines.json", lambda: config)
     data = json.loads((tmp_path / "routines.json").read_text(encoding="utf-8"))

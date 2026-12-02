@@ -9,9 +9,9 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
-from jarvis import agent as agent_module
-from jarvis import attachments, listen, listen_notes, phone, phone_bridge, server
-from jarvis.copilot import Copilot
+from clovis import agent as agent_module
+from clovis import attachments, listen, listen_notes, phone, phone_bridge, server
+from clovis.copilot import Copilot
 
 KEY = "cle-de-test-148"
 ATTRS = ("bus", "agent", "copilot", "reminder_store", "pc_store", "listen_desk", "ledger", "power_state", "waker",
@@ -31,7 +31,7 @@ class Harness:
                                          data=None if body is None else json.dumps(body).encode(),
                                          method="GET" if body is None else "POST")
         if key:
-            request.add_header("X-Jarvis-Key", key)
+            request.add_header("X-Clovis-Key", key)
         try:
             with urllib.request.urlopen(request, timeout=timeout) as reply:
                 return reply.status, json.loads(reply.read().decode())
@@ -41,8 +41,8 @@ class Harness:
     def close(self) -> None:
         self.httpd.shutdown()
         self.httpd.server_close()
-        if server.JarvisHandler.google is not None:
-            server.JarvisHandler.google.close()
+        if server.ClovisHandler.google is not None:
+            server.ClovisHandler.google.close()
 
 
 def start(monkeypatch, tmp_path, config=None, wire: bool = True) -> Harness:
@@ -54,24 +54,24 @@ def start(monkeypatch, tmp_path, config=None, wire: bool = True) -> Harness:
     monkeypatch.setattr(attachments, "UPLOAD_DIR", tmp_path / "uploads")
     monkeypatch.setattr(phone_bridge, "_reconnect_hooks", [])
     for name in ATTRS:
-        monkeypatch.setattr(server.JarvisHandler, name, getattr(server.JarvisHandler, name, None), raising=False)
+        monkeypatch.setattr(server.ClovisHandler, name, getattr(server.ClovisHandler, name, None), raising=False)
     server.save_config({"pair_key": KEY, **(config or {})})
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
+    server.ClovisHandler.bus = bus
     agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.agent = agent
+    server.ClovisHandler.agent = agent
     copilot = Copilot(server.load_config, bus.emit, tmp_path / "copilot.json")
-    server.JarvisHandler.copilot = copilot
-    server.JarvisHandler.reminder_store = None
-    server.JarvisHandler.pc_store = None
-    server.JarvisHandler.ledger = server.JarvisHandler.power_state = server.JarvisHandler.waker = None
-    server.JarvisHandler.google = server.JarvisHandler.notif_watcher = server.JarvisHandler.topo_desk = None
+    server.ClovisHandler.copilot = copilot
+    server.ClovisHandler.reminder_store = None
+    server.ClovisHandler.pc_store = None
+    server.ClovisHandler.ledger = server.ClovisHandler.power_state = server.ClovisHandler.waker = None
+    server.ClovisHandler.google = server.ClovisHandler.notif_watcher = server.ClovisHandler.topo_desk = None
     if wire:
         server.wire_notifications(copilot, agent, bus)
-    server.JarvisHandler.listen_desk = listen.ListenDesk(
+    server.ClovisHandler.listen_desk = listen.ListenDesk(
         server.load_config, listen_notes.ListenNotes(tmp_path / "listen-notes.json"), emit=bus.emit,
-        agenda=server.JarvisHandler.google, undo_job=agent.desk.outbox.add_listen_undo, sweep_s=0)
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+        agenda=server.ClovisHandler.google, undo_job=agent.desk.outbox.add_listen_undo, sweep_s=0)
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     port = httpd.server_address[1]
     monkeypatch.setattr(server, "PORT", port)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()

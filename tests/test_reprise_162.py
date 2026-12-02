@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import agent_connector, agent_tools, key_health, llm, llm_failover, phone, policy, providers
+from clovis import agent_connector, agent_tools, key_health, llm, llm_failover, phone, policy, providers
 from tests import test_connecteur_ecran_162 as conn
 
 ROOT = Path(__file__).parent.parent
-HTML = (ROOT / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (ROOT / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 MESSAGES = [{"role": "user", "content": "bonjour"}]
 OK_OPENAI = {"choices": [{"message": {"role": "assistant", "content": "ok"}}]}
 REFUSED = "Refusé : utilise l'outil calendar pour créer."

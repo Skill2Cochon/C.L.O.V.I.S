@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import topo_zone
+from clovis import topo_zone
 
 
 def fake_run(out: bytes):

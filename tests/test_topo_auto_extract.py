@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from jarvis import llm, topo_extract, topo_maker, topo_script
-from jarvis.topo_extract import CallBudget, extract_one, has_order, leaks, number_words, numbers_in, strip_tokens
+from clovis import llm, topo_extract, topo_maker, topo_script
+from clovis.topo_extract import CallBudget, extract_one, has_order, leaks, number_words, numbers_in, strip_tokens
 from tests.topo_auto_harness import FakeModel, TRAP, clean_newsletter, filler
 
 

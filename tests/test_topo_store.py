@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import topo, topo_rules
-from jarvis.google_auth import GoogleError
+from clovis import topo, topo_rules
+from clovis.google_auth import GoogleError
 
 TZ = timezone(timedelta(hours=1))
 DAY = "2026-11-28"
@@ -149,7 +149,7 @@ def w(tmp_path):
 
 # ---------------------------------------------------------------- relève complète
 def test_a_full_fetch_receives_checks_and_keeps_the_mp3(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.drive.publish()
     before = w.desk.rev
     assert w.fetch() == (202, {"started": True})
@@ -196,7 +196,7 @@ def test_a_card_refused_by_r3_keeps_the_fetch_open(w):
 
 # ---------------------------------------------------------------- contrôles
 def test_wrong_checksum_in_the_card_keeps_nothing(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.drive.publish(card={"sha256": "0" * 64})
     w.fetch()
     assert w.result() == "refuse" and not w.file().exists() and list((w.directory / "tmp").iterdir()) == []
@@ -374,7 +374,7 @@ def test_threaded_fetch_starts_a_thread_and_finishes(w):
 
 # ---------------------------------------------------------------- pris par l'app, purge
 def test_taken_deletes_the_server_copy(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     w.drive.publish()
     w.fetch()
     assert w.desk.taken(DAY, "0" * 64) == (409, {"error": "empreinte"}) and w.file().exists()
@@ -398,7 +398,7 @@ def test_never_more_than_three_mp3_nor_three_days_of_state(w):
 
 
 def test_start_purges_partial_files_older_than_24_hours(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     old, recent = w.directory / "tmp" / "topo-old.part", w.directory / "tmp" / "topo-new.part"
     old.write_bytes(b"x")
     recent.write_bytes(b"y")
@@ -431,7 +431,7 @@ def test_private_modes(w):
 
 # ---------------------------------------------------------------- journal et vie privée
 def test_logs_never_carry_a_file_name_a_checksum_or_a_folder_id(w, caplog):
-    caplog.set_level(logging.DEBUG, logger="jarvis.topo")
+    caplog.set_level(logging.DEBUG, logger="clovis.topo")
     w.drive.publish()
     w.fetch()
     w.desk.decide("deverrouillage", FACTS, at(8))
@@ -588,7 +588,7 @@ def test_a_proposal_publishes_a_b7_row_for_120_seconds(w):
 
 
 def test_an_expired_proposal_becomes_a_notify_command(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     desk = propose(w)
     w.mono.t += 121
     assert desk.pending_rows() == []
@@ -684,7 +684,7 @@ def test_played_for_an_unknown_topo_is_404(w):
 
 
 def test_played_logs_only_numbers_and_short_causes(w, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     desk = received(w)
     desk.played({"date": DAY, "sha256": SHA, "event": "pause", "position_s": 41, "cause": "appel"})
     assert "topo : lecture 2026-11-28 pause (position 41 s, cause appel)" in [r.getMessage() for r in caplog.records]
@@ -726,7 +726,7 @@ def test_tick_stops_for_the_day_once_the_topo_is_settled(tmp_path):
 
 def test_the_thread_starts_and_closes(w):
     w.desk.start()
-    assert w.desk._thread.is_alive() and w.desk._thread.name == "jarvis-topo"
+    assert w.desk._thread.is_alive() and w.desk._thread.name == "clovis-topo"
     w.desk.close()
     assert not w.desk._thread.is_alive()
 

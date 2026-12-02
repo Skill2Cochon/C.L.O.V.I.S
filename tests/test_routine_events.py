@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from jarvis import routine_events as ev
+from clovis import routine_events as ev
 
 NOW = datetime(2026, 11, 29, 8, 0, 0)
 

@@ -7,9 +7,9 @@ import json
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_loop, agent_topo, agent_tools, topo
-from jarvis.google_auth import GoogleError
+from clovis import agent as agent_module
+from clovis import agent_loop, agent_topo, agent_tools, topo
+from clovis.google_auth import GoogleError
 from tests.test_topo_store import DAY, MP3, SHA, World
 from tests.test_topo_une_demande import command, done, gate, said
 
@@ -233,7 +233,7 @@ def test_the_step_shown_and_logged_holds_the_action_only(agent, w):
 
 
 def test_the_topo_tool_never_reads_the_phone_or_the_model(agent, w, monkeypatch):
-    from jarvis import phone
+    from clovis import phone
     monkeypatch.setattr(phone, "read_screen", lambda token: pytest.fail("pas de lecture d'écran"))
     received(w)
     call(agent, action="play")
@@ -335,7 +335,7 @@ def test_a_quiet_line_does_not_consume_a_due_reminder_and_history_stays_repairab
     turn(agent, w, "e1")
     agent_loop.run_calls(agent, [tool_call("play")], w.config)
     assert agent._history[-1]["role"] == "tool"
-    from jarvis.memory import repair_history
+    from clovis.memory import repair_history
     nxt = {"role": "user", "content": "et maintenant ?", "_turn": "e2"}
     repaired = repair_history([*agent._history, nxt], 40)
     assert repaired[-1]["content"] == "et maintenant ?"

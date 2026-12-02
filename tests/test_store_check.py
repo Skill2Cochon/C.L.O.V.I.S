@@ -1,5 +1,5 @@
 """1.44, lot A : contrôles purs de relecture et de doublon (R4 à R7)."""
-from jarvis import store_check
+from clovis import store_check
 
 NOW = 10_000.0
 

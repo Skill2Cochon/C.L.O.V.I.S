@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import access, intro, policy
+from clovis import access, intro, policy
 
-HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
+HTML = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
 START = HTML.index("// --- page « Ce que je sais faire »")
 CAP = HTML[START:HTML.index("renderWelcome();\n  renderWakeTexts();", START)]
-OB = HTML[HTML.index("window.jarvisOnboarding = (() => {"):]
+OB = HTML[HTML.index("window.clovisOnboarding = (() => {"):]
 IDS = set(re.findall(r'\bid="([^"]+)"', HTML))
 
 ROWS = ["notifications", "accessibility", "restricted", "contacts", "hear", "assistant_role", "battery", "voiceprint", "parle", "speaker_check", "voice",
@@ -83,7 +83,7 @@ OLD_TO_NEW = {
                       ("cartes d'accès et lignes", 'accessibility: ["Ouvrir la page"', CAP), ("Connexions : 12 accès", "catalog", OB)],
     "Dictée haute précision": [("Réglages Mot d'éveil", 'id="opt-precision"', HTML), ("carte dictation", 'dictation: { title:', HTML),
                                ("ligne « Dictée haute précision »", '"Dictée haute précision"', CAP)],
-    "Jarvis PC": [("ligne « Mon PC », En développement", '"Mon PC"', CAP)],
+    "Clovis PC": [("ligne « Mon PC », En développement", '"Mon PC"', CAP)],
     "Récapitulatif": [("« Tout est déjà prêt » et le fil", "Tout est déjà prêt.", OB)],
 }
 

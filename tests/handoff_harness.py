@@ -22,7 +22,7 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-DERIVED = mac(BRIDGE_KEY, "jarvis-handoff-v1")
+DERIVED = mac(BRIDGE_KEY, "clovis-handoff-v1")
 
 CONFIG = {"pair_key": PAIR_KEY, "portal_token": "jeton-factice", "phone_backend": "termux", "deepseek_key": "sk-factice-123",
           "onboarding_done": "on", "champ_inconnu": {"liste": [1, 2, 3]}, "keys": {"autre": "cle-factice-xyz"}}

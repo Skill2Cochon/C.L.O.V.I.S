@@ -1,4 +1,4 @@
-# 1.68 : modules de la bibliotheque standard que jarvis/*.py a le droit d'importer (disponibles dans le Python
+# 1.68 : modules de la bibliotheque standard que clovis/*.py a le droit d'importer (disponibles dans le Python
 # d'Android). Un import hors de cette liste doit etre decide, pas glisse. Un nom par ligne, noms complets.
 __future__
 base64

@@ -5,7 +5,7 @@ cette copie, `tests.test_porte_marqueur.door` la pose avant la porte d'origine. 
 """
 import pytest
 
-from jarvis import agent_cards, agent_media, agent_provenance, agent_style, phone, policy
+from clovis import agent_cards, agent_media, agent_provenance, agent_style, phone, policy
 from tests.test_porte_marqueur import CHROME, SAM, WHATSAPP, briefing, element, screen, world  # noqa: F401
 
 REASON = agent_provenance.PORTE_REASON

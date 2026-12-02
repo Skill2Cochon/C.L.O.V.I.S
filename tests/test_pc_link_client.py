@@ -11,9 +11,9 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from jarvis import pc_link
-from jarvis import pc_link_client as pc
-from jarvis import pc_link_store as ps
+from clovis import pc_link
+from clovis import pc_link_client as pc
+from clovis import pc_link_store as ps
 
 JETON = "tk_jeton-telephone-synthetique-0123456789"
 SECRET_M = "secret-montant-synthetique-0123456789abcdef"

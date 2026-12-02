@@ -5,7 +5,7 @@ import struct
 
 import pytest
 
-from jarvis import topo_audio
+from clovis import topo_audio
 
 FRAME_LEN = 192
 

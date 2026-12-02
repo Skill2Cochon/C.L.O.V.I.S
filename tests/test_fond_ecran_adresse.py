@@ -9,7 +9,7 @@ import urllib.error
 
 import pytest
 
-from jarvis import phone, phone_bridge, policy
+from clovis import phone, phone_bridge, policy
 
 SECRET = "A" * 21 + "b-_" + "c" * 19
 PUBLIC = "93.184.216.34"
@@ -195,7 +195,7 @@ def test_a_wallpaper_link_through_invoke_goes_through_the_same_checks(web, monke
 def test_app_mac_is_none_without_bridge(monkeypatch, tmp_path):
     monkeypatch.setattr(phone_bridge, "CONFIG_DIR", tmp_path)
     phone_bridge.reset()
-    assert phone_bridge.app_mac("jarvis-verdict\nc1\nn1\naccepte") is None
+    assert phone_bridge.app_mac("clovis-verdict\nc1\nn1\naccepte") is None
     (tmp_path / "bridge.json").write_text("pas du json", encoding="utf-8")
     assert phone_bridge.app_mac("x") is None
     phone_bridge.reset()
@@ -205,7 +205,7 @@ def test_app_mac_is_the_hmac_sha256_hex_of_the_current_key(monkeypatch, tmp_path
     monkeypatch.setattr(phone_bridge, "CONFIG_DIR", tmp_path)
     phone_bridge.reset()
     (tmp_path / "bridge.json").write_text('{"secret": "%s"}\n' % SECRET, encoding="utf-8")
-    message = "jarvis-verdict\ncarte-1\n0123456789abcdef\naccepte"
+    message = "clovis-verdict\ncarte-1\n0123456789abcdef\naccepte"
     expected = hmac.new(SECRET.encode("ascii"), message.encode("utf-8"), hashlib.sha256).hexdigest()
     assert phone_bridge.app_mac(message) == expected
     assert phone_bridge.app_mac(message) != phone_bridge.app_mac(message.replace("carte-1", "carte-2"))

@@ -1,10 +1,10 @@
-"""1.69 lot 2 : lignes « Jarvis a agi de lui-même » dans le fil (own_line, POST /api/said, publicités Gmail rangées)."""
+"""1.69 lot 2 : lignes « Clovis a agi de lui-même » dans le fil (own_line, POST /api/said, publicités Gmail rangées)."""
 import logging
 from types import SimpleNamespace
 
 import pytest
 
-from jarvis import copilot_rules, own_line, server
+from clovis import copilot_rules, own_line, server
 from tests import notif_harness as nh
 from tests.test_routes_google_wiring import fake_hub
 

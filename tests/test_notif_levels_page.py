@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent / "jarvis" / "ui"
+ROOT = Path(__file__).resolve().parent.parent / "clovis" / "ui"
 PAGE = ROOT / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 SOURCE = (ROOT / "src" / "js" / "notifs.js").read_text(encoding="utf-8")   # 1.69 : les fonctions pures se lisent à la source
@@ -128,8 +128,8 @@ def test_unchecking_writes_ignore_and_checking_writes_inform_through_the_single_
     assert _pure("NOTIF_CHOICES.map((pair) => pair[0])") == ["silent", "inform", "important"]
 
 
-def test_label_and_help_of_the_pane_say_applications_that_jarvis_manages():
-    assert "Applications que <span data-an>Jarvis</span> gère" in SHELL or "Applications que Jarvis gère" in SHELL
+def test_label_and_help_of_the_pane_say_applications_that_clovis_manages():
+    assert "Applications que <span data-an>Clovis</span> gère" in SHELL or "Applications que Clovis gère" in SHELL
     assert "Niveau par application" not in SHELL
     assert "Décochée" in SHELL and "ne lit, ne dit, ne range et n'envoie rien" in SHELL
     assert 'nativeJson("getNotifSeen", [])' in SOURCE

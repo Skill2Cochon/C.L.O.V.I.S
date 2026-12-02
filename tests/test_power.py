@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import power, server
+from clovis import power, server
 from tests import notif_harness as nh
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,7 +27,7 @@ def test_the_route_needs_the_key_and_a_boolean(h):
 
 
 def test_the_state_is_kept_and_shown_by_events_and_wait(h, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.power")
+    caplog.set_level(logging.INFO, logger="clovis.power")
     assert h.call("/api/events?wait=0")[1]["power_saver"] is False
     assert h.call("/api/device/power", {"saver": True}) == (202, {"ok": True})
     assert h.call("/api/events?wait=0")[1]["power_saver"] is True
@@ -64,7 +64,7 @@ def fake_run(monkeypatch, outcome="ok"):
 
 
 def test_wakelock_on_posts_the_lock_and_off_after_on_removes_it(monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.power")
+    caplog.set_level(logging.INFO, logger="clovis.power")
     seen = fake_run(monkeypatch)
     assert power.apply_wakelock("on") == "posé"
     assert power.apply_wakelock("off", "on") == "retiré"
@@ -83,8 +83,8 @@ def test_at_start_with_the_lock_off_the_old_launchers_lock_is_released_once(monk
 
 
 def test_in_app_mode_the_wakelock_is_not_applicable(monkeypatch, caplog):
-    monkeypatch.setenv("JARVIS_SERVER_HOST", "app")
-    caplog.set_level(logging.INFO, logger="jarvis.power")
+    monkeypatch.setenv("CLOVIS_SERVER_HOST", "app")
+    caplog.set_level(logging.INFO, logger="clovis.power")
     seen = fake_run(monkeypatch)
     assert power.apply_wakelock_at_start("off") == "sans objet"
     assert power.apply_wakelock("on") == "sans objet"
@@ -93,7 +93,7 @@ def test_in_app_mode_the_wakelock_is_not_applicable(monkeypatch, caplog):
 
 
 def test_a_missing_command_is_one_line_and_nothing_else(monkeypatch, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.power")
+    caplog.set_level(logging.INFO, logger="clovis.power")
     fake_run(monkeypatch, "absent")
     assert power.apply_wakelock("on") == "commande absente"
     assert [r.getMessage() for r in caplog.records] == ["verrou de veille : commande absente"]
@@ -114,7 +114,7 @@ def test_the_deploy_script_no_longer_posts_a_wake_lock():
     script = (ROOT / "setup" / "termux-deploy.sh").read_text(encoding="utf-8")
     assert "termux-wake-lock" not in script
     assert b"\r" not in (ROOT / "setup" / "termux-deploy.sh").read_bytes()   # LF : un CRLF casserait bash sous Termux
-    assert "python -m jarvis" in script and "jarvis-server" in script
+    assert "python -m clovis" in script and "clovis-server" in script
 
 
 def test_serve_posts_the_lock_at_startup_only_when_asked(monkeypatch, tmp_path):

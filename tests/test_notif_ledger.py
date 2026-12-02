@@ -5,7 +5,7 @@ import stat
 
 import pytest
 
-from jarvis import notif_ledger as nl
+from clovis import notif_ledger as nl
 
 T0 = 1_764_320_000
 

@@ -1,10 +1,10 @@
 """Lot 3 (29/11/2026) : D2 de l'audit média. Un volume demandé est relu après le réglage : si Android l'a gardé ailleurs
-(Ne pas déranger), Jarvis le dit au lieu d'annoncer « Volume réglé »."""
+(Ne pas déranger), Clovis le dit au lieu d'annoncer « Volume réglé »."""
 from __future__ import annotations
 
 import pytest
 
-from jarvis import agent_media, agent_tools, phone
+from clovis import agent_media, agent_tools, phone
 
 
 class FakePhoneVolume:

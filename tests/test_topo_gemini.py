@@ -11,10 +11,10 @@ from datetime import date, datetime
 
 import pytest
 
-from jarvis import topo_audio, topo_cost, topo_gemini
-from jarvis.topo_cost import CostBook
-from jarvis.topo_engine import EngineError, Line
-from jarvis.topo_gemini import GeminiEngine
+from clovis import topo_audio, topo_cost, topo_gemini
+from clovis.topo_cost import CostBook
+from clovis.topo_engine import EngineError, Line
+from clovis.topo_gemini import GeminiEngine
 from tests.test_topo_audio import mp3_frame, wav
 
 KEY = "FAUSSE-CLE-SECRETE-0123456789"

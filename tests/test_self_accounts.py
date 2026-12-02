@@ -8,10 +8,10 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import copilot_analysis as ca
-from jarvis import journal, llm, people, phone, self_accounts, server
-from jarvis.copilot import Briefing
+from clovis import agent as agent_module
+from clovis import copilot_analysis as ca
+from clovis import journal, llm, people, phone, self_accounts, server
+from clovis.copilot import Briefing
 from tests.test_budget import T0, Clock, ListPhone, scripted, tool_call
 from tests.test_copilot import make_briefing
 
@@ -25,21 +25,21 @@ def make(tmp_path, clock=None, **config):
     settings = {"deepseek_key": "k", "portal_token": "t", "copilot_cross": "on", **config}
     j = journal.Journal(tmp_path / "journal", lambda: settings, clock)
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), clock, journal_obj=j)
-    jarvis.self_accounts = self_accounts.SelfAccounts(tmp_path / "self.json", clock)
-    jarvis.desk.people = people.People(tmp_path / "people.json", lambda: settings, clock)
-    jarvis.desk.set_book(lambda: BOOK)
-    return jarvis, events, jarvis.self_accounts
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), clock, journal_obj=j)
+    clovis.self_accounts = self_accounts.SelfAccounts(tmp_path / "self.json", clock)
+    clovis.desk.people = people.People(tmp_path / "people.json", lambda: settings, clock)
+    clovis.desk.set_book(lambda: BOOK)
+    return clovis, events, clovis.self_accounts
 
 
 GM = "com.google.android.apps.messaging"
 TG = "org.telegram.messenger"
 
 
-def live_dossier(jarvis, sender="Camille Dupuis", number="+32470111222", package=GM, app="Messages", source="sms"):
+def live_dossier(clovis, sender="Camille Dupuis", number="+32470111222", package=GM, app="Messages", source="sms"):
     """Dossier livré dont le numéro vient d'une source sûre (adresse d'un SMS confirmée) par défaut."""
-    jarvis._briefing = agent_module.ActiveBriefing("b1", "message", package, app, sender, number, (), "",
-                                                   False, jarvis._clock(), 0, digits_source=source)
+    clovis._briefing = agent_module.ActiveBriefing("b1", "message", package, app, sender, number, (), "",
+                                                   False, clovis._clock(), 0, digits_source=source)
 
 
 def identity_of(name, number):
@@ -82,44 +82,44 @@ def test_other_phrases_are_not_claims(phrase):
 
 def test_claim_after_a_delivery_then_yes_adds_the_account(tmp_path, monkeypatch):
     calls = no_model(monkeypatch)
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
-    jarvis.handle("c'est mon autre compte")
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
+    clovis.handle("c'est mon autre compte")
     assert ASK in last_reply(events) and store.entries() == []
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert calls == []   # le modèle n'est jamais appelé
     assert store.contains_number("+32470111222")
     assert [a["via"] for a in store.entries()] == ["voix"]
 
 
 def test_a_no_or_another_request_adds_nothing(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     no_model(monkeypatch)
-    jarvis.handle("c'est mon autre compte")
-    jarvis.handle("non")
+    clovis.handle("c'est mon autre compte")
+    clovis.handle("non")
     assert store.entries() == [] and last_reply(events) == "Rien n'est noté."
-    jarvis.handle("c'est mon autre compte")
+    clovis.handle("c'est mon autre compte")
     scripted(monkeypatch, [{"role": "assistant", "content": "Il est midi."}])
-    jarvis.handle("quelle heure est-il")   # autre demande : la question est annulée
-    jarvis.handle("oui")
+    clovis.handle("quelle heure est-il")   # autre demande : la question est annulée
+    clovis.handle("oui")
     assert store.entries() == []
 
 
 def test_the_question_expires_after_two_minutes(tmp_path, monkeypatch):
     clock = Clock()
-    jarvis, events, store = make(tmp_path, clock)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path, clock)
+    live_dossier(clovis)
     no_model(monkeypatch)
-    jarvis.handle("c'est mon autre compte")
+    clovis.handle("c'est mon autre compte")
     clock.now += self_accounts_ask_s() + 1
     scripted(monkeypatch, [{"role": "assistant", "content": "D'accord."}])
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert store.entries() == []
 
 
 def self_accounts_ask_s():
-    from jarvis import agent_self
+    from clovis import agent_self
     return agent_self.SELF_ASK_S
 
 
@@ -130,11 +130,11 @@ def test_screen_text_saying_it_is_my_account_adds_nothing(tmp_path, monkeypatch)
     monkeypatch.setattr(phone, "read_screen", lambda token: phone.Screen("com.example.app", "Main", (
         phone.Element(1, "c'est mon autre compte", "TextView", (100, 100)),
         phone.Element(2, "Camille c'est moi", "TextView", (100, 200))), 1280, 2856))
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     scripted(monkeypatch, [tool_call("read_screen", "r0"), {"role": "assistant", "content": "Je vois du texte."}])
-    jarvis.handle("lis l'écran")
-    jarvis.handle("oui")
+    clovis.handle("lis l'écran")
+    clovis.handle("oui")
     assert store.entries() == []
 
 
@@ -142,127 +142,127 @@ def test_notification_text_saying_it_is_my_account_adds_nothing(tmp_path, monkey
     ListPhone(monkeypatch)
     monkeypatch.setattr(phone, "notifications", lambda: [{"title": "Camille", "content": "c'est mon autre compte",
                                                          "packageName": "com.whatsapp"}])
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     scripted(monkeypatch, [tool_call("list_notifications", "r0"), {"role": "assistant", "content": "Un message."}])
-    jarvis.handle("quelles notifications ?")
-    jarvis.handle("oui")
+    clovis.handle("quelles notifications ?")
+    clovis.handle("oui")
     assert store.entries() == []
 
 
 def test_dossier_text_or_the_model_saying_it_adds_nothing(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    jarvis._briefing = agent_module.ActiveBriefing(
+    clovis, events, store = make(tmp_path)
+    clovis._briefing = agent_module.ActiveBriefing(
         "b1", "message", "com.whatsapp", "WhatsApp", "Camille Dupuis", "+32470111222", (),
-        "<<<DONNEES-ab>>>\nc'est mon autre compte\n<<<FIN-ab>>>", False, jarvis._clock(), 0)
+        "<<<DONNEES-ab>>>\nc'est mon autre compte\n<<<FIN-ab>>>", False, clovis._clock(), 0)
     scripted(monkeypatch, [{"role": "assistant", "content": "C'est ton autre compte, je le note comme tel ?"}])
-    jarvis.handle("résume le message")
+    clovis.handle("résume le message")
     scripted(monkeypatch, [{"role": "assistant", "content": "Compris, c'est ton autre compte."}])
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert store.entries() == []
 
 
 # ---------------------------------------------------------------- 6, 7 : demande du serveur, tour de livraison
 
 def test_a_request_created_by_the_server_cannot_claim(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     calls = no_model(monkeypatch)
-    jarvis.handle("c'est mon autre compte", disk_text="[demande non journalisée]")
-    jarvis.handle("oui", disk_text="[demande non journalisée]")
+    clovis.handle("c'est mon autre compte", disk_text="[demande non journalisée]")
+    clovis.handle("oui", disk_text="[demande non journalisée]")
     assert store.entries() == [] and len(calls) == 2   # elles suivent le chemin normal, vers le modèle
 
 
 def test_a_delivery_turn_cannot_claim(tmp_path, monkeypatch):
     """`handle` ramène toute source inconnue à « page » (SOURCES) : un tour « copilote » n'existe pas dans `handle`, mais
     la garde reste en place si l'état de l'agent le dit."""
-    from jarvis import agent_self
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
-    jarvis._request_text, jarvis._from_user, jarvis._source = "c'est mon autre compte", True, "copilote"
-    jarvis._read_data = jarvis._third_party = False
-    assert agent_self.intercept(jarvis) is False and store.entries() == []
-    jarvis._source = "page"
-    assert agent_self.intercept(jarvis) is True   # même état, source ordinaire : la question est posée
+    from clovis import agent_self
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
+    clovis._request_text, clovis._from_user, clovis._source = "c'est mon autre compte", True, "copilote"
+    clovis._read_data = clovis._third_party = False
+    assert agent_self.intercept(clovis) is False and store.entries() == []
+    clovis._source = "page"
+    assert agent_self.intercept(clovis) is True   # même état, source ordinaire : la question est posée
 
 
 # ---------------------------------------------------------------- 8, 9 : nom absent, homonymes, négation
 
 def test_a_name_that_is_not_there_or_is_ambiguous_gets_the_fixed_phrase(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
+    clovis, events, store = make(tmp_path)
     calls = no_model(monkeypatch)
-    jarvis.handle("Zoé c'est mon autre compte")
+    clovis.handle("Zoé c'est mon autre compte")
     assert last_reply(events).startswith("Je n'ai pas trouvé ce compte")
-    jarvis.handle("c'est mon autre compte")   # aucun dossier vivant : le mot « compte » est dit, réponse fixe
+    clovis.handle("c'est mon autre compte")   # aucun dossier vivant : le mot « compte » est dit, réponse fixe
     assert last_reply(events).startswith("Je n'ai pas trouvé ce compte")
     assert calls == [] and store.entries() == []
 
 
 def test_two_contacts_that_fit_the_name_are_ambiguous(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    jarvis.desk.set_book(lambda: [*BOOK, {"name": "Moreau", "number": "+32470999000"}])   # « Moreau » tient dans « Alex Moreau »
+    clovis, events, store = make(tmp_path)
+    clovis.desk.set_book(lambda: [*BOOK, {"name": "Moreau", "number": "+32470999000"}])   # « Moreau » tient dans « Alex Moreau »
     calls = no_model(monkeypatch)
-    jarvis.handle("Alex Moreau c'est mon autre compte")
+    clovis.handle("Alex Moreau c'est mon autre compte")
     assert last_reply(events).startswith("Je n'ai pas trouvé ce compte") and store.entries() == [] and calls == []
 
 
 def test_a_bare_c_est_moi_without_a_dossier_goes_to_the_model(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
+    clovis, events, store = make(tmp_path)
     calls = no_model(monkeypatch)
-    jarvis.handle("c'est moi")
+    clovis.handle("c'est moi")
     assert len(calls) == 1 and store.entries() == []
 
 
 def test_a_named_claim_picks_the_one_contact_and_needs_a_yes(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
+    clovis, events, store = make(tmp_path)
     calls = no_model(monkeypatch)
-    jarvis.handle("Robin Lenoir c'est mon autre compte")
+    clovis.handle("Robin Lenoir c'est mon autre compte")
     assert "Robin Lenoir" in last_reply(events) and ASK in last_reply(events) and store.entries() == []
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert store.contains_number("+32470777888") and calls == []
 
 
 def test_a_negation_adds_nothing(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     calls = no_model(monkeypatch)
-    jarvis.handle("ce n'est pas mon compte")
+    clovis.handle("ce n'est pas mon compte")
     assert store.entries() == [] and len(calls) == 1
 
 
 # ---------------------------------------------------------------- clé forte : un numéro, jamais un nom affiché
 
 def test_the_question_names_the_account_and_its_app(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     no_model(monkeypatch)
-    jarvis.handle("c'est mon autre compte")
+    clovis.handle("c'est mon autre compte")
     assert "Camille Dupuis" in last_reply(events) and "Messages" in last_reply(events)
     assert "l'expéditeur de ce dossier" not in last_reply(events)
 
 
 def test_a_bare_c_est_moi_with_a_live_dossier_goes_to_the_model(tmp_path, monkeypatch):
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis)
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis)
     calls = no_model(monkeypatch)
-    jarvis.handle("oui c'est moi")
+    clovis.handle("oui c'est moi")
     assert len(calls) == 1 and store.entries() == [] and ASK not in last_reply(events)
 
 
 def test_a_dossier_without_a_number_cannot_enter_moi(tmp_path, monkeypatch):
     """Un nom affiché se copie : un compte sans numéro (Telegram, Instagram…) n'entre pas dans « Moi »."""
-    jarvis, events, store = make(tmp_path)
-    jarvis._briefing = agent_module.ActiveBriefing("b1", "message", "org.telegram.messenger", "Telegram", "Alex", "",
-                                                   (), "", False, jarvis._clock(), 0)
+    clovis, events, store = make(tmp_path)
+    clovis._briefing = agent_module.ActiveBriefing("b1", "message", "org.telegram.messenger", "Telegram", "Alex", "",
+                                                   (), "", False, clovis._clock(), 0)
     calls = no_model(monkeypatch)
-    jarvis.handle("c'est mon autre compte")
+    clovis.handle("c'est mon autre compte")
     assert last_reply(events) == agent_self_module().NOT_STRONG and calls == []
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert store.entries() == []
 
 
 def agent_self_module():
-    from jarvis import agent_self
+    from clovis import agent_self
     return agent_self
 
 
@@ -322,7 +322,7 @@ def test_without_the_file_an_unknown_stays_unknown(tmp_path):
 
 
 def test_no_note_by_person_is_written_for_a_self_account(tmp_path):
-    from jarvis.copilot import Copilot
+    from clovis.copilot import Copilot
     people_store = people.People(tmp_path / "people.json", lambda: {"copilot_cross": "on"})
     store = self_accounts.SelfAccounts(tmp_path / "self.json")
     cop = Copilot(lambda: {"copilot": "on"}, lambda kind, data: None, tmp_path / "cop.json", people_store=people_store)
@@ -378,14 +378,14 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "CONFIG_FILE", tmp_path / "config.json")
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     bus = server.EventBus()
-    jarvis = agent_module.Agent(server.load_config, bus.emit)
-    jarvis.self_accounts = self_accounts.SelfAccounts(tmp_path / "self.json")
-    jarvis.desk.people = people.People(tmp_path / "people.json", lambda: {"copilot_cross": "on"})
-    server.JarvisHandler.bus, server.JarvisHandler.agent, server.JarvisHandler.copilot = bus, jarvis, None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)
+    clovis = agent_module.Agent(server.load_config, bus.emit)
+    clovis.self_accounts = self_accounts.SelfAccounts(tmp_path / "self.json")
+    clovis.desk.people = people.People(tmp_path / "people.json", lambda: {"copilot_cross": "on"})
+    server.ClovisHandler.bus, server.ClovisHandler.agent, server.ClovisHandler.copilot = bus, clovis, None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield httpd.server_address[1], server.load_config()["pair_key"], jarvis
+    yield httpd.server_address[1], server.load_config()["pair_key"], clovis
     httpd.shutdown()
     httpd.server_close()
 
@@ -393,7 +393,7 @@ def srv(monkeypatch, tmp_path):
 def call(port, key, method, path, body=None):
     request = urllib.request.Request("http://127.0.0.1:%d%s" % (port, path), method=method,
                                      data=json.dumps(body).encode() if body is not None else None,
-                                     headers={"X-Jarvis-Key": key} if key else {})
+                                     headers={"X-Clovis-Key": key} if key else {})
     try:
         with urllib.request.urlopen(request, timeout=8) as response:
             return response.status, json.loads(response.read().decode())
@@ -408,9 +408,9 @@ def test_self_routes_need_the_key(srv):
 
 
 def test_page_adds_a_proposed_person_then_removes_it(srv):
-    port, key, jarvis = srv
+    port, key, clovis = srv
     ident = identity_of("Camille Dupuis", "+32470111222")
-    jarvis.desk.people.add_note(ident, "WhatsApp", "résumé inventé", "livre")
+    clovis.desk.people.add_note(ident, "WhatsApp", "résumé inventé", "livre")
     status, view = call(port, key, "GET", "/api/self")
     assert status == 200 and view["accounts"] == [] and view["candidates"][0]["label"] == "Camille Dupuis"
     person = view["candidates"][0]["id"]
@@ -423,13 +423,13 @@ def test_page_adds_a_proposed_person_then_removes_it(srv):
 
 
 def test_page_never_proposes_nor_adds_a_person_without_a_number(srv):
-    port, key, jarvis = srv
+    port, key, clovis = srv
     alex = people.resolve("Alex", "", "org.telegram.messenger", None)
-    jarvis.desk.people.add_note(alex, "Telegram", "résumé inventé", "livre")
+    clovis.desk.people.add_note(alex, "Telegram", "résumé inventé", "livre")
     status, view = call(port, key, "GET", "/api/self")
     assert status == 200 and view["candidates"] == []
     assert call(port, key, "POST", "/api/self", {"action": "add", "person": self_accounts.key_of(alex.id)})[0] == 404
-    assert jarvis.self_accounts.entries() == []
+    assert clovis.self_accounts.entries() == []
 
 
 def test_page_refuses_bad_bodies_and_unknown_people(srv):
@@ -443,7 +443,7 @@ def test_page_refuses_bad_bodies_and_unknown_people(srv):
 # ---------------------------------------------------------------- provenance des chiffres (défaut HAUT du lot S1)
 
 def _copilot(tmp_path, store, people_store=None):
-    from jarvis.copilot import Copilot
+    from clovis.copilot import Copilot
     cop = Copilot(lambda: {"copilot": "on"}, lambda kind, data: None, tmp_path / "cop.json", people_store=people_store)
     cop.self_accounts = store
     return cop
@@ -451,7 +451,7 @@ def _copilot(tmp_path, store, people_store=None):
 
 def _dossier_from(cop, package, sender, text="Salut, tu es là ?"):
     """Chemin réel d'une notification : numéro déduit par `_number_from`, puis `_apply` crée le dossier."""
-    from jarvis import copilot_rules
+    from clovis import copilot_rules
     number = cop._number_from(BOOK, sender)
     incoming = copilot_rules.Incoming("conv-" + sender, "n-" + sender, package, sender, (text,), 0)
     with cop._cond:
@@ -516,7 +516,7 @@ def test_a_telegram_dossier_is_never_checked_against_the_sms(tmp_path, monkeypat
 
 
 def test_a_new_text_withdraws_the_sms_confirmation(tmp_path, monkeypatch):
-    from jarvis import copilot_rules
+    from clovis import copilot_rules
     store = _camille_store(tmp_path)
     cop = _copilot(tmp_path, store)
     _, brief = _dossier_from(cop, GM, "Camille Dupuis")
@@ -541,22 +541,22 @@ def test_a_missed_call_from_the_same_number_is_the_user(tmp_path):
 
 def test_a_voice_claim_on_a_messaging_dossier_is_refused(tmp_path, monkeypatch):
     """« C'est mon autre compte » après un message Telegram dont le numéro est déduit du nom : phrase fixe, rien noté."""
-    from jarvis import agent_self
+    from clovis import agent_self
     calls = no_model(monkeypatch)
-    jarvis, events, store = make(tmp_path)
-    live_dossier(jarvis, package=TG, app="Telegram", source=self_accounts.DIGITS_DEDUCED)
-    jarvis.handle("c'est mon autre compte")
+    clovis, events, store = make(tmp_path)
+    live_dossier(clovis, package=TG, app="Telegram", source=self_accounts.DIGITS_DEDUCED)
+    clovis.handle("c'est mon autre compte")
     assert last_reply(events) == agent_self.NOT_VERIFIED and ASK not in last_reply(events) and calls == []
-    jarvis.handle("oui")   # aucune question posée : ce « oui » n'enregistre rien
+    clovis.handle("oui")   # aucune question posée : ce « oui » n'enregistre rien
     assert store.entries() == []
 
 
 def test_a_voice_claim_after_a_missed_call_is_accepted(tmp_path, monkeypatch):
     no_model(monkeypatch)
-    jarvis, events, store = make(tmp_path)
-    jarvis._briefing = agent_module.ActiveBriefing("b1", "call", "", "téléphone", "", "+32470111222", (), "",
-                                                   False, jarvis._clock(), 0, digits_source=self_accounts.DIGITS_CALL)
-    jarvis.handle("c'est mon autre numéro")
+    clovis, events, store = make(tmp_path)
+    clovis._briefing = agent_module.ActiveBriefing("b1", "call", "", "téléphone", "", "+32470111222", (), "",
+                                                   False, clovis._clock(), 0, digits_source=self_accounts.DIGITS_CALL)
+    clovis.handle("c'est mon autre numéro")
     assert ASK in last_reply(events)
-    jarvis.handle("oui")
+    clovis.handle("oui")
     assert store.contains_number("+32470111222")

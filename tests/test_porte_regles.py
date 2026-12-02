@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import policy
+from clovis import policy
 
 SAM = frozenset({"sam"})
 MAMAN = frozenset({"maman"})
@@ -220,7 +220,7 @@ def test_existing_order_rules_are_unchanged():
 def test_policy_and_agent_keep_crlf():
     root = Path(__file__).resolve().parent.parent
     for name, crlf in (("policy.py", True), ("agent.py", True), ("phone_bridge.py", False)):
-        raw = (root / "jarvis" / name).read_bytes()
+        raw = (root / "clovis" / name).read_bytes()
         if crlf:
             assert raw.count(b"\n") == raw.count(b"\r\n") > 0, name
         else:

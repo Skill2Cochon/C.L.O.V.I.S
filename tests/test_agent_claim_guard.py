@@ -3,7 +3,7 @@
 Faux téléphone, faux modèle, faux pont des accès : aucune action réelle. Textes inventés."""
 import logging
 
-from jarvis import access_claim, llm, phone, phone_bridge, policy
+from clovis import access_claim, llm, phone, phone_bridge, policy
 from tests.test_access import Bridge, Phone, make_agent, screen, scripted, tool_call
 
 CLAIM = {"role": "assistant", "content": "L'écran reste illisible pour moi."}
@@ -35,8 +35,8 @@ class Reads:
 def test_case_0112_retry_then_read_screen(monkeypatch):
     reads = Reads(monkeypatch, screen("com.android.settings", ("Réglages",)))
     seen = scripted(monkeypatch, [CLAIM, tool_call("read_screen"), SEEN_SETTINGS])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("qu'est-ce qu'il y a à l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("qu'est-ce qu'il y a à l'écran")
     assert len(seen) == 3 and last_user(seen[1]) == access_claim.RETRY_NOTE
     assert replies(events) == ["Je vois Réglages."] and reads.count == 1
 
@@ -44,32 +44,32 @@ def test_case_0112_retry_then_read_screen(monkeypatch):
 def test_repeated_claim_gives_the_fixed_reply(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     seen = scripted(monkeypatch, [CLAIM, CLAIM])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("lis l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("lis l'écran")
     assert len(seen) == 2 and replies(events) == [access_claim.FALLBACK_REPLY]
 
 
 def test_off_topic_retry_is_said_as_is(monkeypatch):
     reads = Reads(monkeypatch, screen("org.exemple.notes"))
     seen = scripted(monkeypatch, [CLAIM, {"role": "assistant", "content": "Vous avez deux appels manqués."}])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("des appels ?")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("des appels ?")
     assert len(seen) == 2 and replies(events) == ["Vous avez deux appels manqués."] and reads.count == 0
 
 
 def test_termux_has_no_guard(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     seen = scripted(monkeypatch, [CLAIM])
-    jarvis, events, _, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("lis l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, backend=policy.PHONE_TERMUX, bridge=Bridge(missing=("battery",)))
+    clovis.handle("lis l'écran")
     assert len(seen) == 1 and replies(events) == [CLAIM["content"]]
 
 
 def test_failed_read_screen_in_the_turn_keeps_the_reply(monkeypatch):
     Phone(monkeypatch, phone.PhoneError("x"))
     seen = scripted(monkeypatch, [tool_call("read_screen"), {"role": "assistant", "content": "L'écran reste illisible."}])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("lis l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("lis l'écran")
     assert len(seen) == 2 and replies(events) == ["L'écran reste illisible."]
     assert not any(access_claim.RETRY_NOTE in str(m.get("content")) for call in seen for m in call["messages"])
 
@@ -84,8 +84,8 @@ def test_refused_sms_in_the_turn_keeps_the_reply(monkeypatch):
     monkeypatch.setattr(phone, "send_sms", refused)
     seen = scripted(monkeypatch, [tool_call("send_sms", number="0470000000", text="ok"),
                                   {"role": "assistant", "content": "Je n'ai pas accès à l'écran."}])
-    jarvis, events, _, _ = make_agent(monkeypatch, nag="off", bridge=Bridge(missing=("battery",)))
-    jarvis.handle("envoie ok au 0470000000")
+    clovis, events, _, _ = make_agent(monkeypatch, nag="off", bridge=Bridge(missing=("battery",)))
+    clovis.handle("envoie ok au 0470000000")
     assert len(seen) == 2 and replies(events) == ["Je n'ai pas accès à l'écran."]
 
 
@@ -93,17 +93,17 @@ def test_really_missing_contacts_keeps_the_reply(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     text = "Il me manque l'accès à l'écran et aux contacts."
     seen = scripted(monkeypatch, [{"role": "assistant", "content": text}])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("contacts",)))
-    jarvis.handle("appelle Zorbanette")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("contacts",)))
+    clovis.handle("appelle Zorbanette")
     assert len(seen) == 1 and replies(events) == [text]
 
 
 def test_copilot_turn_has_no_guard(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     seen = scripted(monkeypatch, [CLAIM])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    monkeypatch.setattr(jarvis, "_briefing_alive", lambda: True)
-    jarvis.handle("lis l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    monkeypatch.setattr(clovis, "_briefing_alive", lambda: True)
+    clovis.handle("lis l'écran")
     assert len(seen) == 1 and replies(events) == [CLAIM["content"]]
 
 
@@ -111,9 +111,9 @@ def test_one_retry_per_request_reset_on_the_next(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     hello = {"role": "assistant", "content": "Bonjour."}
     seen = scripted(monkeypatch, [CLAIM, hello, CLAIM, hello])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("lis l'écran")
-    jarvis.handle("et maintenant ?")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("lis l'écran")
+    clovis.handle("et maintenant ?")
     assert len(seen) == 4 and replies(events) == ["Bonjour.", "Bonjour."]
     assert last_user(seen[1]) == access_claim.RETRY_NOTE and last_user(seen[3]) == access_claim.RETRY_NOTE
 
@@ -121,20 +121,20 @@ def test_one_retry_per_request_reset_on_the_next(monkeypatch):
 def test_retry_costs_no_budget_and_is_not_a_record(monkeypatch):
     Phone(monkeypatch, screen("com.android.settings", ("Réglages",)))
     scripted(monkeypatch, [CLAIM, tool_call("read_screen"), SEEN_SETTINGS])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("lis l'écran")
-    assert len(jarvis._records) == 1 and jarvis._records[0].key.startswith("read_screen")
-    assert [g.tool for g in jarvis._gestures] == ["read_screen"]
-    assert policy.budget_used(jarvis._records) == 1
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("lis l'écran")
+    assert len(clovis._records) == 1 and clovis._records[0].key.startswith("read_screen")
+    assert [g.tool for g in clovis._gestures] == ["read_screen"]
+    assert policy.budget_used(clovis._records) == 1
 
 
 def test_logger_lines_have_no_reply_text(monkeypatch, caplog):
     Phone(monkeypatch, screen("org.exemple.notes"))
     scripted(monkeypatch, [CLAIM, CLAIM])
-    jarvis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    with caplog.at_level(logging.INFO, logger="jarvis.agent"):
-        jarvis.handle("lis l'écran")
-    lines = [r.getMessage() for r in caplog.records if r.name == "jarvis.agent"]
+    clovis, _, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    with caplog.at_level(logging.INFO, logger="clovis.agent"):
+        clovis.handle("lis l'écran")
+    lines = [r.getMessage() for r in caplog.records if r.name == "clovis.agent"]
     assert "accès : réponse démentie par l'état (relance)" in lines
     assert "accès : réponse démentie par l'état (réponse remplacée)" in lines
     assert not any("illisible pour moi" in line for line in lines)
@@ -154,8 +154,8 @@ def test_tool_history_error_after_retry_keeps_the_request(monkeypatch):
         return reply
 
     monkeypatch.setattr(llm, "chat", fake_chat)
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("DEMANDE-X qu'est-ce qu'il y a à l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("DEMANDE-X qu'est-ce qu'il y a à l'écran")
     users = [str(m.get("content")) for m in seen[-1]["messages"] if m.get("role") == "user"]
     assert len(seen) == 4 and any("DEMANDE-X" in text for text in users)
     assert replies(events) == ["Je vois Réglages."]
@@ -166,8 +166,8 @@ def test_correct_negated_reply_is_said_as_is(monkeypatch):
     Phone(monkeypatch, screen("org.exemple.notes"))
     text = "L'accès à l'écran n'est pas coupé, il est accordé."
     seen = scripted(monkeypatch, [{"role": "assistant", "content": text}])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("tu as accès à l'écran ?")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("tu as accès à l'écran ?")
     assert len(seen) == 1 and replies(events) == [text]
 
 
@@ -176,8 +176,8 @@ def test_other_wording_of_the_old_belief_is_retried(monkeypatch):
     Phone(monkeypatch, screen("com.android.settings", ("Réglages",)))
     claim = {"role": "assistant", "content": "Je n'ai pas accès aux appels ni à l'écran."}
     seen = scripted(monkeypatch, [claim, tool_call("read_screen"), SEEN_SETTINGS])
-    jarvis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
-    jarvis.handle("qu'est-ce qu'il y a à l'écran")
+    clovis, events, _, _ = make_agent(monkeypatch, bridge=Bridge(missing=("battery",)))
+    clovis.handle("qu'est-ce qu'il y a à l'écran")
     assert len(seen) == 3 and last_user(seen[1]) == access_claim.RETRY_NOTE
     assert replies(events) == ["Je vois Réglages."]
 
@@ -189,11 +189,11 @@ def _notes_turn(tmp_path, monkeypatch, request, script):
     from tests.test_budget import ListPhone
     from tests.test_notes import make, scripted as notes_scripted
     ListPhone(monkeypatch)
-    jarvis, events, _, _, _ = make(tmp_path)
+    clovis, events, _, _, _ = make(tmp_path)
     seen = []
     notes_scripted(monkeypatch, script, seen)
-    jarvis.handle(request)
-    return replies(events), len(seen), jarvis
+    clovis.handle(request)
+    return replies(events), len(seen), clovis
 
 
 def _call(call_id, **args):
@@ -206,7 +206,7 @@ def _say(text):
 
 
 def test_refused_then_other_note_ok_reply_is_partial(tmp_path, monkeypatch):
-    from jarvis import note_claim
+    from clovis import note_claim
     said, _, _ = _notes_turn(tmp_path, monkeypatch, "note plombier appeler jeudi", [
         _call("n1", action="write_note", name="plombier", text="inventé totalement autre chose"),
         _call("n2", action="write_note", name="plombier", text="appeler jeudi"), _say("C'est noté.")])
@@ -214,7 +214,7 @@ def test_refused_then_other_note_ok_reply_is_partial(tmp_path, monkeypatch):
 
 
 def test_first_note_ok_second_refused_says_partial(tmp_path, monkeypatch):
-    from jarvis import note_claim
+    from clovis import note_claim
     said, _, _ = _notes_turn(tmp_path, monkeypatch, "note plombier appeler jeudi", [
         _call("n1", action="write_note", name="plombier", text="appeler jeudi"),
         _call("n2", action="write_note", name="garage", text="inventé totalement autre chose"), _say("C'est noté.")])
@@ -230,7 +230,7 @@ def test_double_add_item_reply_kept(tmp_path, monkeypatch):
 
 
 def test_c3_long_claim_no_read_is_soft(tmp_path, monkeypatch):
-    from jarvis import note_claim
+    from clovis import note_claim
     said, calls, _ = _notes_turn(tmp_path, monkeypatch, "demain je suis chez le dentiste", [
         _say("C'est noté, je m'en souviendrai pour demain.")])
     assert said == [note_claim.SOFT_NOTE]
@@ -238,14 +238,14 @@ def test_c3_long_claim_no_read_is_soft(tmp_path, monkeypatch):
 
 
 def test_c3_reminder_promise_always_guarded(tmp_path, monkeypatch):
-    from jarvis import note_claim
+    from clovis import note_claim
     said, calls, _ = _notes_turn(tmp_path, monkeypatch, "demain matin je vois le dentiste", [
         _say("Très bien, je te le rappellerai demain matin.")])
     assert said == [note_claim.REMIND_DEFAULT] and calls == 1
 
 
 def test_c3_reminder_promise_guarded_even_after_a_read(tmp_path, monkeypatch):
-    from jarvis import note_claim
+    from clovis import note_claim
     said, _, _ = _notes_turn(tmp_path, monkeypatch, "montre ce que j'ai", [
         _call("n1", action="list"), _say("Tu as une note. Je te le rappellerai demain matin.")])
     assert said == [note_claim.REMIND_DEFAULT]
@@ -270,13 +270,13 @@ def test_c3_agenda_reading_not_replaced_by_nothing_noted(tmp_path, monkeypatch):
 
 
 def test_c3_no_retry_no_model_call(tmp_path, monkeypatch):
-    said, calls, jarvis = _notes_turn(tmp_path, monkeypatch, "demain je suis chez le dentiste", [
+    said, calls, clovis = _notes_turn(tmp_path, monkeypatch, "demain je suis chez le dentiste", [
         _say("C'est retenu."), _say("autre")])
-    assert calls == 1 and len(said) == 1 and not jarvis._claim_retried
+    assert calls == 1 and len(said) == 1 and not clovis._claim_retried
 
 
 def test_bilan_line_has_numbers_only(tmp_path, monkeypatch, caplog):
-    with caplog.at_level(logging.INFO, logger="jarvis.agent"):
+    with caplog.at_level(logging.INFO, logger="clovis.agent"):
         _notes_turn(tmp_path, monkeypatch, "note plombier appeler jeudi", [
             _call("n1", action="write_note", name="plombier", text="appeler jeudi"), _say("C'est noté.")])
     lines = [r.getMessage() for r in caplog.records if "bilan tour" in r.getMessage()]

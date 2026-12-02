@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 
@@ -49,7 +49,7 @@ def test_every_bridge_call_goes_through_native_call_and_never_directly():
         assert '"%s"' % method in HTML, method
 
 
-def test_callbacks_are_registered_on_jarvis_native_with_the_contract_names():
+def test_callbacks_are_registered_on_clovis_native_with_the_contract_names():
     assert "onSpeakerEnrollStep: (n, total, state) => speakerStep(n, total, state)" in HTML
     assert "onSpeakerEnrollDone: (info) => speakerDone(info)" in HTML
 
@@ -143,7 +143,7 @@ def test_181_the_take_never_stays_stuck_without_an_answer_from_the_app():
 
 
 def test_181_a_closing_screen_does_not_cut_the_channel_of_the_next_one():
-    src = (PAGE.parent.parent.parent / "android" / "src" / "app" / "jarvis" / "pocket" / "MainActivity.java").read_text(encoding="utf-8")
+    src = (PAGE.parent.parent.parent / "android" / "src" / "app" / "clovis" / "pocket" / "MainActivity.java").read_text(encoding="utf-8")
     destroy = src[src.index("protected void onDestroy"):]
     assert "if (ListenHub.page == pageSink)" in destroy and "if (WakeBus.pageVoiceStop == pageVoiceStop)" in destroy
     assert src.count("ListenHub.page = null") == 1 and src.count("WakeBus.pageVoiceStop = null") == 1

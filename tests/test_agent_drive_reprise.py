@@ -6,9 +6,9 @@ import time
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_drive, agent_tools, google_drive, memory, notes, phone, policy
-from jarvis.google_auth import GoogleError
+from clovis import agent as agent_module
+from clovis import agent_drive, agent_tools, google_drive, memory, notes, phone, policy
+from clovis.google_auth import GoogleError
 from tests.test_access import tool_call
 from tests.test_agent_drive import Hub, Rows, SECRET_TITLE, build_turn, run
 from tests.test_google_drive_read import Auth, NO_TOPO, DOC, meta, params, streamer
@@ -242,7 +242,7 @@ def test_notes_remind_is_refused_after_a_drive_read(monkeypatch, tmp_path):
 
 
 def test_the_page_hint_is_one_sentence_and_uses_the_same_place_name_as_the_error():
-    page = open("jarvis/ui/index.html", encoding="utf-8").read()
+    page = open("clovis/ui/index.html", encoding="utf-8").read()
     start = page.index('key: "drive_mode"')
     hint = page[start:page.index("},", start)]
     assert "Connexions" in hint and "bloc du topo" not in hint and hint.count(". ") <= 1

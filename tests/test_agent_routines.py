@@ -7,8 +7,8 @@ import logging
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import (agent_cards, agent_drive, agent_loop, agent_routines as ar, agent_tools, intro, journal, own_requests,
+from clovis import agent as agent_module
+from clovis import (agent_cards, agent_drive, agent_loop, agent_routines as ar, agent_tools, intro, journal, own_requests,
                     policy, routine_rules, routines, server)
 from tests import notif_harness as nh
 
@@ -383,7 +383,7 @@ def test_no_name_phrase_or_text_in_logs_and_journal(env, tmp_path, caplog):
     everything = caplog.text + json.dumps(lines, ensure_ascii=False)
     for secret in (NAME, PHRASE, TEXT):
         assert secret not in everything, secret
-    assert any(r.name == "jarvis.routines" and "voix (create, ok, r4, 2 actions, 1 à effet)" in r.getMessage()
+    assert any(r.name == "clovis.routines" and "voix (create, ok, r4, 2 actions, 1 à effet)" in r.getMessage()
                for r in caplog.records)
 
 
@@ -401,11 +401,11 @@ def test_steps_shown_to_the_page_and_the_gestures_hide_the_arguments(env):
 
 # ---------------------------------------------------------------- branchement
 def test_server_wires_the_desk_into_the_agent(monkeypatch, tmp_path):
-    monkeypatch.setattr(server.JarvisHandler, "routine_desk", None)
+    monkeypatch.setattr(server.ClovisHandler, "routine_desk", None)
     harness = nh.start(monkeypatch, tmp_path)
     try:
         assert isinstance(harness.agent._routines, routines.RoutineDesk)
-        assert harness.agent._routines is server.JarvisHandler.routine_desk
+        assert harness.agent._routines is server.ClovisHandler.routine_desk
     finally:
         harness.close()
 

@@ -6,7 +6,7 @@ import logging
 
 import pytest
 
-from jarvis import phone_bridge, routines
+from clovis import phone_bridge, routines
 from tests.test_routines import FakeHub, FakeTopo, World
 
 EVENTS_ON = {"routines_events": "on"}
@@ -52,7 +52,7 @@ def test_bad_body_is_400(tmp_path):
 
 
 def test_a_charger_signal_runs_the_routine_and_logs_the_trigger(tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = make(tmp_path, charger_routine())
     status, body = world.desk.signal(CHARGER)
     assert (status, body["pris"], body["raison"]) == (202, True, "lancee") and body["id"] == "r4"
@@ -135,7 +135,7 @@ def failing_clock(code: str):
 
 @pytest.mark.parametrize("code,reason", [("no_app", "app_absente"), ("locked", "verrou"), ("autre", "echec_BridgeError")])
 def test_timer_failure_says_the_fixed_phrase_and_logs_a_reason(tmp_path, caplog, code, reason):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = make(tmp_path, charger_routine([{"type": "minuteur", "secondes": 60, "libelle": "pates"}]))
     world.phone.clock = failing_clock(code)
     world.desk.signal(CHARGER)
@@ -144,7 +144,7 @@ def test_timer_failure_says_the_fixed_phrase_and_logs_a_reason(tmp_path, caplog,
 
 
 def test_journal_never_carries_the_spoken_text(tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = make(tmp_path, charger_routine([{"type": "dire", "texte": "Texte secret du jour."}]))
     world.desk.signal({**CHARGER, "sortie_privee": True})
     assert "secret" not in messages(caplog)

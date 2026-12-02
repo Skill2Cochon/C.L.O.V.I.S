@@ -1,12 +1,12 @@
 """Langue des réponses du modèle et phrases fixes dites par le serveur (contrat de traduction, 02/12/2026)."""
 import pytest
 
-from jarvis import agent_prompt, agent_queue, agent_reply, fragment_guard, i18n, listen_analysis
+from clovis import agent_prompt, agent_queue, agent_reply, fragment_guard, i18n, listen_analysis
 
 
 def test_system_prompt_english_has_language_rule():
     prompt = agent_prompt.system_prompt({"ui_lang": "en"})
-    assert prompt.startswith("Tu es Jarvis") and "réponds toujours en English" in prompt
+    assert prompt.startswith("Tu es Clovis") and "réponds toujours en English" in prompt
 
 
 def test_system_prompt_french_is_unchanged_and_says_french():

@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from jarvis import copilot, copilot_analysis, llm, notif_ledger, notif_levels, notif_triage, phone, power, server
-from jarvis.copilot import Copilot, State
+from clovis import copilot, copilot_analysis, llm, notif_ledger, notif_levels, notif_triage, phone, power, server
+from clovis.copilot import Copilot, State
 
 WA, TG, GM = "com.whatsapp", "org.telegram.messenger", "com.google.android.gm"
 OUTLOOK = "com.microsoft.office.outlook"
@@ -151,7 +151,7 @@ def test_a_repeated_text_is_a_duplicate_and_the_second_post_asks_nothing(cop, cl
 def test_the_tri_line_is_written_at_most_once_per_ten_minutes_and_on_an_event(caplog):
     mono = Clock(1000.0)
     tally = notif_triage.Tally(mono)
-    caplog.set_level(logging.INFO, logger="jarvis.tri")
+    caplog.set_level(logging.INFO, logger="clovis.tri")
     tally.count(notif_triage.Verdict(notif_triage.DROP, "groupe"))
     tally.note_model()
     assert [r.getMessage() for r in caplog.records if r.getMessage().startswith("tri : ") and "reçues" in r.getMessage()] == []
@@ -291,7 +291,7 @@ def test_an_ack_after_a_reminder_was_heard_stops_the_following_ones(cop, clock, 
     clock.now += 60
     ident = cop.ledger.ack_latest()
     assert ident
-    from jarvis import copilot_triage
+    from clovis import copilot_triage
     copilot_triage.settle_ack(cop, ident)
     clock.now += 5000
     cop.tick()
@@ -343,7 +343,7 @@ def test_analyses_of_a_non_important_dossier_wait_for_the_saver_to_leave(cop, cl
 
 
 def test_the_power_state_logs_its_changes_once(caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.power")
+    caplog.set_level(logging.INFO, logger="clovis.power")
     state = power.PowerState()
     seen = []
     state.subscribe(seen.append)

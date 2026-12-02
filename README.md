@@ -11,7 +11,7 @@
 
 <sub><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone</sub>
 
-**Think Jarvis, on your phone.** You talk to it, it does things in your apps. Free, open source, with the AI model you choose.
+**Clovis, a voice assistant on your phone.** You talk to it, it does things in your apps. Free, open source, with the AI model you choose.
 
 *“Reply to Paul that I'm ten minutes late.” “What did I miss?” “Silence.”*
 
@@ -31,18 +31,18 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 
 ## Get started
 
-The app itself is in French. Button names below are the ones you will see.
+The app follows your phone's language. Names in quotes below are the English texts of the app. A few Settings screens are still French only, so for those the step describes the action without quoting a label.
 
 1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 or later, arm64.
 2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-1.85.apk SHA256` (Windows). If they differ, delete the file.
 3. **Allow the install.** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
-4. **Open Clovis.** A welcome screen (*Bonjour*) tells you what stays on the phone and what leaves it. Tap *Continuer*.
-5. **Enter your API key** (screen *Mon cerveau*). DeepSeek is selected by default. Tap *Où trouver ma clé* ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), create a key, paste it in *Clé de DeepSeek*, tap *Essayer la clé*, wait for *Clé valide*, then *Continuer*. The provider bills your own card: set a spending limit there. DeepSeek processes your requests in China; pick another provider in the same list if you prefer. You can change it later in *Réglages > Modèle et clé*.
-6. **Grant the two required permissions** (next screen). Pick a listening mode (*En continu* is the default), then tap *Autoriser* next to *Micro*, then next to *Notifications de l'app*. Android asks for each (the notification prompt only exists on Android 13 and later). Both are needed to continue. If Android has blocked one, tap *Ouvrir les réglages*, then *Autorisations*.
-7. **Say the wake word.** The test screen says: say “Hey Jarvis” (the wake word is still Jarvis, see [what is missing](#what-is-missing)). The phone answers with a beep. Tap *C'est parti*.
-8. **Turn on the accessibility service.** Without it Clovis cannot read the screen or tap. Open *Réglages* (top of the main screen) *> Ce que je sais faire*, find *Agir à l'écran* and tap *Ouvrir la page*. Android opens its Accessibility settings: find **Clovis**, switch it on and accept. If the switch is greyed out, go back, tap *Paramètres restreints d'Android* then *Ouvrir la fiche de l'app*, allow restricted settings from the menu of that Android page, and try again. Contacts, calls, SMS and battery are on the same page and optional.
-9. **Try a first order.** Say “Hey Jarvis”, wait for the beep, then: *« Ouvre l'horloge. »*
-10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). In the app, *Réglages > Avancés > À propos > Signaler un problème* prepares a report you can read before posting.
+4. **Open Clovis.** A welcome screen (“Hello, I'm Clovis.”, step 1 of 3) tells you what stays on the phone and what goes elsewhere. Tap “Continue”.
+5. **Enter your API key** (step 2 of 3, “To think, I need a service.”). DeepSeek is selected by default. Tap “Where to find my key” ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), create a key, paste it in “DeepSeek key”, tap “Try the key”, wait for “Key valid”, then tap “Continue”. The provider bills your own card: set a spending limit there. DeepSeek processes your requests in China; pick another provider in the same list if you prefer. You can change it later in “Settings” > “Model and key”.
+6. **Grant the two required permissions** (next screen). Pick a listening mode (“Always on” is the default), then tap “Allow” next to “Microphone”, then next to “App notifications”. Android asks for each (the notification prompt only exists on Android 13 and later). Both are needed to continue. If Android has blocked one, tap “Open settings”, then Permissions.
+7. **Say the wake word.** The test screen says: say “Hey Jarvis” (the wake word is still Jarvis, see [what is missing](#what-is-missing)). The phone answers with a beep. Tap “Let's go”.
+8. **Turn on the accessibility service.** Without it Clovis cannot read the screen or tap. Open “Settings” (top of the main screen) > “What I can do”, find the row about acting on the screen and use its button to open the page (that row and button are still French only). Android opens its Accessibility settings: find **Clovis**, switch it on and accept. If the switch is greyed out, go back to the row about Android's restricted settings and use its button to open the app's info page, allow restricted settings from the menu of that Android page, and try again. Contacts, calls, texts and battery are on the same screen and optional.
+9. **Try a first order.** Say “Hey Jarvis”, wait for the beep, then: *“Open the clock.”*
+10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). In the app, the “Settings” > “About” screen (inside the collapsed advanced section) has a button to report a problem; it prepares a report you can read before posting.
 
 ## What leaves the phone
 
@@ -56,17 +56,17 @@ The local server listens on `127.0.0.1` only, and bridge requests are signed.
 ## Help us test
 
 1. Build it, or install an APK you trust, and use it for a day.
-2. Something wrong? Open **Settings > About > Report a problem** (the app is in French: *Réglages > À propos > Signaler un problème*).
+2. Something wrong? Open “Settings” > “About” and use the button to report a problem (it sits in the collapsed advanced section, and its label is still French only).
 3. Read the report, edit it, then post it on GitHub.
 
 After a crash, the app offers the report by itself. **It never sends anything alone.** The report holds the app and Android versions, the brand and model, the recent stops and the call stacks: no message text, name, number or key. Fixes are welcome too: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## What is missing
 
-- **The wake phrase is still “Hey Jarvis”**, and so is the assistant's own name. “Hey Clovis” does not exist yet.
+- **The wake phrase is still “Hey Jarvis”**, even though the assistant is called Clovis: a “Hey Clovis” wake word model does not exist yet. It will come later, with no date promised.
 - **The model behind it, `hey_jarvis_v0.1.onnx`, is licensed CC BY-NC-SA 4.0** (non-commercial). It is not in this repository.
 - **A fresh install is not proven yet.** The server now runs inside the app by default and no longer needs Termux, but it has only been proven on a phone that came from an older version.
-- **One phone only.** Android 11 or later, arm64. Other brands are untested, and the interface is in French only.
+- **One phone only.** Android 11 or later, arm64. Other brands are untested, and some Settings screens are still French only.
 - **Where other brands are likely to break** (please report): background listening killed by the maker's battery saver (Samsung, Xiaomi, Huawei, Oppo, OnePlus), listening during a call (written for Google's phone app), French voice without Google's voice engine, the on-screen dot misplaced, not enough memory for the larger dictation model.
 - **No Google client is included.** Create your own OAuth client to use Google.
 - **The build script runs on Windows with Git Bash only.**

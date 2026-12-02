@@ -1,7 +1,7 @@
 """Page lue « en français » : les tests de texte vérifient ce que l'utilisateur lit en `fr`.
 
-La page appelle `t("clé")` ; le texte français vit dans jarvis/ui/src/i18n/fr.json. Pour garder les contrôles de texte de la page
-inchangés, `Path.read_text` rend les fichiers de jarvis/ui avec les appels SANS variables remplacés par leur texte français
+La page appelle `t("clé")` ; le texte français vit dans clovis/ui/src/i18n/fr.json. Pour garder les contrôles de texte de la page
+inchangés, `Path.read_text` rend les fichiers de clovis/ui avec les appels SANS variables remplacés par leur texte français
 (`${t("k")}` -> texte brut ; `t("k")` -> chaîne JSON). Le bloc des catalogues embarqués et les attributs `data-i18n*` sont retirés (le gabarit garde déjà le texte français).
 Les appels AVEC variables restent tels quels : les tests concernés les vérifient par leur clé et leur texte fr.json."""
 import json
@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FR = json.loads((ROOT / "jarvis" / "ui" / "src" / "i18n" / "fr.json").read_text(encoding="utf-8"))
+FR = json.loads((ROOT / "clovis" / "ui" / "src" / "i18n" / "fr.json").read_text(encoding="utf-8"))
 _CATALOGUES = re.compile(r"<script>window\.CLOVIS_I18N = .*?;</script>\r?\n?", re.S)
 _STATIC_ATTR = re.compile(r' data-i18n(?:-\w+)?="[a-z0-9_]+"')
 _TEMPLATE_CALL = re.compile(r'\$\{t\("([a-z0-9_]+)"\)\}')
@@ -22,7 +22,7 @@ def expand(text: str) -> str:
     return _CALL.sub(lambda m: json.dumps(FR[m.group(1)], ensure_ascii=False) if m.group(1) in FR else m.group(0), text)
 
 
-_UI = (ROOT / "jarvis" / "ui").resolve()
+_UI = (ROOT / "clovis" / "ui").resolve()
 _original = Path.read_text
 
 

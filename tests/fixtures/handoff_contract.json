@@ -3,17 +3,17 @@
   "version": 1,
   "factice": "Toutes les valeurs ci-dessous sont FACTICES (jamais un vrai secret, une vraie clé ni une vraie donnée).",
   "rules": {
-    "derived_key": "k = HMAC_SHA256(secret du pont en ASCII, \"jarvis-handoff-v1\"), en hexadécimal minuscule ; le TEXTE hexadécimal de k est la clé (ASCII) des MAC suivants.",
+    "derived_key": "k = HMAC_SHA256(secret du pont en ASCII, \"clovis-handoff-v1\"), en hexadécimal minuscule ; le TEXTE hexadécimal de k est la clé (ASCII) des MAC suivants.",
     "request_sig": "X-Handoff-Sig = HMAC_SHA256(k, \"handoff-req\\n\" + METHOD + \"\\n\" + chemin + \"\\n\" + time_ms + \"\\n\" + nonce + \"\\n\" + sha256(corps)). chemin = cible HTTP complète telle que reçue (une query est refusée).",
     "response_sig": "X-Handoff-Sig (réponse) = HMAC_SHA256(k, \"handoff-resp\\n\" + chemin + \"\\n\" + nonce de la requête + \"\\n\" + statut + \"\\n\" + sha256(corps brut de la réponse)). Toute réponse à une requête authentifiée est signée, 400 et 409 compris.",
     "proof": "X-Handoff-Proof = HMAC_SHA256(clé d'appairage de Termux, nonce) en hexadécimal minuscule (pc_call.hello_proof).",
-    "headers": "X-Handoff-Time (ms, entier), X-Handoff-Nonce (32 hex minuscules), X-Handoff-Sig (64 hex), X-Handoff-Proof (64 hex) ; horloge +/- 10 s ; nonce jamais vu ; aucun X-Jarvis-Key, Origin, Referer ni Transfer-Encoding ; Content-Length obligatoire, 64 Kio au plus.",
+    "headers": "X-Handoff-Time (ms, entier), X-Handoff-Nonce (32 hex minuscules), X-Handoff-Sig (64 hex), X-Handoff-Proof (64 hex) ; horloge +/- 10 s ; nonce jamais vu ; aucun X-Clovis-Key, Origin, Referer ni Transfer-Encoding ; Content-Length obligatoire, 64 Kio au plus.",
     "manifest_sha256": "SHA-256 (hex) du JSON canonique de la liste `files` triée par `name` : json.dumps(liste, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False) encodé en UTF-8. Chaque élément : {\"name\", \"size\", \"sha256\"}.",
     "open_reply": "Corps de la réponse d'`open` : json.dumps(payload) de Python (séparateurs « , » et « : » avec espace, ASCII échappé), clés dans l'ordre session, expires, files, ignored, total, google ; `manifest_sha256` du vecteur = empreinte de la liste `files` de ce corps."
   },
   "secret": "FACTICE-secret-du-pont-0123456789-ABCDEFGHI",
   "pair_key": "FACTICE-cle-de-termux-9876543210-abcdefghij",
-  "derived_key": "df81973a19b2faad9c6e4d91773e4306c4d8d2b6c943d9154866431160c6efb7",
+  "derived_key": "62f1b0d35b9e0b2afeebe9e652372d2964df09c9638028e9367477d1b3cc1af3",
   "time_ms": "1700000000000",
   "nonce": "00112233445566778899aabbccddeeff",
   "proof": "f807b1e9db882bb9a41535f7442a0a4a21467ef639569e9396d0d1ceb29d1285",
@@ -22,28 +22,28 @@
     "path": "/api/handoff/chunk",
     "body": "{\"session\":\"s\",\"name\":\"memory.json\",\"offset\":0,\"length\":1024}",
     "body_sha256": "195082d10be61492997b9a5f7798ba819c03bb21504556d122d11667d018733e",
-    "sig": "885a774c69d2d50e263b4abe1a38523108f981c7c02442c2922d1ca4378df07b"
+    "sig": "08c35d9e93b48dc0b65b3150e58b2149035d6da8196d6b3ba45d46458f6f2a37"
   },
   "request_binary": {
     "method": "POST",
     "path": "/api/handoff/finish",
     "body_hex": "00050a0f14191e23282d32373c41464b50555a5f64696e73787d82878c91969ba0a5aaafb4b9bec3c8cdd2d7dce1e6ebf0f5faff0d0a00ff",
     "body_sha256": "542075d504b91b459c32f5847299c9c72da4eafa79e64a469fcaa0030ee87050",
-    "sig": "e732a04145cc8a63412bb3db5f1545cb96d317d226c28733c6a4e78fb2a507db"
+    "sig": "4579ec9453a6bfe0a669df760763e2e634bc30c778139bcdfe6be801c3a45d27"
   },
   "response_json": {
     "path": "/api/handoff/open",
     "nonce": "ffeeddccbbaa99887766554433221100",
     "status": 409,
     "body": "{\"error\":\"occupe\"}",
-    "sig": "a40575d581303080e4c238aa215a32964a639efd042a4f79a9c85d642cedef73"
+    "sig": "00c40bac2103d2eeebab669a219939b2e9118a7b49316d118fca42f8e9522196"
   },
   "response_binary": {
     "path": "/api/handoff/chunk",
     "nonce": "ffeeddccbbaa99887766554433221100",
     "status": 200,
     "body_hex": "fafbfcfdfeff000162696e61697265",
-    "sig": "3570b91546c42e5add33ca9317e70c8fbefba6a8db964befded70b7f1cd1ccee"
+    "sig": "03135a13e5278a811b953c4e078fba808f77509ff9100fdbbc5641751dce9cd5"
   },
   "bridge_signatures_to_reject": {
     "response": {

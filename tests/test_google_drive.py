@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import google_drive
-from jarvis.google_auth import GoogleError
+from clovis import google_drive
+from clovis.google_auth import GoogleError
 
 
 class FakeAuth:
@@ -65,7 +65,7 @@ def test_find_folder_sends_the_exact_request_and_returns_the_id():
     method, url, headers = auth.calls[0]
     params = query_of(url)
     assert method == "GET" and url.startswith("https://www.googleapis.com/drive/v3/files?")
-    assert params["q"] == ("name = 'Jarvis-topo' and mimeType = 'application/vnd.google-apps.folder' "
+    assert params["q"] == ("name = 'Clovis-topo' and mimeType = 'application/vnd.google-apps.folder' "
                            "and 'root' in parents and trashed = false")
     assert params["fields"] == "files(id)" and params["pageSize"] == "2" and params["spaces"] == "drive"
     assert headers["Authorization"] == "Bearer tok-1"
@@ -142,7 +142,7 @@ def test_download_refuses_a_lying_content_length_when_the_stream_grows_past_the_
 
 
 def test_the_real_cap_is_40_mib_and_the_card_cap_4096():
-    assert google_drive.MP3_MAX == 40 * 1024 * 1024 and google_drive.JSON_MAX == 4096 and google_drive.FOLDER_NAME == "Jarvis-topo"
+    assert google_drive.MP3_MAX == 40 * 1024 * 1024 and google_drive.JSON_MAX == 4096 and google_drive.FOLDER_NAME == "Clovis-topo"
     with pytest.raises(GoogleError):
         google_drive.download(FakeAuth(), "F", google_drive.MP3_MAX, Sink(),
                               streamer((200, {"Content-Length": str(google_drive.MP3_MAX + 1)}, [])))

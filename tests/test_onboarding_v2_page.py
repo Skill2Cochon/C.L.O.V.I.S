@@ -1,6 +1,6 @@
 """Accueil v2 (1.61, cahier notes internes) : la page. Trois écrans, essai, « Tout est déjà prêt », écran d'état sur 401.
 
-Le serveur ne sert que « / » : l'accueil est un bloc de jarvis/ui/index.html (window.jarvisOnboarding). Ces tests lisent la page
+Le serveur ne sert que « / » : l'accueil est un bloc de clovis/ui/index.html (window.clovisOnboarding). Ces tests lisent la page
 comme un texte, confrontent ses écritures aux contrats du serveur, et exécutent par node les fonctions pures extraites."""
 import json
 import re
@@ -11,15 +11,15 @@ from pathlib import Path
 import pytest
 from _page_fr import FR as FR_TEXTS
 
-from jarvis import access, policy, providers, whatsnew
+from clovis import access, policy, providers, whatsnew
 
-HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
-START = HTML.index("window.jarvisOnboarding = (() => {")
+HTML = (Path(__file__).parent.parent / "clovis" / "ui" / "index.html").read_text(encoding="utf-8")
+START = HTML.index("window.clovisOnboarding = (() => {")
 BLOCK = HTML[START:HTML.index("</script>", START)]
 MAIN = HTML[HTML.index("</script>", START):]
 CSS = HTML[HTML.index("/* Accueil (lot 4, P1"):HTML.index("</style>")]
 
-# Avant l'accueil v2 (page 1.60) : aucun appel /api/* ni JarvisNative ne doit disparaître (compte avant / après : 24 et 50).
+# Avant l'accueil v2 (page 1.60) : aucun appel /api/* ni ClovisNative ne doit disparaître (compte avant / après : 24 et 50).
 # 1.63 : /api/self et /api/style/examples ne sont plus appelés par la page (24 devient 22) ; /api/style/forget est nouveau.
 APIS_BEFORE = {
     "/api/audio/control", "/api/chat", "/api/config", "/api/confirm", "/api/events", "/api/google/connect",
@@ -98,7 +98,8 @@ def test_screens_and_exact_texts():
         "Tout est déjà prêt.", "Passer", "Revoir quand même", "Micro et notifications : accordés",
         "Je ne suis pas encore relié à mon serveur.",
         "Relancez l'appairage depuis le PC, puis rouvrez-moi. Rien n'est perdu : votre clé et vos réglages sont gardés sur le serveur.",
-        "Je ne vous ai pas assez bien entendu. On recommence, ou on garde Jarvis ?", "Garder Jarvis", "Recommencer")
+        "Je ne vous ai pas assez bien entendu. On recommence, ou on garde « Jarvis » (mot d'éveil par défaut) ?",
+        "Garder « Jarvis » (mot d'éveil par défaut)", "Recommencer")
     for text in texts:
         assert text in BLOCK or _as_catalog(text) in FR_TEXTS.values(), text
     assert "Je suis prêt. Dites « {wake} », ou écrivez-moi." in FR_TEXTS.values() and 't("msg_ready"' in MAIN
@@ -107,7 +108,7 @@ def test_screens_and_exact_texts():
 @pytest.mark.unit
 def test_old_screens_are_gone_from_the_welcome():
     assert "STEP_COUNT" not in BLOCK and "const STEPS" not in BLOCK
-    for gone in ("Langue", "Apprentissage de la voix", "Récapitulatif", "Dictée haute précision", "Jarvis PC", "Apparence"):
+    for gone in ("Langue", "Apprentissage de la voix", "Récapitulatif", "Dictée haute précision", "Clovis PC", "Apparence"):
         assert f'title: "{gone}"' not in BLOCK
     assert re.findall(r"^    (status|a1|a2|a3|trial|ready|name|wake|enroll):", BLOCK, re.M) == [
         "status", "a1", "a2", "a3", "trial", "ready", "name", "wake", "enroll"]
@@ -203,7 +204,7 @@ def test_trial_lock_loss_of_speech_and_20_seconds():
     assert BLOCK.count('"/api/onboarding/trial", { on: true }') == 2 and '"/api/onboarding/trial", { on: false }' in BLOCK
     assert "w.running === false" in BLOCK and "v.enrolled === false" in BLOCK
     assert 'if (S.listen !== "on_demand") {' in fn("function startTrial", "function leaveTrial")
-    assert 'onSpeechResult: (text) => { if (window.jarvisObApi && window.jarvisObApi.swallowSpeech()) return;' in MAIN
+    assert 'onSpeechResult: (text) => { if (window.clovisObApi && window.clovisObApi.swallowSpeech()) return;' in MAIN
     assert "swallowUntil = Date.now() + DROP_MS" in BLOCK and 'S.screen === "trial") || Date.now() < swallowUntil' in BLOCK
     assert 'args[0] === "listening"' in BLOCK and '"onSpeechState"]' in MAIN
     assert 'btn("go", "C\'est parti"' in BLOCK

@@ -9,7 +9,7 @@ def _no_builtin_google_client(request, monkeypatch):
     intégré factice passe donc par le chemin « scheme » (sans écouteur ni secret), sauf s'il fixe REDIRECT_MODE = "loopback"."""
     if "shipped" in request.node.name:
         return
-    from jarvis import google_client
+    from clovis import google_client
     monkeypatch.setattr(google_client, "CLIENT_ID", "")
     monkeypatch.setattr(google_client, "CLIENT_SECRET", "")
 
@@ -41,6 +41,6 @@ def _restore_global_logging_state():
 # Les tests existants vérifient du français : sans réglage `ui_lang`, la langue du système est le français. Posé à
 # l'import (et non par une fixture) pour que les fixtures de portée module le voient aussi. Un test de langue pose
 # `ui_lang` explicitement (le réglage prime) ou remplace ce repli par monkeypatch.
-from jarvis import i18n as _i18n  # noqa: E402
+from clovis import i18n as _i18n  # noqa: E402
 
 _i18n.FALLBACK_SYSTEM_TAG = "fr"

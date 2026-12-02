@@ -1,7 +1,7 @@
-"""1.45 : réglage « Volume de la voix de Jarvis » dans la page (réglage de l'app, même chemin que phrase_end_patience).
+"""1.45 : réglage « Volume de la voix de Clovis » dans la page (réglage de l'app, même chemin que phrase_end_patience).
 
 La page est lue comme un texte (comme test_listen_mode_page.py) ; la ligne des niveaux et du repli est une fonction
-pure, exécutée par node entre deux marqueurs (comme test_listen_page.py). Contrat du pont : JarvisNative.getVoiceVolumes()
+pure, exécutée par node entre deux marqueurs (comme test_listen_page.py). Contrat du pont : ClovisNative.getVoiceVolumes()
 rend {"choice", "final", "reason", "levels": {flux: {"now", "max"}}} ; méthode absente ou JSON illisible : pas de ligne."""
 import json
 import re
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 KEY = 'key: "voice_stream"'
@@ -21,7 +21,7 @@ REASONS = ["choix", "silencieux", "vibreur", "npd", "npd_alarme", "appel", "casq
 SAMPLE = {"choice": "ring", "final": "media", "reason": "vibreur",
           "levels": {"ring": {"now": 5, "max": 7}, "notification": {"now": 2, "max": 7},
                      "alarm": {"now": 1, "max": 7}, "media": {"now": 1, "max": 25}}}
-FAINT = " Jarvis sera à peine audible : monte ce volume."
+FAINT = " Clovis sera à peine audible : monte ce volume."
 
 
 def _between(begin: str, end: str) -> str:
@@ -60,7 +60,7 @@ def _info(**changes) -> dict:
 def test_entry_is_an_app_enum_shown_in_the_voice_view() -> None:
     entry = _entry()
     assert entry.startswith('    { group: "voice", where: "app", key: "voice_stream", kind: "enum"')
-    assert 'label: "Volume de la voix de Jarvis"' in entry
+    assert 'label: "Volume de la voix de Clovis"' in entry
 
 
 def test_four_choices_in_order_with_the_exact_labels() -> None:
@@ -82,9 +82,9 @@ def test_hint_is_plain_text_and_says_the_five_things() -> None:
     hint = _hint()
     assert "<" not in hint
     for phrase in ("Le curseur Appels ne sert que pendant un appel.",
-                   "Garde le curseur Sonnerie haut : Jarvis parle dessus.",
-                   "Une réponse privée sort plus fort ; avec un casque, Jarvis reste sur le casque.",
-                   "En silencieux, en vibreur ou en Ne pas déranger, Jarvis repasse sur le multimédia, "
+                   "Garde le curseur Sonnerie haut : Clovis parle dessus.",
+                   "Une réponse privée sort plus fort ; avec un casque, Clovis reste sur le casque.",
+                   "En silencieux, en vibreur ou en Ne pas déranger, Clovis repasse sur le multimédia, "
                    "sauf avec « Comme les alarmes », tant que les alarmes restent permises."):
         assert phrase in hint, phrase
     # Relecture du 23/11 (son m4) : « sauf avec les alarmes » sans condition était faux en Ne pas déranger sans alarmes.
@@ -94,7 +94,7 @@ def test_hint_is_plain_text_and_says_the_five_things() -> None:
 def test_notification_read_aloud_starts_with_the_prefix_the_app_treats_as_unprompted() -> None:
     # Relecture du 23/11 (son m2) : la page lit une notification sans qu'on le lui demande ; l'app reconnaît cette
     # lecture à son début (VoiceStream.pageSpontaneous) et ne la sort jamais sur le volume des alarmes.
-    java = (PAGE.parent.parent.parent / "android" / "src" / "app" / "jarvis" / "pocket" / "VoiceStream.java")
+    java = (PAGE.parent.parent.parent / "android" / "src" / "app" / "clovis" / "pocket" / "VoiceStream.java")
     prefix = re.search(r'PAGE_NOTIFICATION_PREFIX = "([^"]+)";', java.read_text(encoding="utf-8"))
     assert prefix is not None and prefix.group(1) == "Notification. "
     reads = re.findall(r'readsNotificationAloud\(d, prefs\.notif, copilotMode\)\) speak\("([^"]*)" \+', HTML)
@@ -130,7 +130,7 @@ def test_render_settings_fills_the_mount_and_never_hides_the_voice_group() -> No
 # ---------------------------------------------------------------- lecture du pont
 def test_levels_are_read_through_the_guarded_bridge_call() -> None:
     assert 'extra: () => withName(voiceLevelsText(nativeJson("getVoiceVolumes", null)))' in _entry()
-    assert len(re.findall(r"getVoiceVolumes\(", HTML.replace("JarvisNative.getVoiceVolumes()", ""))) == 0
+    assert len(re.findall(r"getVoiceVolumes\(", HTML.replace("ClovisNative.getVoiceVolumes()", ""))) == 0
     assert HTML.count('"getVoiceVolumes"') == 1
     # À l'ouverture des Réglages : loadSettings() redessine les champs, donc relit les niveaux.
     opening = _between('$("open-settings").onclick', "};")
@@ -160,7 +160,7 @@ def _text(info) -> str:
 
 def test_contract_sample_gives_levels_fallback_and_warning() -> None:
     assert _text(SAMPLE) == ("Sonnerie : 5 sur 7. Multimédia : 1 sur 25. "
-                             "En vibreur maintenant : Jarvis parle sur le multimédia (1 sur 25)." + FAINT)
+                             "En vibreur maintenant : Clovis parle sur le multimédia (1 sur 25)." + FAINT)
 
 
 def test_no_fallback_shows_the_levels_only() -> None:
@@ -191,7 +191,7 @@ def test_media_choice_shows_one_level_and_no_fallback() -> None:
 ])
 def test_each_fallback_reason_has_its_sentence(reason: str, start: str) -> None:
     info = _info(reason=reason, levels={"media": {"now": 9, "max": 25}})
-    assert _text(info) == "Sonnerie : 5 sur 7. Multimédia : 9 sur 25. %s : Jarvis parle sur le multimédia (9 sur 25)." % start
+    assert _text(info) == "Sonnerie : 5 sur 7. Multimédia : 9 sur 25. %s : Clovis parle sur le multimédia (9 sur 25)." % start
 
 
 @pytest.mark.parametrize("now, faint", [(0, True), (1, True), (2, False), (7, False)])
@@ -248,7 +248,7 @@ def _through_bridge(native: str) -> str:
     call = _between("  function nativeCall(name, ...args) {", "\n  }\n") + "\n  }\n"
     read = _between("  function nativeJson(name, fallback) {", "\n  }\n") + "\n  }\n"
     code = _between("// voice-pure:begin", "// voice-pure:end")
-    script = ("const native = %s;\nconst withName = (text, name) => String(text).replace(/\\bJarvis\\b/g, name || 'Alba');\n"
+    script = ("const native = %s;\nconst withName = (text, name) => String(text).replace(/\\bClovis\\b/g, name || 'Alba');\n"
               "%s%s%s\nprocess.stdout.write(JSON.stringify(withName(voiceLevelsText(nativeJson(\"getVoiceVolumes\", null)))));"
               % (native, call, read, code))
     return _node(script)

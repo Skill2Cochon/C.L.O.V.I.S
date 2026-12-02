@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 NODE = shutil.which("node")
 
@@ -75,8 +75,8 @@ def test_notes_route_is_only_read_with_a_session_and_never_posted():   # 1.72 D1
 
 
 # ---------------------------------------------------------------- (3) rappels poussés
-def test_both_callbacks_are_defined_on_jarvis_native():
-    table = _between("window.jarvisNative = {", "function parseJson")
+def test_both_callbacks_are_defined_on_clovis_native():
+    table = _between("window.clovisNative = {", "function parseJson")
     assert re.search(r"^\s*onListenState:", table, re.M)
     assert re.search(r"^\s*onListenDecided:", table, re.M)
 
@@ -114,7 +114,7 @@ def test_sheet_focus_goes_to_the_title_and_comes_back():
 
 # ---------------------------------------------------------------- (5) textes exacts
 @pytest.mark.parametrize("text", [
-    "As-tu prévenu les personnes présentes ?", "Jarvis transcrit sans parler et ne garde aucun son.",
+    "As-tu prévenu les personnes présentes ?", "Clovis transcrit sans parler et ne garde aucun son.",
     "J'ai prévenu, écouter", "Annuler",
     "Préparation de l'écoute…", "Écoute en cours", "Appel transcrit", "J'analyse ce que j'ai entendu…",
     "Transcription seulement, aucun son gardé.", "Tout effacer", "Touche encore pour tout effacer", "Arrêter",
@@ -127,12 +127,12 @@ def test_sheet_focus_goes_to_the_title_and_comes_back():
     "Pour garder aussi le résumé 7 jours : Réglages → Écoute → « Ce qui est gardé ».",
     "Je n'arrive pas à relire ce qui est gardé. Réessaie.",
     "Dans la pièce", "Appels", "Analyse", "Écouter en silence", "Démarrage", "Bip au début et à la fin",
-    "Applis où transcrire (à l'essai)", "Aucune appli cochée : Jarvis ne propose jamais de transcrire un appel.",
+    "Applis où transcrire (à l'essai)", "Aucune appli cochée : Clovis ne propose jamais de transcrire un appel.",
     "Activer par défaut", "Coche au moins une appli.",
-    "Sans l'accessibilité de Jarvis, les appels ne sont pas transcrits.",
+    "Sans l'accessibilité de Clovis, les appels ne sont pas transcrits.",
     "Durée maximale", "Arrêt après un silence de", "Ce qui est gardé", "Fournisseur de l'analyse", "Modèle",
     "Langues : 25 langues d'Europe, choisies toutes seules. L'arabe et les langues hors d'Europe ne sont pas transcrites.",
-    "Plus de question : à chaque appel d'une appli cochée, Jarvis transcrit dès que tu décroches. "
+    "Plus de question : à chaque appel d'une appli cochée, Clovis transcrit dès que tu décroches. "
     "Un rond orange en haut pendant la sonnerie, puis un contour orange autour du point vert du micro. "
     "Pour arrêter : la notification d'écoute. Préviens toujours ton interlocuteur.",
 ])

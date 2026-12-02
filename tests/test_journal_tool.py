@@ -1,11 +1,11 @@
-"""Tests de tools/jarvis-journal.py (JSONL inventé, adb simulé)."""
+"""Tests de tools/clovis-journal.py (JSONL inventé, adb simulé)."""
 import importlib.util
 import json
 from datetime import date
 from pathlib import Path
 
-_PATH = Path(__file__).resolve().parent.parent / "tools" / "jarvis-journal.py"
-_spec = importlib.util.spec_from_file_location("jarvis_journal", _PATH)
+_PATH = Path(__file__).resolve().parent.parent / "tools" / "clovis-journal.py"
+_spec = importlib.util.spec_from_file_location("clovis_journal", _PATH)
 jj = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(jj)
 
@@ -38,10 +38,10 @@ def test_parse_skips_invalid_lines():
 def test_render_groups_by_topic_and_speakers():
     events, _ = jj.parse_lines(SAMPLE)
     md = jj.render_markdown(DAY, events)
-    assert "# Journal Jarvis du 2026-11-14" in md
+    assert "# Journal Clovis du 2026-11-14" in md
     assert "## s1" in md and f"## {jj.NO_TOPIC}" in md and "## s0" in md
     assert "09:00:01 **Utilisateur** : range le salon" in md
-    assert "09:00:09 **Jarvis** : fait (attend une réponse)" in md
+    assert "09:00:09 **Clovis** : fait (attend une réponse)" in md
     assert "    - 09:00:05 geste `tap`" in md
     assert "carte d'accord : Envoyer -> oui" in md
     assert "30/25 (prolonge)" in md
@@ -56,8 +56,8 @@ def test_unknown_kind_rendered_generically():
 
 
 def test_logcat_filter_by_day():
-    text = ("11-14 09:00:00.1 I/JarvisWake( 1): mot d'éveil reconnu\n"
-            "11-13 09:00:00.1 I/JarvisWake( 1): ancien\n"
+    text = ("11-14 09:00:00.1 I/ClovisWake( 1): mot d'éveil reconnu\n"
+            "11-13 09:00:00.1 I/ClovisWake( 1): ancien\n"
             "11-14 09:00:01.1 I/Autre( 1): hors sujet\n")
     lines = jj.filter_logcat(text, DAY)
     assert len(lines) == 1 and "reconnu" in lines[0]
@@ -73,13 +73,13 @@ def test_export_with_fake_adb(tmp_path, capsys):
         if "cat" in args and args[-1].endswith("2026-11-14.jsonl"):
             return "\n".join(SAMPLE + ["cassé"]) + "\n"
         if args[0] == "logcat":
-            return "11-14 09:00:00.1 I/JarvisWake( 1): x\n"
+            return "11-14 09:00:00.1 I/ClovisWake( 1): x\n"
         return ""
 
     written, lines, skipped = jj.export(3, True, None, today=DAY, adb=fake_adb, out_dir=tmp_path)
     assert [p.name for p in written] == ["2026-11-14.md"]
     assert lines == len(SAMPLE) and skipped == 1
-    assert "JarvisWake" in (tmp_path / "2026-11-14.md").read_text(encoding="utf-8")
+    assert "ClovisWake" in (tmp_path / "2026-11-14.md").read_text(encoding="utf-8")
     assert b"\r" not in (tmp_path / "2026-11-14.md").read_bytes()
     assert capsys.readouterr().out == ""
     assert any(c[0] == "logcat" for c in calls)
@@ -102,10 +102,10 @@ def test_adb_path_order_option_then_environment_then_defaults():
     def no_path(name):
         return None
 
-    env = {"JARVIS_ADB": "E:/outils/adb.exe"}
+    env = {"CLOVIS_ADB": "E:/outils/adb.exe"}
     assert jj.adb_path("D:/sdk/adb.exe", env, present, no_path) == "D:/sdk/adb.exe"
     assert jj.adb_path(None, env, present, no_path) == "E:/outils/adb.exe"
-    assert jj.adb_path("  ", {"JARVIS_ADB": " "}, present, no_path) == str(jj.SIBLING_ADB)
+    assert jj.adb_path("  ", {"CLOVIS_ADB": " "}, present, no_path) == str(jj.SIBLING_ADB)
     assert jj.adb_path(None, {}, absent, lambda name: "/opt/android/adb") == "/opt/android/adb"
     assert jj.adb_path(None, {}, absent, no_path) == str(jj.SIBLING_ADB)        # dernier recours
     assert jj.SIBLING_ADB.parent == jj.ROOT.parent / "platform-tools"
@@ -118,7 +118,7 @@ def test_no_user_folder_is_written_in_the_tool():
 def test_main_passes_the_chosen_adb_to_the_export(monkeypatch, capsys):
     seen = []
     monkeypatch.setattr(jj, "export", lambda days, logcat, serial, adb: seen.append(adb) or ([], 0, 0))
-    assert jj.main(["--adb", "D:/sdk/adb.exe"], {"JARVIS_ADB": "E:/autre/adb.exe"}) == 0
-    assert jj.main([], {"JARVIS_ADB": "E:/outils/adb.exe"}) == 0
+    assert jj.main(["--adb", "D:/sdk/adb.exe"], {"CLOVIS_ADB": "E:/autre/adb.exe"}) == 0
+    assert jj.main([], {"CLOVIS_ADB": "E:/outils/adb.exe"}) == 0
     assert [runner.keywords["exe"] for runner in seen] == ["D:/sdk/adb.exe", "E:/outils/adb.exe"]
     assert "0 jour(s)" in capsys.readouterr().out

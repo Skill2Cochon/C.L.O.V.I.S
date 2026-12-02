@@ -1,4 +1,4 @@
-"""1.49 : connexion Google « en un bouton » par un identifiant client intégré (`jarvis/google_client.py`).
+"""1.49 : connexion Google « en un bouton » par un identifiant client intégré (`clovis/google_client.py`).
 
 Cas : intégré absent (comportement 1.48 exact), intégré présent (la connexion démarre sans rien coller), identifiant
 collé prioritaire, intégré invalide ignoré ; la valeur n'est jamais rendue par une route ni écrite dans un journal.
@@ -11,7 +11,7 @@ import urllib.parse
 
 import pytest
 
-from jarvis import google_client, google_wiring, server
+from clovis import google_client, google_wiring, server
 from tests import notif_harness as nh
 
 BUILTIN_ID = "987654321098-builtinclient0001.apps.googleusercontent.com"
@@ -118,13 +118,13 @@ def test_present_but_invalid_builtin_behaves_as_absent(h, monkeypatch):
 
 def test_present_a_connected_account_is_still_a_409(h, monkeypatch):
     _builtin(monkeypatch)
-    server.JarvisHandler.google.auth.connected = lambda: True
+    server.ClovisHandler.google.auth.connected = lambda: True
     assert h.call("/api/google/connect", {}) == (409, {"error": "deja"})
 
 
 def test_without_the_module_the_builtin_is_absent(h, monkeypatch):
     _builtin(monkeypatch)
-    server.JarvisHandler.google._client_mod = None
+    server.ClovisHandler.google._client_mod = None
     assert h.call("/api/google/status")[1]["builtin"] is False
     assert h.call("/api/google/connect", {})[0] == 400
 
@@ -148,5 +148,5 @@ def test_the_builtin_value_is_never_logged(h, monkeypatch, caplog):
 def test_present_an_empty_connect_never_writes_the_builtin_secret_to_the_file(h, monkeypatch):
     _builtin(monkeypatch)
     assert h.call("/api/google/connect", {})[0] == 200
-    text = server.JarvisHandler.google.auth.path.read_text(encoding="utf-8")
+    text = server.ClovisHandler.google.auth.path.read_text(encoding="utf-8")
     assert BUILTIN_SECRET not in text and json.loads(text)["client_source"] == "builtin"

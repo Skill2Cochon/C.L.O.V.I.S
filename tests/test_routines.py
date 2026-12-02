@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from jarvis import phone as phone_module, routine_rules as rules, routines
+from clovis import phone as phone_module, routine_rules as rules, routines
 
 NOW = time.mktime((2026, 11, 30, 8, 0, 0, 0, 0, -1))   # lundi 8 h, heure locale
 
@@ -112,7 +112,7 @@ def test_the_1_51_setting_becomes_r1_active_at_first_read(tmp_path):
                                      b'{"version":1,"routines":[{"id":"r1","nom":""}]}', b"x" * 70000])
 def test_a_damaged_file_gives_the_defaults_and_is_kept_aside(tmp_path, content, caplog):
     (tmp_path / "routines.json").write_bytes(content)
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = World(tmp_path)
     assert [r["id"] for r in world.desk.listing()["routines"]] == ["r1", "r2", "r3"]
     assert (tmp_path / "routines.json.bad").read_bytes() == content   # aucune perte silencieuse
@@ -218,7 +218,7 @@ def test_bonjour_setting_off_at_first_start_then_on_is_served_by_the_topo_again(
 
 def test_one_bad_routine_does_not_throw_the_whole_file(tmp_path, caplog):
     first = World(tmp_path)
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     bad = stored(first)
     bad["routines"][1]["actions"] = [{"type": "sms"}]
     first.path.write_text(json.dumps(bad), encoding="utf-8")
@@ -287,7 +287,7 @@ def test_locked_and_attested_still_needs_the_private_setting(tmp_path):
 
 
 def test_unlinked_google_skips_the_agenda_with_a_reason(tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = World(tmp_path, hub=FakeHub())
     world.hub.linked = False
     world.desk.toggle("r3", True)
@@ -296,7 +296,7 @@ def test_unlinked_google_skips_the_agenda_with_a_reason(tmp_path, caplog):
 
 
 def test_a_failing_action_is_skipped_and_the_rest_continues(world, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world.desk.toggle("r2", True)
     world.phone.fail.add("volume")
     world.say("bonne nuit")
@@ -338,7 +338,7 @@ def test_the_topo_action_speaks_then_starts_after_the_words(tmp_path):
 
 # ---------------------------------------------------------------- gardes
 def test_one_run_at_a_time_and_once_a_day(world, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     r2 = world.desk.get("r2")[1]["routine"]
     r2.update(actif=True, conditions={**r2["conditions"], "une_fois_par_jour": True})
     world.desk.save(r2)

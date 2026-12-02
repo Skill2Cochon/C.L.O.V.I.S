@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from jarvis import topo_engine, topo_morning
-from jarvis.google_auth import GoogleError
+from clovis import topo_engine, topo_morning
+from clovis.google_auth import GoogleError
 from tests.test_topo_adopt import AUDIO, AutoHub, make_world
 from tests.test_topo_store import DAY, at
 
@@ -174,7 +174,7 @@ def test_no_making_when_a_card_of_the_day_exists(rig):
 
 # ---------------------------------------------------------------- fabrication complète
 def test_a_full_making_adopts_the_topo_and_logs_numbers_only(rig, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     rig.kick("minuteur")
     call = rig.maker.calls[0]
     assert (call["day"], call["city"], call["excluded"], call["format"], call["length"]) == (
@@ -270,7 +270,7 @@ def test_the_card_may_not_come_from_a_pc_topo_arriving_meanwhile(rig):
 
 
 def test_an_unexpected_error_becomes_interne_and_the_class_only_is_logged(rig, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     rig.maker.error = RuntimeError("texte prive")
     rig.kick()
     assert (rig.st["etat"], rig.st["code"]) == ("echec", "interne") and not rig.auto.making()

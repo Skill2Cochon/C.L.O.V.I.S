@@ -5,8 +5,8 @@ import dataclasses
 
 import pytest
 
-from jarvis import topo_engine
-from jarvis.topo_engine import AudioResult, EngineError, Estimate, Line
+from clovis import topo_engine
+from clovis.topo_engine import AudioResult, EngineError, Estimate, Line
 
 
 class Fake:

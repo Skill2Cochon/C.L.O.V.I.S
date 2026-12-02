@@ -7,7 +7,7 @@ import re
 
 import pytest
 
-from jarvis import topo_facts
+from clovis import topo_facts
 from tests.topo_auto_harness import TODAY, FakeModel, filler, lawyer_google, new_maker, standard_google
 
 SENDER = "La Lettre Verte <news@lettre.example>"

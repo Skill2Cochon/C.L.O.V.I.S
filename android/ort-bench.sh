@@ -34,7 +34,7 @@ run_ort_bench() {
   out="$build/check-mel.out"
   rm -f "$build"/hs_err_*.log
   if "$jbin/java" -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 ${ORT_JVM_OPTS:-} "-XX:ErrorFile=$(cygpath -m "$build")/hs_err_%p.log" \
-      -cp "$classpath" app.jarvis.pocket.MelEquivalenceCheck "$@" > "$out" 2>&1; then
+      -cp "$classpath" app.clovis.pocket.MelEquivalenceCheck "$@" > "$out" 2>&1; then
     code=0
   else
     code=$?

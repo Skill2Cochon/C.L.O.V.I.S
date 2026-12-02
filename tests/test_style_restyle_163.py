@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from jarvis import llm, style, style_portrait, style_restyle
+from clovis import llm, style, style_portrait, style_restyle
 from tests.test_style_reply import FINAL, ORIGINAL, SLANG, build, reply, sms_briefing
 from tests.test_style_restyle import CONFIG, TEXT, FakeModel, batch_of, free_lock  # noqa: F401
 from tests.test_reply_capture import FakeApp, briefing_of
@@ -53,18 +53,18 @@ def _with_portrait(store):
 
 
 def test_agent_sends_the_portrait_to_the_rewrite(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     _with_portrait(store)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent"):
-        reply(monkeypatch, jarvis)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent"):
+        reply(monkeypatch, clovis)
     assert model.calls and "Portrait : Tu écris court." in model.calls[0][1]["content"]
 
 
 def test_dictated_text_is_never_rewritten_even_with_a_portrait(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     _with_portrait(store)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
-        reply(monkeypatch, jarvis, request="réponds : Je serai là ce soir", text=ORIGINAL)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
+        reply(monkeypatch, clovis, request="réponds : Je serai là ce soir", text=ORIGINAL)
     assert model.calls == [] and app.taken[0]["text"] == ORIGINAL

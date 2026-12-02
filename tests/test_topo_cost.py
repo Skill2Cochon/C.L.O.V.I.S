@@ -9,8 +9,8 @@ from datetime import date, datetime, timedelta
 
 import pytest
 
-from jarvis import topo_cost
-from jarvis.topo_cost import CostBook, DAY_CAP, MONTH_CAP
+from clovis import topo_cost
+from clovis.topo_cost import CostBook, DAY_CAP, MONTH_CAP
 
 
 class Clock:

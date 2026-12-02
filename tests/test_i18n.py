@@ -1,13 +1,13 @@
-"""Langues : règle unique de résolution (jarvis/i18n.py) et catalogues de la page (jarvis/ui/src/i18n/*.json)."""
+"""Langues : règle unique de résolution (clovis/i18n.py) et catalogues de la page (clovis/ui/src/i18n/*.json)."""
 import json
 import re
 from pathlib import Path
 
 import pytest
 
-from jarvis import i18n, policy
+from clovis import i18n, policy
 
-SRC = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "src"
+SRC = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "src"
 CAT = {code: json.loads((SRC / "i18n" / (code + ".json")).read_text(encoding="utf-8")) for code in ("en", "fr")}
 
 

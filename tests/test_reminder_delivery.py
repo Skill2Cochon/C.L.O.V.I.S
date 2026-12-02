@@ -7,9 +7,9 @@ import threading
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import attachments, journal, notes, phone, reminders, server
-from jarvis.copilot import Copilot
+from clovis import agent as agent_module
+from clovis import attachments, journal, notes, phone, reminders, server
+from clovis.copilot import Copilot
 from tests.test_budget import T0, Clock, ListPhone, scripted
 from tests.test_copilot import deliver_body, request
 from tests.test_notes import notes_call
@@ -42,16 +42,16 @@ def box(monkeypatch, tmp_path):
     agent = agent_module.Agent(server.load_config, emit, clock, journal_obj=j, notes_store=notes_store)
     agent._reminders = store
     cop = Copilot(server.load_config, bus.emit, tmp_path / "copilot.json", clock)
-    server.JarvisHandler.bus, server.JarvisHandler.agent = bus, agent
-    server.JarvisHandler.copilot, server.JarvisHandler.reminder_store = cop, store
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)   # port libre au hasard
+    server.ClovisHandler.bus, server.ClovisHandler.agent = bus, agent
+    server.ClovisHandler.copilot, server.ClovisHandler.reminder_store = cop, store
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)   # port libre au hasard
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"], agent, cop, store, clock, events, j
     httpd.shutdown()
     httpd.server_close()
-    server.JarvisHandler.copilot = None
-    server.JarvisHandler.reminder_store = None
+    server.ClovisHandler.copilot = None
+    server.ClovisHandler.reminder_store = None
 
 
 def pending(key):

@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from jarvis import llm, style, style_restyle
+from clovis import llm, style, style_restyle
 
 SLANG = ["wesh frr t'es où", "wesh j'arrive ouiii", "ok frr à ce soir 😂", "wesh tkt 😂", "j'arrive frr 🔥"]
 CONFIG = {"deepseek_key": "k"}
@@ -121,7 +121,7 @@ def test_delimiters_are_random_and_a_trapped_example_is_neutralised(monkeypatch)
 
 
 def test_log_has_reason_and_numbers_only(monkeypatch, caplog):
-    caplog.set_level("INFO", logger="jarvis.style")
+    caplog.set_level("INFO", logger="clovis.style")
     FakeModel(monkeypatch, reply("wesh j'arrive ce soir"))
     style_restyle.restyle(CONFIG, TEXT, batch_of(), TEXT)
     line = next(r.getMessage() for r in caplog.records if "réécriture" in r.getMessage())

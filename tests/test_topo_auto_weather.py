@@ -7,7 +7,7 @@ import urllib.parse
 
 import pytest
 
-from jarvis import topo_weather
+from clovis import topo_weather
 
 GEO = {"results": [{"name": "Liège", "latitude": 50.6326, "longitude": 5.5797, "country": "Belgique"}]}
 FORECAST = {"daily": {"time": ["2026-12-02", "2026-12-03", "2026-12-04"], "weather_code": [61, 0, 95],

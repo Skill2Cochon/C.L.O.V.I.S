@@ -2,7 +2,7 @@
 import re
 from pathlib import Path
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 HTML = PAGE.read_text(encoding="utf-8")
 MEMORY = HTML[HTML.index('data-view="memoire"'):HTML.index('data-view="actions"')]
 JS = HTML[HTML.index("// Mon style d'écriture (1.63)"):HTML.index("// Champs d'avant 1.15")]
@@ -51,4 +51,4 @@ def test_the_visibility_is_set_before_the_network_call():
 def test_t2_23_new_texts_use_tutoiement():
     start = HTML.index('id="grp-style"')
     new = JS + HTML[start:start + 1500]
-    assert not re.search(r"\b(vous|votre|vos)\b", new, re.IGNORECASE) and "Jarvis" not in new
+    assert not re.search(r"\b(vous|votre|vos)\b", new, re.IGNORECASE) and "Clovis" not in new

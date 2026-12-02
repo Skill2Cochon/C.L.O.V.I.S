@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from jarvis import phone as phone_module, routines
+from clovis import phone as phone_module, routines
 from tests.test_routines import FakeHub, FakePhone, FakeTopo, World
 
 
@@ -34,7 +34,7 @@ def world_with(tmp_path, hub, **kwargs):
     ("api_coupee", "pas activée"), ("portee", "pas été accordé"), ("http_403", "refusé"), ("revoked", "Reconnecte"),
     ("not_connected", "Reconnecte"), ("quota", "limite"), ("network", "injoignable"), ("http_503", "injoignable")])
 def test_an_agenda_failure_is_said_with_its_cause_and_never_done(tmp_path, caplog, code, words):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = world_with(tmp_path, RaisingHub(code))
     assert world.say("je pars") is True
     (line,) = world.spoken()
@@ -83,7 +83,7 @@ def test_an_unreadable_volume_is_said(tmp_path):
 
 # ---------------------------------------------------------------- M1 : une 2e phrase reçoit une réponse
 def test_a_second_phrase_during_a_run_is_answered_not_swallowed(tmp_path, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.routines")
+    caplog.set_level(logging.INFO, logger="clovis.routines")
     world = World(tmp_path)
     world.desk.toggle("r2", True)
     assert world.desk._exec.acquire(False)

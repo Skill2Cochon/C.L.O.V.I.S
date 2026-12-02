@@ -6,7 +6,7 @@ Textes inventés et neutres.
 """
 import pytest
 
-from jarvis import agent_text, fragment_guard, policy, reminders
+from clovis import agent_text, fragment_guard, policy, reminders
 from tests.test_queue import ScriptedLLM, make_agent, of_kind, replies, say
 
 NOT_UNDERSTOOD = "Je n'ai pas compris, tu peux répéter ?"
@@ -108,17 +108,17 @@ class RoutedLLM(ScriptedLLM):
 
 def two_turns(monkeypatch, second_reply=NOT_UNDERSTOOD, source="voix", **config):
     RoutedLLM(monkeypatch, {"aide-moi à choisir": [say(QUESTION)], "onze": [say(second_reply)]})
-    jarvis, events = make_agent(**config)
-    jarvis.handle("aide-moi à choisir", (), "voix")
-    jarvis.handle("onze", (), source)
-    return jarvis, of_kind(events, "reply")
+    clovis, events = make_agent(**config)
+    clovis.handle("aide-moi à choisir", (), "voix")
+    clovis.handle("onze", (), source)
+    return clovis, of_kind(events, "reply")
 
 
 def test_a_fragment_after_a_question_leaves_the_microphone_closed(monkeypatch):
-    jarvis, said = two_turns(monkeypatch)
+    clovis, said = two_turns(monkeypatch)
     assert said[0] == {"text": QUESTION, "expects_answer": True}
     assert said[1] == {"text": fragment_guard.FRAGMENT_REPLY, "expects_answer": False}
-    assert jarvis._question_at == 0.0 and jarvis._replied_at > 0
+    assert clovis._question_at == 0.0 and clovis._replied_at > 0
 
 
 def test_same_rule_in_always_mode(monkeypatch):
@@ -138,19 +138,19 @@ def test_a_real_short_answer_keeps_its_reply(monkeypatch):
 
 def test_the_fixed_reply_carries_the_chosen_name(monkeypatch):
     _, said = two_turns(monkeypatch, assistant_name="Alfred")
-    assert "Alfred" in said[1]["text"] and "Jarvis" not in said[1]["text"]
+    assert "Alfred" in said[1]["text"] and "Clovis" not in said[1]["text"]
     assert said[1]["expects_answer"] is False
 
 
 def test_a_due_reminder_is_still_said_first(monkeypatch, tmp_path):
     ScriptedLLM(monkeypatch, {"aide-moi à choisir": [say(QUESTION)], "onze": [say(NOT_UNDERSTOOD)]})
-    jarvis, events = make_agent()
-    store = reminders.Reminders(tmp_path / reminders.FILE_NAME, jarvis._get_config)
-    jarvis._reminders = store
-    jarvis.handle("aide-moi à choisir", (), "voix")
-    entry, _ = store.add(jarvis._clock() - 1, "arroser les plantes")
+    clovis, events = make_agent()
+    store = reminders.Reminders(tmp_path / reminders.FILE_NAME, clovis._get_config)
+    clovis._reminders = store
+    clovis.handle("aide-moi à choisir", (), "voix")
+    entry, _ = store.add(clovis._clock() - 1, "arroser les plantes")
     assert entry is not None
-    jarvis.handle("onze", (), "voix")
+    clovis.handle("onze", (), "voix")
     last = of_kind(events, "reply")[-1]
     assert last["text"].startswith("Rappel de ") and "arroser les plantes" in last["text"]
     assert last["text"].endswith(fragment_guard.FRAGMENT_REPLY) and last["expects_answer"] is False
@@ -165,9 +165,9 @@ def test_mutation_without_the_guard_the_microphone_would_reopen(monkeypatch):
 def test_every_reply_of_the_turn_goes_through_say(monkeypatch):
     """Les fins d'un tour (réponse, arrêt) passent par agent_loop.say : l'instant de la réponse est toujours posé."""
     ScriptedLLM(monkeypatch, {"bonjour": [say("Bonjour.")]})
-    jarvis, events = make_agent()
-    jarvis.handle("bonjour", (), "voix")
-    assert replies(events) == ["Bonjour."] and jarvis._replied_at > 0 and jarvis._question_at == 0.0
+    clovis, events = make_agent()
+    clovis.handle("bonjour", (), "voix")
+    assert replies(events) == ["Bonjour."] and clovis._replied_at > 0 and clovis._question_at == 0.0
 
 
 def test_a_turn_with_a_gesture_keeps_its_reply(monkeypatch):
@@ -177,11 +177,11 @@ def test_a_turn_with_a_gesture_keeps_its_reply(monkeypatch):
     ListPhone(monkeypatch)
     RoutedLLM(monkeypatch, {"aide-moi à choisir": [say(QUESTION)],
                             "la deuxième": [tool_call("swipe", direction="down"), say(NOT_UNDERSTOOD)]})
-    jarvis, events = make_agent()
-    jarvis.handle("aide-moi à choisir", (), "voix")
-    jarvis.handle("la deuxième", (), "voix")
+    clovis, events = make_agent()
+    clovis.handle("aide-moi à choisir", (), "voix")
+    clovis.handle("la deuxième", (), "voix")
     said = of_kind(events, "reply")
-    assert jarvis._gestures and said[1] == {"text": NOT_UNDERSTOOD, "expects_answer": True}
+    assert clovis._gestures and said[1] == {"text": NOT_UNDERSTOOD, "expects_answer": True}
 
 
 def test_a_turn_with_a_gesture_and_a_report_keeps_its_reply(monkeypatch):
@@ -190,9 +190,9 @@ def test_a_turn_with_a_gesture_and_a_report_keeps_its_reply(monkeypatch):
     report = "Le champ est bloqué, je n'ai pas saisi le message."
     RoutedLLM(monkeypatch, {"aide-moi à choisir": [say(QUESTION)],
                             "la deuxième": [tool_call("swipe", direction="down"), say(report)]})
-    jarvis, events = make_agent()
-    jarvis.handle("aide-moi à choisir", (), "voix")
-    jarvis.handle("la deuxième", (), "voix")
+    clovis, events = make_agent()
+    clovis.handle("aide-moi à choisir", (), "voix")
+    clovis.handle("la deuxième", (), "voix")
     assert of_kind(events, "reply")[1]["text"] == report
 
 
@@ -205,33 +205,33 @@ CLARIFY_2 = "Je n'ai pas bien saisi, tu peux reformuler ?"
 def clarify_turns(monkeypatch, first="onze", second="je voudrais que tu regardes la chose de tout à l'heure",
                   reply_1=CLARIFY_1, reply_2=CLARIFY_2):
     RoutedLLM(monkeypatch, {first: [say(reply_1)], second: [say(reply_2)]})
-    jarvis, events = make_agent()
-    jarvis.handle(first, (), "voix")
-    jarvis.handle(second, (), "voix")
-    return jarvis, of_kind(events, "reply")
+    clovis, events = make_agent()
+    clovis.handle(first, (), "voix")
+    clovis.handle(second, (), "voix")
+    return clovis, of_kind(events, "reply")
 
 
 def test_a_second_clarifying_question_in_a_row_does_not_reopen_the_microphone(monkeypatch):
-    jarvis, said = clarify_turns(monkeypatch)
+    clovis, said = clarify_turns(monkeypatch)
     assert said[0] == {"text": CLARIFY_1, "expects_answer": True}
     assert said[1] == {"text": fragment_guard.FRAGMENT_REPLY, "expects_answer": False}
 
 
 def test_a_clarifying_question_after_a_normal_question_is_kept(monkeypatch):
-    jarvis, said = clarify_turns(monkeypatch, reply_1=QUESTION)
+    clovis, said = clarify_turns(monkeypatch, reply_1=QUESTION)
     assert said[1] == {"text": CLARIFY_2, "expects_answer": True}
 
 
 def test_a_normal_question_after_a_clarifying_one_is_kept(monkeypatch):
-    jarvis, said = clarify_turns(monkeypatch, reply_2="Tu veux que j'ouvre quelle appli ?")
+    clovis, said = clarify_turns(monkeypatch, reply_2="Tu veux que j'ouvre quelle appli ?")
     assert said[1] == {"text": "Tu veux que j'ouvre quelle appli ?", "expects_answer": True}
 
 
 def test_a_typed_second_clarifying_question_is_kept(monkeypatch):
     RoutedLLM(monkeypatch, {"onze": [say(CLARIFY_1)], "douze": [say(CLARIFY_2)]})
-    jarvis, events = make_agent()
-    jarvis.handle("onze", (), "voix")
-    jarvis.handle("douze", (), "page")
+    clovis, events = make_agent()
+    clovis.handle("onze", (), "voix")
+    clovis.handle("douze", (), "page")
     assert of_kind(events, "reply")[1] == {"text": CLARIFY_2, "expects_answer": True}
 
 
@@ -248,7 +248,7 @@ def test_a_clarify_question_is_recognised(reply):
 
 def test_a_real_question_after_a_clarifying_one_keeps_its_text_even_with_entendu(monkeypatch):
     real = "Entendu, tu veux que je le mette à neuf heures ?"
-    jarvis, said = clarify_turns(monkeypatch, reply_2=real)
+    clovis, said = clarify_turns(monkeypatch, reply_2=real)
     assert said[1] == {"text": real, "expects_answer": True}
 
 
@@ -301,15 +301,15 @@ def test_t7_wake_unclear_covers_the_long_request_only():
 
 def one_turn(monkeypatch, request_text, source="voix", reply=NOT_UNDERSTOOD):
     RoutedLLM(monkeypatch, {request_text: [say(reply)]})
-    jarvis, events = make_agent()
-    jarvis.handle(request_text, (), source)
-    return jarvis, of_kind(events, "reply")
+    clovis, events = make_agent()
+    clovis.handle(request_text, (), source)
+    return clovis, of_kind(events, "reply")
 
 
 def test_t8_a_short_unclear_request_after_a_wake_is_written_but_never_said(monkeypatch):
-    jarvis, said = one_turn(monkeypatch, "vingt-deux")
+    clovis, said = one_turn(monkeypatch, "vingt-deux")
     assert said == [{"text": NOT_UNDERSTOOD, "expects_answer": False, "quiet": True}]
-    assert jarvis._question_at == 0.0
+    assert clovis._question_at == 0.0
 
 
 def test_t8_a_six_word_unclear_request_is_said_once_and_does_not_reopen_the_microphone(monkeypatch):
@@ -325,15 +325,15 @@ def test_t8_a_typed_unclear_request_keeps_its_old_behaviour(monkeypatch):
 def test_t8_bis_a_quiet_reply_never_consumes_a_due_reminder(monkeypatch, tmp_path):
     """Revue 1.66 : un rappel échu ne doit pas être marqué « dit » par une réponse muette (jamais prononcée)."""
     RoutedLLM(monkeypatch, {"vingt-deux": [say(NOT_UNDERSTOOD)]})
-    jarvis, events = make_agent()
+    clovis, events = make_agent()
     clock = [1_000_000.0]
     store = reminders.Reminders(tmp_path / reminders.FILE_NAME, lambda: {"reminders_mode": "on"}, lambda: clock[0])
-    jarvis._reminders = store
+    clovis._reminders = store
     row, why = store.add(clock[0] + 10, "prendre le médicament")
     assert row is not None, why
     clock[0] += 100   # le rappel est échu
     assert len(store.ready()) == 1
-    jarvis.handle("vingt-deux", (), "voix")
+    clovis.handle("vingt-deux", (), "voix")
     said = of_kind(events, "reply")
     assert said == [{"text": NOT_UNDERSTOOD, "expects_answer": False, "quiet": True}]
     assert len(store.ready()) == 1   # toujours prêt pour le chemin du copilote ou le tour suivant

@@ -11,8 +11,8 @@ import urllib.request
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_reply, copilot_analysis, llm, outbox, people, phone, policy, reply_route, server
+from clovis import agent as agent_module
+from clovis import agent_reply, copilot_analysis, llm, outbox, people, phone, policy, reply_route, server
 
 WA = "com.whatsapp"
 SMS = "com.google.android.apps.messaging"
@@ -108,8 +108,8 @@ class FakeLLM:
 def make_agent(**config):
     events = []
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_MONEY_SYSTEM, **config}
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)))
-    return jarvis, events, settings
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)))
+    return clovis, events, settings
 
 
 def wait_until(condition, timeout_s=3.0):
@@ -204,10 +204,10 @@ def test_new_task_wakes_a_waiting_poll():
 
 def test_save_image_file_only_while_taken_and_unanswered():
     box = outbox.Outbox()
-    job = box.add_save_image(PNG, "jarvis-capture-20261114-101112.png")
+    job = box.add_save_image(PNG, "clovis-capture-20261114-101112.png")
     assert box.file(job) is None
     code, payload = box.take(job)
-    assert code == 200 and payload == {"id": job, "kind": "save_image", "name": "jarvis-capture-20261114-101112.png",
+    assert code == 200 and payload == {"id": job, "kind": "save_image", "name": "clovis-capture-20261114-101112.png",
                                        "size": len(PNG)}
     assert box.file(job) == PNG
     box.result(job, "saved", False)
@@ -217,11 +217,11 @@ def test_save_image_file_only_while_taken_and_unanswered():
 def test_delete_image_waits_until_due():
     now = [1000.0]
     box = outbox.Outbox(clock=lambda: now[0])
-    job = box.add_delete_image("jarvis-capture-20261114-101112.png", not_before=1060.0)
+    job = box.add_delete_image("clovis-capture-20261114-101112.png", not_before=1060.0)
     assert box.jobs(0, 0)["jobs"] == [] and box.take(job)[0] == 404
     now[0] = 1061.0
     assert box.jobs(0, 0)["jobs"] == [{"id": job, "kind": "delete_image"}]
-    assert box.take(job) == (200, {"id": job, "kind": "delete_image", "name": "jarvis-capture-20261114-101112.png"})
+    assert box.take(job) == (200, {"id": job, "kind": "delete_image", "name": "clovis-capture-20261114-101112.png"})
 
 
 def test_held_replies_one_per_person_and_three_hours():
@@ -288,7 +288,7 @@ def test_route_auto_channel_off_asks():
 
 
 def test_copilot_feeds_the_recent_index_without_text(monkeypatch, tmp_path):
-    from jarvis import copilot
+    from clovis import copilot
     monkeypatch.setattr(phone, "contacts", lambda: [])
     index = reply_route.RecentIndex()
     cop = copilot.Copilot(lambda: {}, lambda kind, data: None, tmp_path / "state.json", recent_index=index)
@@ -328,20 +328,20 @@ def test_three_new_settings_with_owner_defaults():
 QUENTIN_BOOK = [{"name": "Quentin Lumbago", "number": "+32470112233"}]
 
 
-def run_reply(monkeypatch, jarvis, **args):
+def run_reply(monkeypatch, clovis, **args):
     fake = FakeLLM(monkeypatch, [tool_call("reply_message", **args)])
     # 1.76 (porte de provenance) : le dossier est un contenu de tiers ; la réponse part sans carte si l'utilisateur la DICTE.
-    jarvis.handle("réponds-lui : %s" % args.get("text", ""))
+    clovis.handle("réponds-lui : %s" % args.get("text", ""))
     return fake.results[-1]
 
 
 def test_reply_goes_through_the_notification(monkeypatch, caplog):
     sent = fake_phone(monkeypatch, contacts=QUENTIN_BOOK)
-    jarvis, events, _ = make_agent()
-    jarvis._briefing = briefing_of()
+    clovis, events, _ = make_agent()
+    clovis._briefing = briefing_of()
     caplog.set_level(logging.DEBUG)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent", locked=True) as app:
-        result = run_reply(monkeypatch, jarvis, name="", text=SECRET_REPLY)
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent", locked=True) as app:
+        result = run_reply(monkeypatch, clovis, name="", text=SECRET_REPLY)
     assert "Message envoyé à Quentin Lumbago" in result
     assert app.taken[0]["keys"] == ["0|com.whatsapp|1|tagq|10"] and app.taken[0]["text"] == SECRET_REPLY
     assert sent["sms"] == [] and sent["taps"] == []
@@ -350,95 +350,95 @@ def test_reply_goes_through_the_notification(monkeypatch, caplog):
 
 def test_no_action_on_sms_channel_falls_back_to_send_sms(monkeypatch):
     sent = fake_phone(monkeypatch, contacts=[{"name": "Quentin Lumbago", "number": "+32470112233"}])
-    jarvis, _, _ = make_agent()
-    jarvis._briefing = briefing_of(package=SMS, number="+32470112233")
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action") as app:
-        result = run_reply(monkeypatch, jarvis, name="", text=SECRET_REPLY)
+    clovis, _, _ = make_agent()
+    clovis._briefing = briefing_of(package=SMS, number="+32470112233")
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action") as app:
+        result = run_reply(monkeypatch, clovis, name="", text=SECRET_REPLY)
     assert len(app.taken) == 1 and sent["sms"] == [("+32470112233", SECRET_REPLY)]
     assert "SMS envoyé" in result or "Message envoyé" in result
 
 
 def test_unknown_result_never_falls_back(monkeypatch):
     sent = fake_phone(monkeypatch, contacts=[{"name": "Quentin Lumbago", "number": "+32470112233"}])
-    jarvis, _, _ = make_agent()
-    jarvis._briefing = briefing_of(package=SMS, number="+32470112233")
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent", report=False):
-        result = run_reply(monkeypatch, jarvis, name="", text=SECRET_REPLY)
+    clovis, _, _ = make_agent()
+    clovis._briefing = briefing_of(package=SMS, number="+32470112233")
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent", report=False):
+        result = run_reply(monkeypatch, clovis, name="", text=SECRET_REPLY)
     assert "Je n'ai pas la confirmation de l'envoi à Quentin Lumbago" in result and sent["sms"] == []
 
 
 def test_gone_while_locked_holds_then_card_on_unlock(monkeypatch):
     fake_phone(monkeypatch, contacts=QUENTIN_BOOK)
     phone_says_locked(monkeypatch)
-    jarvis, events, _ = make_agent()
-    jarvis._briefing = briefing_of()
+    clovis, events, _ = make_agent()
+    clovis._briefing = briefing_of()
     answers = iter(["gone", "sent"])
-    with FakeApp(jarvis.desk.outbox, lambda kind: next(answers), locked=True) as app:
-        result = run_reply(monkeypatch, jarvis, name="", text=SECRET_REPLY)
+    with FakeApp(clovis.desk.outbox, lambda kind: next(answers), locked=True) as app:
+        result = run_reply(monkeypatch, clovis, name="", text=SECRET_REPLY)
         assert "Votre réponse est prête" in result
-        assert [h.text for h in jarvis.desk.held.pending()] == [SECRET_REPLY]
-        jarvis.desk.lock.update(False)
-        assert jarvis.offer_held_replies() is True
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
+        assert [h.text for h in clovis.desk.held.pending()] == [SECRET_REPLY]
+        clovis.desk.lock.update(False)
+        assert clovis.offer_held_replies() is True
+        assert wait_until(lambda: clovis.awaiting_confirmation)
         card = [d for k, d in events if k == "confirm"][-1]
         assert card["summary"] == "Envoyer votre réponse à Quentin Lumbago dans WhatsApp : « %s »" % SECRET_REPLY
-        assert jarvis.desk.held.pending() == ()          # retirée de la mémoire avant l'envoi
-        assert jarvis.answer_confirmation(card["id"], True)
-        assert wait_until(lambda: len(app.taken) == 2 and not jarvis.busy)
+        assert clovis.desk.held.pending() == ()          # retirée de la mémoire avant l'envoi
+        assert clovis.answer_confirmation(card["id"], True)
+        assert wait_until(lambda: len(app.taken) == 2 and not clovis.busy)
     assert any(k == "reply" and d["text"] == "Message envoyé à Quentin Lumbago." for k, d in events)
 
 
 def test_setting_off_creates_no_task(monkeypatch):
     fake_phone(monkeypatch, contacts=QUENTIN_BOOK)
-    jarvis, _, settings = make_agent(reply_when_locked="off")
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
-        result = run_reply(monkeypatch, jarvis, name="", text=SECRET_REPLY)
+    clovis, _, settings = make_agent(reply_when_locked="off")
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
+        result = run_reply(monkeypatch, clovis, name="", text=SECRET_REPLY)
     assert app.taken == [] and "open_app" in result
 
 
 def test_bare_agreement_keeps_its_card(monkeypatch):
     fake_phone(monkeypatch)
-    jarvis, events, _ = make_agent()
-    jarvis._briefing = briefing_of()
+    clovis, events, _ = make_agent()
+    clovis._briefing = briefing_of()
     FakeLLM(monkeypatch, [tool_call("reply_message", name="", text="Oui, à demain.")])
-    thread = threading.Thread(target=jarvis.handle, args=("ok",))
+    thread = threading.Thread(target=clovis.handle, args=("ok",))
     thread.start()
-    assert wait_until(lambda: jarvis.awaiting_confirmation)
-    jarvis.answer_pending(False)
+    assert wait_until(lambda: clovis.awaiting_confirmation)
+    clovis.answer_pending(False)
     thread.join(3)
-    assert jarvis.desk.outbox.jobs(0, 0)["jobs"] == []
+    assert clovis.desk.outbox.jobs(0, 0)["jobs"] == []
 
 
 def test_journal_never_gets_the_reply_text(monkeypatch, tmp_path):
-    from jarvis import journal
+    from clovis import journal
     fake_phone(monkeypatch)
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_MONEY_SYSTEM}
     book = journal.Journal(tmp_path / "journal", lambda: settings)
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: None, journal_obj=book)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent"):
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: None, journal_obj=book)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent"):
         FakeLLM(monkeypatch, [tool_call("reply_message", name="", text=SECRET_REPLY)])
-        jarvis.handle("dis-lui oui")
+        clovis.handle("dis-lui oui")
     written = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "journal").glob("*.jsonl"))
     assert "Zorblax" not in written
 
 
 def test_reply_to_named_person_uses_recent_channel(monkeypatch):
     fake_phone(monkeypatch, contacts=[{"name": "Quentin Lumbago", "number": "+32470112233"}])
-    jarvis, _, _ = make_agent()
+    clovis, _, _ = make_agent()
     pid = people.resolve("Quentin Lumbago", "", TG, [{"name": "Quentin Lumbago", "number": "+32470112233"}]).id
-    jarvis.desk.recent.note(reply_route.RecentEntry(pid, "Quentin Lumbago", TG, ("ktg",), time.time(), "+32470112233"))
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
-        result = run_reply(monkeypatch, jarvis, name="Quentin", text=SECRET_REPLY)
+    clovis.desk.recent.note(reply_route.RecentEntry(pid, "Quentin Lumbago", TG, ("ktg",), time.time(), "+32470112233"))
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
+        result = run_reply(monkeypatch, clovis, name="Quentin", text=SECRET_REPLY)
     assert app.taken[0]["package"] == TG and "Message envoyé" in result
 
 
 def test_reply_asks_when_homonyms(monkeypatch):
     fake_phone(monkeypatch, contacts=[{"name": "Quentin Lumbago", "number": "0470112233"},
                                       {"name": "Quentin Farandole", "number": "0470998877"}])
-    jarvis, _, _ = make_agent()
-    result = run_reply(monkeypatch, jarvis, name="Quentin", text=SECRET_REPLY)
+    clovis, _, _ = make_agent()
+    result = run_reply(monkeypatch, clovis, name="Quentin", text=SECRET_REPLY)
     assert "Quentin Lumbago ou Quentin Farandole ?" in result or "Quentin Farandole ou Quentin Lumbago ?" in result
 
 
@@ -469,26 +469,26 @@ def test_phone_screenshot_checks_png(monkeypatch):
         phone.screenshot("t")
 
 
-def run_capture(monkeypatch, jarvis, then=(), text="envoie une capture d'écran à Quentin"):
+def run_capture(monkeypatch, clovis, then=(), text="envoie une capture d'écran à Quentin"):
     fake = FakeLLM(monkeypatch, [tool_call("screenshot_share", name="Quentin"), *then])
-    jarvis.handle(text)
+    clovis.handle(text)
     return fake.results
 
 
 def test_capture_refused_in_protected_app(monkeypatch):
     fake_phone(monkeypatch, package="com.ing.banking")
-    jarvis, _, _ = make_agent()
-    results = run_capture(monkeypatch, jarvis)
-    assert "protégée" in results[0] and jarvis.desk.outbox.jobs(0, 0)["jobs"] == []
+    clovis, _, _ = make_agent()
+    results = run_capture(monkeypatch, clovis)
+    assert "protégée" in results[0] and clovis.desk.outbox.jobs(0, 0)["jobs"] == []
 
 
 def test_capture_refused_when_locked(monkeypatch):
     fake_phone(monkeypatch, package="com.android.systemui")
-    jarvis, _, _ = make_agent()
-    assert run_capture(monkeypatch, jarvis)[0] == agent_reply.LOCKED_CAPTURE
+    clovis, _, _ = make_agent()
+    assert run_capture(monkeypatch, clovis)[0] == agent_reply.LOCKED_CAPTURE
     fake_phone(monkeypatch)
-    jarvis.desk.lock.update(True)
-    assert run_capture(monkeypatch, jarvis)[0] == agent_reply.LOCKED_CAPTURE
+    clovis.desk.lock.update(True)
+    assert run_capture(monkeypatch, clovis)[0] == agent_reply.LOCKED_CAPTURE
 
 
 def test_capture_portal_too_old(monkeypatch):
@@ -498,31 +498,31 @@ def test_capture_portal_too_old(monkeypatch):
     def missing(token):
         raise phone.PortalNotFound("Portal a répondu 404 sur /screenshot")
     monkeypatch.setattr(phone, "screenshot", missing)
-    jarvis, _, _ = make_agent()
-    jarvis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
+    clovis, _, _ = make_agent()
+    clovis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
     try:
-        with FakeApp(jarvis.desk.outbox, lambda kind: "saved"):
-            assert run_capture(monkeypatch, jarvis)[0] == agent_reply.PORTAL_TOO_OLD
+        with FakeApp(clovis.desk.outbox, lambda kind: "saved"):
+            assert run_capture(monkeypatch, clovis)[0] == agent_reply.PORTAL_TOO_OLD
     finally:
         phone.set_backend({})
 
 
 def test_capture_send_always_gets_a_card_even_in_never_mode(monkeypatch):
     sent = fake_phone(monkeypatch)
-    jarvis, events, _ = make_agent(confirm_mode=policy.CONFIRM_NEVER)
-    jarvis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
-    with FakeApp(jarvis.desk.outbox, lambda kind: "saved" if kind == "save_image" else "deleted") as app:
-        thread = threading.Thread(target=run_capture, args=(monkeypatch, jarvis, [tool_call("tap", index=2)]))
+    clovis, events, _ = make_agent(confirm_mode=policy.CONFIRM_NEVER)
+    clovis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
+    with FakeApp(clovis.desk.outbox, lambda kind: "saved" if kind == "save_image" else "deleted") as app:
+        thread = threading.Thread(target=run_capture, args=(monkeypatch, clovis, [tool_call("tap", index=2)]))
         thread.start()
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
+        assert wait_until(lambda: clovis.awaiting_confirmation)
         card = [d for k, d in events if k == "confirm"][-1]
         assert card["summary"] == "Envoyer la capture d'écran à Quentin Lumbago dans WhatsApp"
-        jarvis.answer_pending(True)
+        clovis.answer_pending(True)
         thread.join(3)
         assert app.files == [PNG] and len(sent["taps"]) == 1
     name = app.taken[0]["name"]
     assert agent_reply.CAPTURE_NAME.fullmatch(name)
-    delete = [j for j in jarvis.desk.outbox.pending_jobs() if j.kind == "delete_image"]
+    delete = [j for j in clovis.desk.outbox.pending_jobs() if j.kind == "delete_image"]
     assert len(delete) == 1 and delete[0].name == name and delete[0].not_before >= time.time() + 50
 
 
@@ -535,10 +535,10 @@ def srv(monkeypatch, tmp_path):
     monkeypatch.setattr(server, "LONG_POLL_S", 0.05)
     monkeypatch.setattr(phone, "portal_alive", lambda token: False)
     bus = server.EventBus()
-    server.JarvisHandler.bus = bus
-    server.JarvisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
-    server.JarvisHandler.copilot = None
-    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.JarvisHandler)  # port libre : 8765 peut être pris
+    server.ClovisHandler.bus = bus
+    server.ClovisHandler.agent = agent_module.Agent(server.load_config, bus.emit)
+    server.ClovisHandler.copilot = None
+    httpd = server.ThreadingHTTPServer((server.HOST, 0), server.ClovisHandler)  # port libre : 8765 peut être pris
     monkeypatch.setattr(server, "PORT", httpd.server_address[1])
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield server.load_config()["pair_key"]
@@ -551,7 +551,7 @@ def call(path, key=None, body=None, raw=False):
                                  data=None if body is None else json.dumps(body).encode(),
                                  method="GET" if body is None else "POST")
     if key:
-        req.add_header("X-Jarvis-Key", key)
+        req.add_header("X-Clovis-Key", key)
     try:
         with urllib.request.urlopen(req, timeout=5) as response:
             data = response.read()
@@ -562,7 +562,7 @@ def call(path, key=None, body=None, raw=False):
 
 def test_outbox_routes_follow_the_contract(srv):
     key = srv
-    box = server.JarvisHandler.agent.desk.outbox
+    box = server.ClovisHandler.agent.desk.outbox
     assert call("/api/outbox?since=0&wait=0")[0] == 401
     assert call("/api/outbox?since=x&wait=0", key)[0] == 400
     job = box.add_reply(WA, ["k1"], "a")
@@ -575,13 +575,13 @@ def test_outbox_routes_follow_the_contract(srv):
     assert call("/api/outbox/result", key, {"id": job, "status": "sent"})[0] == 400
     assert call("/api/outbox/result", key, {"id": job, "status": "sent", "locked": True}) == (200, {"ok": True})
     assert call("/api/outbox/result", key, {"id": job, "status": "sent", "locked": True})[0] == 409
-    assert server.JarvisHandler.agent.desk.lock.locked is True
+    assert server.ClovisHandler.agent.desk.lock.locked is True
 
 
 def test_outbox_file_route_serves_png(srv):
     key = srv
-    box = server.JarvisHandler.agent.desk.outbox
-    job = box.add_save_image(PNG, "jarvis-capture-20261114-101112.png")
+    box = server.ClovisHandler.agent.desk.outbox
+    job = box.add_save_image(PNG, "clovis-capture-20261114-101112.png")
     assert call("/api/outbox/file?id=%s" % job, key)[0] == 404
     box.take(job)
     status, data = call("/api/outbox/file?id=%s" % job, key, raw=True)
@@ -592,9 +592,9 @@ def test_device_lock_route(srv):
     key = srv
     assert call("/api/device/lock", key, {"locked": "oui"})[0] == 400
     assert call("/api/device/lock", key, {"locked": True}) == (202, {"ok": True})
-    assert server.JarvisHandler.agent.desk.lock.locked is True
+    assert server.ClovisHandler.agent.desk.lock.locked is True
     assert call("/api/device/lock", key, {"locked": False})[0] == 202
-    assert server.JarvisHandler.agent.desk.lock.locked is False
+    assert server.ClovisHandler.agent.desk.lock.locked is False
     assert call("/api/device/lock", None, {"locked": False})[0] == 401
 
 
@@ -632,41 +632,41 @@ def test_route_two_people_sharing_a_first_name_ask_even_if_one_wrote():
 def test_held_reply_survives_a_replacing_request(monkeypatch):
     fake_phone(monkeypatch, contacts=QUENTIN_BOOK)
     phone_says_locked(monkeypatch)
-    jarvis, events, _ = make_agent()
-    jarvis._briefing = briefing_of()
+    clovis, events, _ = make_agent()
+    clovis._briefing = briefing_of()
     answers = iter(["gone"])
-    with FakeApp(jarvis.desk.outbox, lambda kind: next(answers, "sent"), locked=True):
-        run_reply(monkeypatch, jarvis, name="", text=SECRET_REPLY)
-        jarvis._briefing = None
-        jarvis.desk.lock.update(False)
-        assert jarvis.offer_held_replies() is True
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
+    with FakeApp(clovis.desk.outbox, lambda kind: next(answers, "sent"), locked=True):
+        run_reply(monkeypatch, clovis, name="", text=SECRET_REPLY)
+        clovis._briefing = None
+        clovis.desk.lock.update(False)
+        assert clovis.offer_held_replies() is True
+        assert wait_until(lambda: clovis.awaiting_confirmation)
         FakeLLM(monkeypatch, [])
-        jarvis.submit("quelle est la météo à Brindalor")
-        assert wait_until(lambda: len([1 for k, _ in events if k == "confirm"]) == 2 and jarvis.awaiting_confirmation)
+        clovis.submit("quelle est la météo à Brindalor")
+        assert wait_until(lambda: len([1 for k, _ in events if k == "confirm"]) == 2 and clovis.awaiting_confirmation)
         assert not any(k == "reply" and "est effacée" in d["text"] for k, d in events)
-        jarvis.answer_pending(False)
-        assert wait_until(lambda: not jarvis.busy)
-    assert jarvis.desk.held.pending() == ()
+        clovis.answer_pending(False)
+        assert wait_until(lambda: not clovis.busy)
+    assert clovis.desk.held.pending() == ()
     assert any(k == "reply" and "est effacée" in d["text"] for k, d in events)
 
 
 def test_reply_card_summary_never_reaches_the_journal(monkeypatch, tmp_path):
-    from jarvis import journal
+    from clovis import journal
     fake_phone(monkeypatch)
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": policy.CONFIRM_MONEY_SYSTEM}
     book = journal.Journal(tmp_path / "journal", lambda: settings)
     events = []
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=book)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: events.append((kind, data)), journal_obj=book)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
         FakeLLM(monkeypatch, [tool_call("reply_message", name="", text=SECRET_REPLY)])
-        thread = threading.Thread(target=jarvis.handle, args=("ok",))
+        thread = threading.Thread(target=clovis.handle, args=("ok",))
         thread.start()
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
+        assert wait_until(lambda: clovis.awaiting_confirmation)
         card = [d for k, d in events if k == "confirm"][-1]
         assert "Zorblax" in card["summary"]          # la carte montre le texte à l'utilisateur
-        jarvis.answer_pending(True)
+        clovis.answer_pending(True)
         thread.join(3)
         assert len(app.taken) == 1
     written = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "journal").glob("*.jsonl"))
@@ -675,15 +675,15 @@ def test_reply_card_summary_never_reaches_the_journal(monkeypatch, tmp_path):
 
 def test_capture_card_also_in_another_messenger(monkeypatch):
     sent = fake_phone(monkeypatch, package=TG)
-    jarvis, events, _ = make_agent(confirm_mode=policy.CONFIRM_NEVER)
-    jarvis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
-    with FakeApp(jarvis.desk.outbox, lambda kind: "saved" if kind == "save_image" else "deleted"):
-        thread = threading.Thread(target=run_capture, args=(monkeypatch, jarvis, [tool_call("tap", index=2)]))
+    clovis, events, _ = make_agent(confirm_mode=policy.CONFIRM_NEVER)
+    clovis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
+    with FakeApp(clovis.desk.outbox, lambda kind: "saved" if kind == "save_image" else "deleted"):
+        thread = threading.Thread(target=run_capture, args=(monkeypatch, clovis, [tool_call("tap", index=2)]))
         thread.start()
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
+        assert wait_until(lambda: clovis.awaiting_confirmation)
         card = [d for k, d in events if k == "confirm"][-1]
         assert card["summary"] == "Envoyer la capture d'écran à Quentin Lumbago dans Telegram"
-        jarvis.answer_pending(False)
+        clovis.answer_pending(False)
         thread.join(3)
     assert sent["taps"] == []
 
@@ -691,49 +691,49 @@ def test_capture_card_also_in_another_messenger(monkeypatch):
 def test_locked_reply_outside_a_briefing_is_held_not_sent(monkeypatch):
     sent = fake_phone(monkeypatch, contacts=[{"name": "Quentin Lumbago", "number": "+32470112233"}])
     phone_says_locked(monkeypatch)
-    jarvis, _, _ = make_agent()
+    clovis, _, _ = make_agent()
     pid = people.resolve("Quentin Lumbago", "", TG, [{"name": "Quentin Lumbago", "number": "+32470112233"}]).id
-    jarvis.desk.recent.note(reply_route.RecentEntry(pid, "Quentin Lumbago", TG, ("ktg",), time.time(), "+32470112233"))
-    jarvis.desk.lock.update(True)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent", locked=True) as app:
-        result = run_reply(monkeypatch, jarvis, name="Quentin", text=SECRET_REPLY)
+    clovis.desk.recent.note(reply_route.RecentEntry(pid, "Quentin Lumbago", TG, ("ktg",), time.time(), "+32470112233"))
+    clovis.desk.lock.update(True)
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent", locked=True) as app:
+        result = run_reply(monkeypatch, clovis, name="Quentin", text=SECRET_REPLY)
     assert app.taken == [] and sent["sms"] == [] and "Votre réponse est prête" in result
-    assert [h.text for h in jarvis.desk.held.pending()] == [SECRET_REPLY]
+    assert [h.text for h in clovis.desk.held.pending()] == [SECRET_REPLY]
 
 
-def test_capture_refuses_the_jarvis_page_and_states_limits(monkeypatch):
-    fake_phone(monkeypatch, package="app.jarvis.pocket")
-    jarvis, _, _ = make_agent()
-    jarvis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
-    with FakeApp(jarvis.desk.outbox, lambda kind: "saved"):
-        assert run_capture(monkeypatch, jarvis)[0] == agent_reply.SELF_CAPTURE
-    assert jarvis.desk.outbox.jobs(0, 0)["jobs"] == []
+def test_capture_refuses_the_clovis_page_and_states_limits(monkeypatch):
+    fake_phone(monkeypatch, package="app.clovis.pocket")
+    clovis, _, _ = make_agent()
+    clovis.desk.recent.note(reply_route.RecentEntry("p", "Quentin Lumbago", WA, ("kw",), time.time()))
+    with FakeApp(clovis.desk.outbox, lambda kind: "saved"):
+        assert run_capture(monkeypatch, clovis)[0] == agent_reply.SELF_CAPTURE
+    assert clovis.desk.outbox.jobs(0, 0)["jobs"] == []
     target = reply_route.ReplyTarget(name="Quentin Lumbago", package=WA)
-    assert "noir" in agent_reply.capture_instruction(target, "jarvis-capture-20261114-101112.png")
+    assert "noir" in agent_reply.capture_instruction(target, "clovis-capture-20261114-101112.png")
 
 
 # ---------------------------------------------------------------- C1 : le verrou du serveur se relit avant de retenir
 
 def locked_target(monkeypatch):
     sent = fake_phone(monkeypatch, contacts=[{"name": "Quentin Lumbago", "number": "+32470112233"}])
-    jarvis, events, _ = make_agent()
+    clovis, events, _ = make_agent()
     pid = people.resolve("Quentin Lumbago", "", TG, [{"name": "Quentin Lumbago", "number": "+32470112233"}]).id
-    jarvis.desk.recent.note(reply_route.RecentEntry(pid, "Quentin Lumbago", TG, ("ktg",), time.time(), "+32470112233"))
-    jarvis.desk.lock.update(True)
-    return jarvis, sent
+    clovis.desk.recent.note(reply_route.RecentEntry(pid, "Quentin Lumbago", TG, ("ktg",), time.time(), "+32470112233"))
+    clovis.desk.lock.update(True)
+    return clovis, sent
 
 
 def test_stale_lock_with_readable_screen_is_lifted_and_gestures_are_given(monkeypatch):
-    jarvis, sent = locked_target(monkeypatch)      # fake_phone : l'écran se lit = déverrouillé
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent", locked=False) as app:
-        result = run_reply(monkeypatch, jarvis, name="Quentin", text=SECRET_REPLY)
+    clovis, sent = locked_target(monkeypatch)      # fake_phone : l'écran se lit = déverrouillé
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent", locked=False) as app:
+        result = run_reply(monkeypatch, clovis, name="Quentin", text=SECRET_REPLY)
     assert "open_app" in result and "Réponse retenue" not in result
-    assert jarvis.desk.held.pending() == () and jarvis.desk.lock.locked is False
+    assert clovis.desk.held.pending() == () and clovis.desk.lock.locked is False
 
 
 @pytest.mark.parametrize("failure", ["refuse", "boom", "timeout", "empty", "systemui"])
 def test_lock_is_kept_unless_the_answer_is_positive(monkeypatch, failure):
-    jarvis, sent = locked_target(monkeypatch)
+    clovis, sent = locked_target(monkeypatch)
 
     def read(token):
         if failure == "refuse":
@@ -746,71 +746,71 @@ def test_lock_is_kept_unless_the_answer_is_positive(monkeypatch, failure):
             return None
         return phone.Screen(package="com.android.systemui", activity="Keyguard", elements=(), width=10, height=10)
     monkeypatch.setattr(phone, "read_screen", read)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent", locked=True) as app:
-        result = run_reply(monkeypatch, jarvis, name="Quentin", text=SECRET_REPLY)
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent", locked=True) as app:
+        result = run_reply(monkeypatch, clovis, name="Quentin", text=SECRET_REPLY)
     assert "Votre réponse est prête" in result and app.taken == []
-    assert jarvis.desk.lock.locked is True
-    assert [h.text for h in jarvis.desk.held.pending()] == [SECRET_REPLY]
+    assert clovis.desk.lock.locked is True
+    assert [h.text for h in clovis.desk.held.pending()] == [SECRET_REPLY]
 
 
 def test_successful_screen_read_lifts_the_lock_so_end_of_turn_offers_held(monkeypatch):
-    from jarvis import agent_tools
+    from clovis import agent_tools
     fake_phone(monkeypatch)
-    jarvis, events, _ = make_agent()
-    jarvis.desk.lock.update(True)
-    agent_tools.guarded_screen(jarvis, "t")
-    assert jarvis.desk.lock.locked is False
-    jarvis.desk.lock.update(True)
+    clovis, events, _ = make_agent()
+    clovis.desk.lock.update(True)
+    agent_tools.guarded_screen(clovis, "t")
+    assert clovis.desk.lock.locked is False
+    clovis.desk.lock.update(True)
     offered = []
     monkeypatch.setattr(agent_reply, "offer_held", lambda agent: offered.append(1))
     held = outbox.HeldReply("h1", "p", "Quentin Lumbago", WA, ("k",), "x", "", time.time(), "")
-    jarvis.desk.held.hold(held)
-    agent_tools.guarded_screen(jarvis, "t")
-    agent_reply.end_of_turn(jarvis)
+    clovis.desk.held.hold(held)
+    agent_tools.guarded_screen(clovis, "t")
+    agent_reply.end_of_turn(clovis)
     assert offered == [1]
 
 
 def test_systemui_screen_read_does_not_lift_the_lock(monkeypatch):
-    from jarvis import agent_tools
+    from clovis import agent_tools
     fake_phone(monkeypatch, package="com.android.systemui")
-    jarvis, events, _ = make_agent()
-    jarvis.desk.lock.update(True)
+    clovis, events, _ = make_agent()
+    clovis.desk.lock.update(True)
     try:
-        agent_tools.guarded_screen(jarvis, "t")
+        agent_tools.guarded_screen(clovis, "t")
     except phone.PhoneError:
         pass
-    assert jarvis.desk.lock.locked is True
+    assert clovis.desk.lock.locked is True
 
 
 def test_a_read_that_ends_after_a_newer_lock_post_does_not_lift_it(monkeypatch):
     """Relecture 22/11 : lecture commencée déverrouillé, POST « verrouillé » arrivé pendant la lecture : il gagne."""
-    from jarvis import agent_tools
+    from clovis import agent_tools
     fake_phone(monkeypatch)
     now = [100.0]
-    jarvis, events, _ = make_agent()
-    jarvis.desk.lock._clock = lambda: now[0]
-    jarvis.desk.lock.update(False)
+    clovis, events, _ = make_agent()
+    clovis.desk.lock._clock = lambda: now[0]
+    clovis.desk.lock.update(False)
 
     def read_while_locking(token):
         now[0] += 1.0
-        jarvis.desk.lock.update(True)   # SCREEN_OFF arrive pendant la lecture
+        clovis.desk.lock.update(True)   # SCREEN_OFF arrive pendant la lecture
         now[0] += 1.0
         return phone.Screen(package=WA, activity="Main", elements=(), width=10, height=10)
     monkeypatch.setattr(phone, "read_screen", read_while_locking)
-    agent_tools.guarded_screen(jarvis, "t")
-    assert jarvis.desk.lock.locked is True
+    agent_tools.guarded_screen(clovis, "t")
+    assert clovis.desk.lock.locked is True
 
 
 def test_a_screen_read_by_the_legacy_path_does_not_lift_the_lock(monkeypatch):
-    from jarvis import agent_tools
+    from clovis import agent_tools
     fake_phone(monkeypatch)
-    jarvis, events, _ = make_agent()
-    jarvis.desk.lock.update(True)
+    clovis, events, _ = make_agent()
+    clovis.desk.lock.update(True)
     screen = phone.Screen(package=WA, activity="Main", elements=(), width=10, height=10, legacy=True)
     monkeypatch.setattr(phone, "read_screen", lambda token: screen)
-    agent_tools.guarded_screen(jarvis, "t")
-    assert jarvis.desk.lock.locked is True
+    agent_tools.guarded_screen(clovis, "t")
+    assert clovis.desk.lock.locked is True
     monkeypatch.setattr(phone, "read_screen", lambda token: phone.Screen(
         package=WA, activity="Main", elements=(), width=10, height=10))
-    agent_tools.guarded_screen(jarvis, "t")
-    assert jarvis.desk.lock.locked is False
+    agent_tools.guarded_screen(clovis, "t")
+    assert clovis.desk.lock.locked is False

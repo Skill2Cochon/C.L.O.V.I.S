@@ -5,7 +5,7 @@ import logging
 
 import pytest
 
-from jarvis import topo
+from clovis import topo
 from tests.test_topo_store import DAY, FACTS, SHA, World, at
 from tests.test_topo_voice import env, events, played, received, say  # noqa: F401 (fixture `env`)
 
@@ -107,7 +107,7 @@ def test_a_refused_relieve_keeps_the_unlock_for_the_real_one(tmp_path):
 
 # ---------------------------------------------------------------- 3. « mon topo » sans topo : réponses fixes
 def test_without_a_topo_the_fixed_reply_is_short(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     assert say(harness, "mon topo") == (202, {"ok": True, "topo": True})
     assert [k for k, _ in events(harness)] == ["user", "reply", "idle"]
@@ -124,7 +124,7 @@ def test_lis_mon_topo_without_a_topo_gets_the_same_reply(env):
 
 
 def test_without_drive_access_the_reply_says_so(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     world.hub.drive = False
     say(harness, "mon topo")
@@ -144,7 +144,7 @@ def test_the_b7_row_kind_is_one_the_app_accepts(tmp_path):
 
 # ---------------------------------------------------------------- 5. voix + téléphone verrouillé
 def test_a_voice_play_while_locked_is_not_started_and_says_unlock(env, caplog):
-    caplog.set_level(logging.INFO, logger="jarvis.topo")
+    caplog.set_level(logging.INFO, logger="clovis.topo")
     harness, world = env
     received(world)
     world.desk.locked = lambda: True

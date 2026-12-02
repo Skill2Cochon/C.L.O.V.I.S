@@ -12,8 +12,8 @@ import types
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import (agent_briefing, agent_cards, agent_drive, agent_loop, agent_provenance, agent_queue, agent_tools,
+from clovis import agent as agent_module
+from clovis import (agent_briefing, agent_cards, agent_drive, agent_loop, agent_provenance, agent_queue, agent_tools,
                     attachments, memory, phone, policy)
 
 CHROME, WHATSAPP = "com.android.chrome", "com.whatsapp"

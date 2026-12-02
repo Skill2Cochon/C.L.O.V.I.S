@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 
-from jarvis import topo
+from clovis import topo
 from tests.test_topo_start_check import FakeTimer
 from tests.test_topo_store import DAY, FACTS, World, at
 from tests.test_topo_voice import env, events, received, say  # noqa: F401 (fixture `env`)
@@ -100,7 +100,7 @@ def test_an_unreadable_lock_counts_as_locked_and_is_logged_without_content(tmp_p
         raise AttributeError("secret-detail")
 
     desk.locked = broken
-    caplog.set_level(logging.WARNING, logger="jarvis.topo")
+    caplog.set_level(logging.WARNING, logger="clovis.topo")
     assert desk._is_locked() is True
     text = " ".join(r.getMessage() for r in caplog.records)
     assert "verrou illisible (AttributeError)" in text and "secret-detail" not in text

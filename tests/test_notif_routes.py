@@ -1,8 +1,8 @@
 """1.48 L2 : registre en route, outil `notifications`, accusé dit au serveur, écoute de suite imposée, carte « En attente »."""
 import pytest
 
-from jarvis import agent_notifs, agent_tools, notif_ledger, server
-from jarvis.agent_briefing import ActiveBriefing
+from clovis import agent_notifs, agent_tools, notif_ledger, server
+from clovis.agent_briefing import ActiveBriefing
 from tests import notif_harness as nh
 
 
@@ -25,7 +25,7 @@ def fill(ledger):
 
 def test_the_ledger_route_needs_the_key_and_gives_counts_and_entries(h):
     assert h.call("/api/notifications/ledger", key=None)[0] == 401
-    a, b, c = fill(server.JarvisHandler.ledger)
+    a, b, c = fill(server.ClovisHandler.ledger)
     status, body = h.call("/api/notifications/ledger")
     assert status == 200 and body["counts"] == {"nouvelle": 1, "dite": 1, "accusee": 0, "rangee": 1, "expiree": 0}
     assert [e["id"] for e in body["entries"]] == [c, b, a]          # la plus récente d'abord
@@ -36,7 +36,7 @@ def test_the_ledger_route_needs_the_key_and_gives_counts_and_entries(h):
 
 
 def test_the_ledger_route_filters_by_state_and_limits(h):
-    fill(server.JarvisHandler.ledger)
+    fill(server.ClovisHandler.ledger)
     status, body = h.call("/api/notifications/ledger?state=rangee&limit=1")
     assert status == 200 and [e["state"] for e in body["entries"]] == ["rangee"]
     assert len(h.call("/api/notifications/ledger?limit=2")[1]["entries"]) == 2
@@ -48,7 +48,7 @@ def test_the_ledger_route_refuses_bad_parameters(h, query):
 
 
 def test_the_ledger_never_carries_a_text(h):
-    fill(server.JarvisHandler.ledger)
+    fill(server.ClovisHandler.ledger)
     text = open(server.CONFIG_DIR / notif_ledger.FILE_NAME, encoding="utf-8").read() + str(h.call(
         "/api/notifications/ledger")[1])
     for forbidden in ("titre", "texte", "sender", "expéditeur"):
@@ -71,7 +71,7 @@ def test_the_tool_is_offered_with_the_copilot_on_and_a_ledger_only(h):
 
 
 def test_list_gives_counts_by_state_and_by_app_and_detail_gives_the_entries(h):
-    fill(server.JarvisHandler.ledger)
+    fill(server.ClovisHandler.ledger)
     summary = run_tool(h, {"action": "list"})
     assert summary.splitlines()[0] == "Registre : 1 nouvelle, 1 dite, 1 rangee"
     assert "- WhatsApp : 1 nouvelle, 1 dite" in summary and "- Outlook : 1 rangee" in summary
@@ -87,11 +87,11 @@ def test_the_tool_refuses_an_unknown_action_or_state(h):
 
 
 def test_the_tool_is_not_a_budgeted_action_and_does_not_mark_a_content_read(h):
-    from jarvis import policy
+    from clovis import policy
     assert "notifications" in policy.UNBUDGETED_TOOLS
     h.agent._read_data = False
     call = {"id": "c1", "function": {"name": "notifications", "arguments": '{"action": "list"}'}}
-    from jarvis import agent_loop
+    from clovis import agent_loop
     agent_loop.record(h.agent, call, "Aucune notification dans le registre.")
     assert h.agent._read_data is False
 
@@ -101,7 +101,7 @@ def test_the_tool_is_not_a_budgeted_action_and_does_not_mark_a_content_read(h):
 def test_a_spoken_ack_closes_the_important_entry_and_answers_noted(h, monkeypatch):
     submitted = []
     monkeypatch.setattr(h.agent, "submit", lambda *a, **k: submitted.append(a))
-    ledger = server.JarvisHandler.ledger
+    ledger = server.ClovisHandler.ledger
     _, _, important = fill(ledger)
     status, body = h.call("/api/chat", {"text": "Merci."})
     assert (status, body) == (202, {"ok": True, "ack": True}) and submitted == []
@@ -120,7 +120,7 @@ def test_the_same_word_without_an_entry_to_acknowledge_goes_the_normal_way(h, mo
 def test_an_ack_after_120_seconds_is_not_one(h, monkeypatch):
     submitted = []
     monkeypatch.setattr(h.agent, "submit", lambda *a, **k: submitted.append(a))
-    ledger = server.JarvisHandler.ledger
+    ledger = server.ClovisHandler.ledger
     ident = ledger.note("z", "com.whatsapp", "important")
     ledger.mark_said(ident)
     ledger._clock = lambda: __import__("time").time() + 121
@@ -131,7 +131,7 @@ def test_an_ack_after_120_seconds_is_not_one(h, monkeypatch):
 def test_ack_is_tested_after_the_verdict_and_before_parle(h, monkeypatch):
     submitted = []
     monkeypatch.setattr(h.agent, "submit", lambda *a, **k: submitted.append(a))
-    fill(server.JarvisHandler.ledger)
+    fill(server.ClovisHandler.ledger)
     assert h.call("/api/chat", {"text": "parle"}) == (202, {"ok": True, "delivered": False, "nothing": True})
     assert submitted == []
 
@@ -156,8 +156,8 @@ def test_an_important_dossier_listens_after_the_reading_and_a_notice_does_not(h,
 
 def test_events_carry_the_number_of_dossiers_waiting(h):
     assert h.call("/api/events?wait=0")[1]["copilot_ready"] == 0
-    from jarvis.copilot import Briefing, State
-    from jarvis.copilot_analysis import Analysis
+    from clovis.copilot import Briefing, State
+    from clovis.copilot_analysis import Analysis
     now = h.copilot._clock()
     h.copilot._briefings["b1"] = Briefing(
         id="b1", kind="message", conv_key="c", notif_keys=frozenset(), package="com.whatsapp", sender="Paul", digits="",

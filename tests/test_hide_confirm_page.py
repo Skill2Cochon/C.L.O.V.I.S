@@ -3,7 +3,7 @@ assist_stops_speech : getAppSettings / setAppSetting)."""
 import re
 from pathlib import Path
 
-PAGE = Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "index.html"
+PAGE = Path(__file__).resolve().parent.parent / "clovis" / "ui" / "index.html"
 
 
 def _entry() -> str:

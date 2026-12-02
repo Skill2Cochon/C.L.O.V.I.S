@@ -4,7 +4,7 @@ import logging
 
 import pytest
 
-from jarvis import policy, server
+from clovis import policy, server
 from tests.test_copilot import SECRET, deliver_body, make_ready_real, request, srv  # noqa: F401
 
 PHRASE = "Monsieur, un message vous attend. Déverrouillez puis dites « Hey Jarvis, parle »."
@@ -85,7 +85,7 @@ def test_jamais_retains_even_with_accepte(srv):
 def test_open_phone_always_delivers(srv, mode):
     key, _, bid = ready(srv)
     setting(copilot_locked_voice=mode)
-    server.JarvisHandler.agent.desk.lock.update(False)
+    server.ClovisHandler.agent.desk.lock.update(False)
     status, body = deliver(key, bid, check=None, locked=False)
     assert (status, body) == (202, {"ok": True}) and PHRASE not in reply_texts(key)
 
@@ -93,7 +93,7 @@ def test_open_phone_always_delivers(srv, mode):
 def test_server_side_lock_counts_even_if_the_body_says_open(srv):
     key, _, bid = ready(srv)
     setting(copilot_locked_voice="voix_reconnue")
-    server.JarvisHandler.agent.desk.lock.update(True)
+    server.ClovisHandler.agent.desk.lock.update(True)
     status, body = deliver(key, bid, check=None, locked=False)
     assert status == 202 and body.get("voice") == "retenu"
 
@@ -101,7 +101,7 @@ def test_server_side_lock_counts_even_if_the_body_says_open(srv):
 def test_busy_agent_is_409_and_briefing_intact(srv):
     key, _, bid = ready(srv)
     setting(copilot_locked_voice="jamais")
-    agent = server.JarvisHandler.agent
+    agent = server.ClovisHandler.agent
     agent._busy.acquire()
     try:
         status, _ = deliver(key, bid, check=None)
@@ -125,7 +125,7 @@ def test_invalid_setting_value_is_400(srv):
 def test_voice_parle_with_and_without_attestation(srv):
     key, _, bid = ready(srv)
     setting(copilot_locked_voice="voix_reconnue")
-    server.JarvisHandler.agent.desk.lock.update(True)
+    server.ClovisHandler.agent.desk.lock.update(True)
     assert request("/api/chat", key, {"text": "parle", "source": "voix"})[0] == 202
     assert bid in pending_ids(key) and reply_texts(key) == [PHRASE]
     assert request("/api/chat", key, {"text": "parle", "source": "voix", "voice_check": "accepte"})[0] == 202
@@ -135,7 +135,7 @@ def test_voice_parle_with_and_without_attestation(srv):
 def test_page_source_is_never_attested(srv):
     key, _, bid = ready(srv)
     setting(copilot_locked_voice="voix_reconnue")
-    server.JarvisHandler.agent.desk.lock.update(True)
+    server.ClovisHandler.agent.desk.lock.update(True)
     request("/api/chat", key, {"text": "parle", "source": "page", "voice_check": "accepte"})
     assert bid in pending_ids(key)
 

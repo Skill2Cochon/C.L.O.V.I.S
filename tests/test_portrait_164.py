@@ -5,7 +5,7 @@ import logging
 
 import pytest
 
-from jarvis import llm, style_learn, style_portrait as sp, style_store
+from clovis import llm, style_learn, style_portrait as sp, style_store
 
 NOW = 1_764_500_000.0
 G = ["Tu écris court et direct.", "Tu tutoies toujours tes proches.", "Tu mets rarement un point final.",
@@ -162,7 +162,7 @@ def test_quick_retry_stops_after_six_weak_tries(store, fake):
 # ---------------------------------------------------------------- P3 : journal
 def test_log_says_counts_only(store, fake, caplog):
     fake["raw"] = json.dumps({"lignes": [G[0], TRAP, G[1], G[2], G[3]]})
-    with caplog.at_level(logging.INFO, logger="jarvis.style"):
+    with caplog.at_level(logging.INFO, logger="clovis.style"):
         style_learn.learn_once(store, lambda: {}, None, lambda: NOW)
     text = "\n".join(r.getMessage() for r in caplog.records)
     assert "4 lignes gardées sur 5" in text

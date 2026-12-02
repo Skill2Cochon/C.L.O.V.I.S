@@ -8,8 +8,8 @@ import json
 
 import pytest
 
-from jarvis import runtime
-from tests.test_jarvis import request, running_server  # noqa: F401  (fixture du serveur de test)
+from clovis import runtime
+from tests.test_clovis import request, running_server  # noqa: F401  (fixture du serveur de test)
 
 
 def corps(texte: str) -> dict:

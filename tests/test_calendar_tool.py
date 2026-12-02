@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import agent_calendar, agent_loop, agent_tools, policy
+from clovis import agent as agent_module
+from clovis import agent_calendar, agent_loop, agent_tools, policy
 
 
 class GoogleError(Exception):

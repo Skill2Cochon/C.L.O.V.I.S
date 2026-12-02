@@ -1,4 +1,4 @@
-"""1.68 : tous les modules de jarvis/ s'importent sans DeprecationWarning (sous 3.13 : ne prouve PAS 3.14, voir cahier 3.1)."""
+"""1.68 : tous les modules de clovis/ s'importent sans DeprecationWarning (sous 3.13 : ne prouve PAS 3.14, voir cahier 3.1)."""
 import os
 import subprocess
 import sys
@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 SCRIPT = """
 import importlib, pathlib
-names = sorted(p.stem for p in pathlib.Path('jarvis').glob('*.py'))
+names = sorted(p.stem for p in pathlib.Path('clovis').glob('*.py'))
 for name in names:
-    importlib.import_module('jarvis' if name == '__init__' else 'jarvis.' + name)
+    importlib.import_module('clovis' if name == '__init__' else 'clovis.' + name)
 print(len(names))
 """
 
@@ -18,9 +18,9 @@ print(len(names))
 def test_all_modules_import_without_deprecation(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
-    env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home), "JARVIS_DATA_DIR": str(tmp_path / "donnees"),
+    env = {**os.environ, "USERPROFILE": str(home), "HOME": str(home), "CLOVIS_DATA_DIR": str(tmp_path / "donnees"),
            "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
-    env.pop("JARVIS_SERVER_HOST", None)
+    env.pop("CLOVIS_SERVER_HOST", None)
     done = subprocess.run([sys.executable, "-W", "error::DeprecationWarning", "-c", SCRIPT], cwd=ROOT, env=env,
                           capture_output=True, text=True, timeout=120)
     assert done.returncode == 0, done.stderr[-2000:]

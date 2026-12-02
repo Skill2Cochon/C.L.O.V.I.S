@@ -6,7 +6,7 @@ from datetime import datetime
 
 import pytest
 
-from jarvis import agent_routines as ar, routine_rules as rules, routine_voice as voice
+from clovis import agent_routines as ar, routine_rules as rules, routine_voice as voice
 from tests.test_agent_routines import Env, env, refused  # noqa: F401
 from tests.test_routine_signals import UNLOCK, charger_routine, make
 from tests.test_routines import NOW

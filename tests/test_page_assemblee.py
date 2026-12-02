@@ -1,4 +1,4 @@
-"""La page servie (`jarvis/ui/index.html`) est GÉNÉRÉE par `tools/page/assembler.py` depuis `jarvis/ui/src/`
+"""La page servie (`clovis/ui/index.html`) est GÉNÉRÉE par `tools/page/assembler.py` depuis `clovis/ui/src/`
 (squelette `page.html` + fragments `js/*.js`). Ce test garde l'égalité octet pour octet : qui modifie `index.html`
 à la main, sans passer par les fragments, le fait échouer."""
 import importlib.util
@@ -10,8 +10,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "jarvis" / "ui" / "src"
-PAGE = ROOT / "jarvis" / "ui" / "index.html"
+SRC = ROOT / "clovis" / "ui" / "src"
+PAGE = ROOT / "clovis" / "ui" / "index.html"
 NODE = shutil.which("node")
 MARQUE = re.compile(rb"^<!-- @inclure (\S+) -->$", re.M)
 

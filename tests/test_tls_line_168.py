@@ -1,7 +1,7 @@
 """1.68 : la ligne « autorités TLS » ne dit que le nombre, jamais un chemin ni un nom d'autorité."""
 import re
 
-from jarvis import lifecycle
+from clovis import lifecycle
 
 PEM = "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n"
 

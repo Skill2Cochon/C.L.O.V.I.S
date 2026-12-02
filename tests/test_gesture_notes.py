@@ -1,4 +1,4 @@
-"""La note interne des gestes ne doit jamais être dite par Jarvis (bogue du 14/11 : « (Gestes faits : open_app → …) »).
+"""La note interne des gestes ne doit jamais être dite par Clovis (bogue du 14/11 : « (Gestes faits : open_app → …) »).
 
 Elle ne fait plus partie d'un message `assistant` ; elle reste disponible au modèle comme note du serveur jointe à la
 demande du tour ; toute réponse émise, journalisée ou gardée en mémoire en est nettoyée."""
@@ -6,8 +6,8 @@ import json
 
 import pytest
 
-from jarvis import agent as agent_module
-from jarvis import journal, llm, memory, phone
+from clovis import agent as agent_module
+from clovis import journal, llm, memory, phone
 
 NOTE = "(Gestes faits : open_app → écran com.exemple.chat ; tap → écran com.exemple.chat ; type_text → fait)"
 
@@ -70,25 +70,25 @@ def test_emitted_reply_never_contains_the_note_even_if_the_model_writes_it(env, 
     scripted(monkeypatch, [read_call(), say("Message envoyé à Zoé.\n\n" + NOTE)], seen)
     j = journal.Journal(env / "journal", lambda: {"deepseek_key": "k"})
     mem = memory.Memory(env / "memory.json", lambda: {"deepseek_key": "k", "memory_mode": "off"}, journal_obj=j)
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda kind, data: events.append((kind, data)),
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda kind, data: events.append((kind, data)),
                                 memory=mem, journal_obj=j)
-    jarvis.handle("écris à Zoé")
+    clovis.handle("écris à Zoé")
     replies = [data["text"] for kind, data in events if kind == "reply"]
     assert replies == ["Message envoyé à Zoé."]
     on_disk = (env / "memory.json").read_text(encoding="utf-8")
     logged = "".join(path.read_text(encoding="utf-8") for path in (env / "journal").glob("*.jsonl"))
     assert all("Gestes" not in m["content"] for m in json.loads(on_disk)["history"])
     assert "Gestes faits" not in logged and "→" not in logged
-    assert jarvis._history[-1]["content"] == "Message envoyé à Zoé."
-    assert "read_screen → écran com.exemple.chat" in jarvis._history[-1]["_note"]
+    assert clovis._history[-1]["content"] == "Message envoyé à Zoé."
+    assert "read_screen → écran com.exemple.chat" in clovis._history[-1]["_note"]
 
 
 def test_history_sent_after_a_turn_with_gestures_has_no_assistant_note_but_keeps_the_info(env, monkeypatch):
     seen = []
     scripted(monkeypatch, [read_call(), say("C'est lu."), say("Rien d'autre.")], seen)
-    jarvis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda kind, data: None)
-    jarvis.handle("lis l'écran")
-    jarvis.handle("autre chose ?")
+    clovis = agent_module.Agent(lambda: {"deepseek_key": "k"}, lambda kind, data: None)
+    clovis.handle("lis l'écran")
+    clovis.handle("autre chose ?")
     sent = seen[-1]
     assistants = [m for m in sent if m["role"] == "assistant"]
     assert assistants and all("Gestes" not in str(m.get("content")) and "→" not in str(m.get("content"))

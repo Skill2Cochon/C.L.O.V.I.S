@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import policy
+from clovis import policy
 
 CONTRACT = json.loads((Path(__file__).parent / "fixtures" / "silence_contract.json").read_text(encoding="utf-8"))
 

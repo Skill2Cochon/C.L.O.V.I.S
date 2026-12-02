@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from jarvis import agent_style, journal, llm, outbox, phone, style, style_store
-from jarvis import agent as agent_module
+from clovis import agent_style, journal, llm, outbox, phone, style, style_store
+from clovis import agent as agent_module
 from tests.test_reply_capture import (SMS, WA, FakeApp, FakeLLM, briefing_of, fake_phone, fast_outbox,  # noqa: F401
                                       make_agent, phone_says_locked, tool_call, wait_until)
 
@@ -37,40 +37,40 @@ class Rewriter:
 
 def build(tmp_path, monkeypatch, examples=SLANG, register="inconnu", contacts=(), draft=FINAL, error=None, **config):
     sent = fake_phone(monkeypatch, contacts=contacts)
-    jarvis, events, settings = make_agent(**{"confirm_mode": "never", **config})
+    clovis, events, settings = make_agent(**{"confirm_mode": "never", **config})
     store = style_store.StyleStore(tmp_path / "style.json", lambda: settings)
     for text in examples:
         store.add(register, text, "sms")
-    jarvis._style = store
-    return jarvis, events, sent, store, Rewriter(monkeypatch, draft, error)
+    clovis._style = store
+    return clovis, events, sent, store, Rewriter(monkeypatch, draft, error)
 
 
-def reply(monkeypatch, jarvis, request="dis-lui que je serai là ce soir", text=ORIGINAL, name=""):
+def reply(monkeypatch, clovis, request="dis-lui que je serai là ce soir", text=ORIGINAL, name=""):
     fake = FakeLLM(monkeypatch, [tool_call("reply_message", name=name, text=text)])
-    jarvis.handle(request)
+    clovis.handle(request)
     return fake.results[-1] if fake.results else ""
 
 
-def sms_briefing(jarvis, **kwargs):
-    jarvis._briefing = briefing_of(package=SMS, number=NUMBER, **kwargs)
+def sms_briefing(clovis, **kwargs):
+    clovis._briefing = briefing_of(package=SMS, number=NUMBER, **kwargs)
 
 
 def test_rewrite_then_card_then_one_send_and_the_card_shows_the_final_text(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, confirm_mode="always")
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, confirm_mode="always")
     order = []
     model.order = order
     monkeypatch.setattr(phone, "send_sms", lambda number, text: (order.append("send"), sent["sms"].append((number, text))))
-    emit = jarvis._emit
-    jarvis._emit = lambda kind, data: (order.append(kind) if kind == "confirm" else None, emit(kind, data))[1]
-    sms_briefing(jarvis)
+    emit = clovis._emit
+    clovis._emit = lambda kind, data: (order.append(kind) if kind == "confirm" else None, emit(kind, data))[1]
+    sms_briefing(clovis)
     FakeLLM(monkeypatch, [tool_call("reply_message", name="", text=ORIGINAL)])
-    thread = threading.Thread(target=jarvis.handle, args=("dis-lui que je serai là ce soir",))
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
+    thread = threading.Thread(target=clovis.handle, args=("dis-lui que je serai là ce soir",))
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
         thread.start()
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
+        assert wait_until(lambda: clovis.awaiting_confirmation)
         card = [d for k, d in events if k == "confirm"][-1]
         assert FINAL in card["summary"] and ORIGINAL not in card["summary"]
-        assert jarvis.answer_confirmation(card["id"], True)
+        assert clovis.answer_confirmation(card["id"], True)
         thread.join(5)
     assert order == ["rewrite", "confirm", "send"]
     assert sent["sms"] == [(NUMBER, FINAL)] and len(model.calls) == 1
@@ -80,179 +80,179 @@ def test_rewrite_then_card_then_one_send_and_the_card_shows_the_final_text(tmp_p
 
 
 def test_a_refused_card_sends_nothing(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, confirm_mode="always")
-    sms_briefing(jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, confirm_mode="always")
+    sms_briefing(clovis)
     FakeLLM(monkeypatch, [tool_call("reply_message", name="", text=ORIGINAL)])
-    thread = threading.Thread(target=jarvis.handle, args=("dis-lui que je serai là ce soir",))
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action") as app:
+    thread = threading.Thread(target=clovis.handle, args=("dis-lui que je serai là ce soir",))
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action") as app:
         thread.start()
-        assert wait_until(lambda: jarvis.awaiting_confirmation)
-        jarvis.answer_pending(False)
+        assert wait_until(lambda: clovis.awaiting_confirmation)
+        clovis.answer_pending(False)
         thread.join(5)
     assert sent["sms"] == [] and app.taken == []
 
 
 def test_notification_channel_sends_the_final_text_once(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
-        result = reply(monkeypatch, jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
+        result = reply(monkeypatch, clovis)
     assert "Message envoyé" in result and [t["text"] for t in app.taken] == [FINAL] and sent["sms"] == []
 
 
 def test_dictated_text_is_never_rewritten_then_becomes_an_example_after_success(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
-        reply(monkeypatch, jarvis, request="réponds : Je serai là ce soir", text=ORIGINAL)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
+        reply(monkeypatch, clovis, request="réponds : Je serai là ce soir", text=ORIGINAL)
     assert model.calls == [] and app.taken[0]["text"] == ORIGINAL
     assert [e["t"] for e in store.register_examples("inconnu") if e["s"] == "dicte"] == [ORIGINAL]
 
 
 @pytest.mark.parametrize("status", ["error", "unknown"])
 def test_no_example_after_an_uncertain_send(tmp_path, monkeypatch, status):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: status):
-        result = reply(monkeypatch, jarvis, request="réponds : Je serai là ce soir")
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: status):
+        result = reply(monkeypatch, clovis, request="réponds : Je serai là ce soir")
     assert "incertain" in result and store.counts()["inconnu"]["dicte"] == 0
 
 
 def test_no_example_when_the_reply_is_held(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     phone_says_locked(monkeypatch)   # vraiment verrouillé : le pont refuse la lecture de l'écran
-    jarvis._briefing = briefing_of()
-    with FakeApp(jarvis.desk.outbox, lambda kind: "gone", locked=True):
-        result = reply(monkeypatch, jarvis, request="réponds : Je serai là ce soir")
+    clovis._briefing = briefing_of()
+    with FakeApp(clovis.desk.outbox, lambda kind: "gone", locked=True):
+        result = reply(monkeypatch, clovis, request="réponds : Je serai là ce soir")
     assert "retenue" in result and store.counts()["inconnu"]["dicte"] == 0
-    assert [h.text for h in jarvis.desk.held.pending()] == [ORIGINAL]
+    assert [h.text for h in clovis.desk.held.pending()] == [ORIGINAL]
 
 
 def test_indirect_speech_is_rewritten(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._briefing = briefing_of(package=SMS, number=NUMBER)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        reply(monkeypatch, jarvis, request="dis-lui que Je serai là ce soir")
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._briefing = briefing_of(package=SMS, number=NUMBER)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        reply(monkeypatch, clovis, request="dis-lui que Je serai là ce soir")
     assert len(model.calls) == 1 and sent["sms"] == [(NUMBER, FINAL)]
 
 
 def test_a_proposal_of_the_dossier_is_never_rewritten(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     # 1.76 (§ 2.3) : une proposition choisie part sans carte seulement si elle a été DITE à l'utilisateur
-    jarvis._briefing = dataclasses.replace(briefing_of(), proposals_spoken=True)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "sent") as app:
-        reply(monkeypatch, jarvis, request="oui envoie", text="Oui, à demain.")   # 1.76 : phrase de choix reconnue
+    clovis._briefing = dataclasses.replace(briefing_of(), proposals_spoken=True)
+    with FakeApp(clovis.desk.outbox, lambda kind: "sent") as app:
+        reply(monkeypatch, clovis, request="oui envoie", text="Oui, à demain.")   # 1.76 : phrase de choix reconnue
     assert model.calls == [] and app.taken[0]["text"] == "Oui, à demain."
     assert store.counts()["inconnu"]["dicte"] == 0
 
 
 def test_need_register_once_per_person_then_the_unknown_register(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, register="ami", contacts=BOOK)
-    sms_briefing(jarvis)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action") as app:
-        first = reply(monkeypatch, jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, register="ami", contacts=BOOK)
+    sms_briefing(clovis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action") as app:
+        first = reply(monkeypatch, clovis)
         assert "NEED_REGISTER" in first and "Quentin Lumbago, c'est pro, privé, ami ou amour ?" in first
         assert sent["sms"] == [] and app.taken == [] and model.calls == []
-        second = reply(monkeypatch, jarvis)
+        second = reply(monkeypatch, clovis)
     assert "NEED_REGISTER" not in second and sent["sms"] == [(NUMBER, ORIGINAL)]   # lot « inconnu » vide : inchangé
     assert model.calls == []
 
 
 def test_registered_person_gets_the_lot_of_the_register(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, register="ami", contacts=BOOK)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, register="ami", contacts=BOOK)
     key = style.person_key(agent_style.people.resolve("Quentin Lumbago", "", "x", BOOK), "")
     assert store.set_register(key, "ami")
-    sms_briefing(jarvis)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        result = reply(monkeypatch, jarvis)
+    sms_briefing(clovis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        result = reply(monkeypatch, clovis)
     assert "NEED_REGISTER" not in result and sent["sms"] == [(NUMBER, FINAL)]
     assert "wesh frr t'es où" in model.calls[0][1]["content"]
 
 
 def test_ask_register_off_never_asks(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, register="ami", contacts=BOOK,
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, register="ami", contacts=BOOK,
                                                style_ask_register="off")
-    sms_briefing(jarvis)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        result = reply(monkeypatch, jarvis)
+    sms_briefing(clovis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        result = reply(monkeypatch, clovis)
     assert "NEED_REGISTER" not in result and sent["sms"] == [(NUMBER, ORIGINAL)]
 
 
 @pytest.mark.parametrize("kwargs", [{"error": llm.LLMError("panne")}, {"draft": "Je serai là ce soir à 19h"},
                                     {"draft": "Je serais ravi de venir"}, {"draft": ""}])
 def test_model_failure_or_failed_guard_sends_the_original_normally(tmp_path, monkeypatch, kwargs):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, **kwargs)
-    sms_briefing(jarvis)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        result = reply(monkeypatch, jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, **kwargs)
+    sms_briefing(clovis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        result = reply(monkeypatch, clovis)
     assert "envoyé" in result and sent["sms"] == [(NUMBER, ORIGINAL)]
 
 
 def test_send_sms_tool_uses_the_same_path(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     fake = FakeLLM(monkeypatch, [tool_call("send_sms", number="+32471556677", text=ORIGINAL)])
-    jarvis.handle("envoie un sms à ce numéro pour dire que je serai là ce soir")
+    clovis.handle("envoie un sms à ce numéro pour dire que je serai là ce soir")
     assert sent["sms"] == [("+32471556677", FINAL)] and "SMS envoyé" in fake.results[-1]
     assert store.is_own(style.fingerprint("", FINAL))
 
 
 def test_send_sms_dictated_stays_as_is(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
     FakeLLM(monkeypatch, [tool_call("send_sms", number="+32471556677", text=ORIGINAL)])
-    jarvis.handle("envoie un sms au +32471556677 : Je serai là ce soir")
+    clovis.handle("envoie un sms au +32471556677 : Je serai là ce soir")
     assert model.calls == [] and sent["sms"] == [("+32471556677", ORIGINAL)]
     assert store.counts()["inconnu"]["dicte"] == 1
 
 
 def test_gesture_fallback_carries_the_final_text(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, reply_when_locked="off")
-    jarvis._briefing = briefing_of()
-    result = reply(monkeypatch, jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, reply_when_locked="off")
+    clovis._briefing = briefing_of()
+    result = reply(monkeypatch, clovis)
     assert "open_app" in result and "Texte exact à taper : « %s »" % FINAL in result
 
 
 def test_gesture_fallback_without_rewrite_is_the_old_instruction(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, reply_when_locked="off", examples=())
-    jarvis._briefing = briefing_of()
-    result = reply(monkeypatch, jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, reply_when_locked="off", examples=())
+    clovis._briefing = briefing_of()
+    result = reply(monkeypatch, clovis)
     assert "open_app" in result and "Texte exact" not in result
 
 
 def test_empty_store_behaves_exactly_as_before(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, examples=(), contacts=BOOK)
-    sms_briefing(jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, examples=(), contacts=BOOK)
+    sms_briefing(clovis)
     contacts_calls = []
     monkeypatch.setattr(phone, "contacts", lambda: (contacts_calls.append(1), list(BOOK))[1])
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        result = reply(monkeypatch, jarvis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        result = reply(monkeypatch, clovis)
     assert "NEED_REGISTER" not in result and model.calls == [] and sent["sms"] == [(NUMBER, ORIGINAL)]
     runs = {}
     # 1.76 : les deux appels comparés sont des tours SANS lecture (dossier et historique du tour lu retirés) : la porte
     # de provenance ne joue pas, seul le magasin de style change
-    jarvis._briefing, jarvis._history = None, []
+    clovis._briefing, clovis._history = None, []
     for label, store_in_use in (("avant", None), ("apres", store)):   # même appel, avec et sans magasin
-        jarvis._style = store_in_use
+        clovis._style = store_in_use
         contacts_calls.clear()
         FakeLLM(monkeypatch, [tool_call("send_sms", number="+32471556677", text=ORIGINAL)])
-        jarvis.handle("envoie un sms à ce numéro pour dire que je serai là")
+        clovis.handle("envoie un sms à ce numéro pour dire que je serai là")
         runs[label] = (sent["sms"][-1], len(contacts_calls))
     assert runs["avant"] == runs["apres"] == (("+32471556677", ORIGINAL), runs["avant"][1]) and model.calls == []
 
 
 def test_style_off_changes_nothing(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch, style_mode="off")
-    sms_briefing(jarvis)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        reply(monkeypatch, jarvis)
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch, style_mode="off")
+    sms_briefing(clovis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        reply(monkeypatch, clovis)
     assert model.calls == [] and sent["sms"] == [(NUMBER, ORIGINAL)]
-    assert agent_style.tools(jarvis) == [] and agent_style.system_extra(jarvis) == ""
+    assert agent_style.tools(clovis) == [] and agent_style.system_extra(clovis) == ""
 
 
 def test_prepare_twice_in_a_turn_rewrites_once(tmp_path, monkeypatch):
-    jarvis, events, sent, store, model = build(tmp_path, monkeypatch)
-    jarvis._exchange, jarvis._request_text = "t-1", "dis-lui que je serai là"
-    first = agent_style.prepare(jarvis, "Zoé", "+32471556677", WA, ORIGINAL, [])
-    second = agent_style.prepare(jarvis, "Zoé", "+32471556677", WA, ORIGINAL, [])
+    clovis, events, sent, store, model = build(tmp_path, monkeypatch)
+    clovis._exchange, clovis._request_text = "t-1", "dis-lui que je serai là"
+    first = agent_style.prepare(clovis, "Zoé", "+32471556677", WA, ORIGINAL, [])
+    second = agent_style.prepare(clovis, "Zoé", "+32471556677", WA, ORIGINAL, [])
     assert first == second and first.restyled and first.text == FINAL and len(model.calls) == 1
 
 
@@ -261,22 +261,22 @@ def test_nothing_private_in_the_journal_or_the_logs(tmp_path, monkeypatch, caplo
     sent = fake_phone(monkeypatch, contacts=BOOK)
     settings = {"deepseek_key": "k", "portal_token": "t", "confirm_mode": "never"}
     book = journal.Journal(tmp_path / "journal", lambda: settings)
-    jarvis = agent_module.Agent(lambda: settings, lambda kind, data: None, journal_obj=book)
+    clovis = agent_module.Agent(lambda: settings, lambda kind, data: None, journal_obj=book)
     store = style_store.StyleStore(tmp_path / "style.json", lambda: settings)
     for text in SLANG:
         store.add("ami", text, "sms")
-    jarvis._style = store
+    clovis._style = store
     Rewriter(monkeypatch)
-    sms_briefing(jarvis)
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        reply(monkeypatch, jarvis)             # NEED_REGISTER
-        reply(monkeypatch, jarvis)             # inconnu : lot vide
+    sms_briefing(clovis)
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        reply(monkeypatch, clovis)             # NEED_REGISTER
+        reply(monkeypatch, clovis)             # inconnu : lot vide
     store.add("inconnu", "wesh frr salut", "manuel")
-    with FakeApp(jarvis.desk.outbox, lambda kind: "no_action"):
-        reply(monkeypatch, jarvis)             # réécrit
+    with FakeApp(clovis.desk.outbox, lambda kind: "no_action"):
+        reply(monkeypatch, clovis)             # réécrit
     written = "".join(p.read_text(encoding="utf-8") for p in (tmp_path / "journal").glob("*.jsonl"))
     style_lines = "".join(line for line in written.splitlines(True) if '"kind": "style"' in line)
-    style_logs = " ".join(r.getMessage() for r in caplog.records if r.name == "jarvis.style")
+    style_logs = " ".join(r.getMessage() for r in caplog.records if r.name == "clovis.style")
     assert style_lines and style_logs
     for secret in ("wesh", "ouiii", "Quentin", "Lumbago", "serai", NUMBER, "470112233"):
         assert secret not in style_lines and secret not in style_logs, secret

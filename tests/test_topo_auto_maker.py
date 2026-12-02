@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from jarvis import server, topo_maker, topo_routes
-from jarvis.topo_extract import CallBudget
+from clovis import server, topo_maker, topo_routes
+from clovis.topo_extract import CallBudget
 from tests import notif_harness as nh
 from tests.test_topo_store import World
 from tests.topo_auto_harness import (GMAIL, LEVELS_CALENDAR_OFF, LEVELS_GMAIL_OFF, LEVELS_ON, TODAY, TRAP, TRAP_MARKERS,
@@ -29,7 +29,7 @@ def gmail_calls(google: FakeGoogle) -> list:
 
 # ---------------------------------------------------------------- chaîne complète et états
 def test_full_run_collects_writes_and_keeps_the_script_in_memory_only(caplog):
-    caplog.set_level(logging.INFO, logger="jarvis")
+    caplog.set_level(logging.INFO, logger="clovis")
     google, model, wire = lawyer_google(), FakeModel(), Wire()
     maker = new_maker(google, model, weather=wire)
     assert maker.state(DAY).state == "idle"

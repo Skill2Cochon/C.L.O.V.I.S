@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-SRC = Path(__file__).resolve().parent.parent / "android" / "src" / "app" / "jarvis" / "pocket"
+SRC = Path(__file__).resolve().parent.parent / "android" / "src" / "app" / "clovis" / "pocket"
 
 
 def source(name: str) -> str:

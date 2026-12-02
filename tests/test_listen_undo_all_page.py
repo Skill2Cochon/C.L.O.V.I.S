@@ -1,7 +1,7 @@
 """1.69 : « Tout annuler » de la carte d'écoute envoie UN appel `all: true` ; le bouton de la feuille garde l'index."""
 from pathlib import Path
 
-SOURCE = (Path(__file__).resolve().parent.parent / "jarvis" / "ui" / "src" / "js" / "notifs.js").read_text(encoding="utf-8")
+SOURCE = (Path(__file__).resolve().parent.parent / "clovis" / "ui" / "src" / "js" / "notifs.js").read_text(encoding="utf-8")
 
 
 def function_body(name: str) -> str:
@@ -37,7 +37,7 @@ def test_the_card_says_the_cancellation_is_incomplete_and_keeps_the_button_when_
 
 
 def test_the_card_text_for_an_incomplete_cancellation_is_the_one_of_the_feed():
-    server = (Path(__file__).resolve().parent.parent / "jarvis" / "server.py").read_text(encoding="utf-8")
+    server = (Path(__file__).resolve().parent.parent / "clovis" / "server.py").read_text(encoding="utf-8")
     assert '"Annulation incomplète."' in server
 
 

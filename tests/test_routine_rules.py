@@ -5,7 +5,7 @@ from datetime import datetime
 
 import pytest
 
-from jarvis import routine_rules as rules
+from clovis import routine_rules as rules
 
 
 def routine(**changes) -> dict:

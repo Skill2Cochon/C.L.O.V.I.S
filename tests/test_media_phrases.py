@@ -1,7 +1,7 @@
-"""1.52 : phrases reconnues sans modèle (jarvis/media_phrases.py). Phrase ENTIÈRE seulement, jamais `startswith`."""
+"""1.52 : phrases reconnues sans modèle (clovis/media_phrases.py). Phrase ENTIÈRE seulement, jamais `startswith`."""
 import pytest
 
-from jarvis import media_phrases
+from clovis import media_phrases
 
 CASES = {
     "pause": ["pause", "Pause.", "mets en pause", "Mets en pause !", "coupe la musique", "Hey Jarvis, pause"],

@@ -263,7 +263,7 @@ def new_maker(google, model, config=None, *, scopes=("gmail", "calendar", "tasks
     """Fabricant branché sur de faux services : jamais de réseau."""
     import time
 
-    from jarvis.topo_maker import TopoMaker
+    from clovis.topo_maker import TopoMaker
     auth = FakeAuth(google, scopes, connected)
     return TopoMaker(auth, lambda: LEVELS_ON if config is None else config, model, weather,
                      known or (lambda sender: "paul@ami.example" in sender), contacts_ok, lambda cfg: has_key,
