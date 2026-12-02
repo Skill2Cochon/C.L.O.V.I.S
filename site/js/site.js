@@ -1,0 +1,158 @@
+/* Clovis site: live data from the public GitHub API, cached, with data/feed.json as fallback. */
+(function () {
+  'use strict';
+  var REPO = 'Skill2Cochon/C.L.O.V.I.S';
+  var API = 'https://api.github.com/repos/' + REPO;
+  var CACHE_KEY = 'clovis-feed-v1';
+  var CACHE_MS = 10 * 60 * 1000;
+  var REFRESH_MS = 5 * 60 * 1000;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var M = window.ClovisMascot;
+  var hero = M && $('hero-mascot') ? M.mount($('hero-mascot'), { greet: true }) : null;
+  var mini = M && $('live-mascot') ? M.mount($('live-mascot'), { mood: 'listen', touch: false }) : null;
+
+  // The big mascot reacts to the buttons.
+  Array.prototype.forEach.call(document.querySelectorAll('[data-mood]'), function (el) {
+    var mood = el.getAttribute('data-mood');
+    var on = function () { if (hero) M.mood(hero, mood); };
+    var off = function () { if (hero) M.mood(hero, 'rest'); };
+    el.addEventListener('pointerenter', on); el.addEventListener('focus', on);
+    el.addEventListener('pointerleave', off); el.addEventListener('blur', off);
+  });
+
+  function readCache() {
+    try { var c = JSON.parse(localStorage.getItem(CACHE_KEY)); return c && c.data ? c : null; } catch (e) { return null; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data: data })); } catch (e) { /* private mode */ }
+  }
+
+  function getJSON(url) {
+    return fetch(url, { headers: { Accept: 'application/vnd.github+json' } }).then(function (r) {
+      if (!r.ok) { var err = new Error('HTTP ' + r.status); err.status = r.status; throw err; }
+      return r.json();
+    });
+  }
+
+  function typeOf(msg) {
+    var m = /^(\w+)(\(.+?\))?!?:\s*/.exec(msg);
+    return m ? { type: m[1].toLowerCase(), text: msg.slice(m[0].length) } : { type: '', text: msg };
+  }
+
+  function normalize(repo, commits, release, contributors) {
+    return {
+      generatedAt: new Date().toISOString(),
+      repo: { stars: repo.stargazers_count, forks: repo.forks_count, issues: repo.open_issues_count, url: repo.html_url },
+      release: release ? { tag: release.tag_name, name: release.name || release.tag_name, date: release.published_at, url: release.html_url } : null,
+      commits: commits.map(function (c) {
+        return {
+          sha: c.sha, url: c.html_url, message: (c.commit.message || '').split('\n')[0],
+          author: c.author ? c.author.login : (c.commit.author && c.commit.author.name) || 'unknown',
+          avatar: c.author ? c.author.avatar_url : '', date: c.commit.author ? c.commit.author.date : ''
+        };
+      }),
+      contributors: (contributors || []).filter(function (p) { return p.type !== 'Bot'; }).map(function (p) {
+        return { login: p.login, avatar: p.avatar_url, url: p.html_url, contributions: p.contributions };
+      })
+    };
+  }
+
+  function fetchLive() {
+    return Promise.all([
+      getJSON(API),
+      getJSON(API + '/commits?per_page=20'),
+      getJSON(API + '/releases/latest').catch(function (e) { if (e.status === 404) return null; throw e; }),
+      getJSON(API + '/contributors?per_page=24').catch(function () { return []; })
+    ]).then(function (r) { return normalize(r[0], r[1], r[2], r[3]); });
+  }
+
+  function fetchFallback() {
+    return fetch('data/feed.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('feed'); return r.json(); });
+  }
+
+  function ago(iso) {
+    var s = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (!isFinite(s)) return '';
+    if (s < 60) return 'just now';
+    var u = [[31536000, 'year'], [2592000, 'month'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
+    for (var i = 0; i < u.length; i++) { var n = Math.floor(s / u[i][0]); if (n >= 1) return n + ' ' + u[i][1] + (n > 1 ? 's' : '') + ' ago'; }
+    return '';
+  }
+  function dayLabel(iso) {
+    var d = new Date(iso), t = new Date(); var y = new Date(); y.setDate(t.getDate() - 1);
+    if (d.toDateString() === t.toDateString()) return 'Today';
+    if (d.toDateString() === y.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function safeUrl(u, fallback) { return /^https:\/\/(github\.com|avatars\.githubusercontent\.com)\//.test(u || '') ? u : fallback; }
+
+  var lastTop = null;
+  function render(data, source) {
+    var repo = data.repo || {};
+    setStat('st-stars', repo.stars); setStat('st-forks', repo.forks); setStat('st-issues', repo.issues);
+    var rel = $('st-release');
+    if (data.release) {
+      rel.querySelector('.v').textContent = data.release.tag;
+      rel.querySelector('.d').textContent = ago(data.release.date);
+      rel.href = safeUrl(data.release.url, rel.href);
+      $('dl-v').textContent = data.release.tag;
+    }
+
+    var list = $('commits'); list.textContent = '';
+    var commits = data.commits || [];
+    if (!commits.length) list.appendChild(el('li', 'empty', 'No commits to show yet.'));
+    var day = '', top = commits.length ? commits[0].sha : null, fresh = lastTop && top !== lastTop;
+    commits.forEach(function (c, i) {
+      var dl = dayLabel(c.date);
+      if (dl !== day) { day = dl; list.appendChild(el('li', 'day', dl)); }
+      var li = el('li', 'commit' + (fresh && i === 0 ? ' fresh' : ''));
+      li.style.animationDelay = Math.min(i, 12) * 40 + 'ms';
+      var t = typeOf(c.message);
+      var a = el('a', 'msg', t.text || c.message); a.href = safeUrl(c.url, 'https://github.com/' + REPO + '/commits/main');
+      var meta = el('div', 'meta');
+      if (t.type) meta.appendChild(el('span', 'type ' + t.type.replace(/[^a-z]/g, ''), t.type));
+      if (c.avatar) { var im = el('img'); im.src = safeUrl(c.avatar, ''); im.alt = ''; im.loading = 'lazy'; im.width = 20; im.height = 20; meta.appendChild(im); }
+      meta.appendChild(el('span', '', c.author));
+      meta.appendChild(el('span', '', '· ' + ago(c.date)));
+      if (c.sha && !c.sample) meta.appendChild(el('span', 'sha', c.sha.slice(0, 7)));
+      if (c.sample) meta.appendChild(el('span', 'sha', 'sample'));
+      li.appendChild(a); li.appendChild(meta); list.appendChild(li);
+    });
+
+    var ppl = $('contributors'); ppl.textContent = '';
+    (data.contributors || []).forEach(function (p) {
+      var li = el('li'), a = el('a'), im = el('img');
+      a.href = safeUrl(p.url, '#'); a.title = p.login + ' (' + p.contributions + ')';
+      im.src = safeUrl(p.avatar, ''); im.alt = p.login; im.loading = 'lazy'; im.width = 44; im.height = 44;
+      a.appendChild(im); li.appendChild(a); ppl.appendChild(li);
+    });
+
+    var when = data.generatedAt ? ago(data.generatedAt) : '';
+    $('status').textContent = (source === 'live' ? 'Live from GitHub' : source === 'cache' ? 'From GitHub' : 'Snapshot') + (when ? ', updated ' + when : '');
+    if (fresh && M) { if (mini) M.flash(mini, 'happy', 2); if (hero) M.flash(hero, 'happy', 1.6); }
+    lastTop = top;
+  }
+  function setStat(id, v) { var n = $(id); if (n) n.querySelector('.v').textContent = v == null ? '—' : String(v); }
+
+  function load(force) {
+    var c = readCache();
+    if (c && !force && Date.now() - c.at < CACHE_MS) { render(c.data, 'cache'); return Promise.resolve(); }
+    if (mini) M.mood(mini, 'think');
+    return fetchLive().then(function (d) { writeCache(d); render(d, 'live'); })
+      .catch(function () {
+        if (c) { render(c.data, 'cache'); return; }
+        return fetchFallback().then(function (d) { render(d, 'snapshot'); }).catch(function () {
+          $('status').textContent = 'GitHub is not answering right now. See the repository directly.';
+        });
+      })
+      .then(function () { if (mini) M.mood(mini, 'listen'); });
+  }
+
+  load(false);
+  setInterval(function () { if (document.visibilityState === 'visible') load(true); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { var c = readCache(); if (!c || Date.now() - c.at > REFRESH_MS) load(true); }
+  });
+})();

@@ -1,0 +1,15 @@
+{
+  "buildCommand": "node scripts/build-feed.mjs",
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/data/feed.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=60"
+        }
+      ]
+    }
+  ]
+}

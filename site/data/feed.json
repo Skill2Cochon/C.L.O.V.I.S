@@ -1,0 +1,57 @@
+{
+  "generatedAt": "2026-12-02T14:10:43.836Z",
+  "repo": {
+    "stars": 1,
+    "forks": 0,
+    "issues": 0,
+    "url": "https://github.com/Skill2Cochon/C.L.O.V.I.S"
+  },
+  "release": {
+    "tag": "v1.85",
+    "name": "Clovis 1.85",
+    "date": "2026-12-02T01:26:58Z",
+    "url": "https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/tag/v1.85"
+  },
+  "commits": [
+    {
+      "sha": "54162734efc7b1e06d9671a427e15d80c22cf8d1",
+      "url": "https://github.com/Skill2Cochon/C.L.O.V.I.S/commit/54162734efc7b1e06d9671a427e15d80c22cf8d1",
+      "message": "docs: links follow the repository rename to C.L.O.V.I.S",
+      "author": "Skill2Cochon",
+      "avatar": "https://avatars.githubusercontent.com/u/31172383?v=4",
+      "date": "2026-12-02T02:25:17Z"
+    },
+    {
+      "sha": "08208eb44e60dbd8504a957512dc695d228f4343",
+      "url": "https://github.com/Skill2Cochon/C.L.O.V.I.S/commit/08208eb44e60dbd8504a957512dc695d228f4343",
+      "message": "docs: Discord, release, license and Android badges",
+      "author": "Skill2Cochon",
+      "avatar": "https://avatars.githubusercontent.com/u/31172383?v=4",
+      "date": "2026-12-02T02:22:33Z"
+    },
+    {
+      "sha": "b858049e3600bffd2c9910df71ff458dcf765f81",
+      "url": "https://github.com/Skill2Cochon/C.L.O.V.I.S/commit/b858049e3600bffd2c9910df71ff458dcf765f81",
+      "message": "docs: Get started guide, Discord community, acronym, banner without limbs",
+      "author": "Skill2Cochon",
+      "avatar": "https://avatars.githubusercontent.com/u/31172383?v=4",
+      "date": "2026-12-02T02:03:42Z"
+    },
+    {
+      "sha": "6719f188f063a684b48043aa3640692209cd1fbe",
+      "url": "https://github.com/Skill2Cochon/C.L.O.V.I.S/commit/6719f188f063a684b48043aa3640692209cd1fbe",
+      "message": "feat: Clovis 1.85, first public version",
+      "author": "Skill2Cochon",
+      "avatar": "https://avatars.githubusercontent.com/u/31172383?v=4",
+      "date": "2026-12-02T01:20:06Z"
+    }
+  ],
+  "contributors": [
+    {
+      "login": "Skill2Cochon",
+      "avatar": "https://avatars.githubusercontent.com/u/31172383?v=4",
+      "url": "https://github.com/Skill2Cochon",
+      "contributions": 4
+    }
+  ]
+}
