@@ -1,5 +1,12 @@
 <p align="center"><img src="docs/clovis-banner.png" alt="Clovis, une boule vivante prise dans un réseau de nœuds" width="820"></p>
 
+<p align="center">
+  <a href="https://discord.gg/HxCMQZFzDc"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Clovis Discord"></a>
+  <a href="https://github.com/Skill2Cochon/clovis/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/clovis?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-d4a017?style=for-the-badge" alt="License Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Android-11%2B%20arm64-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+ arm64">
+</p>
+
 # Clovis
 
 <sub><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone (« petit valet ouvert et malin, dans ton téléphone »)</sub>
@@ -10,7 +17,7 @@
 
 [English version](README.md)
 
-Communauté : [Discord](https://discord.gg/HxCMQZFzDc). Vote pour la suite dans **#roadmap**, propose tes idées dans **#ideas-and-votes**.
+Vote pour la suite dans **#roadmap**, propose tes idées dans **#ideas-and-votes**.
 
 > **Version jeune, on cherche des testeurs.** Il n'a tourné que sur un seul téléphone. Le tien est différent et peut le faire planter : c'est justement ce qu'on veut savoir. [Signale un problème](#aide-nous-à-tester), ou lis d'abord [ce qui manque](#ce-qui-manque). À utiliser [à tes risques et périls](#à-tes-risques-et-périls).
 

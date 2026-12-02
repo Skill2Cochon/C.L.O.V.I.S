@@ -1,5 +1,12 @@
 <p align="center"><img src="docs/clovis-banner.png" alt="Clovis, a living sphere held in a network of nodes" width="820"></p>
 
+<p align="center">
+  <a href="https://discord.gg/HxCMQZFzDc"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Clovis Discord"></a>
+  <a href="https://github.com/Skill2Cochon/clovis/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/clovis?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-d4a017?style=for-the-badge" alt="License Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Android-11%2B%20arm64-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+ arm64">
+</p>
+
 # Clovis
 
 <sub><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone</sub>
@@ -10,7 +17,7 @@
 
 [Version française](README.fr.md)
 
-Community: [Discord](https://discord.gg/HxCMQZFzDc). Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
+Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 
 > **Early version, we need testers.** So far it has run on one phone only. Phones differ, so yours may break it: that is exactly what we want to know. [Report a problem](#help-us-test) or read [what is missing](#what-is-missing) first. Use it [at your own risk](#use-at-your-own-risk).
 
