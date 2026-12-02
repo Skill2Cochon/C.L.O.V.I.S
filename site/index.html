@@ -3,97 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clovis — the voice assistant that lives in your phone</title>
-<meta name="description" content="Clovis is a free, open-source voice assistant for Android. Wake word on the phone, your own AI model, and it asks before it sends.">
+<title data-i18n="title">Clovis — the voice assistant that lives in your phone</title>
+<meta name="description" content="Clovis is a free, open-source voice assistant for Android that remembers, reminds and plans with you. Your own AI model, and it asks before it sends.">
 <meta property="og:title" content="Clovis — the voice assistant that lives in your phone">
-<meta property="og:description" content="Free, open source, with the AI model you choose. Experimental: testers and developers wanted.">
 <meta property="og:image" content="img/clovis-banner.png">
 <meta name="theme-color" content="#f7d58b">
 <link rel="icon" href="img/icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&display=swap">
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<a class="skip" href="#live">Skip to the live feed</a>
-
 <header class="hero">
+  <label class="langs"><span class="skip">Language</span><select id="lang" aria-label="Language">
+    <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt-BR">Português</option><option value="ru">Русский</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="ja">日本語</option><option value="zh-CN">中文</option>
+  </select></label>
   <div class="wrap hero-in">
     <div class="word">
       <h1 aria-label="Clovis"><svg class="logo" viewBox="0 0 500 190" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"><path d="M86 92A42 42 0 1 0 86 152"/><path d="M124 32V164"/><circle cx="204" cy="122" r="42"/><path d="M280 82L312 162L344 82"/><path d="M382 84V162"/><path d="M476 100C466 78 420 78 420 102C420 128 480 117 480 145C480 171 428 171 417 148"/></g><path class="drop" d="M382 19C391 28 397 34 397 44A15 15 0 0 1 367 44C367 34 373 28 382 19z"/></svg></h1>
       <p class="acro"><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone</p>
-      <p class="tag">The voice assistant that lives in your phone.</p>
-      <p class="sub">Free, open source, with the AI model you choose. It asks before it sends.</p>
+      <p class="tag" data-i18n="tag"></p>
+      <p class="sub" data-i18n="sub"></p>
       <div class="cta">
-        <a class="btn btn-main" id="dl" data-mood="happy" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest">Download APK <span id="dl-v" class="ver"></span></a>
+        <a class="btn btn-main" data-mood="happy" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><span data-i18n="dl"></span> <span id="dl-v" class="ver"></span></a>
         <a class="btn" data-mood="think" href="https://github.com/Skill2Cochon/C.L.O.V.I.S">GitHub</a>
         <a class="btn" data-mood="hello" href="https://discord.gg/HxCMQZFzDc">Discord</a>
       </div>
-      <p class="risk">Experimental, tested on one phone so far. Android 11+, arm64. Use at your own risk.</p>
+      <p class="risk" data-i18n="risk"></p>
     </div>
     <div class="actor">
-      <canvas id="hero-mascot" role="img" aria-label="Clovis, a living sphere held in a network of nodes"></canvas>
-      <p class="hint">Poke it. Pet it. Throw it.</p>
+      <div class="slot"><canvas id="hero-mascot" role="img" aria-label="Clovis"></canvas></div>
+      <p class="hint" data-i18n="hint"></p>
     </div>
   </div>
 </header>
 
+<section class="story"><div class="wrap">
+  <p class="lead" data-i18n="story_lead"></p>
+  <p data-i18n="story_1"></p><p data-i18n="story_2"></p><p data-i18n="story_3"></p>
+</div></section>
+
 <main>
-  <section class="wrap does" aria-labelledby="does-h">
-    <h2 id="does-h">What it does</h2>
-    <ol class="list">
-      <li><b>Hears you on the phone.</b> The wake word, the check that it is your voice, and dictation run on the device.</li>
-      <li><b>Acts in your apps.</b> It reads the screen, taps, types, opens apps, calls, sends messages, plays music and sets timers.</li>
-      <li><b>Asks first.</b> Anything you did not dictate is shown in full and waits for your yes.</li>
-      <li><b>Your key, your model.</b> DeepSeek by default, or Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or your own server.</li>
-      <li><b>Knows when to be quiet.</b> Say “silence” and it stops, answers nothing and closes the microphone.</li>
-    </ol>
-    <p class="note">Wake word today: “Hey Jarvis”, an existing open model. A “Hey Clovis” model is planned.</p>
+  <section class="wrap beyond">
+    <h2 data-i18n="beyond_h"></h2>
+    <div class="grid">
+      <div><h3 data-i18n="b1_h"></h3><p data-i18n="b1_t"></p></div>
+      <div><h3 data-i18n="b2_h"></h3><p data-i18n="b2_t"></p></div>
+      <div><h3 data-i18n="b3_h"></h3><p data-i18n="b3_t"></p></div>
+    </div>
   </section>
 
-  <section class="live" id="live" aria-labelledby="live-h">
+
+  <section class="wrap arch" aria-labelledby="arch-h">
+    <h2 id="arch-h">How it works</h2>
+    <p class="note">One picture for developers. Everything below the dashed line runs on the phone: there is no Clovis server anywhere.</p>
+    <div class="adiag">
+      <div class="zone cloudz"><span class="zl"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg> Internet, only what you choose</span>
+        <div class="row">
+          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div><h4>Your AI model</h4><ul><li>DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter</li><li>or your own server</li><li>your key, sent from the phone</li></ul></div>
+          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div><h4>Optional services</h4><ul><li>Google Calendar, Tasks, Drive (OAuth)</li><li>Open-Meteo weather</li><li>Gemini voices for the briefing</li></ul></div>
+        </div>
+      </div>
+      <div class="wire" aria-hidden="true"><span>HTTPS, from the phone only</span></div>
+      <div class="zone phonez"><span class="zl"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg> On your phone, one APK</span>
+        <div class="row three">
+          <div class="ab hot"><div class="ai"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h4>Android app · Java</h4><ul><li>Wake word: openWakeWord + our own Java spectrogram</li><li>Voice check (is it you?) and on-device dictation</li><li>Foreground services, widget, notifications</li></ul></div>
+          <div class="link" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>signed bridge<br>127.0.0.1</span></div>
+          <div class="ab hot"><div class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><h4>Python server inside the APK</h4><ul><li>Official CPython 3.14 for Android, standard library only</li><li>Agent loop, tools, approval cards, memory</li><li>Learns your writing tone, plans the day</li></ul></div>
+        </div>
+        <div class="row three">
+          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 3 1v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-4l-2-4a2 2 0 0 1 3-2l2 2"/></svg></div><h4>Accessibility service</h4><ul><li>Reads the screen, taps, types</li><li>opens apps, calls, sends messages</li></ul></div>
+          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><h4>Web UI in a WebView</h4><ul><li>Chat, settings, onboarding</li><li>10 languages</li></ul></div>
+          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h4>Local data</h4><ul><li>Memory, routines, reminders, briefing</li><li>stays on the phone</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <ul class="inno">
+      <li><b>No backend.</b> A full Python agent runs inside the APK, next to the Java app.</li>
+      <li><b>Hands, not just a voice.</b> It acts in any app through accessibility, behind server-side approval rules.</li>
+      <li><b>Bring your own brain.</b> Any model, any provider, switched in settings.</li>
+    </ul>
+  </section>
+
+  <section class="wrap does">
+    <h2 data-i18n="does_h"></h2>
+    <ol class="list">
+      <li><b data-i18n="d1_b"></b> <span data-i18n="d1_t"></span></li>
+      <li><b data-i18n="d2_b"></b> <span data-i18n="d2_t"></span></li>
+      <li><b data-i18n="d3_b"></b> <span data-i18n="d3_t"></span></li>
+      <li><b data-i18n="d4_b"></b> <span data-i18n="d4_t"></span></li>
+      <li><b data-i18n="d5_b"></b> <span data-i18n="d5_t"></span></li>
+    </ol>
+    <p class="note" data-i18n="note"></p>
+  </section>
+
+  <section class="live" id="live">
     <div class="wrap">
       <div class="live-head">
-        <div>
-          <h2 id="live-h">Live from the repo</h2>
-          <p class="pulse"><span class="dot" aria-hidden="true"></span><span id="status" aria-live="polite">Loading…</span></p>
-        </div>
+        <div><h2 data-i18n="live_h"></h2><p class="pulse"><span class="dot" aria-hidden="true"></span><span id="status" aria-live="polite">…</span></p></div>
         <canvas id="live-mascot" aria-hidden="true"></canvas>
       </div>
-      <div class="stats" id="stats">
-        <a class="stat" id="st-release" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases"><span class="k">Latest release</span><span class="v">—</span><span class="d"></span></a>
-        <a class="stat" id="st-stars" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/stargazers"><span class="k">Stars</span><span class="v">—</span></a>
-        <a class="stat" id="st-forks" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/forks"><span class="k">Forks</span><span class="v">—</span></a>
-        <a class="stat" id="st-issues" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/issues"><span class="k">Open issues</span><span class="v">—</span></a>
+      <div class="stats">
+        <a class="stat" id="st-release" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases"><span class="k" data-i18n="st_release"></span><span class="v">—</span><span class="d"></span></a>
+        <a class="stat" id="st-stars" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/stargazers"><span class="k" data-i18n="st_stars"></span><span class="v">—</span></a>
+        <a class="stat" id="st-forks" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/forks"><span class="k" data-i18n="st_forks"></span><span class="v">—</span></a>
+        <a class="stat" id="st-issues" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/issues"><span class="k" data-i18n="st_issues"></span><span class="v">—</span></a>
       </div>
       <div class="feed-grid">
-        <ol class="timeline" id="commits" aria-label="Latest commits"></ol>
+        <ol class="timeline" id="commits"></ol>
         <aside class="people">
-          <h3>Contributors</h3>
+          <h3 data-i18n="contrib_h"></h3>
           <ul class="avatars" id="contributors"></ul>
-          <p class="small">Every merged pull request lands here a few minutes later.</p>
-          <a class="btn btn-ink" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/commits/main">Full history</a>
+          <p class="small" data-i18n="contrib_t"></p>
+          <a class="btn btn-ink" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/commits/main" data-i18n="history"></a>
         </aside>
       </div>
     </div>
   </section>
 
-  <section class="wrap help" aria-labelledby="help-h">
-    <h2 id="help-h">Help build it</h2>
+  <section class="wrap log">
+    <h2 data-i18n="log_h"></h2>
+    <p class="note" data-i18n="log_t"></p>
+    <div id="changelog"></div>
+  </section>
+
+  <section class="wrap help">
+    <h2 data-i18n="help_h"></h2>
     <div class="cols">
-      <div><h3>Test it</h3><p>Samsung, Xiaomi, OnePlus, anything that is not a Pixel: install it and tell us what breaks.</p><a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose">Report a problem</a></div>
-      <div><h3>Review it</h3><p>A Java Android app and a Python server embedded in the APK, built by a non-developer with an AI. Tell us what is wrong.</p><a href="https://github.com/Skill2Cochon/C.L.O.V.I.S">Read the code</a></div>
-      <div><h3>Shape it</h3><p>Vote on the roadmap, propose ideas, help translate. It all happens on Discord.</p><a href="https://discord.gg/HxCMQZFzDc">Join the Discord</a></div>
+      <div><h3 data-i18n="h1_h"></h3><p data-i18n="h1_t"></p><a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose" data-i18n="h1_a"></a></div>
+      <div><h3 data-i18n="h2_h"></h3><p data-i18n="h2_t"></p><a href="https://github.com/Skill2Cochon/C.L.O.V.I.S" data-i18n="h2_a"></a></div>
+      <div><h3 data-i18n="h3_h"></h3><p data-i18n="h3_t"></p><a href="https://discord.gg/HxCMQZFzDc" data-i18n="h3_a"></a></div>
     </div>
   </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <p>Clovis is free software under the <a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/blob/main/LICENSE">Apache 2.0 license</a>. No warranty.</p>
-    <p>Wake word model: openWakeWord (CC BY-NC-SA 4.0, non-commercial). Live data: GitHub API.</p>
-  </div>
-</footer>
+<footer class="foot"><div class="wrap"><p data-i18n="foot_1"></p><p data-i18n="foot_2"></p></div></footer>
 
 <script src="js/mascot.js"></script>
 <script src="js/site.js"></script>

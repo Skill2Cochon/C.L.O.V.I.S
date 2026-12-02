@@ -9,7 +9,46 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var M = window.ClovisMascot;
-  var hero = M && $('hero-mascot') ? M.mount($('hero-mascot'), { greet: true }) : null;
+  var hcv = $('hero-mascot');
+  function freeDrag(e, d) { // lets the mascot be dragged anywhere on the page
+    if (!d.f) { var r = hcv.getBoundingClientRect(); d.f = { dx: d.cx - r.left, dy: d.cy - r.top }; hcv.style.width = r.width + 'px'; hcv.classList.add('free'); }
+    var w = hcv.offsetWidth;
+    hcv.style.left = Math.max(-w / 3, Math.min(innerWidth - w * 2 / 3, e.clientX - d.f.dx)) + 'px';
+    hcv.style.top = Math.max(-w / 3, Math.min(innerHeight - w * 2 / 3, e.clientY - d.f.dy)) + 'px';
+  }
+  var hero = M && hcv ? M.mount(hcv, { greet: true, onDrag: freeDrag }) : null;
+
+  // i18n: English in the page source, other languages from i18n/<lang>.json
+  var LANGS = ['en', 'fr', 'es', 'de', 'pt-BR', 'ru', 'hi', 'id', 'ja', 'zh-CN'], T = {};
+  function pickLang() {
+    try { var s = localStorage.getItem('clovis-lang'); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
+    var n = (navigator.language || 'en'), full = LANGS.filter(function (l) { return l.toLowerCase() === n.toLowerCase(); })[0];
+    return full || LANGS.filter(function (l) { return l.split('-')[0] === n.split('-')[0]; })[0] || 'en';
+  }
+  function applyLang(lang) {
+    var load = function (l) { return fetch('i18n/' + l + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
+    return load('en').then(function (en) { return lang === 'en' ? en : load(lang).then(function (x) { return Object.assign({}, en, x); }, function () { return en; }); })
+      .then(function (t) {
+        T = t; document.documentElement.lang = lang;
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { var k = n.getAttribute('data-i18n'); if (t[k]) n.textContent = t[k]; });
+        $('lang').value = lang;
+      });
+  }
+  applyLang(pickLang());
+  $('lang').addEventListener('change', function () { var l = this.value; try { localStorage.setItem('clovis-lang', l); } catch (e) {} applyLang(l); });
+
+  // changelog: data/changelog.json, newest first, one collapsible block per version
+  fetch('data/changelog.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+    var box = $('changelog'); if (!box) return;
+    list.forEach(function (v, i) {
+      var d = document.createElement('details'); if (i < 3) d.open = true;
+      var s = document.createElement('summary'); s.textContent = 'v' + v.version + ' ';
+      if (v.date) { var sp = document.createElement('span'); sp.textContent = v.date; s.appendChild(sp); }
+      var ul = document.createElement('ul');
+      (v.items || []).forEach(function (it) { var li = document.createElement('li'); li.textContent = it; ul.appendChild(li); });
+      d.appendChild(s); d.appendChild(ul); box.appendChild(d);
+    });
+  }).catch(function () {});
   var mini = M && $('live-mascot') ? M.mount($('live-mascot'), { mood: 'listen', touch: false }) : null;
 
   // The big mascot reacts to the buttons.

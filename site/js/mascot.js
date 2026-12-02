@@ -162,6 +162,6 @@ document.addEventListener('pointerleave',function(){mouse.on=false});
 var lastT=0;function loop(ms){now=ms/1000;var dt=cl(now-lastT,.001,.034);lastT=now;list.forEach(function(k){if(k.seen)k.frame(dt)});if(!still)requestAnimationFrame(loop)}
 requestAnimationFrame(loop);if(still)addEventListener('resize',function(){requestAnimationFrame(loop)});
 /* API du site : ClovisMascot.mount(canvas, {mood:'rest'|'hello'|..., touch:true}) ; ClovisMascot.mood(core, nom) */
-window.ClovisMascot={mount:function(cv,o){o=o||{};var k=new Core(cv,o.mood?{mood:o.mood}:{});if(o.touch!==false)touchable(k);if(o.greet&&!still){k.by=-190;setTimeout(function(){k.flash('hello',2.6)},700)}return k},
+window.ClovisMascot={mount:function(cv,o){o=o||{};var k=new Core(cv,o.mood?{mood:o.mood}:{});if(o.touch!==false)touchable(k,o.onDrag);if(o.greet&&!still){k.by=-190;setTimeout(function(){k.flash('hello',2.6)},700)}return k},
  mood:function(k,m){k.mood=m;k.over=null;if(still)k.frame(.016)},flash:function(k,m,s){k.flash(m,s||1.5)}};
 })();

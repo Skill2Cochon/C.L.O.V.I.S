@@ -1,0 +1,485 @@
+[
+ {
+  "version": "1.85",
+  "date": "2026-12-01",
+  "items": [
+   "Morning summary outputs as MP3 file.",
+   "Gemini and Groq support new API keys."
+  ]
+ },
+ {
+  "version": "1.84",
+  "date": "2026-12-01",
+  "items": [
+   "Morning summary file management button appears immediately."
+  ]
+ },
+ {
+  "version": "1.83",
+  "date": "2026-12-01",
+  "items": [
+   "Phone generates morning summary using Gemini voice."
+  ]
+ },
+ {
+  "version": "1.82",
+  "date": "2026-12-01",
+  "items": [
+   "Dictation no longer mixes English and French.",
+   "Wake word excluded from dictation input."
+  ]
+ },
+ {
+  "version": "1.81",
+  "date": "2026-12-01",
+  "items": [
+   "Fixed: Voice verification session no longer gets stuck."
+  ]
+ },
+ {
+  "version": "1.80",
+  "date": "2026-12-01",
+  "items": [
+   "Fixed: Voice verification logic."
+  ]
+ },
+ {
+  "version": "1.79",
+  "date": "2026-12-01",
+  "items": []
+ },
+ {
+  "version": "1.78",
+  "date": "2026-12-01",
+  "items": [
+   "App migrates data from the old companion app."
+  ]
+ },
+ {
+  "version": "1.77",
+  "date": "2026-12-01",
+  "items": [
+   "Removed third-party audio model; uses internal calculation."
+  ]
+ },
+ {
+  "version": "1.76",
+  "date": "2026-12-01",
+  "items": [
+   "Security improvements for data sending."
+  ]
+ },
+ {
+  "version": "1.75",
+  "date": "2026-12-01",
+  "items": [
+   "Added internal wake-word audio calculation in Java."
+  ]
+ },
+ {
+  "version": "1.74",
+  "date": "2026-12-01",
+  "items": [
+   "Old companion app supports signed read-only data export."
+  ]
+ },
+ {
+  "version": "1.73",
+  "date": "2026-12-01",
+  "items": [
+   "Server handles phone bridge secrets and pairing keys."
+  ]
+ },
+ {
+  "version": "1.72",
+  "date": "2026-11-30",
+  "items": [
+   "Review recorded audio sessions on screen or via voice."
+  ]
+ },
+ {
+  "version": "1.71",
+  "date": "2026-11-30",
+  "items": [
+   "Fixed: Morning summary interruption by assistant voice.",
+   "Start meeting listening via voice or keyboard.",
+   "Assistant detects its own capabilities.",
+   "App stops waiting 10 minutes when disconnected."
+  ]
+ },
+ {
+  "version": "1.70",
+  "date": "2026-11-30",
+  "items": [
+   "Embedded Python runtime for server testing."
+  ]
+ },
+ {
+  "version": "1.69",
+  "date": "2026-11-30",
+  "items": [
+   "Only one announcement after a call.",
+   "Listed managed applications on settings page."
+  ]
+ },
+ {
+  "version": "1.68",
+  "date": "2026-11-30",
+  "items": [
+   "Prepared server to run outside the old companion app."
+  ]
+ },
+ {
+  "version": "1.67",
+  "date": "2026-11-30",
+  "items": [
+   "Reorganized settings page; removed duplicate options."
+  ]
+ },
+ {
+  "version": "1.66",
+  "date": "2026-11-30",
+  "items": [
+   "Added silence commands like 'silence' and 'shut up'.",
+   "Fixed: Accidental wake words ignored if silent.",
+   "Wake word interrupts assistant speech immediately."
+  ]
+ },
+ {
+  "version": "1.65",
+  "date": "2026-11-30",
+  "items": [
+   "Unified version number for app and server."
+  ]
+ },
+ {
+  "version": "1.64",
+  "date": "2026-11-30",
+  "items": [
+   "Fixed: Writing style not discarded for common words."
+  ]
+ },
+ {
+  "version": "1.63",
+  "date": "2026-11-30",
+  "items": [
+   "Assistant learns writing style automatically.",
+   "Model and key settings are now visible."
+  ]
+ },
+ {
+  "version": "1.62",
+  "date": "2026-11-30",
+  "items": [
+   "Added screen connector and Tasks tool."
+  ]
+ },
+ {
+  "version": "1.61",
+  "date": "2026-11-29",
+  "items": [
+   "New welcome screen.",
+   "Resume conversation after granting permissions.",
+   "General app bug fixes."
+  ]
+ },
+ {
+  "version": "1.60",
+  "date": "2026-11-29",
+  "items": [
+   "Added mini audio player bar."
+  ]
+ },
+ {
+  "version": "1.59",
+  "date": "2026-11-29",
+  "items": [
+   "Fixed: Lock screen reread check interval."
+  ]
+ },
+ {
+  "version": "1.58",
+  "date": "2026-11-29",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.57",
+  "date": "2026-11-29",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.56",
+  "date": "2026-11-29",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.55",
+  "date": "2026-11-29",
+  "items": [
+   "Wake word 'Hey Jarvis' works at low volume."
+  ]
+ },
+ {
+  "version": "1.54",
+  "date": "2026-11-29",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.53",
+  "date": "2026-11-29",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.52",
+  "date": "2026-11-29",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.51",
+  "date": "2026-11-28",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.50",
+  "date": "2026-11-28",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.49",
+  "date": "2026-11-28",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.48",
+  "date": "2026-11-28",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.47",
+  "date": "2026-11-25",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.46",
+  "date": "2026-11-24",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.40",
+  "date": "2026-11-23",
+  "items": [
+   "Allow canceling replayed welcome message."
+  ]
+ },
+ {
+  "version": "1.38",
+  "date": "2026-11-22",
+  "items": [
+   "Added alarm permission handling."
+  ]
+ },
+ {
+  "version": "1.37",
+  "date": "2026-11-22",
+  "items": [
+   "Fixed: Failed requests from November 19 to 21."
+  ]
+ },
+ {
+  "version": "1.36",
+  "date": "2026-11-22",
+  "items": [
+   "Listening page with incoming call indicator.",
+   "Option to enable by default."
+  ]
+ },
+ {
+  "version": "1.35",
+  "date": "2026-11-19",
+  "items": [
+   "Server writing tone adjustments."
+  ]
+ },
+ {
+  "version": "1.34",
+  "date": "2026-11-19",
+  "items": [
+   "Claude AI module integration."
+  ]
+ },
+ {
+  "version": "1.33",
+  "date": "2026-11-19",
+  "items": [
+   "Night mode uses lower voice for 'Hey Clovis, speak'."
+  ]
+ },
+ {
+  "version": "1.32",
+  "date": "2026-11-18",
+  "items": [
+   "Shortcut 'speak' works without folder access.",
+   "Spoken abort commands supported."
+  ]
+ },
+ {
+  "version": "1.31",
+  "date": "2026-11-17",
+  "items": [
+   "Second-precision reminders."
+  ]
+ },
+ {
+  "version": "1.30",
+  "date": "2026-11-16",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.29",
+  "date": "2026-11-16",
+  "items": [
+   "Automatically determines number of actions to take.",
+   "Better screen reading accuracy.",
+   "Fixed: Assistant no longer assumes lack of access."
+  ]
+ },
+ {
+  "version": "1.28",
+  "date": "2026-11-16",
+  "items": [
+   "Reduced wait time for end of sentence."
+  ]
+ },
+ {
+  "version": "1.27",
+  "date": "2026-11-15",
+  "items": [
+   "Microphone listens immediately after question ends."
+  ]
+ },
+ {
+  "version": "1.26",
+  "date": "2026-11-15",
+  "items": [
+   "Welcome screen, provider selection, custom name.",
+   "Full 'Hey Jarvis' wake-word learning."
+  ]
+ },
+ {
+  "version": "1.24",
+  "date": "2026-11-15",
+  "items": [
+   "Fixed: Two security vulnerabilities.",
+   "Assistant knows its own permissions."
+  ]
+ },
+ {
+  "version": "1.23",
+  "date": "2026-11-15",
+  "items": [
+   "Unified contacts and SMS across engine modes."
+  ]
+ },
+ {
+  "version": "1.22",
+  "date": "2026-11-15",
+  "items": [
+   "SMS sending and home accessibility support."
+  ]
+ },
+ {
+  "version": "1.20",
+  "date": "2026-11-15",
+  "items": [
+   "Reads content via phone bridge."
+  ]
+ },
+ {
+  "version": "1.19",
+  "date": "2026-11-15",
+  "items": [
+   "Phone bridge prototype (in development)."
+  ]
+ },
+ {
+  "version": "1.18",
+  "date": "2026-11-15",
+  "items": [
+   "Sound-sensitive crown feature."
+  ]
+ },
+ {
+  "version": "1.17",
+  "date": "2026-11-14",
+  "items": [
+   "Respond without unlocking screen.",
+   "Automatic channel selection.",
+   "Screen capture capability."
+  ]
+ },
+ {
+  "version": "1.16",
+  "date": "2026-11-14",
+  "items": [
+   "Request queue management.",
+   "Long press triggers silence.",
+   "New main screen layout."
+  ]
+ },
+ {
+  "version": "1.15",
+  "date": "2026-11-14",
+  "items": [
+   "Memory, journal, and settings added.",
+   "Real-time copilot mode.",
+   "Added 'Hey Jarvis' wake word."
+  ]
+ },
+ {
+  "version": "1.14",
+  "date": "2026-11-13",
+  "items": [
+   "Proactive copilot feature."
+  ]
+ },
+ {
+  "version": "1.12",
+  "date": "2026-11-13",
+  "items": [
+   "No feature details provided."
+  ]
+ },
+ {
+  "version": "1.11",
+  "date": "2026-11-13",
+  "items": [
+   "No feature details provided."
+  ]
+ }
+]
