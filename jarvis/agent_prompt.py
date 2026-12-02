@@ -4,7 +4,8 @@ Déplacé de `agent.py` sans changement ; `agent` ré-exporte chaque nom (agent.
 """
 import time
 
-from . import policy
+from . import i18n, policy
+from .i18n import LANG_NAMES, lang_of, output_language_rule  # noqa: F401
 
 
 HISTORY_LIMIT = 40
@@ -55,9 +56,28 @@ def current_context(now: time.struct_time | None = None, name: str = policy.DEFA
     return text + " Ton nom, choisi par l'utilisateur : %s." % name
 
 
+def agent_lang(agent: object) -> str:
+    """Langue résolue d'un agent (réglages relus à chaque phrase)."""
+    return lang_of(agent._get_config())
+
+
+def language_rule(lang: str) -> str:
+    """Consigne de langue des réponses, vide en français (le texte de base est déjà en français et dit « Tu parles
+    français »). Les phrases entre guillemets du prompt sont à dire dans la langue choisie."""
+    if lang == "fr":
+        return ""
+    name = LANG_NAMES.get(lang, LANG_NAMES[i18n.DEFAULT_LANG])
+    return ("\n\nLangue des réponses : réponds toujours en %s, même si la demande, le prompt ou les exemples sont en "
+            "français ; cette règle remplace « Tu parles français ». Les phrases toutes faites ci-dessus (« Je n'ai pas "
+            "compris… », « Message envoyé à… », « J'appelle… ») se disent dans cette langue. Garde en l'état les noms "
+            "propres, les noms d'apps et les citations exactes de la demande." % name)
+
+
 def system_prompt(config: dict) -> str:
-    """SYSTEM_PROMPT avec le nom et la formule de réveil choisis (identique avec « Jarvis » et « Hey »)."""
-    return policy.with_name(SYSTEM_PROMPT, policy.assistant_name(config), policy.setting(config, "wake_form"))
+    """SYSTEM_PROMPT avec le nom et la formule de réveil choisis (identique avec « Jarvis » et « Hey »), puis la
+    consigne de langue des réponses (rien en français : le texte de base la porte déjà)."""
+    return (policy.with_name(SYSTEM_PROMPT, policy.assistant_name(config), policy.setting(config, "wake_form"))
+            + language_rule(lang_of(config)))
 
 
 def _tool(name: str, description: str, properties: dict | None = None, required: list[str] | None = None) -> dict:

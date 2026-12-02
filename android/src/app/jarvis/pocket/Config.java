@@ -48,7 +48,7 @@ final class Config {
 
     static final String STT_FALLBACK_TAG = "fr-FR";
     static final String STT_BELGIAN_TAG = "fr-BE";
-    static final String VOICE_PREVIEW_TEXT = "Bonjour, je suis Jarvis. Voici ma voix.";
+    static final String VOICE_PREVIEW_TEXT = UiText.t("voice_preview_text", "Bonjour, je suis Jarvis. Voici ma voix.");
 
     static final int HTTP_TIMEOUT_MS = 8000;
     static final int EVENTS_WAIT_S = 20;

@@ -44,9 +44,9 @@ public final class MainActivity extends Activity {
     private static final int TEXT_COLOR = Color.parseColor("#e8e6e1");
     private static final int DETAIL_COLOR = Color.parseColor("#9a9a9a");
     private static final int PADDING_DP = 24;
-    private static final String TITLE_STARTING = "Démarrage de Jarvis…";
+    private static final String TITLE_STARTING = AppLocale.t(R.string.main_starting);
     private static final String MSG_STT_PREPARING =
-            "Transcription locale en préparation, réessaie dans quelques secondes.";
+            AppLocale.t(R.string.main_stt_preparing);
 
     /** Vrai tant que l'activité est visible ; lu par WakeService. */
     static volatile boolean foreground;
@@ -229,10 +229,10 @@ public final class MainActivity extends Activity {
         waitingDetail.setGravity(Gravity.CENTER);
         waitingDetail.setPadding(0, pad / 2, 0, pad);
         retryButton = new Button(this);
-        retryButton.setText("Réessayer");
+        retryButton.setText(AppLocale.t(R.string.retry));
         retryButton.setOnClickListener(v -> startBoot(null));
         backToTermuxButton = new Button(this);
-        backToTermuxButton.setText("Revenir à Termux");
+        backToTermuxButton.setText(AppLocale.t(R.string.back_to_termux));
         backToTermuxButton.setOnClickListener(v -> ServerGate.backToTermux(this));
         backToTermuxButton.setVisibility(View.GONE);
         box.addView(waitingTitle);
@@ -327,13 +327,13 @@ public final class MainActivity extends Activity {
         @Override
         public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
             if (request.isForMainFrame()) {
-                showWaiting("Jarvis ne répond plus", "La page n'a pas pu être chargée.");
+                showWaiting(AppLocale.t(R.string.main_not_answering), AppLocale.t(R.string.main_page_failed));
             }
         }
 
         @Override
         public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
-            showWaiting("L'affichage s'est arrêté", "Touche « Réessayer » pour relancer Jarvis.");
+            showWaiting(AppLocale.t(R.string.main_display_stopped), AppLocale.t(R.string.main_tap_retry));
             return true;
         }
     }
@@ -342,7 +342,7 @@ public final class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE));
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "Aucune application pour ouvrir ce lien.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, AppLocale.t(R.string.main_no_app_for_link), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -358,7 +358,7 @@ public final class MainActivity extends Activity {
                 startActivityForResult(intent, REQ_FILES);
             } catch (ActivityNotFoundException e) {
                 cancelFileChooser();
-                Toast.makeText(MainActivity.this, "Aucun sélecteur de fichiers disponible.",
+                Toast.makeText(MainActivity.this, AppLocale.t(R.string.main_no_file_picker),
                         Toast.LENGTH_LONG).show();
             }
             return true;
@@ -499,14 +499,13 @@ public final class MainActivity extends Activity {
             if (granted) {
                 startListeningNow();
             } else {
-                callbacks.callWithText("onSpeechError", "Micro refusé : autorise le micro pour Jarvis.");
+                callbacks.callWithText("onSpeechError", AppLocale.t(R.string.mic_denied));
             }
         } else if (requestCode == REQ_TERMUX) {
             if (granted) {
                 launchTermux();
             } else {
-                waitingDetail.setText("Autorisation Termux refusée : accorde « Exécuter des commandes » "
-                        + "à Jarvis dans les réglages de l'application.");
+                waitingDetail.setText(AppLocale.t(R.string.main_termux_denied));
             }
         }
     }
@@ -560,7 +559,7 @@ public final class MainActivity extends Activity {
             WakeService.start(this);
         } catch (RuntimeException e) {
             WakeBus.setEnabled(this, false);
-            WakeBus.publish(this, "Android a refusé de lancer l'écoute : " + e.getClass().getSimpleName());
+            WakeBus.publish(this, AppLocale.t(R.string.main_listen_refused, e.getClass().getSimpleName()));
         }
     }
 
@@ -575,7 +574,7 @@ public final class MainActivity extends Activity {
             startWakeIfWanted();
         } else {
             WakeBus.setEnabled(this, false);
-            WakeBus.publish(this, "Micro refusé : autorise le micro pour Jarvis.");
+            WakeBus.publish(this, AppLocale.t(R.string.mic_denied));
         }
         WakeBus.pushToActivity(this);
     }

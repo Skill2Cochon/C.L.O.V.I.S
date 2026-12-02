@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from . import agent_drive, agent_reply, policy, trace, voice_proof
+from .agent_prompt import agent_lang
+from .i18n import tr
 
 if TYPE_CHECKING:
     from .agent import Agent
@@ -227,7 +229,7 @@ def settle_stop(agent: "Agent") -> None:
     agent._abandon = ""
     agent._stop.clear()
     if pending:
-        agent._emit("reply", {"text": CANCEL_ALL_SPOKEN, "expects_answer": False})
+        agent._emit("reply", {"text": tr("queue_cancel_all", agent_lang(agent)), "expects_answer": False})
 
 
 def card_reply(agent: "Agent", request: QueuedRequest) -> bool:
@@ -240,12 +242,12 @@ def card_reply(agent: "Agent", request: QueuedRequest) -> bool:
         # 1.76 (§ 4) : un « oui » DIT n'arrive ici sans preuve que par une course (carte apparue après le contrôle du
         # serveur) : il n'accepte jamais la carte. Elle reste en attente ; l'accord se donne au doigt. Le « non » vaut.
         log.info("carte : « oui » vocal sans preuve dans la file, carte laissée en attente")
-        agent._emit("reply", {"text": voice_proof.UNVERIFIED, "expects_answer": False})
+        agent._emit("reply", {"text": tr("queue_voice_unverified", agent_lang(agent)), "expects_answer": False})
         return True
     if verdict is not None:
         return agent.answer_pending(verdict)
     if policy.bare_agreement(request.text):
-        agent._emit("reply", {"text": CARD_PROMPT_SPOKEN, "expects_answer": False})
+        agent._emit("reply", {"text": tr("queue_card_prompt", agent_lang(agent)), "expects_answer": False})
         return True
     return False
 
@@ -273,12 +275,12 @@ def enqueue(agent: "Agent", request: QueuedRequest) -> None:
         normals = [index for index, item in enumerate(queue) if item.priority != policy.PRIORITY_HIGH]
         if not urgent or not normals:
             dropped(agent, "file_pleine", request.text, request.source)
-            agent._emit("reply", {"text": QUEUE_FULL_SPOKEN, "expects_answer": False})
+            agent._emit("reply", {"text": tr("queue_full", agent_lang(agent)), "expects_answer": False})
             return
         evicted = queue[normals[-1]]
         queue = (*queue[:normals[-1]], *queue[normals[-1] + 1:])
         dropped(agent, "file_pleine", evicted.text, evicted.source)
-        agent._emit("reply", {"text": QUEUE_FULL_SPOKEN, "expects_answer": False})
+        agent._emit("reply", {"text": tr("queue_full", agent_lang(agent)), "expects_answer": False})
     index = len(queue)
     if urgent:
         index = 0

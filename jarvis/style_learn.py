@@ -15,6 +15,7 @@ import time
 from typing import Callable
 
 from . import llm, style, style_portrait
+from .i18n import lang_of
 from .style_store import StyleStore
 
 log = logging.getLogger("jarvis.style")
@@ -58,7 +59,7 @@ def _describe(config: dict, texts: list[str], p: style.Profile,
     """(lignes, raison) : `ok`, `sans_cle`, `erreur`, `delai`, `json`, `invalide`."""
     if not llm.has_key(config):
         return None, "sans_cle"
-    messages = style_portrait.build_messages(texts, style.profile_line(p), secrets.token_hex(4))
+    messages = style_portrait.build_messages(texts, style.profile_line(p), secrets.token_hex(4), lang_of(config))
     box: dict = {}
     worker = threading.Thread(target=_call, args=(config, messages, box), daemon=True, name="jarvis-style-portrait")
     try:

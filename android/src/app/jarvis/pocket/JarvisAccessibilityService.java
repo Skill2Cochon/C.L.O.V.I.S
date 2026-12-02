@@ -313,7 +313,7 @@ public final class JarvisAccessibilityService extends AccessibilityService {
         guardHere(route, activeWindowPackage());
         AccessibilityNodeInfo node = findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
         if (node == null) {
-            throw new PhoneActions.Failure("no_field", "Aucun champ de saisie actif.");
+            throw new PhoneActions.Failure("no_field", AppLocale.t(R.string.err_no_field));
         }
         CharSequence pkg = node.getPackageName();
         String fieldPackage = pkg == null ? "" : pkg.toString();
@@ -329,11 +329,11 @@ public final class JarvisAccessibilityService extends AccessibilityService {
         }
         if (!node.isEditable()) {
             recycle(node);
-            throw new PhoneActions.Failure("no_field", "Le champ actif n'est pas modifiable.");
+            throw new PhoneActions.Failure("no_field", AppLocale.t(R.string.err_field_readonly));
         }
         if (refusePassword && node.isPassword()) {
             recycle(node);
-            throw new PhoneActions.Failure("password", "Champ de mot de passe : Jarvis n'y écrit pas.");
+            throw new PhoneActions.Failure("password", AppLocale.t(R.string.err_password_field));
         }
         return node;
     }
@@ -354,7 +354,7 @@ public final class JarvisAccessibilityService extends AccessibilityService {
         try {
             if ("enter".equals(key)) {
                 if (!node.performAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_IME_ENTER.getId())) {
-                    throw new PhoneActions.Failure("no_enter", "L'app ne propose pas Entrée ici.");
+                    throw new PhoneActions.Failure("no_enter", AppLocale.t(R.string.err_no_enter));
                 }
             } else if ("delete".equals(key)) {
                 CharSequence current = node.getText();
@@ -363,11 +363,11 @@ public final class JarvisAccessibilityService extends AccessibilityService {
             } else {
                 AccessibilityNodeInfo next = node.focusSearch(View.FOCUS_FORWARD);
                 if (next == null) {
-                    throw new PhoneActions.Failure("not_found", "Aucun champ suivant.");
+                    throw new PhoneActions.Failure("not_found", AppLocale.t(R.string.err_no_next_field));
                 }
                 try {
                     if (!next.performAction(AccessibilityNodeInfo.ACTION_FOCUS)) {
-                        throw new PhoneActions.Failure("not_found", "Aucun champ suivant.");
+                        throw new PhoneActions.Failure("not_found", AppLocale.t(R.string.err_no_next_field));
                     }
                 } finally {
                     recycle(next);
@@ -383,7 +383,7 @@ public final class JarvisAccessibilityService extends AccessibilityService {
         Bundle args = new Bundle();
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value);
         if (!node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) {
-            throw new PhoneActions.Failure("internal", "Le champ a refusé la saisie.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_field_refused));
         }
     }
 
@@ -431,7 +431,7 @@ public final class JarvisAccessibilityService extends AccessibilityService {
             return dispatchGesture(gesture, callback, callbackHandler);
         }, ScreenRules.NODE_WAIT_MS);
         if (!Boolean.TRUE.equals(dispatched)) {
-            throw new PhoneActions.Failure("internal", "Geste refusé par Android.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_gesture_refused));
         }
         try {
             await(done, durationMs + ScreenRules.GESTURE_WAIT_MS);
@@ -439,7 +439,7 @@ public final class JarvisAccessibilityService extends AccessibilityService {
             throw new PhoneActions.Failure("timeout", ScreenRules.timeoutText(false));     // geste déjà parti
         }
         if (!Boolean.TRUE.equals(completed.get())) {
-            throw new PhoneActions.Failure("internal", "Geste annulé par Android.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_gesture_cancelled));
         }
     }
 
@@ -464,7 +464,7 @@ public final class JarvisAccessibilityService extends AccessibilityService {
         Log.w(TAG, "capture refusée (erreur " + error + ")");
         String code = ScreenRules.screenshotCode(error);
         throw new PhoneActions.Failure(code, "secure".equals(code)
-                ? "Écran protégé par l'app : capture impossible." : "Capture refusée par Android.");
+                ? AppLocale.t(R.string.err_screen_protected) : AppLocale.t(R.string.err_capture_refused));
     }
 
     /** byte[] (PNG) ou Integer (code d'erreur de takeScreenshot). */

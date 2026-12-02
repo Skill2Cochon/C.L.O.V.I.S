@@ -1,12 +1,12 @@
   // ---------- réglages ----------
   function errText(error) {
-    if (error && error.message === "unpaired") return "Page non appairée : relancez l'app.";
-    if (!error || error instanceof TypeError || error instanceof SyntaxError) return "Je n'arrive pas à joindre le moteur. Réessayez dans un instant.";
-    return "Refusé : " + String(error.message).slice(0, 160);
+    if (error && error.message === "unpaired") return t("ob_err_unpaired");
+    if (!error || error instanceof TypeError || error instanceof SyntaxError) return t("ob_err_engine");
+    return t("ob_err_refused", { msg: String(error.message).slice(0, 160) });
   }
   async function save(patch) {
     const data = await ctx.api("/api/config", patch);
-    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : "réglage refusé");
+    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : t("ob_err_setting"));
     if (data.settings) set({ settings: Object.assign({}, S.settings, data.settings) });
     return data;
   }
@@ -54,6 +54,8 @@
     const act = el.dataset.act, val = el.dataset.val;
     switch (act) {
       case "next": return stepNext();
+      case "lang": set({ langSel: val }); break;
+      case "lang-more": set({ langMore: true }); break;
       case "name-open": set({ nameTyped: "", nameErr: "", prevName: S.name, prevForm: S.wakeForm, names: readNames() }); show("name"); return;
       case "name": set({ name: val, nameErr: "" }); break;
       case "name-typed": takeTyped(); break;
@@ -91,6 +93,7 @@
   }
   function stepNext() {
     const id = S.screen, after = () => show(mainAfter(id));
+    if (id === "lang") return validate({ ui_lang: S.langSel }, () => { if (S.langSel !== window.clovisI18n.lang) window.clovisI18n.reload(S.langSel); else after(); });
     if (id === "a1") return validate(Object.assign({ welcome_read: "on", onboarding_step: 1 }, S.fresh ? { phone_backend: "app" } : {}), after);
     if (id === "a2") return KEY_PASS.includes(S.keyCode) && prov() ? validate(Object.assign(providerPatch(), { onboarding_step: 2 }), after) : undefined;
     if (id === "a3") return accessGate() ? validate({ listen_mode: S.listen, onboarding_step: 3 }, after) : undefined;
@@ -170,6 +173,7 @@
   function buildRoute(o) {
     if (o.reduced) return ["a3", "trial"];
     const route = [];
+    if (!o.welcome && o.uiLang === "auto") route.push("lang");   // premier lancement seulement : ui_lang encore « auto »
     if (!o.welcome) route.push("a1");
     if (!(o.keyed && (o.code === "ok" || o.code === "rate"))) route.push("a2");
     if (!(o.welcome && o.access && accessOk(o.access))) route.push("a3");
@@ -179,14 +183,14 @@
     const replayed = o.replayed === true, reduced = o.reduced === true, access = readAccess();
     const welcome = settings.welcome_read === "on", id = String(settings.llm_provider || "deepseek");
     const probe = reduced ? { id, code: "no_key" } : await keyProbe(settings, hasKeys);
-    const route = buildRoute({ reduced, welcome, keyed: hasKeys[id] === true, code: probe.code, access });
+    const route = buildRoute({ uiLang: String(settings.ui_lang || ""), reduced, welcome, keyed: hasKeys[id] === true, code: probe.code, access });
     const fresh = freshInstall(settings, hasKeys, replayed);
     const verdict = replayVerdict(replayMarked(settings, readLocal(REPLAY_MARK) === "1"), replayed, anyKey(hasKeys), fresh);
     if (verdict.clear) writeLocal(REPLAY_MARK, "");
     const d = ctx.display();
     S = { open: true, screen: route[0], route, settings: Object.assign({}, settings), hasKeys: Object.assign({}, hasKeys), busy: false, err: "", reduced, review: false,
       name: String(settings.assistant_name || "Jarvis") || "Jarvis", wakeForm: settings.wake_form === "name" ? "nom" : "hey", names: readNames(), nameTyped: "", nameErr: "",
-      enroll: freshEnroll(), back: "a1", host: readHost(), provider: id, recommended: id,
+      enroll: freshEnroll(), back: "a1", host: readHost(), provider: id, langSel: window.clovisI18n.lang, langMore: false, recommended: id,
       keyCode: hasKeys[id] === true ? probe.code : null,
       testing: false, endpoint: String(settings.llm_base_url || ""), model: "", listen: String(settings.listen_mode || "continuous"), access, trial: { heard: false, over: false, noprint: false },
       replaying: verdict.show, fresh, lockOn: false, sound: d.sound === "off" ? "off" : "on" };

@@ -14,7 +14,7 @@ public final class ServerHostActivity extends Activity {
         super.onCreate(savedInstanceState);
         if (!ServerLauncher.isApp(this)) {
             // Raccourci épinglé resté après le retour à Termux : rien à proposer, surtout pas le passage au serveur intégré.
-            Toast.makeText(this, "Déjà sur Termux", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, AppLocale.t(R.string.already_termux), Toast.LENGTH_SHORT).show();
             finish();
             return;
         }

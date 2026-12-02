@@ -103,7 +103,7 @@ final class AndroidScreenActions implements ScreenActions {
         JarvisAccessibilityService service = service();
         Boolean done = service.onWorker(() -> service.globalAction(action), ScreenRules.NODE_WAIT_MS);
         if (!Boolean.TRUE.equals(done)) {
-            throw new PhoneActions.Failure("internal", "Touche refusée par Android.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_key_refused));
         }
     }
 
@@ -140,7 +140,7 @@ final class AndroidScreenActions implements ScreenActions {
             }
         } catch (RuntimeException e) {
             Log.w(TAG, "apps : liste illisible (" + e.getClass().getSimpleName() + ")");
-            throw new PhoneActions.Failure("internal", "Liste des apps illisible.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_apps_list));
         }
         return out;
     }
@@ -149,9 +149,9 @@ final class AndroidScreenActions implements ScreenActions {
     public void openApp(String packageName) throws PhoneActions.Failure {
         Intent intent = context.getPackageManager().getLaunchIntentForPackage(packageName);
         if (intent == null) {
-            throw new PhoneActions.Failure("not_found", "App introuvable ou non lançable.");
+            throw new PhoneActions.Failure("not_found", AppLocale.t(R.string.err_app_not_found));
         }
-        start(intent, "App introuvable ou non lançable.");
+        start(intent, AppLocale.t(R.string.err_app_not_found));
     }
 
     @Override
@@ -160,7 +160,7 @@ final class AndroidScreenActions implements ScreenActions {
         if (opensBlockedApp(intent)) {
             throw new PhoneActions.Failure("blocked", ScreenRoutes.BLOCKED_TEXT);
         }
-        start(intent, "Aucune app pour ouvrir ce lien.");
+        start(intent, AppLocale.t(R.string.err_no_app_for_link));
     }
 
     /**
@@ -181,14 +181,14 @@ final class AndroidScreenActions implements ScreenActions {
             return ScreenRules.linkBlocked(target, candidates);
         } catch (RuntimeException e) {
             Log.w(TAG, "lien : résolution impossible (" + e.getClass().getSimpleName() + ")");
-            throw new PhoneActions.Failure("internal", "Lien impossible à vérifier : rien n'est ouvert.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_link_unverifiable));
         }
     }
 
     @Override
     public void call(String number) throws PhoneActions.Failure {
         if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
-            throw new PhoneActions.Failure("permission", "Téléphone", PhoneAccessState.CALL);
+            throw new PhoneActions.Failure("permission", AppLocale.t(R.string.access_phone), PhoneAccessState.CALL);
         }
         start(new Intent(Intent.ACTION_CALL, Uri.fromParts("tel", number, null)), "Appel impossible.");
     }
@@ -202,7 +202,7 @@ final class AndroidScreenActions implements ScreenActions {
             } catch (ActivityNotFoundException e) {
                 throw new PhoneActions.Failure("not_found", notFound);
             } catch (SecurityException e) {
-                throw new PhoneActions.Failure("internal", "Android refuse ce lancement.");
+                throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_launch_refused));
             }
         }, ScreenRules.NODE_WAIT_MS);
     }

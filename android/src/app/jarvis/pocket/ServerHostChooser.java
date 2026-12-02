@@ -215,27 +215,27 @@ final class ServerHostChooser {
     private static void showClassic(Activity activity, Runnable onDone) {
         String current = ServerLauncher.mode(activity);
         String other = ServerLauncher.isApp(activity) ? ServerLauncher.MODE_TERMUX : ServerLauncher.MODE_APP;
-        String message = "Serveur actuel : " + ServerLauncherCore.label(current) + ".\n"
+        String message = AppLocale.t(R.string.chooser_current, ServerLauncherCore.label(current)) + "\n"
                 + (ServerLauncher.MODE_APP.equals(other)
-                ? "Passer au serveur intégré (essai) ? Si Termux tient encore le port, le serveur intégré s'arrête de lui-même."
+                ? AppLocale.t(R.string.chooser_switch_builtin)
                 : (TermuxReturn.installed(activity) ? HandoffPlan.returnQuestion(ServerMode.handoffDay(activity), ZoneId.systemDefault())
-                : "Termux n'est pas installé : impossible d'y revenir. Le serveur intégré reste en place."));
+                : AppLocale.t(R.string.chooser_no_termux)));
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("Serveur : Termux / intégré (essai)")
+                .setTitle(AppLocale.t(R.string.chooser_title))
                 .setMessage(message)
-                .setPositiveButton(ServerLauncher.MODE_APP.equals(other) ? "Intégré (essai)"
-                        : (TermuxReturn.installed(activity) ? "Termux" : "Compris"), (d, w) -> {
+                .setPositiveButton(ServerLauncher.MODE_APP.equals(other) ? AppLocale.t(R.string.chooser_builtin_trial)
+                        : (TermuxReturn.installed(activity) ? "Termux" : AppLocale.t(R.string.got_it)), (d, w) -> {
                     if (ServerLauncher.MODE_TERMUX.equals(other) && !TermuxReturn.installed(activity)) {
                         return;   // Termux absent : le message de la boîte l'a dit, rien n'est changé
                     }
                     ServerLauncher.switchTo(activity, other, () -> ServerGate.recreateIfUsable(activity));
                     // Un seul message par porte : après une passation, le retour à Termux dit la phrase datée (switchTo).
-                    String toast = HandoffPlan.doorToast("Serveur : " + ServerLauncherCore.label(other), other, ServerMode.handoffDay(activity));
+                    String toast = HandoffPlan.doorToast(AppLocale.t(R.string.chooser_door, ServerLauncherCore.label(other)), other, ServerMode.handoffDay(activity));
                     if (toast != null) {
                         Toast.makeText(activity, toast, Toast.LENGTH_LONG).show();
                     }
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(AppLocale.t(R.string.cancel), null)
                 .setOnDismissListener(d -> done(onDone))
                 .show();
         track(dialog);

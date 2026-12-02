@@ -19,14 +19,13 @@ final class TermuxLauncher {
         intent.putExtra(Config.TERMUX_EXTRA_BACKGROUND, true);
         try {
             if (context.startForegroundService(intent) == null) {
-                return fail("Termux est introuvable. Est-il installé ?", "service absent");
+                return fail(AppLocale.t(R.string.termux_not_found), "service absent");
             }
             return null;
         } catch (SecurityException e) {
-            return fail("Autorisation Termux refusée : accorde « Exécuter des commandes » à Jarvis "
-                    + "et active allow-external-apps dans Termux.", e.getClass().getSimpleName());
+            return fail(AppLocale.t(R.string.termux_permission_denied_full), e.getClass().getSimpleName());
         } catch (IllegalStateException e) {
-            return fail("Android a bloqué le démarrage de Termux depuis l'arrière-plan.",
+            return fail(AppLocale.t(R.string.termux_background_blocked),
                     e.getClass().getSimpleName());
         } catch (RuntimeException e) {
             return fail("Impossible de contacter Termux.", e.getClass().getSimpleName());

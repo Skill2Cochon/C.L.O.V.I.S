@@ -16,6 +16,7 @@ from dataclasses import dataclass, replace
 from typing import Callable
 
 from . import agent, copilot_rules, llm, people, phone, policy, self_accounts, style, style_restyle
+from .i18n import lang_of, output_language_rule
 from .copilot import Briefing, _call_time, _digits
 
 log = logging.getLogger("jarvis")
@@ -391,7 +392,7 @@ STYLE_RULE = ("\n- Le bloc <<<STYLE-{nonce}>>> montre comment l'utilisateur écr
 def build_messages(briefing: Briefing, investigation: Investigation, nonce: str, now_text: str,
                    address_form: object = policy.DEFAULT_ADDRESS_FORM,
                    home: object = policy.DEFAULT_HOME_COUNTRY,
-                   name: str = policy.DEFAULT_ASSISTANT_NAME, style_block: str = "") -> list[dict]:
+                   name: str = policy.DEFAULT_ASSISTANT_NAME, style_block: str = "", lang: str = "fr") -> list[dict]:
     """Messages pour le modèle d'analyse. Hors du bloc délimité : seulement des valeurs fixes choisies par le code
     (le nom de l'assistant est validé : lettres seules). `style_block` (1.35) : bloc STYLE posé APRÈS les données ;
     vide, le prompt est celui d'avant."""
@@ -400,7 +401,7 @@ def build_messages(briefing: Briefing, investigation: Investigation, nonce: str,
         head.append("App : " + app_label(briefing.package))
     head.append("Contact connu : " + _known_text(investigation.known))
     body = ["<<<DONNEES-%s>>>" % nonce, *_data_lines(briefing, investigation, home), "<<<FIN-%s>>>" % nonce]
-    system = analysis_prompt(address_form, name) + (STYLE_RULE if style_block else "")
+    system = analysis_prompt(address_form, name) + (STYLE_RULE if style_block else "") + output_language_rule(lang)
     return [{"role": "system", "content": system.replace("{nonce}", nonce)},
             {"role": "user", "content": "\n".join([*head, *body, *([style_block] if style_block else [])])}]
 
@@ -537,7 +538,7 @@ def analyze(config: dict, briefing: Briefing, investigation: Investigation,
     use_style = style_batch is not None and not style_batch.empty and mode != "off"
     block = style_restyle.style_block(style_batch, nonce, mode) if use_style else ""
     messages = build_messages(briefing, investigation, nonce, agent.current_context(name=name),
-                              policy.setting(config, "address_form"), home, name, block)
+                              policy.setting(config, "address_form"), home, name, block, lang_of(config))
     try:
         raw = llm.chat_json_config(config, messages)
     except (llm.LLMError, OSError) as error:

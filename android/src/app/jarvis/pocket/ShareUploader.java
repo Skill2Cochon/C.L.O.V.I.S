@@ -46,7 +46,7 @@ final class ShareUploader {
         String text = intent.getStringExtra(Intent.EXTRA_TEXT);
         String intentMime = intent.getType();
         if (uris.isEmpty() && (text == null || text.isEmpty())) {
-            onError.accept("Rien à envoyer à Jarvis dans ce partage.");
+            onError.accept(AppLocale.t(R.string.share_nothing));
             return;
         }
         executor.execute(() -> {
@@ -77,7 +77,7 @@ final class ShareUploader {
             }
         }
         if (all.size() > Config.MAX_SHARE_FILES) {
-            onError.accept("Seuls les " + Config.MAX_SHARE_FILES + " premiers fichiers sont envoyés.");
+            onError.accept(AppLocale.t(R.string.share_first_files, Config.MAX_SHARE_FILES));
             return new ArrayList<>(all.subList(0, Config.MAX_SHARE_FILES));
         }
         return all;
@@ -118,24 +118,24 @@ final class ShareUploader {
             }
             sendPrepared(name, mime, bytes);
         } catch (TooLargeException e) {
-            onError.accept("« " + name + " » est trop gros (12 Mo maximum).");
+            onError.accept(AppLocale.t(R.string.up_too_big, name));
         } catch (IOException | SecurityException e) {
-            onError.accept("Impossible de lire « " + name + " ».");
+            onError.accept(AppLocale.t(R.string.share_unreadable, name));
         }
     }
 
     private void sendPrepared(String name, String mime, byte[] bytes) {
         if (bytes.length == 0) {
-            onError.accept("« " + name + " » est vide.");
+            onError.accept(AppLocale.t(R.string.share_empty, name));
             return;
         }
         if (bytes.length > Config.MAX_UPLOAD_BYTES) {
-            onError.accept("« " + name + " » est trop gros (12 Mo maximum).");
+            onError.accept(AppLocale.t(R.string.up_too_big, name));
             return;
         }
         String key = pairing.key();
         if (key.isEmpty()) {
-            onError.accept("Jarvis n'est pas appairé : ouvre-le depuis Termux (python -m jarvis --open).");
+            onError.accept(AppLocale.t(R.string.share_not_paired));
             return;
         }
         try {

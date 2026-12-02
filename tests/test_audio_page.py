@@ -132,7 +132,7 @@ def test_nothing_existing_removed():
                                                 "audio-note", "cap-list", "sum-savoir",
                                                 "style-on", "style-forget", "style-error", "sum-modele",
                                                 "notif-read", "fields-speaker", "topo-drivefile", "report-problem", "report-hint"}   # 1.67 : plus d'accès, d'Enregistrer, de Wi-Fi ; deux supports de déplacement   # 1.63   # accueil v2 : page « Ce que je sais faire »
-    assert api - set(BASE_API) == {"/api/audio/control", "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later", "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes", "/api/google/drivefile/connect"} and native == set(BASE_NATIVE) | {"sttDownloadState", "chooseServerHost", "isListenStart", "backToTermux", "retryServer", "reportProblem"}   # 1.72 : écran « status » (retour à Termux, réessayer) ; 1.71 : phrase d'écoute tapée ; accueil v2 : progression du téléchargement de la dictée
+    assert api - set(BASE_API) == {"/api/lang", "/api/audio/control", "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later", "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes", "/api/google/drivefile/connect"} and native == set(BASE_NATIVE) | {"sttDownloadState", "chooseServerHost", "isListenStart", "backToTermux", "retryServer", "reportProblem"}   # 1.72 : écran « status » (retour à Termux, réessayer) ; 1.71 : phrase d'écoute tapée ; accueil v2 : progression du téléchargement de la dictée
 
 
 # ---------------------------------------------------------------- comportement (node)

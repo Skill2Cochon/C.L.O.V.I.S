@@ -23,9 +23,9 @@ import android.widget.TextView;
  */
 final class CallOverlayViews {
     static final String MARKER = "app.jarvis.pocket.CallOverlay";
-    static final String ASK = "Transcrire cet appel ?";
-    static final String OK = "D'accord, dès que tu décroches. Préviens ton interlocuteur.";
-    static final String YES = "Transcrire";
+    static final String ASK = AppLocale.t(R.string.call_ask);
+    static final String OK = AppLocale.t(R.string.call_ok);
+    static final String YES = AppLocale.t(R.string.call_yes);
     static final String NO = "Non";
 
     private CallOverlayViews() {

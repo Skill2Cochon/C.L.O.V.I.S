@@ -49,7 +49,7 @@
   }
 
   // --- file d'attente du serveur (événements « queued » / « dropped », champ « queue » de /api/events)
-  const DROP_LABELS = { sans_reponse: "sans réponse", remplacee: "remplacée", file_pleine: "file pleine", silence: "Demande arrêtée" };
+  const DROP_LABELS = { sans_reponse: t("drop_no_reply"), remplacee: t("drop_replaced"), file_pleine: t("drop_queue_full"), silence: t("drop_stopped") };
   const QUEUE_TEXT_MAX = 80;
   const norm = (value) => String(value || "").replace(/…$/, "").trim().toLowerCase();
   function findUserBubble(text) {
@@ -80,7 +80,7 @@
     if (pill) pill.remove();
     const reason = DROP_LABELS[d.reason];
     if (d.reason === "silence") { add("msg dropped", reason); return; }   // 1.66 : ordre de silence, rien n'est dit
-    add("msg dropped", "Demande abandonnée" + (reason ? " : " + reason : ""));
+    add("msg dropped", t("dropped") + (reason ? " : " + reason : ""));
   }
   function renderQueue(count) {
     const box = $("queue-count");
@@ -92,21 +92,21 @@
 
   // --- état : en un mot dans l'en-tête ; le bouton rond devient STOP dès qu'il y a quelque chose à arrêter
   let serverBusy = false, offline = false;
-  const STATE_WORDS = { listening: "Écoute", thinking: "Réfléchit", speaking: "Parle" };
+  const STATE_WORDS = { listening: t("state_listening"), thinking: t("state_thinking"), speaking: t("state_speaking") };
   function stoppable() { return serverBusy || orb.className === "listening" || orb.className === "speaking"; }
   function renderAction() {
     document.body.classList.toggle("stoppable", stoppable());
     $("send").classList.toggle("ready", !!input.value.trim() || pending.length > 0);
     $("mic").classList.toggle("on", orb.className === "listening");
     const word = $("state-word");
-    word.textContent = offline ? "Hors ligne" : STATE_WORDS[orb.className] || (serverBusy ? "Travaille" : "Prêt");
+    word.textContent = offline ? t("state_offline") : STATE_WORDS[orb.className] || (serverBusy ? t("state_working") : t("state_ready"));
     word.className = offline ? "off" : (orb.className || serverBusy ? "live" : "");
   }
 
   function setState(mode, label) {
     orb.className = mode || "";
     orbView.setMode(mode || "");
-    stateLine.textContent = label || "Touche le cercle pour parler";
+    stateLine.textContent = label || t("state_tap");
     renderAction();
   }
 
@@ -132,10 +132,10 @@
     onSpeechError: (message) => { if (window.jarvisObApi && window.jarvisObApi.swallowSpeech()) { listening = false; return; } listening = false; add("msg error", String(message || "Erreur de reconnaissance vocale.")); setState("", ""); },
     onSpeechState: (value) => {
       listening = value === "listening";
-      if (listening) setState("listening", "J'écoute…"); else if (orb.className === "listening") setState("", "");
+      if (listening) setState("listening", t("state_hearing")); else if (orb.className === "listening") setState("", "");
     },
     onTtsState: (value) => {
-      if (value === "speaking") { maybeVoiceLink(); clearTimeout(followUpTimer); setState("speaking", assistantName + " parle…"); }
+      if (value === "speaking") { maybeVoiceLink(); clearTimeout(followUpTimer); setState("speaking", t("state_name_speaks", { name: assistantName })); }
       else {
         if (orb.className === "speaking") setState("", "");
         if (followUpWanted) { clearTimeout(followUpTimer); followUpTimer = setTimeout(fireFollowUp, FOLLOW_UP_SETTLE_MS); }

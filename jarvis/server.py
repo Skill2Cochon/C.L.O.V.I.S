@@ -22,7 +22,7 @@ from urllib.parse import parse_qs
 from . import (agent_access, agent_briefing, agent_media, agent_notifs, agent_pending, agent_reminders, agent_style, reminders, attachments, copilot, copilot_analysis, copilot_rules, journal, llm, notes,
                fragment_guard, google_wiring, notif_ack, notif_ledger, notif_levels, notif_wait, outbox, pc_call, people,
                own_line, phone, phone_bridge, policy, power, privacy, providers, self_accounts, style, style_harvest, style_learn, style_store)
-from . import handoff, lifecycle, pairing_pending, runtime
+from . import handoff, i18n, lifecycle, pairing_pending, runtime
 from . import agent_cards, voice_proof   # 1.76 : carte fidèle (nonce) et preuve du « oui » vocal
 from . import listen, listen_notes, listen_routes   # 1.36 : écoute muette (aucun lien avec le journal ni la mémoire)
 from . import copilot_voice, topo, topo_routes, topo_rules   # 1.51 : topo audio du matin (Drive en lecture seule)
@@ -563,9 +563,8 @@ class JarvisHandler(BaseHTTPRequestHandler):
         if handoff.frozen(self):   # 503 pendant la passation
             return
         path, _, query = self.path.partition("?")
-        if path == "/":
-            self._send(200, UI_FILE.read_bytes(), "text/html; charset=utf-8")
-            return
+        if path == "/": return self._send(200, UI_FILE.read_bytes(), "text/html; charset=utf-8")
+        if path == "/api/lang": return self._json(200, i18n.lang_route(query, load_config, save_config))   # langue résolue, lue avant le 1er affichage
         if not self._authorized():
             self._json(401, {"error": "clé d'appairage absente ou invalide", "host": runtime.server_host()})   # relecture 02 : l'application distingue ainsi son serveur de Termux
             return

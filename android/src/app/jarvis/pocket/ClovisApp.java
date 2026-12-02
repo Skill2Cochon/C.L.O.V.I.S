@@ -8,6 +8,7 @@ public final class ClovisApp extends Application {
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
+        AppLocale.init(base);
         CrashKeeper.install(base);
     }
 }

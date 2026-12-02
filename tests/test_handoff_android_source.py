@@ -349,8 +349,8 @@ def test_503_is_unavailable_never_a_refused_key():
     assert "response.status == 503" in source("CopilotWatcher.java")
     headless = source("HeadlessRun.java")
     chat = method_body(headless, "private boolean sendChat(")
-    assert "response.status == 503" in chat and chat.index("== 503") < chat.index("Jarvis a refusé la commande.")
-    assert "MSG_NO_SERVER" in chat[chat.index("== 503"):chat.index("Jarvis a refusé la commande.")]
+    assert "response.status == 503" in chat and chat.index("== 503") < chat.index("R.string.headless_refused")
+    assert "MSG_NO_SERVER" in chat[chat.index("== 503"):chat.index("R.string.headless_refused")]
     assert "status == 503" in headless   # la livraison du copilote le gérait déjà
     # La clé n'est jugée refusée que sur un 401, jamais sur un autre statut.
     assert "== HTTP_UNAUTHORIZED" in source("JarvisHttp.java")

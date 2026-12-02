@@ -105,12 +105,12 @@ final class ServerLauncherCore {
 
     /** Mot affiché dans la notification et la boîte du geste caché. */
     static String label(String mode) {
-        return MODE_APP.equals(mode) ? "intégré" : "Termux";
+        return MODE_APP.equals(mode) ? UiText.t("server_label_builtin", "intégré") : "Termux";
     }
 
     /** Texte de la notification : en mode intégré, dit si un autre serveur tient le port (V5, R7). */
     static String label(String mode, boolean portHeld) {
-        return MODE_APP.equals(mode) && portHeld ? "intégré (en attente : port tenu par un autre serveur)" : label(mode);
+        return MODE_APP.equals(mode) && portHeld ? UiText.t("server_label_builtin_waiting", "intégré (en attente : port tenu par un autre serveur)") : label(mode);
     }
 
     /** Décision pure après une sortie : port tenu = abandon ; 3e sortie en 10 min = retour Termux ; sinon la liaison reste. */

@@ -1,3 +1,4 @@
+import _page_fr  # noqa: F401  (page lue en français : voir tests/_page_fr.py)
 import pytest
 
 @pytest.fixture(autouse=True)
@@ -35,3 +36,11 @@ def _restore_global_logging_state():
     sys.excepthook, threading.excepthook = hooks
     if not fault and faulthandler.is_enabled():
         faulthandler.disable()
+
+
+# Les tests existants vérifient du français : sans réglage `ui_lang`, la langue du système est le français. Posé à
+# l'import (et non par une fixture) pour que les fixtures de portée module le voient aussi. Un test de langue pose
+# `ui_lang` explicitement (le réglage prime) ou remplace ce repli par monkeypatch.
+from jarvis import i18n as _i18n  # noqa: E402
+
+_i18n.FALLBACK_SYSTEM_TAG = "fr"

@@ -16,8 +16,8 @@ final class HiddenMenu {
             return;
         }
         new AlertDialog.Builder(activity)
-                .setTitle("Essais")
-                .setItems(new String[] {"Serveur : Termux / intégré…", "Voix du topo (échantillon)…"}, (d, which) -> {
+                .setTitle(AppLocale.t(R.string.menu_trials))
+                .setItems(new String[] {AppLocale.t(R.string.menu_server), "Voix du topo (échantillon)…"}, (d, which) -> {
                     if (which == 0) {
                         ServerHostChooser.show(activity);
                     } else {

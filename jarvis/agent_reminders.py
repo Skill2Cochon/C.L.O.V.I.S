@@ -15,7 +15,8 @@ import logging
 from typing import TYPE_CHECKING
 
 from . import note_claim, note_tally, notes, own_requests, policy, reminders
-from .agent_prompt import HISTORY_LIMIT
+from .agent_prompt import HISTORY_LIMIT, agent_lang
+from .i18n import tr
 from .memory import Exchange, clean_reply, repair_history
 
 if TYPE_CHECKING:
@@ -114,7 +115,7 @@ def run(agent: "Agent", args: dict) -> str:
         set_outcome(agent, "coupe")
         _attempt(agent, "coupe", text)   # reprise 1.44 (G2) : un rappel coupé reste au bilan, une note écrite ne le cache pas
         _log(agent, "remind", "coupe")
-        return OFF_REPLY
+        return tr("reminders_off", agent_lang(agent))
     key = refusal(agent, text)
     if key:
         set_outcome(agent, key)   # le résultat de l'outil fait foi (`note_claim`)

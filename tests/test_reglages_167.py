@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from _page_fr import NODE_I18N_STUB
 
 from jarvis import access
 
@@ -502,6 +503,7 @@ const globals = { window: win, document, localStorage, location: win.location, h
   FormData: function () {}, Image: function () { return stub("Image"); }, ResizeObserver: function () { return { observe() {} }; },
   MutationObserver: function () { return { observe() {} }; }, IntersectionObserver: function () { return { observe() {} }; } };
 win.window = win; win.document = document; win.localStorage = localStorage;
+__STUB__
 const sandbox = new Proxy(globals, { has: () => true, get: (t, p) => (p in t ? t[p] : (p in globalThis ? globalThis[p] : undefined)), set: (t, p, v) => { t[p] = v; return true; } });
 vm.createContext(sandbox);
 let failure = null;
@@ -515,7 +517,7 @@ setImmediate(() => process.exit(0));
 def test_node_the_main_script_loads_without_the_onboarding_block():
     import os
     env = dict(os.environ, MAIN_JS=MAIN_JS)
-    out = subprocess.run([NODE, "-"], input=LOAD_HARNESS.encode("utf-8"), capture_output=True, timeout=60, env=env)
+    out = subprocess.run([NODE, "-"], input=LOAD_HARNESS.replace("__STUB__", NODE_I18N_STUB.replace("window.", "win.", 1)).encode("utf-8"), capture_output=True, timeout=60, env=env)
     assert out.returncode == 0, out.stderr.decode("utf-8", "replace")
     assert json.loads(out.stdout.decode("utf-8"))["failure"] is None
 

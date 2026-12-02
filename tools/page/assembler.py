@@ -6,6 +6,7 @@ fragment. Tout se fait en octets : aucune conversion de fin de ligne.
 Usage : python tools/page/assembler.py            écrit jarvis/ui/index.html
         python tools/page/assembler.py --verifier  compare, code de sortie 1 si différent
 """
+import json
 import re
 import sys
 from pathlib import Path
@@ -16,6 +17,18 @@ PAGE = RACINE / "jarvis" / "ui" / "index.html"
 
 _REPERE = re.compile(rb"^<!-- @inclure (.*?) -->(\r?\n|\Z)", re.M)
 _NOM_OK = re.compile(r"js/[a-z0-9-]+\.js")
+
+
+_MARQUE_CATALOGUES = b"<!-- @catalogues -->"
+
+
+def catalogues(src_dir):
+    """Bloc `<script>` des catalogues `src/i18n/*.json` (en d'abord, puis fr, puis les autres par code) : page sans réseau."""
+    dossier = Path(src_dir) / "i18n"
+    fichiers = sorted(dossier.glob("*.json"), key=lambda f: ({"en": 0, "fr": 1}.get(f.stem, 2), f.stem))
+    tout = {f.stem: json.loads(f.read_bytes().decode("utf-8")) for f in fichiers}
+    corps = json.dumps(tout, ensure_ascii=False, separators=(",", ":")).replace("</", r"<\/")
+    return ("<script>window.CLOVIS_I18N = " + corps + ";</script>").encode("utf-8")
 
 
 def assembler(src_dir):
@@ -32,7 +45,7 @@ def assembler(src_dir):
             raise FileNotFoundError("fragment manquant : " + nom)
         return fichier.read_bytes()
 
-    return _REPERE.sub(remplacer, squelette)
+    return _REPERE.sub(remplacer, squelette).replace(_MARQUE_CATALOGUES, catalogues(src))
 
 
 def main(argv):

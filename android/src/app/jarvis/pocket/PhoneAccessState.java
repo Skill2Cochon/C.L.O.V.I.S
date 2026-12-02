@@ -62,11 +62,11 @@ final class PhoneAccessState {
         Map<String, String> labels = new LinkedHashMap<>();
         labels.put(MIC, "micro");
         labels.put(POST_NOTIFICATIONS, "notifications de Jarvis");
-        labels.put(NOTIFICATIONS, "accès aux notifications");
-        labels.put(ACCESSIBILITY, "accessibilité");
-        labels.put(RESTRICTED, "paramètres restreints");
+        labels.put(NOTIFICATIONS, UiText.t("access_label_notifications", "accès aux notifications"));
+        labels.put(ACCESSIBILITY, UiText.t("access_label_accessibility", "accessibilité"));
+        labels.put(RESTRICTED, UiText.t("access_label_restricted", "paramètres restreints"));
         labels.put(CONTACTS, "contacts");
-        labels.put(ASSISTANT_ROLE, "rôle d'assistant");
+        labels.put(ASSISTANT_ROLE, UiText.t("access_label_assistant", "rôle d'assistant"));
         labels.put(CALL_LOG, "journal d'appels");
         labels.put(SMS_READ, "lecture des SMS");
         labels.put(SMS_SEND, "envoi de SMS");

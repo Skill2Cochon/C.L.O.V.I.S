@@ -15,9 +15,9 @@ import java.util.Map;
  */
 final class AutoActions {
     static final long UNDO_MS = 60_000L;
-    static final String HINT = " Dites annule pour l'annuler.";
-    static final String PHRASE_NOTE = "Note rangée.";
-    static final String PHRASE_AGENDA = "Rendez-vous ajouté à l'agenda.";
+    static final String HINT = UiText.t("auto_undo_hint", " Dites annule pour l'annuler.");
+    static final String PHRASE_NOTE = UiText.t("auto_note_done", "Note rangée.");
+    static final String PHRASE_AGENDA = UiText.t("auto_agenda_done", "Rendez-vous ajouté à l'agenda.");
 
     private AutoActions() {
     }
@@ -50,12 +50,12 @@ final class AutoActions {
     /** Ligne du fil (sans l'indice d'annulation) pour un minuteur que l'app vient de lancer. */
     static String timerLine(int seconds) {
         int minutes = Math.max(1, (seconds + 30) / 60);
-        return "Minuteur de " + minutes + (minutes > 1 ? " minutes" : " minute") + " lancé.";
+        return minutes > 1 ? UiText.t("auto_timer_line_many", "Minuteur de %1$d minutes lancé.", minutes) : UiText.t("auto_timer_line_one", "Minuteur de %1$d minute lancé.", minutes);
     }
 
     /** Ligne du fil (sans l'indice d'annulation) pour une alarme que l'app vient de régler. */
     static String alarmLine(int hour, int minute) {
-        return String.format(Locale.ROOT, "Alarme réglée à %d h %02d.", hour, minute);
+        return UiText.t("auto_alarm_line", "Alarme réglée à %1$d h %2$02d.", hour, minute);
     }
 
     /** Phrase dite pour un minuteur lancé d'office. */
@@ -197,10 +197,10 @@ final class AutoActions {
             }
         }
         List<String> parts = new ArrayList<>();
-        addPart(parts, counts[Done.AGENDA.ordinal()], "un rendez-vous ajouté à l'agenda", "rendez-vous ajoutés à l'agenda");
-        addPart(parts, counts[Done.NOTE.ordinal()], "une note rangée", "notes rangées");
-        addPart(parts, counts[Done.TIMER.ordinal()], "un minuteur lancé", "minuteurs lancés");
-        addPart(parts, counts[Done.ALARM.ordinal()], "une alarme réglée", "alarmes réglées");
+        addPart(parts, counts[Done.AGENDA.ordinal()], UiText.t("auto_agenda_one", "un rendez-vous ajouté à l'agenda"), UiText.t("auto_agenda_many", "rendez-vous ajoutés à l'agenda"));
+        addPart(parts, counts[Done.NOTE.ordinal()], UiText.t("auto_note_one", "une note rangée"), UiText.t("auto_note_many", "notes rangées"));
+        addPart(parts, counts[Done.TIMER.ordinal()], UiText.t("auto_timer_one", "un minuteur lancé"), UiText.t("auto_timer_many", "minuteurs lancés"));
+        addPart(parts, counts[Done.ALARM.ordinal()], UiText.t("auto_alarm_one", "une alarme réglée"), UiText.t("auto_alarm_many", "alarmes réglées"));
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < parts.size(); i++) {
             sb.append(i == 0 ? "" : i == parts.size() - 1 ? " et " : ", ").append(parts.get(i));

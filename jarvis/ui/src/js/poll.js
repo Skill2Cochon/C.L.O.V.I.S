@@ -32,7 +32,7 @@
     } catch (error) {
       if (error.message === "unpaired") { add("msg error", unpaired()); return; }
       serverBusy = false; offline = true;
-      setState("", assistantName + " est arrêté. Ferme puis rouvre l'application");
+      setState("", t("state_name_stopped", { name: assistantName }));
       setTimeout(poll, 4000);
     }
   }

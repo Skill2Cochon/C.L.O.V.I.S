@@ -57,8 +57,8 @@ final class TopoVoices {
         }
     }
 
-    static final String SAY_NONE = "Aucune voix française installée : rien à écouter.";
-    static final String SAY_SINGLE = "Une seule voix française utilisable : l'échantillon se lira à une seule voix.";
+    static final String SAY_NONE = UiText.t("topo_no_voice", "Aucune voix française installée : rien à écouter.");
+    static final String SAY_SINGLE = UiText.t("topo_single_voice", "Une seule voix française utilisable : l'échantillon se lira à une seule voix.");
 
     /**
      * @param all     toutes les voix du moteur (non françaises comprises, doublons tolérés)
@@ -100,7 +100,7 @@ final class TopoVoices {
         int n = pairs.size();
         int wrapped = ((index % n) + n) % n;
         Entry[] pair = pairs.get(wrapped);
-        return new Pick(pair[0], pair[1], wrapped, n, "Paire " + (wrapped + 1) + " sur " + n + ".");
+        return new Pick(pair[0], pair[1], wrapped, n, UiText.t("topo_pair", "Paire %1$d sur %2$d.", wrapped + 1, n));
     }
 
     /** Les voix françaises, sans doublon de nom, dans l'ordre décrit plus haut. */
@@ -111,7 +111,7 @@ final class TopoVoices {
         }
         List<String> seen = new ArrayList<>();
         for (Entry e : all) {
-            if (e != null && !e.name.isEmpty() && isFrench(e.language) && !seen.contains(e.name)) {
+            if (e != null && !e.name.isEmpty() && isWanted(e.language) && !seen.contains(e.name)) {
                 seen.add(e.name);
                 out.add(e);
             }
@@ -131,6 +131,15 @@ final class TopoVoices {
             return byQuality != 0 ? byQuality : x.name.compareTo(y.name);
         });
         return out;
+    }
+
+    /** Langue des voix cherchées : « fr » (le comportement d'origine) tant que TopoSynth n'a pas posé celle du réglage. */
+    static volatile String wantedLanguage = "fr";
+
+    /** La voix est-elle dans la langue voulue ? Français : {@link #isFrench} ; autre langue : même code de langue. */
+    static boolean isWanted(String language) {
+        String wanted = wantedLanguage;
+        return "fr".equals(wanted) ? isFrench(language) : languagePart(language).equals(wanted);
     }
 
     /** « fr », « fra », « fr-FR », « fr_BE », « fra-FRA » : français ; « fry » (frison) ou « fil » non. */

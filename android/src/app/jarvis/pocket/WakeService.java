@@ -55,7 +55,7 @@ public final class WakeService extends Service {
     private static final long FOLLOW_UP_EXPIRY_MARGIN_MS = 100;
     private static final String STATE_LISTENING = "listening";
     private static final String STATE_IDLE = "idle";
-    private static final String MSG_NOTHING_HEARD = "Je n'ai rien entendu.";
+    private static final String MSG_NOTHING_HEARD = AppLocale.t(R.string.speech_nothing_heard);
     private static final long RESUME_DELAY_MS = 400;
     /** 1.42 : une lecture de réglages faite moins de 20 s après l'appel de la page lui est attribuée (origine « page »). */
     private static final long PAGE_ORIGIN_MS = 20000;
@@ -71,20 +71,20 @@ public final class WakeService extends Service {
     private static final String ASSET_DIR = "wake/";
     private static final String MODEL_EMBEDDING = "embedding_model.onnx";
     private static final String MODEL_WAKE = "hey_jarvis_v0.1.onnx";
-    private static final String MSG_MIC_DENIED = "Micro refusé : autorise le micro pour Jarvis.";
-    private static final String MSG_START_BLOCKED = "Android a refusé de lancer l'écoute en arrière-plan.";
-    private static final String MSG_PAUSED = "En pause pendant que Jarvis parle ou que le micro est utilisé.";
-    private static final String MSG_MIC_BUSY = "Micro occupé : nouvel essai dans quelques secondes.";
-    private static final String MSG_DETECTOR_FAILED = "Le détecteur « Hey Jarvis » n'a pas pu démarrer.";
-    private static final String MSG_LISTEN_RETRY = "Erreur audio : la veille redémarre.";
-    private static final String MSG_LISTEN_FAILED = "La veille s'est arrêtée après plusieurs erreurs audio.";
-    private static final String MSG_MANUAL_BUSY = "Micro occupé, réessaie.";
-    private static final String MSG_STT_PREPARING = "Préparation de la transcription locale…";
-    private static final String MSG_PARAKEET_FAILED = "La dictée haute précision a échoué : Vosk transcrit à sa place.";
-    private static final String MSG_DICTATION_LIMIT = "Dictée trop longue : coupée à la limite du moteur.";
+    private static final String MSG_MIC_DENIED = AppLocale.t(R.string.mic_denied);
+    private static final String MSG_START_BLOCKED = AppLocale.t(R.string.wake_start_blocked);
+    private static final String MSG_PAUSED = AppLocale.t(R.string.wake_paused);
+    private static final String MSG_MIC_BUSY = AppLocale.t(R.string.wake_mic_busy_retry);
+    private static final String MSG_DETECTOR_FAILED = AppLocale.t(R.string.wake_detector_failed);
+    private static final String MSG_LISTEN_RETRY = AppLocale.t(R.string.wake_listen_retry);
+    private static final String MSG_LISTEN_FAILED = AppLocale.t(R.string.wake_listen_failed);
+    private static final String MSG_MANUAL_BUSY = AppLocale.t(R.string.wake_manual_busy);
+    private static final String MSG_STT_PREPARING = AppLocale.t(R.string.wake_stt_preparing);
+    private static final String MSG_PARAKEET_FAILED = AppLocale.t(R.string.wake_parakeet_failed);
+    private static final String MSG_DICTATION_LIMIT = AppLocale.t(R.string.wake_dictation_limit);
     private static final long NOTICE_MS = 8000;
-    private static final String MSG_STT_FAILED = "La transcription locale n'a pas pu démarrer (modèle introuvable ou illisible).";
-    private static final String MSG_NO_CORE = "Le service principal de Jarvis ne tourne pas.";
+    private static final String MSG_STT_FAILED = AppLocale.t(R.string.wake_stt_failed);
+    private static final String MSG_NO_CORE = AppLocale.t(R.string.wake_no_core);
     /** 1.48 (lot A) : attente du cœur au démarrage (BridgeService lancé au besoin) avant d'abandonner. */
     private static final long CORE_WAIT_MS = 5000;
 

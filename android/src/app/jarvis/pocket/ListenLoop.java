@@ -14,10 +14,10 @@ import app.jarvis.pocket.ListenState.Transition;
  */
 final class ListenLoop extends ListenBase {
     static final long CHECK_MS = 500L;
-    static final String MSG_LOST = "L'écoute a été interrompue : rien n'a été gardé.";
-    static final String MSG_ABANDON = "Le serveur ne répond plus : l'écoute est abandonnée, rien n'a été gardé.";
-    static final String MSG_STOP_FAILED = "L'écoute n'a pas pu être terminée : rien n'a été gardé.";
-    static final String MSG_NO_ANALYSIS = "L'analyse n'est pas arrivée : rien n'a été gardé.";
+    static final String MSG_LOST = UiText.t("listen_lost", "L'écoute a été interrompue : rien n'a été gardé.");
+    static final String MSG_ABANDON = UiText.t("listen_abandon", "Le serveur ne répond plus : l'écoute est abandonnée, rien n'a été gardé.");
+    static final String MSG_STOP_FAILED = UiText.t("listen_stop_failed", "L'écoute n'a pas pu être terminée : rien n'a été gardé.");
+    static final String MSG_NO_ANALYSIS = UiText.t("listen_no_analysis", "L'analyse n'est pas arrivée : rien n'a été gardé.");
 
     ListenLoop(ListenPorts.Server server, ListenPorts.Transcriber transcriber, ListenPorts.Env env,
             ListenPorts.Notifier notes, ListenPorts.Log log) {

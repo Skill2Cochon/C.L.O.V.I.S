@@ -87,8 +87,8 @@ final class AndroidAccessActions implements AccessActions {
         Log.i(TAG, "accès : page " + id + " non ouverte (" + reason + ", notifications coupées)");
         String code = PhoneAccessState.nothingDoneCode(locked);
         throw new PhoneActions.Failure(code, "locked".equals(code)
-                ? "Téléphone verrouillé et notifications de Jarvis coupées : rien n'a été ouvert."
-                : "Notifications de Jarvis coupées : la page n'a pas pu être proposée.",
+                ? AppLocale.t(R.string.err_access_locked_notifs_off)
+                : AppLocale.t(R.string.err_access_notifs_off),
                 "locked".equals(code) ? null : PhoneAccessState.POST_NOTIFICATIONS);
     }
 
@@ -130,7 +130,7 @@ final class AndroidAccessActions implements AccessActions {
             return false;
         }
         try {
-            NotificationChannel channel = new NotificationChannel(CHANNEL, "Accès du téléphone",
+            NotificationChannel channel = new NotificationChannel(CHANNEL, AppLocale.t(R.string.access_channel_name),
                     NotificationManager.IMPORTANCE_HIGH);
             channel.setShowBadge(false);
             manager.createNotificationChannel(channel);
@@ -141,8 +141,8 @@ final class AndroidAccessActions implements AccessActions {
             String label = PhoneAccessState.LABELS.get(id);
             Notification notification = new Notification.Builder(context, CHANNEL)
                     .setSmallIcon(android.R.drawable.ic_dialog_info)
-                    .setContentTitle("Ouvrir la page : " + label)
-                    .setContentText("Déverrouillez puis touchez : c'est vous qui accordez.")
+                    .setContentTitle(AppLocale.t(R.string.access_open_page, label))
+                    .setContentText(AppLocale.t(R.string.access_notif_text))
                     .setContentIntent(open)
                     .setAutoCancel(true)
                     .setCategory(Notification.CATEGORY_REMINDER)

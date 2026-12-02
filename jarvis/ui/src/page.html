@@ -481,12 +481,12 @@
   <span class="head-grow"></span>
   <span id="dot-key" class="dot" title="Clé DeepSeek"></span>
   <span id="dot-portal" class="dot" title="Accès aux apps"></span>
-  <button class="icon-btn" id="new-chat" aria-label="Nouvelle conversation" hidden>
+  <button class="icon-btn" id="new-chat" aria-label="Nouvelle conversation" hidden data-i18n-aria="new_chat">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
     </svg>
   </button>
-  <button class="icon-btn" id="open-settings" aria-label="Réglages">
+  <button class="icon-btn" id="open-settings" aria-label="Réglages" data-i18n-aria="nav_settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.7 1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.7 1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.7-1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2L4.1 8.7l1.7-2.9 2.3.8a7 7 0 0 1 1.7-1z"/>
       <circle cx="12" cy="12" r="2.8"/>
@@ -499,8 +499,8 @@
     <span class="lb-dot" aria-hidden="true"></span>
     <span id="listen-word" role="status" aria-live="polite"></span>
     <span id="listen-meta" aria-live="off"></span>
-    <button class="btn quiet" id="listen-clear" type="button" hidden>Tout effacer</button>
-    <button class="btn" id="listen-stop" type="button" hidden>Arrêter</button>
+    <button class="btn quiet" id="listen-clear" type="button" hidden data-i18n="listen_clear">Tout effacer</button>
+    <button class="btn" id="listen-stop" type="button" hidden data-i18n="listen_stop">Arrêter</button>
   </div>
   <div id="listen-sub" hidden></div>
 </div>
@@ -519,15 +519,15 @@
 <div id="power-line" class="hint" role="status" hidden>Économie d'énergie d'Android active : <span data-an>Jarvis</span> au ralenti</div>
 <div id="pending-card" class="card" role="group" aria-label="Dossiers en attente" hidden>
   <span id="pending-text"></span>
-  <button class="btn yes" id="pending-read" type="button">Lire</button>
+  <button class="btn yes" id="pending-read" type="button" data-i18n="pending_read">Lire</button>
 </div>
 
 <div id="orb-wrap">
-  <button id="orb" aria-label="Parler à Jarvis"><canvas id="orb-canvas" aria-hidden="true"></canvas></button>
+  <button id="orb" aria-label="Parler à Jarvis" data-i18n-aria="talk_to"><canvas id="orb-canvas" aria-hidden="true"></canvas></button>
   <div id="state">Touche le cercle pour parler</div>
 </div>
 
-<section id="welcome" aria-label="Accueil">
+<section id="welcome" aria-label="Accueil" data-i18n-aria="welcome_label">
   <h2 id="greeting">Bonjour. Que puis-je faire ?</h2>
   <div id="suggestions"></div>
 </section>
@@ -535,31 +535,31 @@
 <main id="feed" aria-live="polite"></main>
 
 <footer>
-  <button id="to-bottom" aria-label="Revenir en bas de la conversation" hidden>
+  <button id="to-bottom" aria-label="Revenir en bas de la conversation" hidden data-i18n-aria="to_bottom">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
   </button>
   <div class="composer">
-    <div id="chips" aria-label="Pièces jointes en attente"></div>
-    <textarea id="text" rows="1" placeholder="Écris à Jarvis…" autocomplete="off" enterkeyhint="send" aria-label="Message à Jarvis"></textarea>
+    <div id="chips" aria-label="Pièces jointes en attente" data-i18n-aria="chips_aria"></div>
+    <textarea id="text" rows="1" placeholder="Écris à Jarvis…" autocomplete="off" enterkeyhint="send" aria-label="Message à Jarvis" data-i18n-aria="message_to" data-i18n-placeholder="composer_placeholder"></textarea>
     <div class="tools">
-      <button class="tool" id="attach" aria-label="Joindre">
+      <button class="tool" id="attach" aria-label="Joindre" data-i18n-aria="attach">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
       </button>
       <input id="file" type="file" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json,.docx">
-      <button class="tool" id="mic" aria-label="Parler à Jarvis">
+      <button class="tool" id="mic" aria-label="Parler à Jarvis" data-i18n-aria="talk_to">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>
         </svg>
       </button>
       <span class="grow"></span>
-      <button id="send" aria-label="Envoyer">
+      <button id="send" aria-label="Envoyer" data-i18n-aria="send">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
       </button>
       <button id="stop" aria-label="STOP : coupe la voix et l'action en cours"><span class="sq" aria-hidden="true"></span></button>
     </div>
       <div id="attach-menu" role="menu" aria-labelledby="attach" hidden>
-        <button type="button" role="menuitem" id="menu-file">Joindre un fichier</button>
-        <button type="button" role="menuitem" id="menu-listen">Écouter la conversation</button>
+        <button type="button" role="menuitem" id="menu-file" data-i18n="menu_file">Joindre un fichier</button>
+        <button type="button" role="menuitem" id="menu-listen" data-i18n="menu_listen">Écouter la conversation</button>
       </div>
   </div>
 </footer>
@@ -568,7 +568,7 @@
   <div class="inner">
     <div class="sheet-scroll">
       <div class="grab" aria-hidden="true"></div>
-      <div class="view-head"><h2 id="listen-sheet-title" tabindex="-1"></h2><button class="linkbtn" id="listen-close" type="button">Fermer</button></div>
+      <div class="view-head"><h2 id="listen-sheet-title" tabindex="-1"></h2><button class="linkbtn" id="listen-close" type="button" data-i18n="nav_close">Fermer</button></div>
       <div id="listen-sheet-body"></div>
     </div>
   </div>
@@ -581,47 +581,47 @@
 
       <!-- Liste « Essentiels d'abord » -->
       <section class="view" data-view="main">
-        <div class="view-head"><h2 id="set-title">Réglages</h2><button class="linkbtn" data-close>Fermer</button></div>
+        <div class="view-head"><h2 id="set-title" data-i18n="nav_settings">Réglages</h2><button class="linkbtn" data-close data-i18n="nav_close">Fermer</button></div>
         <div class="group-t">Essentiels</div>
         <div class="list">
-          <button class="cat" data-cat="savoir"><span class="lbl"><b>Ce que je sais faire</b><span id="sum-savoir"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="apparence"><span class="lbl"><b>Apparence</b><span id="sum-apparence"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="assistant"><span class="lbl"><b>Assistant</b><span id="sum-assistant"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="voix"><span class="lbl"><b>Voix</b><span id="sum-voix"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="eveil"><span class="lbl"><b>Mot d'éveil</b><span id="sum-eveil"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="copilote"><span class="lbl"><b>Copilote</b><span id="sum-copilote"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="notifs" hidden><span class="lbl"><b>Notifications</b><span id="sum-notifs"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="ecoute" hidden><span class="lbl"><b>Écoute</b><span id="sum-ecoute"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="modele"><span class="lbl"><b>Modèle et clé</b><span id="sum-modele"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="connexions"><span class="lbl"><b>Connexions</b><span id="sum-connexions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="savoir"><span class="lbl"><b data-i18n="cat_know">Ce que je sais faire</b><span id="sum-savoir"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="apparence"><span class="lbl"><b data-i18n="cat_appearance">Apparence</b><span id="sum-apparence"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="assistant"><span class="lbl"><b data-i18n="cat_assistant">Assistant</b><span id="sum-assistant"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="voix"><span class="lbl"><b data-i18n="cat_voice">Voix</b><span id="sum-voix"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="eveil"><span class="lbl"><b data-i18n="cat_wake">Mot d'éveil</b><span id="sum-eveil"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="copilote"><span class="lbl"><b data-i18n="cat_copilot">Copilote</b><span id="sum-copilote"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="notifs" hidden><span class="lbl"><b data-i18n="cat_notifs">Notifications</b><span id="sum-notifs"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="ecoute" hidden><span class="lbl"><b data-i18n="cat_listen">Écoute</b><span id="sum-ecoute"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="modele"><span class="lbl"><b data-i18n="cat_model">Modèle et clé</b><span id="sum-modele"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="connexions"><span class="lbl"><b data-i18n="cat_connections">Connexions</b><span id="sum-connexions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
         <details class="adv" id="advanced"><summary>Avancés</summary>
           <div class="list">
-            <button class="cat" data-cat="memoire"><span class="lbl"><b>Mémoire et journal</b><span id="sum-memoire"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="cat" data-cat="actions"><span class="lbl"><b>Actions</b><span id="sum-actions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="cat" data-cat="accords"><span class="lbl"><b>Cartes d'accord</b><span id="sum-accords"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="cat" data-cat="apropos"><span class="lbl"><b>À propos</b><span id="sum-apropos"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="memoire"><span class="lbl"><b data-i18n="cat_memory">Mémoire et journal</b><span id="sum-memoire"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="actions"><span class="lbl"><b data-i18n="cat_actions">Actions</b><span id="sum-actions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="accords"><span class="lbl"><b data-i18n="cat_cards">Cartes d'accord</b><span id="sum-accords"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="apropos"><span class="lbl"><b data-i18n="cat_about">À propos</b><span id="sum-apropos"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
-          <div class="row" id="replay-row" hidden><button class="btn" id="replay-onboarding">Rejouer l'accueil</button></div>
-          <div class="hint" id="replay-hint" hidden>Revoit les écrans d'accueil. Tu peux annuler à tout moment. Aucune autorisation ni aucun réglage n'est retiré.</div>
+          <div class="row" id="replay-row" hidden><button class="btn" id="replay-onboarding" data-i18n="replay_onboarding">Rejouer l'accueil</button></div>
+          <div class="hint" id="replay-hint" hidden data-i18n="replay_hint">Revoit les écrans d'accueil. Tu peux annuler à tout moment. Aucune autorisation ni aucun réglage n'est retiré.</div>
         </details>
       </section>
 
       <section class="view" data-view="savoir" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Ce que je sais faire</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_know">Ce que je sais faire</h2></div>
         <div class="pane">
-          <div class="hint">Tout ce que je peux faire pour toi. Rien ici n'est obligatoire.</div>
+          <div class="hint" data-i18n="know_hint">Tout ce que je peux faire pour toi. Rien ici n'est obligatoire.</div>
           <div class="cap-list" id="cap-list" aria-live="polite"></div>
         </div>
       </section>
 
       <section class="view" data-view="apparence" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Apparence</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_appearance">Apparence</h2></div>
         <div class="pane">
           <label>Thème</label>
-          <div class="seg" role="radiogroup" aria-label="Thème">
+          <div class="seg" role="radiogroup" aria-label="Thème" data-i18n-aria="appearance_theme">
             <label><input type="radio" name="theme" value="auto">Comme le téléphone</label>
             <label><input type="radio" name="theme" value="light">Clair</label>
             <label><input type="radio" name="theme" value="dark">Sombre</label>
@@ -644,15 +644,15 @@
       </section>
 
       <section class="view" data-view="assistant" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Assistant</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_assistant">Assistant</h2></div>
         <div class="pane group" id="grp-assistant" hidden><div id="fields-assistant"></div></div>
         <div class="hint" id="assistant-empty">Aucun réglage disponible avec cette version de <span data-an>Jarvis</span>.</div>
       </section>
 
       <section class="view" data-view="voix" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Voix</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_voice">Voix</h2></div>
         <div class="pane group" id="grp-voice">
           <div class="toggle"><span>Réponses à voix haute</span><input id="opt-voice" type="checkbox"></div>
           <div id="notif-read">
@@ -671,7 +671,7 @@
         <div class="pane native-only" id="native-voice">
           <label for="voice-engine">Moteur vocal</label>
           <select id="voice-engine"></select>
-          <label for="voice-name">Voix</label>
+          <label for="voice-name" data-i18n="cat_voice">Voix</label>
           <select id="voice-name"></select>
           <label for="voice-rate">Vitesse</label>
           <input id="voice-rate" type="range" min="0.6" max="1.6" step="0.05" value="1">
@@ -683,8 +683,8 @@
       </section>
 
       <section class="view" data-view="eveil" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Mot d'éveil</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_wake">Mot d'éveil</h2></div>
         <div class="pane group" id="grp-wake" hidden><div id="fields-wake"></div></div>
         <div class="pane native-only" id="native-box">
           <div class="toggle"><span>Écoute du mot d'éveil</span><input id="opt-wake" type="checkbox"></div>
@@ -709,8 +709,8 @@
       </section>
 
       <section class="view" data-view="copilote" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Copilote</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_copilot">Copilote</h2></div>
         <div class="pane group" id="grp-copilot">
           <div class="toggle"><span>Copilote proactif</span><input id="opt-copilot" type="checkbox" disabled></div>
           <div class="hint" id="copilot-hint">Message privé ou appel manqué : Jarvis prépare une réponse, puis te pose sa question de présence. Rien n'est dit à voix haute avant que tu répondes « Hey Jarvis, parle » (ou « parle » si le mot est appris).</div>
@@ -720,8 +720,8 @@
       </section>
 
       <section class="view" data-view="notifs" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Notifications</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_notifs">Notifications</h2></div>
         <div class="pane group" id="grp-notifs">
           <label for="notif-search">Applications que <span data-an>Jarvis</span> gère</label>
           <div class="hint">Décochée : <span data-an>Jarvis</span> ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.</div>
@@ -743,8 +743,8 @@
       </section>
 
       <section class="view" data-view="ecoute" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Écoute</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_listen">Écoute</h2></div>
         <div class="pane group" id="grp-listen" hidden>
           <div id="fields-listen"></div>
           <div class="hint" id="listen-missing" hidden>Ton app n'a pas encore l'écoute muette : elle arrive avec la prochaine version.</div>
@@ -753,8 +753,8 @@
       </section>
 
       <section class="view" data-view="modele" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Modèle et clé</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_model">Modèle et clé</h2></div>
         <div class="pane" id="llm-box">
           <div id="llm-choice" hidden>
             <div class="hint" id="llm-warn"></div>
@@ -794,8 +794,8 @@
       </section>
 
       <section class="view" data-view="connexions" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Connexions</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_connections">Connexions</h2></div>
         <div class="pane" id="screen-hint-box" hidden>
           <label>Écran</label>
           <div class="hint" id="screen-hint"></div>
@@ -836,8 +836,8 @@
       </section>
 
       <section class="view" data-view="memoire" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Mémoire et journal</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_memory">Mémoire et journal</h2></div>
         <div class="pane group" id="grp-memory" hidden><div id="fields-memory"></div></div>
         <div class="pane group" id="grp-style" hidden><h3>Mon style d'écriture</h3>
           <div class="hint">Ta façon d'écrire s'apprend seule, à partir de tes SMS envoyés et des messages que tu dictes. Elle sert quand un message est écrit pour toi. Tu n'as rien à remplir.</div>
@@ -851,16 +851,16 @@
       </section>
 
       <section class="view" data-view="actions" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Actions</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_actions">Actions</h2></div>
         <div class="pane group" id="grp-actions" hidden><div id="fields-actions"></div></div>
       </section>
 
       <section class="view" data-view="accords" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Cartes d'accord</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_cards">Cartes d'accord</h2></div>
         <div class="pane">
-          <label for="confirm-mode">Cartes d'accord</label>
+          <label for="confirm-mode" data-i18n="cat_cards">Cartes d'accord</label>
           <select id="confirm-mode" disabled>
             <option value="never">Aucune</option>
             <option value="money_system">Argent, installation et réinitialisation seulement</option>
@@ -873,8 +873,8 @@
       </section>
 
       <section class="view" data-view="apropos" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>À propos</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_about">À propos</h2></div>
         <div class="pane">
           <div class="about">Clovis</div>
           <div class="hint" id="app-version" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">Lecture du numéro de version…</div>
@@ -893,19 +893,19 @@
   <div id="en-count" aria-live="polite"></div>
   <div class="hint" id="en-msg" aria-live="polite"></div>
   <div class="row">
-    <button class="btn" id="en-cancel">Annuler</button>
+    <button class="btn" id="en-cancel" data-i18n="cancel">Annuler</button>
     <button class="btn yes" id="en-action"></button>
   </div>
 </div>
 
 <!-- Accueil (lot 4, P1, piste B « conversation »). Le serveur ne sert que « / » : ce bloc vit donc dans la page au lieu d'un
      fichier onboarding.js. Il ne fait rien seul : le script principal l'appelle par window.jarvisOnboarding.attach(ctx). -->
-<div id="ob" role="dialog" aria-modal="true" aria-label="Accueil de l'assistant" hidden>
+<div id="ob" role="dialog" aria-modal="true" aria-label="Accueil de l'assistant" hidden data-i18n-aria="ob_aria">
   <div class="ob-head">
     <div class="ob-id">
-      <span class="ob-who" id="ob-who">Votre assistant</span>
+      <span class="ob-who" id="ob-who" data-i18n="ob_who">Votre assistant</span>
       <span class="ob-count" id="ob-count"></span>
-      <button type="button" class="ob-link ob-cancel" id="ob-cancel" data-act="cancel" aria-label="Annuler l'accueil" hidden>Annuler</button>
+      <button type="button" class="ob-link ob-cancel" id="ob-cancel" data-act="cancel" aria-label="Annuler l'accueil" hidden data-i18n="cancel" data-i18n-aria="ob_cancel_aria">Annuler</button>
     </div>
     <div class="ob-dots" id="ob-dots" aria-hidden="true"></div>
   </div>
@@ -913,6 +913,13 @@
   <div class="ob-dock" id="ob-dock"></div>
   <p id="ob-live" class="ob-sr" aria-live="polite"></p>
 </div>
+<!-- @catalogues -->
+<script>
+(() => {
+  "use strict";
+<!-- @inclure js/i18n-page.js -->
+})();
+</script>
 <script>
 window.jarvisOnboarding = (() => {
   "use strict";

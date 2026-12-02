@@ -13,8 +13,8 @@ final class CallRoute {
     static final String LABEL_MIXED = "appel_mixte";
     static final String LABEL_SELF = "appel_vous";
     static final String HINT_TEXT =
-            "Je n'entends que toi. Mets le haut-parleur pour que j'entende aussi ton interlocuteur.";
-    static final String ONLY_SELF_NOTE = "Je n'ai entendu que ta voix pendant l'appel.";
+            UiText.t("call_only_self_hint", "Je n'entends que toi. Mets le haut-parleur pour que j'entende aussi ton interlocuteur.");
+    static final String ONLY_SELF_NOTE = UiText.t("call_only_self_note", "Je n'ai entendu que ta voix pendant l'appel.");
 
     enum Output { SPEAKER, EARPIECE, WIRED, BLUETOOTH, UNKNOWN }
 

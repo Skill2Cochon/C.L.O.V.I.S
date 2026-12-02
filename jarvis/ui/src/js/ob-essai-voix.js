@@ -1,11 +1,11 @@
   // ---------- essai « Hey Jarvis » : jamais bloquant ----------
   function voiceprintMissing() { const v = has("getVoiceprint") ? nativeJson("getVoiceprint", null) : null; return !!v && v.enrolled === false; }
   function trialBlock() {
-    const t = S.trial;
-    const ring = `<div class="ob-rond${t.heard ? " heard" : ""}" role="img" aria-label="${S.listen === "on_demand" ? "Le rond de l'écran principal" : "Rond d'écoute"}"><i></i></div>`;
+    const tr = S.trial;
+    const ring = `<div class="ob-rond${tr.heard ? " heard" : ""}" role="img" aria-label="${S.listen === "on_demand" ? t("ob_ring_main") : t("ob_ring_listen")}"><i></i></div>`;
     if (S.listen === "on_demand") return ring;
-    const state = t.heard ? `<p class="ob-ok" data-live>Je vous ai entendu.</p>` : t.over ? `<p class="ob-muted" data-live>Vous pourrez essayer plus tard.</p>` : "";
-    const voice = t.noprint ? `<div class="ob-pcard"><p class="ob-ph">Je ne connais pas encore votre voix : je risque de ne pas vous entendre.</p><div class="ob-row">${btn("enroll-voice", "Apprendre ma voix")}</div></div>` : "";
+    const state = tr.heard ? `<p class="ob-ok" data-live>${t("ob_heard")}</p>` : tr.over ? `<p class="ob-muted" data-live>${t("ob_try_later")}</p>` : "";
+    const voice = tr.noprint ? `<div class="ob-pcard"><p class="ob-ph">${t("ob_noprint")}</p><div class="ob-row">${btn("enroll-voice", t("ob_learn_voice"))}</div></div>` : "";
     return ring + state + voice;
   }
   async function setLock(on) {
@@ -36,36 +36,36 @@
     return !!app && typeof app.enroll_alone_call === "string" && app.enroll_alone_call !== "";
   }
   function enrollSay() {
-    return [`Apprenons votre voix : dites « ${esc(wakeText())} » huit fois, puis lisez un court texte.`, "Je vérifie ensuite que je reconnais bien ce nom, et que je ne me réveille pas pendant la lecture."];
+    return [t("ob_enroll_say", { wake: esc(wakeText()) }), t("ob_enroll_then")];
   }
   function enrollBlock() {
     const e = S.enroll;
     const ticks = `<div class="ob-ticks" aria-hidden="true">${Array.from({ length: WORDS }, (_, i) => `<i class="${i < e.clips ? "on" : ""}"></i>`).join("")}</div>`;
     const msg = e.msg ? `<p class="ob-bad">${esc(e.msg)}</p>` : "";
-    if (e.phase === "word") return `${ticks}<p class="ob-muted" data-live="${S.wakeForm === "hey" ? "Dites l'appel entier, huit fois." : "Dites le nom, huit fois."}">Dites « ${esc(wakeText())} »… ${e.clips} sur ${WORDS}</p>${msg}`;
-    if (e.phase === "alone") return `${ticks}<p class="ob-muted" data-live="Dites le nom tout seul, trois fois, sans Hey.">Maintenant dites « ${esc(S.name)} » tout seul, ${ALONE} fois. J'apprends à ne pas me réveiller sans le « Hey ».</p><p class="ob-muted">Sans le Hey : ${Math.min(ALONE, e.alone + 1)}/${ALONE}</p>${msg}`;
-    if (e.phase === "reading") return `${ticks}<p class="ob-passage">${PASSAGE}</p><p class="ob-muted" data-live="Lisez le texte à voix haute.">Lisez à voix haute. Encore ${e.left} s.</p>`;
-    if (e.phase === "finishing") return `${ticks}<p class="ob-muted" data-live>Je vérifie…</p>`;
-    if (e.phase === "done") return `${ticks}<p class="ob-ok" data-live>${esc(e.line)}</p>${e.weak ? `<p class="ob-muted">Avec votre voix, je distingue mal « Hey ${esc(S.name)} » de « ${esc(S.name)} » seul : je peux me réveiller sur « ${esc(S.name)} » seul.</p>` : ""}`;
-    if (e.phase === "fail") return `${ticks}<p class="ob-bad" data-live>${S.back === "a1" && !isJarvis() ? "Je ne vous ai pas assez bien entendu. On recommence, ou on garde Jarvis ?" : esc(e.line)}</p>${S.back === "a1" && !isJarvis() ? `<p class="ob-muted">${esc(e.line)}</p>` : ""}`;
+    if (e.phase === "word") return `${ticks}<p class="ob-muted" data-live="${S.wakeForm === "hey" ? t("ob_enroll_full8") : t("ob_enroll_name8")}">${t("ob_enroll_say_n", { wake: esc(wakeText()), n: e.clips, total: WORDS })}</p>${msg}`;
+    if (e.phase === "alone") return `${ticks}<p class="ob-muted" data-live="t("ob_enroll_alone_live")">${t("ob_enroll_alone", { name: esc(S.name), n: ALONE })}</p><p class="ob-muted">${t("ob_enroll_alone_count", { i: Math.min(ALONE, e.alone + 1), n: ALONE })}</p>${msg}`;
+    if (e.phase === "reading") return `${ticks}<p class="ob-passage">${PASSAGE}</p><p class="ob-muted" data-live="t("ob_enroll_read_live")">${t("ob_enroll_read", { s: e.left })}</p>`;
+    if (e.phase === "finishing") return `${ticks}<p class="ob-muted" data-live>${t("ob_enroll_checking")}</p>`;
+    if (e.phase === "done") return `${ticks}<p class="ob-ok" data-live>${esc(e.line)}</p>${e.weak ? `<p class="ob-muted">${t("ob_enroll_weak", { name: esc(S.name) })}</p>` : ""}`;
+    if (e.phase === "fail") return `${ticks}<p class="ob-bad" data-live>${S.back === "a1" && !isJarvis() ? t("ob_enroll_fail") : esc(e.line)}</p>${S.back === "a1" && !isJarvis() ? `<p class="ob-muted">${esc(e.line)}</p>` : ""}`;
     if (e.phase === "paused") return `${ticks}${msg}`;
-    return ticks + (!has("startEnroll") && !has("enrollStart") ? `<p class="ob-muted">Cette version de l'app ne sait pas apprendre une voix ici.</p>` : "");
+    return ticks + (!has("startEnroll") && !has("enrollStart") ? `<p class="ob-muted">${t("ob_enroll_old_app")}</p>` : "");
   }
   function enrollDock() {
     const ph = S.enroll.phase, naming = S.back === "a1" && !isJarvis();
     if (ph === "done") return goBtn();
-    if (ph === "fail") return `<div class="ob-row">${btn("enroll-start", "Recommencer")}${naming ? btn("keep-jarvis", "Garder Jarvis", { cls: "ob-btn yes" }) : btn("enroll-back", "Plus tard", { cls: "ob-btn yes" })}</div>`;
-    if (ph === "paused") return `<div class="ob-row">${btn("enroll-start", "Recommencer")}${btn("enroll-resume", "Reprendre", { cls: "ob-btn yes" })}</div>`;
-    if (["word", "alone", "reading", "finishing"].includes(ph)) return btn("enroll-back", "Arrêter", { cls: "ob-link" });
+    if (ph === "fail") return `<div class="ob-row">${btn("enroll-start", t("ob_restart"))}${naming ? btn("keep-jarvis", t("ob_keep_jarvis"), { cls: "ob-btn yes" }) : btn("enroll-back", t("ob_later"), { cls: "ob-btn yes" })}</div>`;
+    if (ph === "paused") return `<div class="ob-row">${btn("enroll-start", t("ob_restart"))}${btn("enroll-resume", t("ob_resume"), { cls: "ob-btn yes" })}</div>`;
+    if (["word", "alone", "reading", "finishing"].includes(ph)) return btn("enroll-back", t("ob_stop"), { cls: "ob-link" });
     const can = has("startEnroll") || (isJarvis() && has("enrollStart"));
-    return `<div class="ob-row">${btn("enroll-back", "Plus tard")}${can ? btn("enroll-start", "Commencer", { cls: "ob-btn yes" }) : ""}</div>`;
+    return `<div class="ob-row">${btn("enroll-back", t("ob_later"))}${can ? btn("enroll-start", t("ob_begin"), { cls: "ob-btn yes" }) : ""}</div>`;
   }
   function enrollStart() {
     clearTimers();
     let started = false;
     if (has("startEnroll")) started = nativeCall("startEnroll", S.name) === true;
     else if (isJarvis() && has("enrollStart")) { nativeCall("setEnrollTarget", "wake"); nativeCall("enrollStart"); started = true; }
-    if (!started) { set({ enroll: Object.assign(freshEnroll(), { phase: "fail", line: "L'app n'a pas pu démarrer l'apprentissage (une séance est peut-être déjà en cours)." }) }); render(false); return; }
+    if (!started) { set({ enroll: Object.assign(freshEnroll(), { phase: "fail", line: t("ob_enroll_cant") }) }); render(false); return; }
     set({ enroll: Object.assign(freshEnroll(), { phase: "word" }) });
     render(false);
     later(() => recordNext(), 600);
@@ -89,7 +89,7 @@
     if (!info.ok && e.phase === "alone" && e.alone === 0 && /rien n'a été enregistré/.test(String(info.message || ""))) {
       set({ enroll: Object.assign({}, e, { phase: "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 400); return;
     }
-    if (!info.ok) { clearTimers(); set({ enroll: Object.assign({}, e, { phase: "paused", resume: e.phase, msg: String(info.message || "Enregistrement refusé.") }) }); render(false); return; }
+    if (!info.ok) { clearTimers(); set({ enroll: Object.assign({}, e, { phase: "paused", resume: e.phase, msg: String(info.message || t("ob_enroll_refused")) }) }); render(false); return; }
     if (e.phase === "word") {
       const clips = Math.min(WORDS, Number(info.count) || e.clips + 1);
       if (clips >= WORDS) { set({ enroll: Object.assign({}, e, { clips, phase: aloneSupported() ? "alone" : "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 700); }
@@ -110,7 +110,7 @@
   function testLine(r, ok) {
     if (!r || r.tested !== true) return "";
     const wakes = Number(r.reading_wakes) || 0;
-    return `${Number(r.recognized) || 0} sur ${Number(r.clips) || WORDS} reconnus, ${wakes ? wakes + (wakes > 1 ? " réveils" : " réveil") + " pendant la lecture" : "aucun réveil pendant la lecture"}.` + (ok ? " Le nom est validé." : "");
+    return t("ob_test_line", { ok: Number(r.recognized) || 0, total: Number(r.clips) || WORDS, wakes: wakes ? (wakes > 1 ? t("ob_test_wakes", { n: wakes }) : t("ob_test_wake", { n: wakes })) : t("ob_test_nowake") }) + (ok ? " " + t("ob_test_valid") : "");
   }
   // Nom libre : validé seulement si l'auto-test de l'app est passé POUR CE nom (enrollResult), pas sur le seul info.ok.
   function selfTestPassed(r) {
@@ -121,11 +121,11 @@
     if (S.enroll.phase !== "finishing" || !info) return;
     const r = has("enrollResult") ? nativeJson("enrollResult", null) : null;
     if (info.ok && selfTestPassed(r)) {
-      const line = testLine(r, true) || `Voix apprise${info.quality ? " (qualité " + String(info.quality) + ")" : ""}.`;
+      const line = testLine(r, true) || (info.quality ? t("ob_voice_learned_q", { q: String(info.quality) }) : t("ob_voice_learned"));
       set({ enroll: Object.assign({}, S.enroll, { phase: "done", line, weak: S.wakeForm === "hey" && separationWeak(info, () => (has("getAppSettings") ? nativeJson("getAppSettings", null) : null)) }) });
       if (!isJarvis()) saveQuiet({ assistant_name: S.name });
     } else {
-      const line = testLine(r, false) || String((!info.ok && info.message) || (r && r.reason) || (info.ok ? "L'auto-test n'a pas validé ce nom." : "Apprentissage refusé."));
+      const line = testLine(r, false) || String((!info.ok && info.message) || (r && r.reason) || (info.ok ? t("ob_selftest_fail") : t("ob_learn_refused")));
       set({ enroll: Object.assign({}, S.enroll, { phase: "fail", line }) });
     }
     render(false);
@@ -152,10 +152,10 @@
   }
   function takeTyped() {
     const raw = S.nameTyped.trim();
-    if (!NAME_RE.test(raw)) { set({ nameErr: "Un nom de 2 à 20 lettres, sans espace ni signe." }); return; }
+    if (!NAME_RE.test(raw)) { set({ nameErr: t("ob_name_err_format") }); return; }
     if (raw.toLowerCase() === "jarvis") { set({ name: "Jarvis", nameErr: "" }); return; }
     const checked = has("checkWakeName") ? String(nativeCall("checkWakeName", raw) || "") : raw.charAt(0).toUpperCase() + raw.slice(1);
-    if (!checked || !NAME_RE.test(checked)) { set({ nameErr: "L'app refuse ce nom : il ressemble à un mot réservé ou trop court." }); return; }
+    if (!checked || !NAME_RE.test(checked)) { set({ nameErr: t("ob_name_err_refused") }); return; }
     set({ name: checked, nameErr: "" });
   }
 

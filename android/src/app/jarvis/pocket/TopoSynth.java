@@ -88,7 +88,7 @@ final class TopoSynth {
             current = live;
         }
         if (current != null) {
-            current.close("Arrêté.");
+            current.close(AppLocale.t(R.string.topo_stopped));
         }
     }
 
@@ -98,20 +98,20 @@ final class TopoSynth {
         audio = (AudioManager) app.getSystemService(Context.AUDIO_SERVICE);
         main.postDelayed(() -> {
             if (!prepared) {
-                close("La voix du téléphone ne répond pas.");
+                close(AppLocale.t(R.string.topo_voice_silent));
             }
         }, INIT_WATCHDOG_MS);
-        main.postDelayed(() -> close("Essai trop long : arrêté."), TOTAL_WATCHDOG_MS);
+        main.postDelayed(() -> close(AppLocale.t(R.string.topo_too_long)), TOTAL_WATCHDOG_MS);
         try {
             synth = new TextToSpeech(app, this::onInit, new VoiceSettings(app).engine());
         } catch (RuntimeException e) {
-            close("Voix du téléphone indisponible.");
+            close(AppLocale.t(R.string.topo_voice_unavailable));
         }
     }
 
     private void onInit(int result) {
         if (result != TextToSpeech.SUCCESS) {
-            close("Voix du téléphone indisponible.");
+            close(AppLocale.t(R.string.topo_voice_unavailable));
             return;
         }
         if (!closed) {
@@ -143,9 +143,10 @@ final class TopoSynth {
                 }
             }
         } catch (RuntimeException e) {
-            close("Liste des voix illisible.");
+            close(AppLocale.t(R.string.topo_voices_unreadable));
             return;
         }
+        TopoVoices.wantedLanguage = AppLocale.lang(app).split("-")[0];
         TopoVoices.Pick pick = TopoVoices.choose(entries, Locale.getDefault().getCountry(), settings.voice(), requestedPair);
         if (pick.a == null) {
             close(pick.say);
@@ -155,7 +156,7 @@ final class TopoSynth {
         Log.i(TAG, "topo essai : paire " + (pick.pairIndex + 1) + " sur " + pick.pairCount + ", voix 1 " + pick.a.name
                 + (pick.b == null ? ", une seule voix" : ", voix 2 " + pick.b.name));
         if (!requestFocus()) {
-            close("Le son est occupé (appel ou autre lecture) : réessaie dans un instant.");
+            close(AppLocale.t(R.string.topo_sound_busy));
             return;
         }
         engine.setOnUtteranceProgressListener(listener());
@@ -183,12 +184,12 @@ final class TopoSynth {
             }
             if (engine.setVoice(chosen[v]) == TextToSpeech.ERROR
                     || engine.speak(lines.get(i).text, TextToSpeech.QUEUE_ADD, null, LINE_ID + i) == TextToSpeech.ERROR) {
-                close("Le moteur de voix a refusé une réplique.");
+                close(AppLocale.t(R.string.topo_engine_refused));
                 return;
             }
         }
         prepared = true;
-        postStatus(pick.say + (pick.b == null ? "" : " Voix 1 = A, voix 2 = B.") + " Lecture…");
+        postStatus(pick.say + (pick.b == null ? "" : " " + AppLocale.t(R.string.topo_voices_ab)) + " " + AppLocale.t(R.string.topo_reading));
     }
 
     private static Voice find(List<Voice> voices, String name) {
@@ -213,7 +214,7 @@ final class TopoSynth {
                 if (utteranceId != null && utteranceId.startsWith(FILE_ID)) {
                     measure(utteranceId.charAt(utteranceId.length() - 1) - '0');
                 } else if (last.equals(utteranceId)) {
-                    close("Fin de l'échantillon.");
+                    close(AppLocale.t(R.string.topo_sample_end));
                 }
             }
 
@@ -222,7 +223,7 @@ final class TopoSynth {
                 if (utteranceId != null && utteranceId.startsWith(FILE_ID)) {
                     measure(utteranceId.charAt(utteranceId.length() - 1) - '0');
                 } else {
-                    close("Erreur du moteur de voix : arrêté.");
+                    close(AppLocale.t(R.string.topo_engine_error));
                 }
             }
 
@@ -267,7 +268,7 @@ final class TopoSynth {
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
                 .setOnAudioFocusChangeListener(change -> {
                     if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
-                        close("Le son a été repris par une autre application : arrêté.");
+                        close(AppLocale.t(R.string.topo_sound_taken));
                     }
                 }, main).build();
         return audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;

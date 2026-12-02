@@ -51,16 +51,16 @@ final class HeadlessRun {
     private static final String SOURCE_VOICE = "voix";
     private static final long SERVER_POLL_MS = 1000;
     private static final long ERROR_BACKOFF_MS = 1500;
-    private static final String MSG_NO_SERVER = "Jarvis ne répond pas sur le téléphone.";
-    private static final String MSG_PORT_HELD = "Un autre serveur tient la place de Jarvis : ouvre l'application.";
-    private static final String MSG_NEEDS_PAIRING = "Jarvis n'est pas appairé. Ouvre l'application une fois.";
-    private static final String MSG_NEEDS_APPROVAL = "J'ai besoin de ton accord sur le téléphone.";
-    private static final String MSG_COPILOT_CHANGED = "Le message a changé, je vous rappelle dans un instant.";
-    private static final String MSG_COPILOT_GONE = "Plus rien en attente.";
-    private static final String MSG_COPILOT_BUSY = "Un instant, je termine la demande en cours.";
-    private static final String MSG_COPILOT_OFF = "Le copilote est désactivé.";
-    private static final String MSG_COPILOT_PREPARING = "Je prépare le message, un instant.";
-    private static final String MSG_COPILOT_NONE = "Aucun message en attente.";
+    private static final String MSG_NO_SERVER = AppLocale.t(R.string.headless_no_server);
+    private static final String MSG_PORT_HELD = AppLocale.t(R.string.headless_port_held);
+    private static final String MSG_NEEDS_PAIRING = AppLocale.t(R.string.headless_not_paired);
+    private static final String MSG_NEEDS_APPROVAL = AppLocale.t(R.string.headless_needs_approval);
+    private static final String MSG_COPILOT_CHANGED = AppLocale.t(R.string.headless_message_changed);
+    private static final String MSG_COPILOT_GONE = AppLocale.t(R.string.copilot_nothing_left);
+    private static final String MSG_COPILOT_BUSY = AppLocale.t(R.string.headless_busy);
+    private static final String MSG_COPILOT_OFF = AppLocale.t(R.string.headless_copilot_off);
+    private static final String MSG_COPILOT_PREPARING = AppLocale.t(R.string.headless_preparing);
+    private static final String MSG_COPILOT_NONE = AppLocale.t(R.string.headless_copilot_none);
 
     private final Context context;
     private final Sink sink;
@@ -211,7 +211,7 @@ final class HeadlessRun {
         if (status == 503 || presence) {
             return MSG_NO_SERVER;
         }
-        return serverError.isEmpty() ? "Jarvis a refusé la commande." : serverError;
+        return serverError.isEmpty() ? AppLocale.t(R.string.headless_refused) : serverError;
     }
 
     /** Efface l'état « carte en attente » si cette exécution l'a posé et qu'aucune autre ne l'a remplacée. */
@@ -322,7 +322,7 @@ final class HeadlessRun {
         }
         RequestLog.end(traceId, RequestTrace.Code.REFUS);
         String error = response.json().optString("error", "");
-        sink.say(null, error.isEmpty() ? "Jarvis a refusé la commande." : error);
+        sink.say(null, error.isEmpty() ? AppLocale.t(R.string.headless_refused) : error);
         return false;
     }
 

@@ -21,6 +21,7 @@ from datetime import date as Date, datetime
 from typing import Callable
 
 from . import llm, topo_facts, topo_mail, topo_quota, topo_weather
+from .i18n import lang_of
 from .google_auth import GoogleError
 from .topo_extract import WRITE_BUDGET_S, Brief, CallBudget, Chat, extract_one
 from .topo_facts import MailPlan
@@ -271,7 +272,7 @@ class TopoMaker:
             batch = read_mails(self._auth, self._known, contacts, sensitive, datetime.fromtimestamp(self._clock()).date())
             ko += 1 if batch.error else 0
             plan = topo_facts.split_mails(batch if not batch.error else MailBatch(), excluded)
-        meteo = topo_weather.forecast(city, self._weather) if city else None
+        meteo = topo_weather.forecast(city, self._weather, lang_of(config)) if city else None
         counts = Counts(agenda=len(agenda), mails=len(plan.lines), sensibles=plan.sensibles,
                         sources=sum((allowed.calendar, allowed.tasks, allowed.gmail)), sources_ko=ko, meteo=meteo is not None)
         return Collected(meteo, agenda, tasks, plan, counts)

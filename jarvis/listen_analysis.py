@@ -17,7 +17,8 @@ from . import policy, privacy
 
 SOURCES = ("piece", "appel_mixte", "appel_vous")
 SOURCE_LABELS = {"piece": "Conversation", "appel_mixte": "Appel", "appel_vous": "Vous"}
-LANGUAGES = {"fr": "français"}
+LANGUAGES = {"fr": "français", "en": "English", "es": "español", "pt-BR": "português do Brasil", "hi": "हिन्दी",
+             "id": "Bahasa Indonesia", "zh-CN": "简体中文", "ru": "русский", "de": "Deutsch", "ja": "日本語"}
 KINDS = ("note", "liste", "rappel", "mail", "agenda")   # 1.48 : « agenda » (rendez-vous daté)
 AGENDA_MINUTES_MIN, AGENDA_MINUTES_MAX, AGENDA_MINUTES_DEFAULT = 15, 480, 60
 MAX_PROPOSALS = 3

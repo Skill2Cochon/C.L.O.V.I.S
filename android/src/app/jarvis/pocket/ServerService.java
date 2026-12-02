@@ -310,7 +310,7 @@ public final class ServerService extends Service {
     private void goForeground() {
         try {
             NotificationManager manager = getSystemService(NotificationManager.class);
-            NotificationChannel channel = new NotificationChannel(CHANNEL, "Serveur intégré",
+            NotificationChannel channel = new NotificationChannel(CHANNEL, AppLocale.t(R.string.server_channel_name),
                     NotificationManager.IMPORTANCE_LOW);
             channel.setSound(null, null);
             channel.enableVibration(false);
@@ -318,8 +318,8 @@ public final class ServerService extends Service {
             manager.createNotificationChannel(channel);
             Notification notification = new Notification.Builder(this, CHANNEL)
                     .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
-                    .setContentTitle("Serveur Jarvis intégré")
-                    .setContentText("Le serveur tourne dans l'application.")
+                    .setContentTitle(AppLocale.t(R.string.server_notif_title))
+                    .setContentText(AppLocale.t(R.string.server_notif_text))
                     .setOngoing(true)
                     .setCategory(Notification.CATEGORY_SERVICE)
                     .build();

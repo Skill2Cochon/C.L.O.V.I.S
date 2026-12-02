@@ -9,6 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 POCKET = ROOT / "android/src/app/jarvis/pocket"
 MANIFEST = ROOT / "android/AndroidManifest.xml"
+# Les textes visibles sont dans les ressources (i18n du 02/12/2026) : le code cite la clé, values-fr garde le français.
+FR_STRINGS = (ROOT / "android/res/values-fr/strings.xml").read_text(encoding="utf-8")
 
 # Noms de variables ou de constantes qui portent un secret ou une clé : jamais dans une instruction Log.
 SECRET_NAMES = re.compile(r"\b(secret|keyApp|appKey|pairKey|pair_key|key_app|KEY_APP|KEY_SECRET|PREF_KEY)\b")
@@ -201,7 +203,7 @@ def test_c4_termux_mode_asks_to_stop_a_stray_server():
     loop = method_body(gate, "private void loop(")
     assert "case STOP_STRAY:" in loop
     assert "HostCheck.mustStopStray(" in loop and "ServerLauncher.stopStray(context)" in loop
-    assert "Arrêt du serveur intégré en cours" in gate
+    assert "R.string.gate_stopping_title" in gate and "Arrêt du serveur intégré en cours" in FR_STRINGS
     assert "strayAlive" in method_body(gate, "private String timeoutDetail(")
     launcher = source("ServerLauncher.java")
     body = method_body(launcher, "static void stopStray(Context")
@@ -210,14 +212,14 @@ def test_c4_termux_mode_asks_to_stop_a_stray_server():
 
 def test_c5_shortcut_is_disabled_in_termux_mode_and_chooser_guarded():
     body = method_body(source("TermuxReturn.java"), "static void sync(")
-    assert "disableShortcuts(" in body and "Déjà sur Termux" in body
+    assert "disableShortcuts(" in body and "R.string.already_termux" in body
     assert "enableShortcuts(" in body and body.index("enableShortcuts(") < body.index("setDynamicShortcuts(")
     assert re.search(r"(if\s*\(\s*!?\s*manager\.setDynamicShortcuts\(|boolean\s+\w+\s*=\s*manager\.setDynamicShortcuts\()", body), "valeur rendue ignorée"
     create = method_body(source("ServerHostActivity.java"), "protected void onCreate(")
     guard = create.index("ServerLauncher.isApp(this)")
     assert "finish()" in create[guard:] and "return;" in create[guard:]
     assert guard < create.index("ServerHostChooser.show(")
-    assert "Déjà sur Termux" in create
+    assert "R.string.already_termux" in create and "Déjà sur Termux" in FR_STRINGS
 
 
 def test_c7_main_thread_only_reads_the_app_key():

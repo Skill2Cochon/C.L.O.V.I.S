@@ -222,13 +222,13 @@ final class SmsRules {
     /** Phrase courte pour un code d'erreur de SmsManager (RESULT_ERROR_*), sans aucun contenu. */
     static String failureText(int resultCode) {
         switch (resultCode) {
-            case 2: return "SMS non envoyé : radio coupée (mode avion ?).";       // RESULT_ERROR_RADIO_OFF
-            case 4: return "SMS non envoyé : pas de réseau.";                     // RESULT_ERROR_NO_SERVICE
-            case 3: return "SMS non envoyé : message refusé par le téléphone.";   // RESULT_ERROR_NULL_PDU
-            default: return "SMS non envoyé : refusé par le réseau.";
+            case 2: return UiText.t("sms_radio_off", "SMS non envoyé : radio coupée (mode avion ?).");       // RESULT_ERROR_RADIO_OFF
+            case 4: return UiText.t("sms_no_service", "SMS non envoyé : pas de réseau.");                     // RESULT_ERROR_NO_SERVICE
+            case 3: return UiText.t("sms_null_pdu", "SMS non envoyé : message refusé par le téléphone.");   // RESULT_ERROR_NULL_PDU
+            default: return UiText.t("sms_network_refused", "SMS non envoyé : refusé par le réseau.");
         }
     }
 
-    static final String PARTIAL_TEXT = "SMS envoyé en partie seulement : rien n'est renvoyé automatiquement.";
-    static final String TIMEOUT_TEXT = "Pas d'accusé d'envoi en 20 s : le SMS est peut-être parti, rien n'est renvoyé.";
+    static final String PARTIAL_TEXT = UiText.t("sms_partial", "SMS envoyé en partie seulement : rien n'est renvoyé automatiquement.");
+    static final String TIMEOUT_TEXT = UiText.t("sms_timeout", "Pas d'accusé d'envoi en 20 s : le SMS est peut-être parti, rien n'est renvoyé.");
 }

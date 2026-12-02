@@ -36,9 +36,9 @@ final class ListenAction {
      * réponse, étape DECISION de la trace, accord de l'action acceptée. Rien n'est lancé ici.
      */
     static final class Decided {
-        static final String MSG_STALE = "Proposition déjà décidée ou périmée.";
-        static final String MSG_RETRY = "Impossible pour l'instant : réessaie.";
-        static final String MSG_BAD_ACTION = "Action refusée : valeurs hors bornes.";
+        static final String MSG_STALE = UiText.t("listen_stale", "Proposition déjà décidée ou périmée.");
+        static final String MSG_RETRY = UiText.t("listen_retry", "Impossible pour l'instant : réessaie.");
+        static final String MSG_BAD_ACTION = UiText.t("listen_bad_action", "Action refusée : valeurs hors bornes.");
 
         final boolean ok;
         final ListenAction action;
@@ -246,23 +246,23 @@ final class ListenAction {
         int seconds;
         if (rawSeconds == null) {                       // serveur d'avant la 1.46 : la durée annoncée, en minutes
             if (!minutesOk) {
-                return fail("durée hors bornes (1 à 1440 minutes)");
+                return fail(UiText.t("listen_duration_minutes", "durée hors bornes (1 à 1440 minutes)"));
             }
             seconds = minutes * 60;
         } else {
             Integer given = integer(rawSeconds);
             if (given == null || given < 1 || given > MAX_SECONDS) {
-                return fail("durée hors bornes (1 à 86400 secondes)");
+                return fail(UiText.t("listen_duration_seconds", "durée hors bornes (1 à 86400 secondes)"));
             }
             if (rawMinutes != null && !minutesOk) {     // présent, il garde ses bornes : le format reste fermé
-                return fail("durée hors bornes (1 à 1440 minutes)");
+                return fail(UiText.t("listen_duration_minutes", "durée hors bornes (1 à 1440 minutes)"));
             }
             seconds = given;
             minutes = rawMinutes != null ? minutes : Integer.valueOf(Math.max(1, (given + 30) / 60));
         }
         String label = text(raw.get("label"), MAX_LABEL, false);
         if (label == null) {
-            return fail("étiquette invalide");
+            return fail(UiText.t("listen_label_invalid", "étiquette invalide"));
         }
         return new Parsed(new ListenAction(Kind.TIMER, minutes, seconds, 0, 0, label, "", ""), null);
     }
@@ -275,7 +275,7 @@ final class ListenAction {
         }
         String label = text(raw.get("label"), MAX_LABEL, false);
         if (label == null) {
-            return fail("étiquette invalide");
+            return fail(UiText.t("listen_label_invalid", "étiquette invalide"));
         }
         return new Parsed(new ListenAction(Kind.ALARM, 0, 0, hour, minute, label, "", ""), null);
     }

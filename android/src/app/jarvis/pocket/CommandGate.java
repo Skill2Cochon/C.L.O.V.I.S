@@ -17,7 +17,7 @@ final class CommandGate {
     }
 
     /** Phrase dite sur un refus. */
-    static final String REFUSAL_PHRASE = "Je ne reconnais pas votre voix.";
+    static final String REFUSAL_PHRASE = UiText.t("gate_refusal_phrase", "Je ne reconnais pas votre voix.");
 
     private static volatile Check installed;
     /** Commandes acceptées parce que la vérification a échoué (panne) : un nombre seulement, jamais un contenu. */

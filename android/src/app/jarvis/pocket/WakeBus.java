@@ -548,18 +548,18 @@ final class WakeBus {
     private static String describeDictation(boolean highPrecision) {
         switch (dictationState) {
             case DICTATION_READY:
-                return highPrecision ? "Dictée : Parakeet (haute précision)" : "Dictée : Vosk (haute précision coupée)";
+                return highPrecision ? AppLocale.t(R.string.dict_parakeet) : AppLocale.t(R.string.dict_vosk_off);
             case DICTATION_LOADING:
-                return highPrecision ? "Dictée : Parakeet en cours de chargement…"
-                        : "Dictée : Vosk (haute précision coupée)";
+                return highPrecision ? AppLocale.t(R.string.dict_parakeet_loading)
+                        : AppLocale.t(R.string.dict_vosk_off);
             case DICTATION_ABSENT:
-                return "Dictée : Vosk (modèle Parakeet absent)";
+                return AppLocale.t(R.string.dict_vosk_no_model);
             case DICTATION_FAILED:
-                return "Dictée : Vosk (Parakeet indisponible après un échec)";
+                return AppLocale.t(R.string.dict_vosk_after_failure);
             case DICTATION_OFF:
-                return "Dictée : Vosk (haute précision coupée)";
+                return AppLocale.t(R.string.dict_vosk_off);
             default:
-                return "Dictée : disponible au démarrage de l'écoute";
+                return AppLocale.t(R.string.dict_when_listening_starts);
         }
     }
 
@@ -568,19 +568,19 @@ final class WakeBus {
             return message;
         }
         if (!enabled) {
-            return "Désactivé.";
+            return AppLocale.t(R.string.wake_state_off);
         }
         if (!serviceRunning) {
-            return "En attente de démarrage.";
+            return AppLocale.t(R.string.wake_state_waiting);
         }
         String modeText = micMode.stateText();   // vide en continuous : phrase 1.41 inchangée
         if (!modeText.isEmpty()) {
             return modeText;
         }
         if (name != null && !name.isDefault) {
-            return mode == WakeDecision.Mode.HEY ? "À l'écoute de « " + mode.callFor(name) + " »."
-                    : "À l'écoute du mot « " + name.display + " ».";
+            return mode == WakeDecision.Mode.HEY ? AppLocale.t(R.string.wake_state_hey_call, mode.callFor(name))
+                    : AppLocale.t(R.string.wake_state_name, name.display);
         }
-        return mode == WakeDecision.Mode.HEY ? "À l'écoute de « Hey Jarvis »." : "À l'écoute du mot « Jarvis ».";
+        return mode == WakeDecision.Mode.HEY ? AppLocale.t(R.string.wake_state_hey_jarvis) : AppLocale.t(R.string.wake_state_jarvis);
     }
 }

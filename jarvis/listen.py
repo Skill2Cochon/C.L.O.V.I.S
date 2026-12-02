@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 from . import listen_analysis as analysis
+from .i18n import lang_of
 from . import listen_notes, llm, llm_failover, own_line, policy, providers
 
 log = logging.getLogger("jarvis.listen")
@@ -390,7 +391,8 @@ class ListenDesk:
             log.info("écoute : analyse non lancée (aucune clé)")
             return self._payload(session, message=MSG_NO_KEY % spec.label, code=CODE_NO_KEY)
         messages = analysis.build_messages(session.segments, self._context() if self._context else "",
-                                           secrets.token_hex(4), minutes=max(1, round((self._clock() - session.started) / 60)))
+                                           secrets.token_hex(4), language=lang_of(config),
+                                           minutes=max(1, round((self._clock() - session.started) / 60)))
         launched = self._clock()
         log.info("écoute : analyse lancée (%d segments, %d caractères)", len(session.segments), session.chars)
         try:

@@ -96,16 +96,21 @@ def _json(status: int, body: bytes) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+# Langue des noms de lieux demandée à Open-Meteo (code de langue de l'interface -> code ISO 639-1 de l'API).
+GEO_LANGUAGE = {"en": "en", "fr": "fr", "es": "es", "pt-BR": "pt", "hi": "hi", "id": "id", "zh-CN": "zh", "ru": "ru",
+                "de": "de", "ja": "ja"}
+
+
 def _number(value: object) -> float | None:
     return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else None
 
 
-def geocode(city: str, transport: Transport) -> tuple[str, float, float] | None:
+def geocode(city: str, transport: Transport, lang: str = "fr") -> tuple[str, float, float] | None:
     """(nom, latitude, longitude) du premier résultat, ou None. Seul le nom de la ville est envoyé."""
     name = valid_city(city)
     if not name:
         return None
-    query = urllib.parse.urlencode({"name": name, "count": "1", "language": "fr", "format": "json"})
+    query = urllib.parse.urlencode({"name": name, "count": "1", "language": GEO_LANGUAGE.get(lang, "en"), "format": "json"})
     try:
         data = _json(*transport(f"https://{GEOCODE_HOST}/v1/search?{query}", TIMEOUT_S, MAX_BYTES))
     except (OSError, ValueError, http.client.HTTPException):
@@ -121,10 +126,10 @@ def geocode(city: str, transport: Transport) -> tuple[str, float, float] | None:
     return label, lat, lon
 
 
-def forecast(city: str, transport: Transport | None = None) -> tuple[WeatherDay, ...] | None:
+def forecast(city: str, transport: Transport | None = None, lang: str = "fr") -> tuple[WeatherDay, ...] | None:
     """Prévisions du jour et des 2 jours suivants pour `city`, ou None (ville inconnue, réseau, réponse illisible)."""
     send = transport or http_get
-    place = geocode(city, send)
+    place = geocode(city, send, lang)
     if place is None:
         return None
     name, lat, lon = place

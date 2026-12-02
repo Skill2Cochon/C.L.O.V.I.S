@@ -109,7 +109,7 @@ final class AppSettings {
     /** Consigne de l'étape « nom seul » de l'apprentissage (mode hey seulement ; vide en mode nom). */
     static String aloneCall(Context context) {
         return wakeMode(context) == WakeDecision.Mode.HEY
-                ? "Dis « " + assistantName(context).display + " » tout seul, sans « Hey »." : "";
+                ? AppLocale.t(context, R.string.enroll_alone_call, assistantName(context).display) : "";
     }
 
     /** Après un apprentissage réussi (auto-test passé pour un nom libre) : empreinte et nom vont ensemble. */
@@ -141,6 +141,9 @@ final class AppSettings {
 
     /** Vrai : garde de langue de la dictée ({@link LangGuard}). Valeur absente : vrai. Relu à chaque dictée. */
     static boolean dictationLangGuard(Context context) {
+        if (!"fr".equals(AppLocale.lang(context))) {
+            return false;   // la garde bascule vers Vosk FRANÇAIS : hors français elle abîmerait la dictée (voir LangGuard)
+        }
         try {
             return prefs(context).getBoolean(KEY_DICTATION_LANG_GUARD, SettingValues.DICTATION_LANG_GUARD_DEFAULT);
         } catch (ClassCastException e) {
@@ -284,6 +287,15 @@ final class AppSettings {
             Log.i(TAG, "réglage écrit : " + key + " = " + parsed);
             return true;
         }
+        if (AppLocale.KEY.equals(key)) {   // contrat i18n : « auto » ou un code de langue (AppLocale)
+            String parsed = AppLocale.parse(value);
+            if (parsed == null) {
+                return refuse(key);
+            }
+            prefs(context).edit().putString(key, parsed).apply();
+            Log.i(TAG, "réglage écrit : " + key + " = " + parsed);
+            return true;
+        }
         if (SpeakerSettings.KEY.equals(key)) {   // 1.48 : vérification du locuteur (faux sans empreinte ni modèle)
             return SpeakerSettings.set(context, value);
         }
@@ -319,6 +331,7 @@ final class AppSettings {
                     .put(KEY_DICTATION_LANG_GUARD, dictationLangGuard(context))
                     .put(KEY_HIDE_CONFIRM_WHEN_LOCKED, hideConfirmWhenLocked(context))
                     .put(KEY_VOICE_STREAM, voiceStream(context))
+                    .put(AppLocale.KEY, AppLocale.setting(context))
                     .put(SpeakerSettings.KEY, speakerCheck(context))
                     .put(KEY_ASSISTANT_NAME, assistantName(context).display)
                     .put("wake_call", wakeMode(context).callFor(assistantName(context)))

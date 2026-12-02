@@ -30,8 +30,8 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
     private static final int IO_QUEUE = 32;
     /** Un retour de décision qui ne revient jamais : après ce délai, on dit ce qui est déjà revenu (1.69). */
     static final long AUTO_FLUSH_MS = 8_000L;
-    static final String MSG_DISABLED = "L'écoute muette est désactivée (Réglages → Écoute).";
-    static final String MSG_MIC = "Micro occupé : rien n'a été écouté.";
+    static final String MSG_DISABLED = AppLocale.t(R.string.listen_disabled);
+    static final String MSG_MIC = AppLocale.t(R.string.listen_mic_busy);
 
     /** Ce que le service offre à l'écoute (fil principal sauf mention). */
     interface Host {

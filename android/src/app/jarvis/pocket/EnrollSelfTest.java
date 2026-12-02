@@ -114,14 +114,13 @@ final class EnrollSelfTest {
         }
         String reason;
         if (confidences.size() < CLIPS_REQUIRED) {
-            reason = "Il faut " + CLIPS_REQUIRED + " répétitions du nom.";
+            reason = UiText.t("enroll_clips_required", "Il faut %1$d répétitions du nom.", CLIPS_REQUIRED);
         } else if (ok < required(confidences.size())) {
-            reason = "Nom reconnu " + ok + " fois sur " + confidences.size() + " : essayez un découpage en mots connus,"
-                    + " ou un nom de la liste.";
+            reason = UiText.t("enroll_not_recognized", "Nom reconnu %1$d fois sur %2$d : essayez un découpage en mots connus, ou un nom de la liste.", ok, confidences.size());
         } else if (readingWindows <= 0) {
-            reason = "La lecture n'a pas pu être vérifiée.";
+            reason = UiText.t("enroll_read_unverified", "La lecture n'a pas pu être vérifiée.");
         } else if (readingWakes > 0) {
-            reason = "Le nom réveillerait pendant une conversation : choisissez un nom de la liste.";
+            reason = UiText.t("enroll_name_wakes", "Le nom réveillerait pendant une conversation : choisissez un nom de la liste.");
         } else {
             reason = "";
         }

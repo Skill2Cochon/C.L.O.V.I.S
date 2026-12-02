@@ -10,6 +10,8 @@ import time
 from typing import TYPE_CHECKING, Callable
 
 from . import copilot_rules, notif_ack, notif_ledger, policy
+from .agent_prompt import agent_lang
+from .i18n import tr
 
 if TYPE_CHECKING:  # pragma: no cover
     from .agent import Agent
@@ -124,5 +126,5 @@ def say_ack(agent: "Agent", text: str) -> bool:
     hook = getattr(agent, "_on_ack", None)
     if hook is not None:
         hook(ident)
-    say_fixed(agent, text, ACK_SPOKEN)
+    say_fixed(agent, text, tr("ack_noted", agent_lang(agent)))
     return True

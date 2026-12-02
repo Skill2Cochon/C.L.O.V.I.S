@@ -22,14 +22,13 @@ final class ServerGate {
     /** Après une relance, un second 401 ne compte qu'une fois l'ancien processus vu mort, ou passé ce délai (> arrêt de 12 s). */
     private static final long RESTART_SETTLE_MS = 15_000L;
 
-    static final String TITLE_OTHER = "Un autre serveur tient la place";
-    static final String DETAIL_OTHER = "Un autre serveur occupe déjà le port de Jarvis. Arrêtez-le puis touchez « Réessayer », "
-            + "ou revenez à Termux.";
-    static final String TITLE_STOPPING = "Arrêt du serveur intégré en cours";
-    static final String DETAIL_STOPPING = "Le serveur intégré tourne encore : je lui demande de s'arrêter, puis je rouvre Termux.";
-    static final String DETAIL_STRAY = "Le serveur intégré ne s'arrête pas. Touchez « Réessayer » pour redemander son arrêt.";
-    static final String TITLE_REFUSED = "Le serveur intégré ne reconnaît pas encore la clé";
-    static final String DETAIL_REFUSED = "Touchez « Réessayer », ou revenez à Termux.";
+    static final String TITLE_OTHER = AppLocale.t(R.string.gate_other_title);
+    static final String DETAIL_OTHER = AppLocale.t(R.string.gate_other_server);
+    static final String TITLE_STOPPING = AppLocale.t(R.string.gate_stopping_title);
+    static final String DETAIL_STOPPING = AppLocale.t(R.string.gate_stopping_detail);
+    static final String DETAIL_STRAY = AppLocale.t(R.string.gate_stray_detail);
+    static final String TITLE_REFUSED = AppLocale.t(R.string.gate_refused_title);
+    static final String DETAIL_REFUSED = AppLocale.t(R.string.gate_refused_detail);
 
     /** Ce que la boucle demande à l'activité (chaque méthode est appelée depuis le fil de travail). */
     interface Screen {
@@ -142,7 +141,7 @@ final class ServerGate {
             }
             if (System.currentTimeMillis() > start + ServerLauncher.bootWindowMs(context)) {
                 if (!otherShown) {
-                    screen.waiting("Jarvis ne répond pas", timeoutDetail());
+                    screen.waiting(AppLocale.t(R.string.gate_no_answer), timeoutDetail());
                 }
                 return;
             }
@@ -156,8 +155,8 @@ final class ServerGate {
         if (strayAlive) {
             return DETAIL_STRAY;
         }
-        return ServerLauncher.isApp(context) ? "Le serveur intégré démarre : réessaie dans un instant."
-                : "Vérifie que Termux est installé et autorisé, puis réessaie.";
+        return ServerLauncher.isApp(context) ? AppLocale.t(R.string.gate_builtin_starting)
+                : AppLocale.t(R.string.gate_check_termux);
     }
 
     /**
@@ -226,11 +225,11 @@ final class ServerGate {
      */
     static void backToTermux(Activity activity) {
         if (!TermuxReturn.installed(activity)) {
-            Toast.makeText(activity, "Termux n'est pas installé : impossible d'y revenir.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, AppLocale.t(R.string.termux_not_installed_back), Toast.LENGTH_LONG).show();
             return;
         }
         ServerLauncher.switchTo(activity, ServerLauncher.MODE_TERMUX, () -> recreateIfUsable(activity));
-        String toast = HandoffPlan.doorToast("Retour à Termux demandé.", ServerLauncher.MODE_TERMUX, ServerMode.handoffDay(activity));
+        String toast = HandoffPlan.doorToast(AppLocale.t(R.string.back_to_termux_requested), ServerLauncher.MODE_TERMUX, ServerMode.handoffDay(activity));
         if (toast != null) {   // un seul message par porte : après une passation, switchTo dit la phrase datée
             Toast.makeText(activity, toast, Toast.LENGTH_SHORT).show();
         }

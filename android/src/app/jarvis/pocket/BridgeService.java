@@ -239,7 +239,7 @@ public final class BridgeService extends Service {
 
     private static Notification buildNotification(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Pont du téléphone",
+        NotificationChannel channel = new NotificationChannel(CHANNEL, AppLocale.t(R.string.bridge_title),
                 NotificationManager.IMPORTANCE_LOW);
         channel.setSound(null, null);
         channel.enableVibration(false);
@@ -254,19 +254,19 @@ public final class BridgeService extends Service {
         String mode = ServerLauncher.mode(context);
         Notification.Builder builder = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
-                .setContentTitle("Pont du téléphone")
-                .setContentText(ServerLauncherCore.withNotice("Relie Jarvis au téléphone, sur ce téléphone seulement. Serveur : "
+                .setContentTitle(AppLocale.t(R.string.bridge_title))
+                .setContentText(ServerLauncherCore.withNotice(AppLocale.t(R.string.bridge_text_prefix)
                         + ServerLauncherCore.label(mode, ServerLauncher.portHeld()) + ".", ServerLauncher.forcedNotice(context)))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_SERVICE)
-                .addAction(new Notification.Action.Builder(null, "Relancer le serveur", restart).build());
+                .addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.restart_server), restart).build());
         if (ServerLauncher.MODE_APP.equals(mode)) {
             PendingIntent back = PendingIntent.getService(context, REQUEST_BACK,
                     new Intent(context, BridgeService.class).setAction(ACTION_BACK_TO_TERMUX),
                     PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            builder.addAction(new Notification.Action.Builder(null, "Revenir à Termux", back).build());
+            builder.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.back_to_termux), back).build());
         }
         return builder.build();
     }

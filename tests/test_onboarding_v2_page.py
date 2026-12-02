@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from _page_fr import FR as FR_TEXTS
 
 from jarvis import access, policy, providers, whatsnew
 
@@ -33,7 +34,7 @@ noteServerLastId openAppDetails openNotificationAccess previewVoice requestPhone
 setEnrollTarget setHighPrecision setSpeech setVoice setWakeSensitivity setWakeWord speak speakEvent speakerEnrollCancel
 speakerEnrollFinish speakerEnrollRecord speakerEnrollStart startEnroll startSttDownload stopListening stopSpeaking
 sttDownloadState""".split())
-APIS_NEW = {"/api/google/drivefile/connect", "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later",
+APIS_NEW = {"/api/lang", "/api/google/drivefile/connect", "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later",
             "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes"}   # 1.63 : /api/style/forget (« Tout oublier ») ; 1.72 : /api/listen/notes (relire ce qui est gardé)
 
 
@@ -45,6 +46,11 @@ def natives(text: str) -> set:
     return (set(re.findall(r'nativeCall\("(\w+)"', text)) | set(re.findall(r'nativeJson\("(\w+)"', text))
             | set(re.findall(r"native\.(\w+)\(", text)) | set(re.findall(r'has\("(\w+)"\)', text))
             | set(re.findall(r'hasMethod\("(\w+)"\)', text)))
+
+
+def _as_catalog(text: str) -> str:
+    """Un texte à variables du gabarit d'avant (`${esc(wakeText())}`) tel qu'il est écrit dans fr.json (`{wake}`)."""
+    return text.replace("${esc(wakeText())}", "{wake}").replace("${esc(S.name)}", "{name}")
 
 
 def fn(name: str, end: str, text: str = BLOCK) -> str:
@@ -94,8 +100,8 @@ def test_screens_and_exact_texts():
         "Relancez l'appairage depuis le PC, puis rouvrez-moi. Rien n'est perdu : votre clé et vos réglages sont gardés sur le serveur.",
         "Je ne vous ai pas assez bien entendu. On recommence, ou on garde Jarvis ?", "Garder Jarvis", "Recommencer")
     for text in texts:
-        assert text in BLOCK, text
-    assert 'Je suis prêt. Dites « " + info.wake + " », ou écrivez-moi.' in MAIN
+        assert text in BLOCK or _as_catalog(text) in FR_TEXTS.values(), text
+    assert "Je suis prêt. Dites « {wake} », ou écrivez-moi." in FR_TEXTS.values() and 't("msg_ready"' in MAIN
 
 
 @pytest.mark.unit

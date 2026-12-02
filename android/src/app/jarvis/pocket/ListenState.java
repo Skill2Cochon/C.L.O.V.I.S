@@ -17,15 +17,11 @@ final class ListenState {
 
     enum CloseReason { USER, SILENCE, MAX_DURATION, BATTERY, HEAT, AUDIO_MODE, MIC_TAKEN, NOTIFICATION_HIDDEN }
 
-    static final String MSG_CALL_VIA_NOTIFICATION = "Pendant un appel, j'écoute seulement si tu as touché "
-            + "« Transcrire » au début de l'appel.";
-    static final String MSG_CALL_PACKAGE = "L'écoute pendant un appel n'est permise que dans les applications "
-            + "choisies (Réglages → Écoute).";
-    static final String MSG_NOTIFICATION_HIDDEN = "L'écoute muette exige que sa notification reste visible : "
-            + "réactive les notifications de Jarvis.";
-    static final String MSG_ROOM_CALL = "Un appel sonne ou est en cours : l'écoute de la pièce est fermée.";
-    static final String MSG_ACCESSIBILITY = "L'accessibilité de Jarvis n'est pas reliée : sans elle, "
-            + "les appels ne sont pas transcrits.";
+    static final String MSG_CALL_VIA_NOTIFICATION = UiText.t("listen_call_via_notification", "Pendant un appel, j'écoute seulement si tu as touché « Transcrire » au début de l'appel.");
+    static final String MSG_CALL_PACKAGE = UiText.t("listen_call_package", "L'écoute pendant un appel n'est permise que dans les applications choisies (Réglages → Écoute).");
+    static final String MSG_NOTIFICATION_HIDDEN = UiText.t("listen_notification_hidden", "L'écoute muette exige que sa notification reste visible : réactive les notifications de Jarvis.");
+    static final String MSG_ROOM_CALL = UiText.t("listen_room_call", "Un appel sonne ou est en cours : l'écoute de la pièce est fermée.");
+    static final String MSG_ACCESSIBILITY = UiText.t("listen_accessibility", "L'accessibilité de Jarvis n'est pas reliée : sans elle, les appels ne sont pas transcrits.");
 
     /** Résultat d'une transition. {@code cause} et {@code message} sont null quand elle est acceptée. */
     static final class Transition {
@@ -136,7 +132,7 @@ final class ListenState {
     }
 
     private Transition noop() {
-        return refuse("sans-objet", "Rien à faire dans cet état.");
+        return refuse("sans-objet", UiText.t("listen_nothing_to_do", "Rien à faire dans cet état."));
     }
 
     /** Réglage {@code mute_listen}. Coupé en pleine écoute : on clôt (analyse de ce qui précède). */
@@ -184,7 +180,7 @@ final class ListenState {
     /** {@code roomBlocked} : un avis d'appel est présent (ou une autre appli enregistre en mode communication). */
     Transition requestStart(Origin origin, boolean inCall, boolean voiceAllowed, boolean roomBlocked) {
         if (state == State.OFF) {
-            return refuse("desactive", "L'écoute muette est désactivée (Réglages → Écoute).");
+            return refuse("desactive", UiText.t("listen_disabled", "L'écoute muette est désactivée (Réglages → Écoute)."));
         }
         if (inCall) {
             boolean callOrigin = origin == Origin.OFFER_CONFIRM || origin == Origin.CALL_PROMPT
@@ -201,16 +197,16 @@ final class ListenState {
             return refuse("appel-en-cours", MSG_ROOM_CALL);
         }
         if (state != State.IDLE && state != State.OFFERED) {
-            return refuse("deja", "Une écoute est déjà en cours ou en préparation.");
+            return refuse("deja", UiText.t("listen_already", "Une écoute est déjà en cours ou en préparation."));
         }
         switch (origin) {
             case BUTTON:
                 return go(State.CONFIRM, false);
             case VOICE:
                 return voiceAllowed ? go(State.ARMING, false)
-                        : refuse("voix-coupee", "Le démarrage à la voix est coupé : utilise le bouton.");
+                        : refuse("voix-coupee", UiText.t("listen_voice_start_off", "Le démarrage à la voix est coupé : utilise le bouton."));
             default:
-                return refuse("sans-proposition", "Il n'y a pas de proposition d'écoute à confirmer.");
+                return refuse("sans-proposition", UiText.t("listen_no_offer", "Il n'y a pas de proposition d'écoute à confirmer."));
         }
     }
 
@@ -247,17 +243,17 @@ final class ListenState {
 
     private Transition firstFailure(Arming a) {
         if (!a.parakeetReady) {
-            return refuse("parakeet", "L'écoute muette demande la dictée haute précision (Réglages → Voix).");
+            return refuse("parakeet", UiText.t("listen_needs_parakeet", "L'écoute muette demande la dictée haute précision (Réglages → Voix)."));
         }
         if (!a.serverReachable) {
-            return refuse("serveur", "Le serveur de Jarvis ne répond pas : rien n'a été écouté.");
+            return refuse("serveur", UiText.t("listen_server_down", "Le serveur de Jarvis ne répond pas : rien n'a été écouté."));
         }
         if (a.serverBusy) {
-            return refuse("occupe", "Jarvis travaille déjà sur une demande : réessaie dans un instant.");
+            return refuse("occupe", UiText.t("listen_busy", "Jarvis travaille déjà sur une demande : réessaie dans un instant."));
         }
         boolean modeOk = call ? ListenRules.isCallMode(a.audioMode) : a.audioMode == CopilotQuiet.MODE_NORMAL;
         if (!modeOk) {
-            return refuse("mode-audio", "L'état de l'appel a changé : rien n'a été écouté.");
+            return refuse("mode-audio", UiText.t("listen_call_state_changed", "L'état de l'appel a changé : rien n'a été écouté."));
         }
         if (!call && a.roomBlocked) {
             return refuse("appel-en-cours", MSG_ROOM_CALL);
@@ -269,7 +265,7 @@ final class ListenState {
             return refuse("notification", MSG_NOTIFICATION_HIDDEN);
         }
         if (!a.sessionOpened) {
-            return refuse("session", "Le serveur a refusé l'écoute : rien n'a été écouté.");
+            return refuse("session", UiText.t("listen_server_refused", "Le serveur a refusé l'écoute : rien n'a été écouté."));
         }
         return null;
     }

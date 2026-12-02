@@ -29,13 +29,13 @@ final class ListenNotifier implements ListenPorts.Notifier {
     static final int ID_MESSAGE = 48;
     static final int ID_RESULT = 49;
     static final int ID_OFFER = 50;
-    static final String PUBLIC_LISTENING = "Jarvis écoute";
-    static final String OFFER_TITLE = "Écouter cet appel ?";
-    static final String OFFER_TEXT = "Préviens d'abord ton interlocuteur. Jarvis ne parlera pas.";
-    static final String OFFER_YES = "J'ai prévenu, écouter";
+    static final String PUBLIC_LISTENING = AppLocale.t(R.string.listen_public);
+    static final String OFFER_TITLE = AppLocale.t(R.string.listen_offer_title);
+    static final String OFFER_TEXT = AppLocale.t(R.string.listen_offer_text);
+    static final String OFFER_YES = AppLocale.t(R.string.listen_offer_yes);
     static final String OFFER_NO = "Non";
-    private static final String TITLE_LISTENING = "Jarvis écoute en silence";
-    private static final String TEXT_LISTENING = "Transcription seulement, aucun son gardé";
+    private static final String TITLE_LISTENING = AppLocale.t(R.string.listen_title);
+    private static final String TEXT_LISTENING = AppLocale.t(R.string.listen_text);
 
     private final Context context;
     private final ListenResultNotice result;
@@ -50,7 +50,7 @@ final class ListenNotifier implements ListenPorts.Notifier {
         if (m == null || m.getNotificationChannel(CHANNEL) != null) {
             return;
         }
-        NotificationChannel c = new NotificationChannel(CHANNEL, "Écoute muette", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel c = new NotificationChannel(CHANNEL, AppLocale.t(R.string.listen_channel_name), NotificationManager.IMPORTANCE_LOW);
         c.setSound(null, null);
         c.enableVibration(false);
         c.setShowBadge(false);
@@ -93,7 +93,7 @@ final class ListenNotifier implements ListenPorts.Notifier {
         Notification.Builder pubBuilder = new Notification.Builder(context, channel)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now).setContentTitle(PUBLIC_LISTENING);
         if (stopButton) {
-            pubBuilder.addAction(new Notification.Action.Builder(null, "Arrêter",
+            pubBuilder.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.stop),
                     broadcast(context, ListenActionReceiver.ACTION_STOP, 1, "", 0)).build());
         }
         Notification pub = pubBuilder.build();
@@ -138,9 +138,9 @@ final class ListenNotifier implements ListenPorts.Notifier {
         Notification.Builder b = builder(context, TITLE_LISTENING, TEXT_LISTENING, true).setOngoing(true)
                 .setUsesChronometer(true).setWhen(System.currentTimeMillis()).setCategory(Notification.CATEGORY_SERVICE)
                 .setContentIntent(openApp(context));
-        b.addAction(new Notification.Action.Builder(null, "Arrêter",
+        b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.stop),
                 broadcast(context, ListenActionReceiver.ACTION_STOP, 1, "", 0)).build());
-        b.addAction(new Notification.Action.Builder(null, "Tout effacer",
+        b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.clear_all),
                 broadcast(context, ListenActionReceiver.ACTION_ABORT, 2, "", 0)).build());
         post(ID_LISTENING, b.build());
     }
@@ -151,7 +151,7 @@ final class ListenNotifier implements ListenPorts.Notifier {
             cancel(ID_LISTENING);
             return;
         }
-        post(ID_LISTENING, builder(context, "Mesure du micro (essai)", "Aucun son gardé, aucune transcription")
+        post(ID_LISTENING, builder(context, "Mesure du micro (essai)", AppLocale.t(R.string.listen_probe_text))
                 .setOngoing(true).setCategory(Notification.CATEGORY_SERVICE).build());
     }
 
@@ -177,7 +177,7 @@ final class ListenNotifier implements ListenPorts.Notifier {
         if (text == null || text.isEmpty()) {
             return;
         }
-        post(ID_MESSAGE, builder(context, "Écoute muette", text).setAutoCancel(true)
+        post(ID_MESSAGE, builder(context, AppLocale.t(R.string.listen_channel_name), text).setAutoCancel(true)
                 .setStyle(new Notification.BigTextStyle().bigText(text)).setContentIntent(openApp(context)).build());
     }
 

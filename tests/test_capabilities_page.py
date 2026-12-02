@@ -68,8 +68,8 @@ def test_dictation_download_and_its_wifi_rule_are_reachable_from_the_page():
 # ---------- table « ancien écran -> nouvel endroit » : chaque ancien écran a un nouvel endroit qui existe ----------
 # (écran de l'ancien accueil de 13 écrans) -> [(nouvel endroit, preuve dans la page)]
 OLD_TO_NEW = {
-    "Bienvenue": [("A1 Bonjour", "Bonjour, je suis ${esc(S.name)}.", OB)],
-    "Langue": [("sans objet : un seul choix, ui_lang vaut fr par défaut", "ui_lang", None)],
+    "Bienvenue": [("A1 Bonjour", 't("ob_a1_hello"', OB)],
+    "Langue": [("écran de langue de l'accueil et Réglages ; ui_lang vaut auto par défaut (langue du système)", "ui_lang", None)],
     "Nom de l'assistant": [("A1 « Changer de nom » ; Réglages Mot d'éveil", "Changer de nom", OB), ("Réglages Mot d'éveil", 'data-view="eveil"', HTML)],
     "Micro": [("A3 Vous entendre", '"Micro"', OB)],
     "Apprentissage de la voix": [("Essai « Apprendre ma voix »", "Apprendre ma voix", OB), ("Réglages Mot d'éveil", 'id="vp-learn"', HTML),
@@ -95,7 +95,7 @@ def test_every_old_screen_has_a_new_place_and_the_place_exists():
         assert places, old
         for place, needle, where in places:
             if where is None:
-                assert policy.SETTINGS[needle].default == "fr", old
+                assert policy.SETTINGS[needle].default == "auto", old
             else:
                 assert needle in where, (old, place, needle)
 

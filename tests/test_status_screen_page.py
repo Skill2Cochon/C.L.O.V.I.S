@@ -9,6 +9,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from _page_fr import NODE_I18N_STUB
 
 HTML = (Path(__file__).parent.parent / "jarvis" / "ui" / "index.html").read_text(encoding="utf-8")
 START = HTML.index("window.jarvisOnboarding = (() => {")
@@ -24,6 +25,7 @@ const handlers = {}, els = {}, calls = [];
 const el = () => ({ innerHTML: "", textContent: "", hidden: false, disabled: false, dataset: {}, value: "", classList: { add() {}, remove() {} }, focus() {} });
 const root = { hidden: true, addEventListener: (t, f) => { handlers[t] = f; }, querySelector: (s) => (els[s] = els[s] || el()) };
 globalThis.window = {};
+__STUB__
 globalThis.CSS = { escape: (s) => s };
 globalThis.document = { getElementById: () => root, addEventListener() {}, activeElement: null, hidden: false, visibilityState: "visible", body: { classList: { add() {}, remove() {} } } };
 %s
@@ -60,7 +62,7 @@ def _lancer(screen, methods, host=None):
     if node is None:
         pytest.skip("node absent")
     cfg = {"screen": screen, "methods": methods, "json": {"getServerHost": json.dumps(host)} if host is not None else {}}
-    code = HARNAIS % BLOCK
+    code = (HARNAIS % BLOCK).replace("__STUB__", NODE_I18N_STUB)
     out = subprocess.run([node, "-", json.dumps(cfg)], input=code.encode("utf-8"), capture_output=True, timeout=30)
     assert out.returncode == 0, out.stderr.decode("utf-8", "replace")
     return json.loads(out.stdout.decode("utf-8"))

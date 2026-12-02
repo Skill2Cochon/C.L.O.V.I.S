@@ -41,7 +41,7 @@ interface AccessActions {
 
         @Override
         public Map<String, Object> open(String id) throws PhoneActions.Failure {
-            throw new PhoneActions.Failure("internal", "Ouverture des pages d'accès indisponible.");
+            throw new PhoneActions.Failure("internal", UiText.t("err_access_pages_unavailable", "Ouverture des pages d'accès indisponible."));
         }
     };
 }

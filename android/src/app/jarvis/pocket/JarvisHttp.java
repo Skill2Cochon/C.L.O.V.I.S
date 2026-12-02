@@ -79,7 +79,7 @@ final class JarvisHttp {
             }
             return readUploadResponse(connection, name);
         } catch (IOException e) {
-            throw new UploadException("Jarvis ne répond pas : « " + name + " » n'a pas été envoyé.", false);
+            throw new UploadException(UiText.t("up_no_answer", "Jarvis ne répond pas : « %1$s » n'a pas été envoyé.", name), false);
         } finally {
             if (connection != null) {
                 connection.disconnect();
@@ -91,10 +91,10 @@ final class JarvisHttp {
             throws IOException, UploadException {
         int status = connection.getResponseCode();
         if (status == HTTP_UNAUTHORIZED) {
-            throw new UploadException("Clé d'appairage refusée : « " + name + " » n'a pas été envoyé.", true);
+            throw new UploadException(UiText.t("up_key_refused", "Clé d'appairage refusée : « %1$s » n'a pas été envoyé.", name), true);
         }
         if (status == HTTP_TOO_LARGE) {
-            throw new UploadException("« " + name + " » est trop gros (12 Mo maximum).", false);
+            throw new UploadException(UiText.t("up_too_big", "« %1$s » est trop gros (12 Mo maximum).", name), false);
         }
         InputStream stream = status == HTTP_OK ? connection.getInputStream() : connection.getErrorStream();
         String text = stream == null ? "" : readLimited(stream);
@@ -102,10 +102,10 @@ final class JarvisHttp {
         try {
             json = new JSONObject(text);
         } catch (JSONException e) {
-            throw new UploadException("Réponse inattendue de Jarvis pour « " + name + " ».", false);
+            throw new UploadException(UiText.t("up_unexpected", "Réponse inattendue de Jarvis pour « %1$s ».", name), false);
         }
         if (status != HTTP_OK) {
-            throw new UploadException(json.optString("error", "Envoi refusé (" + status + ")."), false);
+            throw new UploadException(json.optString("error", UiText.t("up_refused", "Envoi refusé (%1$d).", status)), false);
         }
         return json;
     }

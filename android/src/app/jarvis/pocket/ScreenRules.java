@@ -47,9 +47,9 @@ final class ScreenRules {
     static final String SYSTEM_UI = "com.android.systemui";
     /** Paquet du sélecteur d'apps d'Android (resolveActivity quand plusieurs apps conviennent). */
     static final String RESOLVER_PACKAGE = "android";
-    static final String NOT_STARTED_TEXT = "Le téléphone était occupé : rien n'a été fait, vous pouvez réessayer.";
+    static final String NOT_STARTED_TEXT = UiText.t("err_phone_busy", "Le téléphone était occupé : rien n'a été fait, vous pouvez réessayer.");
     static final String MAYBE_DONE_TEXT =
-            "Le téléphone a répondu trop tard : le geste est peut-être fait, ne le relancez pas sans regarder l'écran.";
+            UiText.t("err_phone_late", "Le téléphone a répondu trop tard : le geste est peut-être fait, ne le relancez pas sans regarder l'écran.");
 
     /** Écrans de permission et d'installation d'Android (contrat screen_rules.permission_screens). */
     static final List<String> PERMISSION_PACKAGES = Collections.unmodifiableList(Arrays.asList(
@@ -62,18 +62,18 @@ final class ScreenRules {
     static final String SYSTEM_SCREEN = "system_screen";
     static final String SHADE = "shade";
     static final String SYSTEM_SCREEN_TEXT =
-            "Écran d'autorisation d'Android : Jarvis n'y touche pas, c'est à vous de choisir.";
-    static final String SHADE_GUARD_TEXT = "Volet ouvert, fermez-le d'abord.";
+            UiText.t("err_permission_screen", "Écran d'autorisation d'Android : Jarvis n'y touche pas, c'est à vous de choisir.");
+    static final String SHADE_GUARD_TEXT = UiText.t("err_shade_open", "Volet ouvert, fermez-le d'abord.");
     /** Fenêtre active sans paquet lisible (racine absente, en transition) : geste refusé, code du contrat 500. */
     static final String UNREADABLE = "internal";
-    static final String UNREADABLE_TEXT = "Écran illisible pour l'instant : rien n'a été fait, réessayez.";
+    static final String UNREADABLE_TEXT = UiText.t("err_screen_unreadable", "Écran illisible pour l'instant : rien n'a été fait, réessayez.");
     /** Racine de la fenêtre absente (1.29) : 1 lecture + 2 nouveaux essais espacés de 150 ms. */
     static final int ROOT_TRIES = 3;
     static final long ROOT_RETRY_MS = 150;
     /** Code du contrat pour une lecture d'écran impossible (503, PAS un manque d'accès : aucun need). */
     static final String SCREEN_UNREADABLE = "unreadable";
     static final String SCREEN_UNREADABLE_TEXT =
-            "Écran protégé ou momentanément illisible : ce n'est pas un manque d'accès. Rien n'a été fait.";
+            UiText.t("err_screen_protected_or_unreadable", "Écran protégé ou momentanément illisible : ce n'est pas un manque d'accès. Rien n'a été fait.");
     /** Paquet de l'app (classe « jarvis » du journal). */
     static final String JARVIS_PACKAGE = "app.jarvis.pocket";
     private static final String GMS_PACKAGE = "com.google.android.gms";

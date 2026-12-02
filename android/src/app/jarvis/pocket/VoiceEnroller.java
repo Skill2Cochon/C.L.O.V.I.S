@@ -50,36 +50,31 @@ final class VoiceEnroller {
     private static final int MIN_WORDS = 5;
     private static final float LEVEL_FULL_RMS = 3000f;
     private static final String ASSET_DIR = "wake/";
-    private static final String MSG_NO_MIC_FORMAT = "Autorise le micro pour %s, puis recommence.";
-    private static final String MSG_SELF_TEST_FAILED = "Le test du nom n'a pas pu se faire. Recommence la séance.";
-    private static final String MSG_MIC_BUSY = "Le micro est occupé. Réessaie dans un instant.";
-    private static final String MSG_NO_DETECTOR = "Le détecteur n'a pas pu démarrer.";
-    private static final String MSG_TOO_QUIET = "Je ne t'entends pas assez. Parle un peu plus fort, près du micro.";
-    private static final String MSG_NO_SPEECH = "Je n'ai pas entendu de parole nette. Recommence en parlant normalement.";
-    private static final String MSG_TOO_LONG_FORMAT = "C'est trop long ou trop bruyant. Dis seulement « %s ».";
-    private static final String MSG_CUT_FORMAT = "Tu as parlé trop tard : dis « %s » dès que tu appuies sur Enregistrer.";
+    private static final String MSG_NO_MIC_FORMAT = AppLocale.t(R.string.enroll_no_mic_format);
+    private static final String MSG_SELF_TEST_FAILED = AppLocale.t(R.string.enroll_self_test_failed);
+    private static final String MSG_MIC_BUSY = AppLocale.t(R.string.enroll_mic_busy);
+    private static final String MSG_NO_DETECTOR = AppLocale.t(R.string.enroll_no_detector);
+    private static final String MSG_TOO_QUIET = AppLocale.t(R.string.enroll_too_quiet);
+    private static final String MSG_NO_SPEECH = AppLocale.t(R.string.enroll_no_speech);
+    private static final String MSG_TOO_LONG_FORMAT = AppLocale.t(R.string.enroll_too_long_format);
+    private static final String MSG_CUT_FORMAT = AppLocale.t(R.string.enroll_cut_format);
     private static final String MSG_PHRASE_CUT_FORMAT =
-            "Tu as parlé trop tard : dis « %s » dans la seconde qui suit l'appui sur Enregistrer.";
-    private static final String MSG_PHRASE_EARLY_FORMAT = "Tu as commencé trop tôt, le début est coupé : appuie sur"
-            + " Enregistrer, attends un court instant, puis dis « %s ».";
-    private static final String MSG_PHRASE_SHORT_FORMAT = "C'est trop court : dis la formule entière, « %s »,"
-            + " avec le « Hey ».";
-    private static final String MSG_PHRASE_SLOW_FORMAT = "Tu as dit « %s » trop lentement : redis-le d'une traite."
-            + " Ton ancienne empreinte reste en place.";
-    private static final String MSG_PHRASE_NO_HEY_FORMAT = "Ta formule dure autant que le nom seul : le « Hey » manque."
-            + " Recommence en disant bien « %s » à chaque fois ; ton ancienne empreinte reste en place.";
-    private static final String MSG_PHRASE_WEAK_FORMAT = "« %s » n'est pas assez distinct de ta parole ordinaire."
-            + " Recommence au calme ; ton ancienne empreinte reste en place.";
+            AppLocale.t(R.string.enroll_late_format);
+    private static final String MSG_PHRASE_EARLY_FORMAT = AppLocale.t(R.string.enroll_early_format);
+    private static final String MSG_PHRASE_SHORT_FORMAT = AppLocale.t(R.string.enroll_short_format);
+    private static final String MSG_PHRASE_SLOW_FORMAT = AppLocale.t(R.string.enroll_slow_format);
+    private static final String MSG_PHRASE_NO_HEY_FORMAT = AppLocale.t(R.string.enroll_no_hey_format);
+    private static final String MSG_PHRASE_WEAK_FORMAT = AppLocale.t(R.string.enroll_weak_format);
     private static final String MSG_ALONE_TOO_LONG_FORMAT =
-            "C'est trop long ou trop bruyant. Dis « %s » tout seul, sans « Hey ».";
+            AppLocale.t(R.string.enroll_alone_long_format);
     private static final String MSG_ALONE_CUT_FORMAT =
-            "Tu as parlé trop tard : dis « %s » tout seul dès que tu appuies sur Enregistrer.";
+            AppLocale.t(R.string.enroll_alone_cut_format);
     private static final String MSG_ALONE_NOT_HERE_FORMAT =
-            "Cette étape sert seulement à la formule « %s » : rien n'a été enregistré.";
-    private static final String MSG_TOO_SHORT = "Pas assez de parole. Lis le texte jusqu'au bout, à voix haute.";
-    private static final String MSG_MISSING = "Il manque des enregistrements : recommence la séance.";
-    private static final String MSG_WEAK = "Ta voix n'est pas assez distincte des autres mots.";
-    private static final String MSG_SAVE_FAILED = "Impossible d'enregistrer l'empreinte sur ce téléphone.";
+            AppLocale.t(R.string.enroll_phrase_only_format);
+    private static final String MSG_TOO_SHORT = AppLocale.t(R.string.enroll_too_short);
+    private static final String MSG_MISSING = AppLocale.t(R.string.enroll_missing);
+    private static final String MSG_WEAK = AppLocale.t(R.string.enroll_weak);
+    private static final String MSG_SAVE_FAILED = AppLocale.t(R.string.enroll_save_failed);
 
     private final Activity activity;
     private final PageCallbacks callbacks;
@@ -173,7 +168,7 @@ final class VoiceEnroller {
 
     void record(String kind) {
         if (!active) {
-            reportStep(kind, false, 0, 0, "La séance n'est pas démarrée.");
+            reportStep(kind, false, 0, 0, AppLocale.t(R.string.enroll_not_started));
             return;
         }
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -418,16 +413,25 @@ final class VoiceEnroller {
         if (problem == null) {
             return LearnTrace.Reason.AUTRE;
         }
-        if (problem.startsWith("C'est trop long")) {
+        if (fits(problem, MSG_TOO_LONG_FORMAT) || fits(problem, MSG_ALONE_TOO_LONG_FORMAT)) {
             return LearnTrace.Reason.LONG;
         }
-        if (problem.contains("trop tard")) {
+        if (fits(problem, MSG_CUT_FORMAT) || fits(problem, MSG_PHRASE_CUT_FORMAT) || fits(problem, MSG_ALONE_CUT_FORMAT)) {
             return LearnTrace.Reason.COUPE;
         }
-        if (problem.contains("trop tôt")) {
+        if (fits(problem, MSG_PHRASE_EARLY_FORMAT)) {
             return LearnTrace.Reason.TOT;
         }
-        return problem.contains("trop court") ? LearnTrace.Reason.COURT : LearnTrace.Reason.AUTRE;
+        return fits(problem, MSG_PHRASE_SHORT_FORMAT) ? LearnTrace.Reason.COURT : LearnTrace.Reason.AUTRE;
+    }
+
+    /** Le message est-il ce modèle (« %s » = le nom dit) ? Compare le texte, quelle que soit la langue. */
+    private static boolean fits(String problem, String template) {
+        int slot = template.indexOf("%s");
+        if (slot < 0) {
+            return template.equals(problem);
+        }
+        return problem.startsWith(template.substring(0, slot)) && problem.endsWith(template.substring(slot + 2));
     }
 
     private void finishTask(int gen) {

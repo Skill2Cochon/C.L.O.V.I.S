@@ -71,6 +71,8 @@
       choices: ON_OFF, hint: "Relie SMS, appels et messageries : « as-tu reçu mon SMS ? » reçu sur WhatsApp est compris." },
     { group: "copilot", where: "server", key: "copilot_ask_window_s", kind: "int", label: "Délai pour poser la question", unit: "secondes",
       hint: "Passé ce délai après l'arrivée du message, Jarvis ne te questionne plus ; le dossier reste lisible sur demande." },
+    { group: "assistant", where: "server", key: "ui_lang", kind: "enum", label: t("settings_language"), choices: { auto: t("lang_auto"), en: "English", fr: "Français", es: "Español", "pt-BR": "Português (Brasil)", hi: "हिन्दी", id: "Bahasa Indonesia", "zh-CN": "简体中文", ru: "Русский", de: "Deutsch", ja: "日本語" },
+      hint: t("settings_language_hint") },
     { group: "assistant", where: "server", key: "address_form", kind: "enum", label: "Forme d'adresse", choices: { monsieur: "Monsieur", madame: "Madame", aucune: "Aucune" },
       hint: "Monsieur : « Monsieur ? Êtes-vous présent ? ». Madame : « Madame ? Êtes-vous présente ? ». Aucune : « Vous êtes là ? »." },
     { group: "copilot", where: "server", key: "copilot_proposals", kind: "enum", label: "Propositions de réponse",
@@ -250,6 +252,7 @@
       if (nativeCall("setAppSetting", "address_form", String(form)) !== true) throw new Error("Réglage refusé par l'application.");
       appSettings = Object.assign({}, appSettings, { address_form: form });
     }
+    if (def.key === "ui_lang") { const asked = String(saved.ui_lang || value); window.clovisI18n.reload(asked === "auto" ? "" : asked); return; }   // la langue résolue est relue au rechargement
     if (def.key.indexOf("mute_listen") === 0 || def.key === "listen_mode") listenSettingsSaved();
     if (def.key === "topo_auto" || def.key === "topo_mode") topoLoad();   // 1.84 : le bouton de rangement et l'état suivent tout de suite
     if (saved.confirm_mode) confirmMode = saved.confirm_mode;

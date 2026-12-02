@@ -22,7 +22,7 @@
       },
       onClosed: (info) => {
         orbView.wake(); renderWakeTexts(); renderSummaries(); loadName();
-        if (info && info.ready) add("msg jarvis", "Je suis prêt. Dites « " + info.wake + " », ou écrivez-moi.");   // bulle locale, non dite
+        if (info && info.ready) add("msg jarvis", t("msg_ready", { wake: info.wake }));   // bulle locale, non dite
         refreshIntro("open");
       },
     })
@@ -38,7 +38,7 @@
       $("replay-onboarding").disabled = true;
       const opened = await onboarding.replay();
       $("replay-onboarding").disabled = false;
-      if (opened) closeSheet(); else add("msg error", "Accueil indisponible : le moteur ne répond pas ou ne le connaît pas encore.");
+      if (opened) closeSheet(); else add("msg error", t("err_welcome_unavailable"));
     };
     // L'écran principal reste masqué tant que l'on ne sait pas si l'accueil doit s'ouvrir (au plus OB_WAIT_MS).
     document.body.classList.add("ob-wait");

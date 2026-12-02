@@ -98,7 +98,7 @@ final class WorkNotifier {
 
     private static void post(Context context, String what) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        NotificationChannel channel = new NotificationChannel(CHANNEL, "Claude travaille",
+        NotificationChannel channel = new NotificationChannel(CHANNEL, AppLocale.t(R.string.work_channel_name),
                 NotificationManager.IMPORTANCE_LOW);
         channel.setSound(null, null);
         channel.enableVibration(false);

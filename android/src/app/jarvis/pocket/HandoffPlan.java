@@ -36,19 +36,19 @@ final class HandoffPlan {
     /** Morceaux de la copie : 1 Mio, comme CHUNK_MAX du serveur. */
     static final long CHUNK = 1024L * 1024;
 
-    static final String TITLE = "Copier tes données dans Jarvis ?";
-    static final String BUTTON_YES = "Copier";
-    static final String BUTTON_NO = "Pas maintenant";
+    static final String TITLE = UiText.t("handoff_title", "Copier tes données dans Jarvis ?");
+    static final String BUTTON_YES = UiText.t("copy", "Copier");
+    static final String BUTTON_NO = UiText.t("not_now", "Pas maintenant");
     /** Échec, Termux répond déjà : rien n'a changé. */
-    static final String FAILED = "La copie n'a pas abouti. Rien n'a changé.";
+    static final String FAILED = UiText.t("handoff_failed", "La copie n'a pas abouti. Rien n'a changé.");
     /** Échec, Termux ne répond pas encore : l'app le relance (surveillance), on ne promet pas « rien n'a changé ». */
-    static final String FAILED_SOON = "La copie n'a pas abouti. Jarvis revient dans un instant.";
+    static final String FAILED_SOON = UiText.t("handoff_failed_soon", "La copie n'a pas abouti. Jarvis revient dans un instant.");
     /** Copie complète mais mise en place impossible : Jarvis reste sur Termux (relance surveillée). */
-    static final String PLACE_FAILED = "La copie n'a pas pu être mise en place. Jarvis reste sur Termux.";
+    static final String PLACE_FAILED = UiText.t("handoff_place_failed", "La copie n'a pas pu être mise en place. Jarvis reste sur Termux.");
     /** Mode Termux, vérification en délai ou hôte inattendu : jamais la boîte d'essai à la place de la copie. */
-    static final String TERMUX_SILENT = "Termux ne répond pas. Réessaie dans un instant.";
-    static final String NEEDS_TERMUX = "Pour copier, Jarvis doit pouvoir relancer Termux : accorde-lui « Exécuter des commandes ».";
-    static final String STRAY_SERVER = "Le serveur intégré s'arrête encore. Réessaie dans un instant.";
+    static final String TERMUX_SILENT = UiText.t("handoff_termux_silent", "Termux ne répond pas. Réessaie dans un instant.");
+    static final String NEEDS_TERMUX = UiText.t("handoff_needs_termux", "Pour copier, Jarvis doit pouvoir relancer Termux : accorde-lui « Exécuter des commandes ».");
+    static final String STRAY_SERVER = UiText.t("handoff_stray_server", "Le serveur intégré s'arrête encore. Réessaie dans un instant.");
 
     /** Raisons codées d'une décision refusée (§ 4.1 a, b, c, puis la place libre). */
     static final String REASON_MODE = "mode";
@@ -59,14 +59,14 @@ final class HandoffPlan {
     static final String REASON_RELAUNCH = "relance";
 
     /** Vue d'attente pendant la copie (la vue native de MainActivity, sans bouton qui relance un serveur). */
-    static final String TITLE_BUSY = "Jarvis est en préparation";
-    static final String DETAIL_BUSY = "Je copie tes données depuis Termux. Jarvis ne répond pas pendant ce temps.";
+    static final String TITLE_BUSY = UiText.t("handoff_busy_title", "Jarvis est en préparation");
+    static final String DETAIL_BUSY = UiText.t("handoff_busy_detail", "Je copie tes données depuis Termux. Jarvis ne répond pas pendant ce temps.");
     /** Un changement de serveur demandé pendant la copie est refusé. */
-    static final String REFUSED_BUSY = "Copie en cours : réessaie dans un instant.";
-    static final String STARTED = "Copie lancée : Jarvis ne répond pas pendant ce temps.";
+    static final String REFUSED_BUSY = UiText.t("handoff_refused_busy", "Copie en cours : réessaie dans un instant.");
+    static final String STARTED = UiText.t("handoff_started", "Copie lancée : Jarvis ne répond pas pendant ce temps.");
     /** Après une passation réussie dont le résultat dit « colle » (client Google collé à la main). */
-    static final String RECONNECT_GOOGLE = "Tu devras reconnecter Google une fois.";
-    static final String RETURN_QUESTION = "Revenir au serveur Termux ?";
+    static final String RECONNECT_GOOGLE = UiText.t("handoff_reconnect_google", "Tu devras reconnecter Google une fois.");
+    static final String RETURN_QUESTION = UiText.t("handoff_return_question", "Revenir au serveur Termux ?");
     /** Attente du port 8765 libre (§ 4.5) après un `finish` réussi, avant de poser `.complet`. */
     static final long PORT_FREE_SUCCESS_MS = 15_000L;
     /** Un retour forcé du serveur intégré (port tenu) dans ce délai après le jour J, face à Termux, est un retour à Termux. */
@@ -77,12 +77,12 @@ final class HandoffPlan {
     /** Critères § 5.4 : présence d'un de ces fichiers (ou d'un jour de journal) dans le dossier d'arrivée. */
     private static final List<String> TRIAL_NAMES = Arrays.asList("memory.json", "people.json", "style.json",
             "google.json", "notes.json", "reminders.json", "routines.json", "self.json", "listen-notes.json");
-    private static final String BASE_HEAD = "Ta mémoire, ton style, ta connexion Google et tes réglages sont copiés depuis Termux.";
-    private static final String BASE_HEAD_NO_GOOGLE = "Ta mémoire, ton style et tes réglages sont copiés depuis Termux.";
-    private static final String UNTOUCHED = "Rien n'y est effacé.";
-    private static final String RECONNECT = "Tu devras reconnecter Google une fois.";
-    private static final String SILENT = "Jarvis ne répond pas pendant la copie.";
-    private static final String TRIAL = "Les données de l'essai du serveur intégré seront mises de côté, pas effacées.";
+    private static final String BASE_HEAD = UiText.t("handoff_base_head", "Ta mémoire, ton style, ta connexion Google et tes réglages sont copiés depuis Termux.");
+    private static final String BASE_HEAD_NO_GOOGLE = UiText.t("handoff_base_head_no_google", "Ta mémoire, ton style et tes réglages sont copiés depuis Termux.");
+    private static final String UNTOUCHED = UiText.t("handoff_untouched", "Rien n'y est effacé.");
+    private static final String RECONNECT = UiText.t("handoff_reconnect_google", "Tu devras reconnecter Google une fois.");
+    private static final String SILENT = UiText.t("handoff_silent", "Jarvis ne répond pas pendant la copie.");
+    private static final String TRIAL = UiText.t("handoff_trial", "Les données de l'essai du serveur intégré seront mises de côté, pas effacées.");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private HandoffPlan() {
@@ -210,9 +210,9 @@ final class HandoffPlan {
     /** § 5.5 : phrase de tout retour à Termux après une passation réussie ; sans date lisible, la phrase sans date. */
     static String returnPhrase(String day) {
         if (day == null || !day.matches("\\d{2}/\\d{2}/\\d{4}")) {
-            return "Jarvis est revenu sur Termux.";
+            return UiText.t("handoff_returned", "Jarvis est revenu sur Termux.");
         }
-        return "Jarvis est revenu sur Termux, avec tes données du " + day + ".";
+        return UiText.t("handoff_returned_with_day", "Jarvis est revenu sur Termux, avec tes données du %1$s.", day);
     }
 
     // ------------------------------------------------------------------ boîte de la copie (§ 4.1, § 5.3)
@@ -247,7 +247,7 @@ final class HandoffPlan {
     /** Boîte de retour (§ 5.5) : sans passation réussie, le texte 1.73 inchangé ; sinon la date du jour J en plus. */
     static String returnQuestion(long handoffDayMs, ZoneId zone) {
         return handoffDayMs <= 0 ? RETURN_QUESTION
-                : RETURN_QUESTION + " Tu retrouveras tes données du " + formatDay(handoffDayMs, zone) + ".";
+                : RETURN_QUESTION + " " + UiText.t("handoff_find_data", "Tu retrouveras tes données du %1$s.", formatDay(handoffDayMs, zone));
     }
 
     /** Phrase d'un retour à Termux (boîte, portes, notification du retour forcé) ; null sans passation réussie. */

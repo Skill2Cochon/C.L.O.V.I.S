@@ -15,7 +15,7 @@ final class WorkDecision {
     static final String ACTION_DISMISSED = "app.jarvis.pocket.WORK_DISMISSED";
 
     static final String TITLE = "Travail en cours";
-    static final String TEXT = "Claude travaille…";
+    static final String TEXT = UiText.t("work_title", "Claude travaille…");
     static final String CHIP = "En cours";
     static final long LIFETIME_MS = 10 * 60 * 1000L;
 

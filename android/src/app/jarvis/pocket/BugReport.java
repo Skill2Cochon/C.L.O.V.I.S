@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 final class BugReport {
     /** Au-delà, le navigateur ou GitHub refuse l'adresse : le rapport complet passe par le presse-papiers. */
     static final int MAX_URL = 6000;
-    static final String TRUNCATED = "\n\n(Rapport coupé : colle ici la suite, elle est dans ton presse-papiers.)";
+    static final String TRUNCATED = UiText.t("bug_truncated", "\n\n(Rapport coupé : colle ici la suite, elle est dans ton presse-papiers.)");
 
     private BugReport() {
     }
@@ -30,15 +30,15 @@ final class BugReport {
 
     static String text(Facts facts) {
         StringBuilder out = new StringBuilder();
-        out.append("## Ce qui s'est passé\n\n(Écris ici ce que tu faisais. Ne mets ni nom, ni numéro, ni message privé.)\n\n");
-        out.append("## Téléphone\n\n");
+        out.append(UiText.t("bug_what_happened", "## Ce qui s'est passé\n\n(Écris ici ce que tu faisais. Ne mets ni nom, ni numéro, ni message privé.)\n\n"));
+        out.append(UiText.t("bug_phone_heading", "## Téléphone\n\n"));
         row(out, "Application", facts.app);
         row(out, "Android", facts.android);
-        row(out, "Téléphone", word(facts.brand) + " " + word(facts.model));
+        row(out, UiText.t("access_phone", "Téléphone"), word(facts.brand) + " " + word(facts.model));
         row(out, "Processeur", facts.abi);
         row(out, "Serveur", facts.server);
-        block(out, "Arrêts récents", facts.exits);
-        block(out, "Dernier plantage de l'application", facts.crash);
+        block(out, UiText.t("bug_recent_exits", "Arrêts récents"), facts.exits);
+        block(out, UiText.t("bug_last_crash", "Dernier plantage de l'application"), facts.crash);
         block(out, "Erreurs du serveur", facts.serverErrors);
         return out.toString();
     }
@@ -59,7 +59,7 @@ final class BugReport {
 
     /** Adresse de création d'un ticket, toujours sous {@link #MAX_URL} : le corps est coupé si besoin. */
     static String issueUrl(String base, String body) {
-        String head = base + "?labels=bug&title=" + encode("Problème sur mon téléphone") + "&body=";
+        String head = base + "?labels=bug&title=" + encode(UiText.t("bug_issue_title", "Problème sur mon téléphone")) + "&body=";
         String full = head + encode(body);
         if (full.length() <= MAX_URL) {
             return full;

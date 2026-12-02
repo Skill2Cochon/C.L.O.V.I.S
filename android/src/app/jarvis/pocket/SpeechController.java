@@ -22,8 +22,7 @@ final class SpeechController {
     private static final String STATE_SPEAKING = "speaking";
     private static final String STATE_LISTENING = "listening";
     private static final String STATE_IDLE = "idle";
-    private static final String MSG_LANGUAGE_UNAVAILABLE = "Dictée Google hors ligne indisponible en français. "
-            + "Active « Écoute du mot d'éveil » dans les réglages : le bouton utilisera alors la transcription locale.";
+    private static final String MSG_LANGUAGE_UNAVAILABLE = AppLocale.t(R.string.speech_language_unavailable);
 
     private final Context context;
     private final PageCallbacks callbacks;
@@ -110,7 +109,7 @@ final class SpeechController {
                     WakeBus.disarmPageFollowUp();
                     WakeBus.setActivitySpeaking(false);
                 });
-                callbacks.callWithText("onSpeechError", "Synthèse vocale indisponible sur ce téléphone.");
+                callbacks.callWithText("onSpeechError", AppLocale.t(R.string.speech_tts_unavailable));
             }
             return;
         }
@@ -310,7 +309,7 @@ final class SpeechController {
         boolean onDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
         if (!onDevice && !SpeechRecognizer.isRecognitionAvailable(context)) {
-            callbacks.callWithText("onSpeechError", "La reconnaissance vocale est indisponible sur ce téléphone.");
+            callbacks.callWithText("onSpeechError", AppLocale.t(R.string.speech_stt_unavailable));
             return;
         }
         recognizer = onDevice
@@ -320,7 +319,7 @@ final class SpeechController {
         Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE,
-                onDevice ? Config.STT_FALLBACK_TAG : Config.STT_LANGUAGE_TAG);
+                "fr".equals(AppLocale.lang(context)) && !onDevice ? Config.STT_LANGUAGE_TAG : AppLocale.sttTag(context));
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
         WakeBus.setActivityMic(true);
@@ -353,21 +352,21 @@ final class SpeechController {
         switch (code) {
             case SpeechRecognizer.ERROR_NO_MATCH:
             case SpeechRecognizer.ERROR_SPEECH_TIMEOUT:
-                return "Je n'ai rien entendu.";
+                return AppLocale.t(R.string.speech_nothing_heard);
             case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
             case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
                 return MSG_LANGUAGE_UNAVAILABLE;
             case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
-                return "Micro refusé : autorise le micro pour Jarvis.";
+                return AppLocale.t(R.string.mic_denied);
             case SpeechRecognizer.ERROR_NETWORK:
             case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
-                return "Reconnaissance vocale : problème de réseau.";
+                return AppLocale.t(R.string.speech_network);
             case SpeechRecognizer.ERROR_AUDIO:
-                return "Erreur audio du micro.";
+                return AppLocale.t(R.string.speech_audio_error);
             case SpeechRecognizer.ERROR_RECOGNIZER_BUSY:
-                return "La reconnaissance vocale est occupée, réessaie.";
+                return AppLocale.t(R.string.speech_busy);
             default:
-                return "Erreur de reconnaissance vocale (" + code + ").";
+                return AppLocale.t(R.string.speech_error_code, code);
         }
     }
 

@@ -30,9 +30,9 @@ final class ScreenRoutes {
     static final String CALL = "/v1/call";
     static final String SCREENSHOT = "/v1/screenshot";
 
-    static final String BLOCKED_TEXT = "App protégée (banque, crypto ou authentification) : Jarvis n'y touche pas.";
-    static final String SHADE_TEXT = "Volet des notifications ouvert : pas de capture, fermez-le d'abord.";
-    static final String CHANGED_TEXT ="L'écran a changé pendant la capture, réessayez.";
+    static final String BLOCKED_TEXT = UiText.t("err_app_protected", "App protégée (banque, crypto ou authentification) : Jarvis n'y touche pas.");
+    static final String SHADE_TEXT = UiText.t("err_shade_open_capture", "Volet des notifications ouvert : pas de capture, fermez-le d'abord.");
+    static final String CHANGED_TEXT =UiText.t("err_screen_changed", "L'écran a changé pendant la capture, réessayez.");
 
     private final ScreenActions screen;
     private final SmsRules.Ledger ledger;
@@ -201,7 +201,7 @@ final class ScreenRoutes {
         }
         ready(false);
         if (!ledger.claim(nonce)) {
-            return BridgeRouter.Reply.error("signature", "Requête d'appel déjà reçue : rien n'est relancé.");
+            return BridgeRouter.Reply.error("signature", UiText.t("err_call_replay", "Requête d'appel déjà reçue : rien n'est relancé."));
         }
         screen.call(number);
         return done();

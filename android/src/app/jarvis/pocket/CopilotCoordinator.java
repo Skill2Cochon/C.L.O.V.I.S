@@ -51,7 +51,7 @@ final class CopilotCoordinator implements CopilotWatcher.Listener {
     private static final long TICK_MS = 30000;
     private static final long WINDOW_GUARD_MS = PresenceGate.WINDOW_MS + 15000;
     private static final long DELIVERY_GUARD_MS = Config.HEADLESS_RUN_MAX_MS + 30000;
-    private static final String NOTHING_LEFT = "Plus rien en attente.";
+    private static final String NOTHING_LEFT = AppLocale.t(R.string.copilot_nothing_left);
 
     private final Context context;
     private final Handler main;

@@ -36,12 +36,12 @@ final class WakeNotifier {
 
     private static void ensureChannels(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        NotificationChannel wake = new NotificationChannel(CHANNEL_WAKE, "Écoute du mot Jarvis",
+        NotificationChannel wake = new NotificationChannel(CHANNEL_WAKE, AppLocale.t(R.string.wake_channel_name),
                 NotificationManager.IMPORTANCE_LOW);
         wake.setSound(null, null);
         wake.enableVibration(false);
         wake.setShowBadge(false);
-        NotificationChannel confirm = new NotificationChannel(CHANNEL_CONFIRM, "Accords demandés par Jarvis",
+        NotificationChannel confirm = new NotificationChannel(CHANNEL_CONFIRM, AppLocale.t(R.string.confirm_channel_name),
                 NotificationManager.IMPORTANCE_HIGH);
         manager.createNotificationChannel(wake);
         manager.createNotificationChannel(confirm);
@@ -71,7 +71,7 @@ final class WakeNotifier {
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setCategory(Notification.CATEGORY_SERVICE)
-                .addAction(new Notification.Action.Builder(null, "Couper", stopIntent).build())
+                .addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.mute), stopIntent).build())
                 .build();
     }
 
@@ -112,7 +112,7 @@ final class WakeNotifier {
         ensureChannels(context);
         return new Notification.Builder(context, CHANNEL_WAKE)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-                .setContentTitle("Appel en cours : Jarvis peut écouter")
+                .setContentTitle(AppLocale.t(R.string.wake_call_title))
                 .setContentIntent(openApp(context))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
@@ -183,7 +183,7 @@ final class WakeNotifier {
     private static Notification.Builder base(Context context, boolean quiet) {
         return new Notification.Builder(context, CHANNEL_CONFIRM)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Jarvis attend ton accord")
+                .setContentTitle(AppLocale.t(R.string.confirm_title))
                 .setContentIntent(openApp(context))
                 .setAutoCancel(true)
                 .setOnlyAlertOnce(quiet);

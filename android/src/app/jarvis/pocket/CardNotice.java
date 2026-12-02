@@ -46,6 +46,6 @@ final class CardNotice {
     /** Ligne ajoutée sous l'aperçu d'un texte long. */
     static String longLine(String summary) {
         int n = summary == null ? 0 : summary.length();
-        return "Texte long (" + n + " caractères) : ouvre Jarvis pour le lire en entier.";
+        return UiText.t("card_long_text", "Texte long (%1$d caractères) : ouvre Jarvis pour le lire en entier.", n);
     }
 }

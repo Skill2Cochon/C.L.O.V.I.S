@@ -24,14 +24,13 @@ final class TopoSampleDialog {
 
     /** {@code onDone} (peut être null) est lancé à la fermeture de la boîte, quelle qu'en soit la cause. */
     static void show(Activity activity, Runnable onDone) {
-        final String intro = "Un échantillon d'environ une minute, à deux voix (A et B), avec un texte inventé. "
-                + "Il utilise les voix françaises du téléphone et ne touche à aucun réglage.";
+        final String intro = AppLocale.t(R.string.topo_sample_intro);
         AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle("Voix du topo (échantillon)")
+                .setTitle(AppLocale.t(R.string.topo_sample_title))
                 .setMessage(intro)
-                .setPositiveButton("Écouter", null)
-                .setNeutralButton("Autre paire de voix", null)
-                .setNegativeButton("Arrêter", null)
+                .setPositiveButton(AppLocale.t(R.string.listen), null)
+                .setNeutralButton(AppLocale.t(R.string.topo_other_voices), null)
+                .setNegativeButton(AppLocale.t(R.string.stop), null)
                 .setOnDismissListener(d -> {
                     TopoSynth.stop();   // « retour » ou toucher à côté : l'échantillon ne continue pas sans sa boîte
                     if (onDone != null) {
@@ -55,10 +54,10 @@ final class TopoSampleDialog {
     private static void start(Activity activity, AlertDialog dialog, int index) {
         if (jarvisBusy()) {
             TopoSynth.stop();
-            Toast.makeText(activity, "Jarvis parle ou écoute : réessaie dans un instant.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, AppLocale.t(R.string.topo_sample_busy), Toast.LENGTH_LONG).show();
             return;
         }
-        dialog.setMessage("Préparation des voix…");
+        dialog.setMessage(AppLocale.t(R.string.topo_sample_preparing));
         TopoSynth.play(activity, index, text -> {
             if (dialog.isShowing()) {
                 dialog.setMessage(text);

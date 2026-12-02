@@ -60,9 +60,9 @@ final class BugReportDialog {
             return;
         }
         new AlertDialog.Builder(activity)
-                .setTitle("Clovis s'est arrêté")
-                .setMessage("Tu peux lire le rapport et le publier pour aider à corriger. Rien ne part sans toi.")
-                .setPositiveButton("Voir le rapport", (d, which) -> show(activity))
+                .setTitle(AppLocale.t(R.string.bug_dialog_crash_title))
+                .setMessage(AppLocale.t(R.string.bug_dialog_crash_message))
+                .setPositiveButton(AppLocale.t(R.string.bug_view_report), (d, which) -> show(activity))
                 .setNegativeButton("Non", null)
                 .show();
     }
@@ -85,15 +85,15 @@ final class BugReportDialog {
         field.setTextSize(13);
         field.setText(report);
         new AlertDialog.Builder(activity)
-                .setTitle("Signaler un problème")
-                .setMessage("Voici tout ce que contient le rapport. Relis-le : sur GitHub, il sera public.")
+                .setTitle(AppLocale.t(R.string.bug_dialog_title))
+                .setMessage(AppLocale.t(R.string.bug_review_message))
                 .setView(field)
-                .setPositiveButton("Ouvrir GitHub", (d, which) -> openIssue(activity, field.getText().toString()))
-                .setNeutralButton("Copier", (d, which) -> {
+                .setPositiveButton(AppLocale.t(R.string.bug_open_github), (d, which) -> openIssue(activity, field.getText().toString()))
+                .setNeutralButton(AppLocale.t(R.string.copy), (d, which) -> {
                     copy(activity, field.getText().toString());
-                    Toast.makeText(activity, "Rapport copié.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, AppLocale.t(R.string.bug_copied), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(AppLocale.t(R.string.cancel), null)
                 .show();
     }
 
@@ -139,13 +139,13 @@ final class BugReportDialog {
     private static void openIssue(Activity activity, String body) {
         if (BugReport.isCut(Config.ISSUES_URL, body)) {
             copy(activity, body);
-            Toast.makeText(activity, "Rapport long : copié en entier, colle la suite dans le ticket.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, AppLocale.t(R.string.bug_copied_long), Toast.LENGTH_LONG).show();
         }
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(BugReport.issueUrl(Config.ISSUES_URL, body))));
         } catch (ActivityNotFoundException e) {
             copy(activity, body);
-            Toast.makeText(activity, "Aucun navigateur : rapport copié.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, AppLocale.t(R.string.bug_no_browser), Toast.LENGTH_LONG).show();
         }
     }
 

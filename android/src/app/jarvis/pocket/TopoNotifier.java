@@ -19,8 +19,8 @@ final class TopoNotifier {
     static final String CHANNEL = "jarvis_topo";
     static final int ID_PLAYING = 61;
     static final int ID_READY = 62;
-    static final String TITLE_PLAYING = "Topo du jour";
-    static final String TITLE_READY = "Topo du matin prêt";
+    static final String TITLE_PLAYING = AppLocale.t(R.string.topo_playing);
+    static final String TITLE_READY = AppLocale.t(R.string.topo_ready);
 
     private final Context context;
 
@@ -32,7 +32,7 @@ final class TopoNotifier {
         if (m.getNotificationChannel(CHANNEL) != null) {
             return;
         }
-        NotificationChannel c = new NotificationChannel(CHANNEL, "Topo du matin", NotificationManager.IMPORTANCE_LOW);
+        NotificationChannel c = new NotificationChannel(CHANNEL, AppLocale.t(R.string.topo_channel_name), NotificationManager.IMPORTANCE_LOW);
         c.setSound(null, null);
         c.enableVibration(false);
         c.setShowBadge(false);
@@ -57,13 +57,13 @@ final class TopoNotifier {
         }
         Notification.Builder b = base(m, TITLE_PLAYING).setOngoing(!paused).setCategory(Notification.CATEGORY_TRANSPORT);
         if (paused) {
-            b.addAction(guarded(new Notification.Action.Builder(null, "Reprendre",
+            b.addAction(guarded(new Notification.Action.Builder(null, AppLocale.t(R.string.resume),
                     action(TopoActionReceiver.ACTION_RESUME, 1, date, sha))));
         } else {
-            b.addAction(new Notification.Action.Builder(null, "Pause",
+            b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.pause),
                     action(TopoActionReceiver.ACTION_PAUSE, 2, date, sha)).build());
         }
-        b.addAction(new Notification.Action.Builder(null, "Arrêter",
+        b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.stop),
                 action(TopoActionReceiver.ACTION_STOP, 3, date, sha)).build());
         m.notify(ID_PLAYING, b.build());
     }
@@ -87,7 +87,7 @@ final class TopoNotifier {
             return;
         }
         Notification.Builder b = base(m, TITLE_READY).setAutoCancel(true);
-        b.addAction(guarded(new Notification.Action.Builder(null, "Écouter",
+        b.addAction(guarded(new Notification.Action.Builder(null, AppLocale.t(R.string.listen),
                 action(TopoActionReceiver.ACTION_LISTEN, 4, date, sha))));
         m.notify(ID_READY, b.build());
     }

@@ -86,7 +86,7 @@ def test_defaults_are_the_choices_of_owner():
                     "reply_channel_hours": 24, "phone_backend": "app",
                     "access_nag": "daily",
                     "onboarding_done": "off", "onboarding_step": 0, "onboarding_replay": "off",
-                    "welcome_read": "off", "whatsnew_seen": whatsnew.RELEASE, "ui_lang": "fr", "assistant_name": "Jarvis",
+                    "welcome_read": "off", "whatsnew_seen": whatsnew.RELEASE, "ui_lang": "auto", "assistant_name": "Jarvis",
                     "wake_form": "hey_name", "llm_provider": "deepseek", "llm_model": "deepseek-flash",
                     "llm_base_url": "", "llm_backup": [], "listen_mode": "continuous", "listen_when": "unlocked",
                     "stt_download_wifi_only": "on", "pc_link": "off", "pc_call": "off", "gesture_wait_ms": 800,

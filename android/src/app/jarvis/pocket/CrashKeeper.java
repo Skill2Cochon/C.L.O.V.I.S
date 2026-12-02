@@ -79,7 +79,7 @@ final class CrashKeeper {
         for (ApplicationExitInfo info : history(context)) {
             String name = info.getProcessName() == null ? "" : info.getProcessName();
             int colon = name.indexOf(':');
-            out.append(stamp(info.getTimestamp())).append(" · ").append(colon < 0 ? "principal" : name.substring(colon + 1))
+            out.append(stamp(info.getTimestamp())).append(" · ").append(colon < 0 ? AppLocale.t(R.string.crash_main_process) : name.substring(colon + 1))
                     .append(" · ").append(reason(info.getReason())).append(" (").append(info.getStatus()).append(")\n");
         }
         return out.toString();
@@ -119,16 +119,16 @@ final class CrashKeeper {
 
     private static String reason(int reason) {
         switch (reason) {
-            case ApplicationExitInfo.REASON_CRASH: return "plantage";
-            case ApplicationExitInfo.REASON_CRASH_NATIVE: return "plantage natif";
-            case ApplicationExitInfo.REASON_ANR: return "ne répondait plus";
-            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return "démarrage impossible";
-            case ApplicationExitInfo.REASON_LOW_MEMORY: return "mémoire pleine";
-            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return "trop de ressources";
-            case ApplicationExitInfo.REASON_SIGNALED: return "signal du système";
-            case ApplicationExitInfo.REASON_USER_REQUESTED: return "arrêté par l'utilisateur";
-            case ApplicationExitInfo.REASON_PERMISSION_CHANGE: return "permission changée";
-            case ApplicationExitInfo.REASON_EXIT_SELF: return "arrêt voulu";
+            case ApplicationExitInfo.REASON_CRASH: return AppLocale.t(R.string.exit_crash);
+            case ApplicationExitInfo.REASON_CRASH_NATIVE: return AppLocale.t(R.string.exit_crash_native);
+            case ApplicationExitInfo.REASON_ANR: return AppLocale.t(R.string.exit_anr);
+            case ApplicationExitInfo.REASON_INITIALIZATION_FAILURE: return AppLocale.t(R.string.exit_init_failure);
+            case ApplicationExitInfo.REASON_LOW_MEMORY: return AppLocale.t(R.string.exit_low_memory);
+            case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: return AppLocale.t(R.string.exit_excessive_resources);
+            case ApplicationExitInfo.REASON_SIGNALED: return AppLocale.t(R.string.exit_signaled);
+            case ApplicationExitInfo.REASON_USER_REQUESTED: return AppLocale.t(R.string.exit_user_requested);
+            case ApplicationExitInfo.REASON_PERMISSION_CHANGE: return AppLocale.t(R.string.exit_permission_change);
+            case ApplicationExitInfo.REASON_EXIT_SELF: return AppLocale.t(R.string.exit_self);
             default: return "raison " + reason;
         }
     }

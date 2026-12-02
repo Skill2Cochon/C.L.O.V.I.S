@@ -25,14 +25,24 @@ import android.widget.Toast;
  *
  * <p>Relecture de la 1.46 : le reste rendu par le serveur vaut à l'accord. Un minuteur lancé plus tard (bouton de la
  * page) part avec ce qui reste À CE MOMENT ({@link ListenAction#due}) ; s'il ne reste rien, rien ne part : la phrase
- * {@link #LATE} est montrée à l'écran et l'étape LANCE dit {@code trop_tard}. Cette classe ne dépend que d'Android et de
+ * {@link Texts#LATE} est montrée à l'écran et l'étape LANCE dit {@code trop_tard}. Cette classe ne dépend que d'Android et de
  * classes pures (son banc PC la compile sans le reste de l'app).
  */
 final class ListenActions {
-    static final String NO_ALARM_PERMISSION = "Android refuse de préparer l'alarme : l'autorisation d'alarme manque à Jarvis.";
-    static final String NO_APP = "Aucune application ne peut prendre cette action.";
-    /** Minuteur lancé après la fin du délai annoncé : la même phrase fixe que le serveur. */
-    static final String LATE = "Délai déjà passé.";
+    /**
+     * Les trois phrases fixes, dans une classe à part : lire l'une d'elles ne charge pas ListenActions (donc pas Android),
+     * ce que le banc PC de l'écoute exige (il tourne sans android.jar).
+     */
+    static final class Texts {
+        static final String NO_ALARM_PERMISSION = UiText.t("listen_no_alarm_permission", "Android refuse de préparer l'alarme : l'autorisation d'alarme manque à Jarvis.");
+        static final String NO_APP = UiText.t("listen_no_app", "Aucune application ne peut prendre cette action.");
+        /** Minuteur lancé après la fin du délai annoncé : la même phrase fixe que le serveur. */
+        static final String LATE = UiText.t("listen_late", "Délai déjà passé.");
+
+        private Texts() {
+        }
+    }
+
     private static final String TAG = "JarvisListen";
 
     /** {@code CalendarContract.Events.CONTENT_URI} : l'intent d'insertion n'exige aucune permission. */
@@ -108,10 +118,10 @@ final class ListenActions {
             if (cause == null) {
                 return ListenTrace.Launch.PARTI;
             }
-            if (LATE.equals(cause)) {
+            if (Texts.LATE.equals(cause)) {
                 return ListenTrace.Launch.TROP_TARD;
             }
-            return NO_ALARM_PERMISSION.equals(cause) ? ListenTrace.Launch.REFUSE : ListenTrace.Launch.SANS_APPLI;
+            return Texts.NO_ALARM_PERMISSION.equals(cause) ? ListenTrace.Launch.REFUSE : ListenTrace.Launch.SANS_APPLI;
         }
 
         /** Étape LANCE : le type et l'issue. L'étiquette, l'objet et le corps n'y entrent pas. */
@@ -142,7 +152,7 @@ final class ListenActions {
 
     static String run(Context context, ListenAction action) {
         ListenAction due = action.due(SystemClock.elapsedRealtime());
-        String cause = due == null ? LATE : start(context, due);
+        String cause = due == null ? Texts.LATE : start(context, due);
         Plan.traceLaunch(ListenTrace.shared(), action, cause);
         if (due == null) {
             sayLate(context);
@@ -153,7 +163,7 @@ final class ListenActions {
     /** Dit en clair pourquoi rien n'est parti, à la place d'un minuteur qui sonnerait tard. Phrase fixe. */
     private static void sayLate(Context context) {
         try {
-            Toast.makeText(context, LATE, Toast.LENGTH_LONG).show();
+            Toast.makeText(context, Texts.LATE, Toast.LENGTH_LONG).show();
         } catch (RuntimeException e) {
             Log.w(TAG, "action : avis non montré (" + e.getClass().getSimpleName() + ")");
         }
@@ -169,13 +179,13 @@ final class ListenActions {
             return null;
         } catch (SecurityException e) {
             Log.w(TAG, "action : autorisation refusée");
-            return NO_ALARM_PERMISSION;
+            return Texts.NO_ALARM_PERMISSION;
         } catch (ActivityNotFoundException e) {
             Log.w(TAG, "action : aucune appli");
-            return NO_APP;
+            return Texts.NO_APP;
         } catch (RuntimeException e) {
             Log.w(TAG, "action : échec (" + e.getClass().getSimpleName() + ")");
-            return NO_APP;
+            return Texts.NO_APP;
         }
     }
 }

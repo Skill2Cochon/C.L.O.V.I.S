@@ -39,8 +39,8 @@ import java.util.TimeZone;
  */
 final class AndroidMediaActions implements MediaActions {
     private static final String TAG = "JarvisBridge";
-    private static final String BLOCKED_TEXT = "App protégée (banque, crypto ou authentification) : Jarvis n'y touche pas.";
-    private static final String NO_MUSIC_APP = "Aucune app de musique ne sait lancer une recherche.";
+    private static final String BLOCKED_TEXT = AppLocale.t(R.string.err_app_protected);
+    private static final String NO_MUSIC_APP = AppLocale.t(R.string.err_no_music_app);
 
     private final Context context;
 
@@ -59,7 +59,7 @@ final class AndroidMediaActions implements MediaActions {
     private List<MediaController> sessions() throws PhoneActions.Failure {
         MediaSessionManager manager = context.getSystemService(MediaSessionManager.class);
         if (manager == null) {
-            throw new PhoneActions.Failure("internal", "Sessions média indisponibles.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_media_sessions_unavailable));
         }
         try {
             List<MediaController> list = manager.getActiveSessions(new ComponentName(context, MessageListener.class));
@@ -68,7 +68,7 @@ final class AndroidMediaActions implements MediaActions {
             throw new PhoneActions.Failure("listener_off", null);
         } catch (RuntimeException e) {
             Log.w(TAG, "média : lecture des sessions impossible (" + e.getClass().getSimpleName() + ")");
-            throw new PhoneActions.Failure("internal", "Sessions média illisibles.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_media_sessions_unreadable));
         }
     }
 
@@ -152,12 +152,12 @@ final class AndroidMediaActions implements MediaActions {
             List<MediaController> controllers = sessions();
             int index = MediaRules.pick(candidates(controllers), MediaRules.DEFAULT_PACKAGE);
             if (index < 0) {
-                throw new PhoneActions.Failure("no_media", "Rien ne joue.");
+                throw new PhoneActions.Failure("no_media", AppLocale.t(R.string.err_nothing_playing));
             }
             MediaController chosen = controllers.get(index);
             String before = MediaRules.stateName(stateOf(chosen));
             if (MediaRules.refusesOnStopped(action, before)) {
-                throw new PhoneActions.Failure("no_media", "Rien ne joue.");
+                throw new PhoneActions.Failure("no_media", AppLocale.t(R.string.err_nothing_playing));
             }
             try {
                 MediaController.TransportControls controls = chosen.getTransportControls();
@@ -206,7 +206,7 @@ final class AndroidMediaActions implements MediaActions {
     public Map<String, Object> mediaKey() throws PhoneActions.Failure {
         AudioManager audio = context.getSystemService(AudioManager.class);
         if (audio == null) {
-            throw new PhoneActions.Failure("internal", "Touche média indisponible.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_media_key_unavailable));
         }
         try {
             long now = SystemClock.uptimeMillis();
@@ -214,7 +214,7 @@ final class AndroidMediaActions implements MediaActions {
             audio.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PLAY, 0));
         } catch (RuntimeException e) {
             Log.w(TAG, "média : touche lecture refusée (" + e.getClass().getSimpleName() + ")");
-            throw new PhoneActions.Failure("internal", "Touche média refusée.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_media_key_refused));
         }
         Log.i(TAG, "média : touche lecture envoyée");
         Map<String, Object> out = new LinkedHashMap<>();
@@ -299,7 +299,7 @@ final class AndroidMediaActions implements MediaActions {
             return context.getPackageManager().resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY);
         } catch (RuntimeException e) {
             Log.w(TAG, "média : résolution impossible (" + e.getClass().getSimpleName() + ")");
-            throw new PhoneActions.Failure("internal", "Résolution de l'app impossible : rien n'est lancé.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_app_resolve));
         }
     }
 
@@ -320,7 +320,7 @@ final class AndroidMediaActions implements MediaActions {
     public Map<String, Object> volumeLevels() throws PhoneActions.Failure {
         AudioManager audio = context.getSystemService(AudioManager.class);
         if (audio == null) {
-            throw new PhoneActions.Failure("internal", "Lecture du volume indisponible.");
+            throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_volume_read));
         }
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("music", level(audio, AudioManager.STREAM_MUSIC));
@@ -489,7 +489,7 @@ final class AndroidMediaActions implements MediaActions {
                 throw new PhoneActions.Failure("no_app", null);
             } catch (SecurityException e) {
                 throw new PhoneActions.Failure(securityCode,
-                        "permission".equals(securityCode) ? "Alarme" : "Android refuse ce lancement.");
+                        "permission".equals(securityCode) ? "Alarme" : AppLocale.t(R.string.err_launch_refused));
             }
         }, ScreenRules.NODE_WAIT_MS);
     }

@@ -1,3 +1,4 @@
+  const t = window.clovisI18n.t;   // textes : jarvis/ui/src/i18n/<langue>.json
   const $ = (id) => document.getElementById(id);
   const feed = $("feed"), orb = $("orb"), stateLine = $("state"), input = $("text");
   // Tables de l'accueil (fournisseurs, accès, résultats d'essai de clé), partagées pour que les réglages disent la même chose.
@@ -12,8 +13,8 @@
   };
   const writeLocal = catalog ? catalog.writeLocal : (name, value) => { try { localStorage.setItem(name, value); } catch (error) { /* sans stockage */ } };
   const THEMES = ["auto", "light", "dark"], ORB_STYLES = ["D", "A", "B", "C", "E"];
-  const THEME_LABELS = { auto: "Comme le téléphone", light: "Clair", dark: "Sombre" };
-  const ORB_NAMES = { D: "Couronne", A: "Astrolabe", B: "Galet", C: "Essaim", E: "Trait" };
+  const THEME_LABELS = { auto: t("theme_auto"), light: t("theme_light"), dark: t("theme_dark") };
+  const ORB_NAMES = { D: t("orb_d"), A: t("orb_a"), B: t("orb_b"), C: t("orb_c"), E: t("orb_e") };
   const display = { theme: readLocal("jarvisTheme", THEMES, "auto"), orb: readLocal("jarvisOrb", ORB_STYLES, "D"), sound: readLocal("jarvisOrbSound", ["on", "off"], "on") };
   const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;

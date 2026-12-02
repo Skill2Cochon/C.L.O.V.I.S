@@ -46,8 +46,8 @@ final class TermuxReturn {
             if (appMode && installed(app)) {
                 Intent intent = new Intent(Intent.ACTION_VIEW).setClass(app, ServerHostActivity.class);
                 ShortcutInfo info = new ShortcutInfo.Builder(app, SHORTCUT_ID)
-                        .setShortLabel("Revenir à Termux")
-                        .setLongLabel("Revenir au serveur Termux")
+                        .setShortLabel(AppLocale.t(R.string.back_to_termux))
+                        .setLongLabel(AppLocale.t(R.string.termux_return_long_label))
                         .setIntent(intent)
                         .build();
                 manager.enableShortcuts(Collections.singletonList(SHORTCUT_ID));   // un raccourci épinglé désactivé revit
@@ -56,7 +56,7 @@ final class TermuxReturn {
             } else {
                 manager.removeDynamicShortcuts(Collections.singletonList(SHORTCUT_ID));
                 // Un raccourci épinglé par l'utilisateur survit au retrait : il est désactivé (message), jamais un geste sous une étiquette fausse.
-                manager.disableShortcuts(Collections.singletonList(SHORTCUT_ID), "Déjà sur Termux");
+                manager.disableShortcuts(Collections.singletonList(SHORTCUT_ID), AppLocale.t(R.string.already_termux));
                 Log.i(TAG, "raccourci : retiré");
             }
         } catch (RuntimeException e) {

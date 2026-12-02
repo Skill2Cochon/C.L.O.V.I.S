@@ -481,12 +481,12 @@
   <span class="head-grow"></span>
   <span id="dot-key" class="dot" title="Clé DeepSeek"></span>
   <span id="dot-portal" class="dot" title="Accès aux apps"></span>
-  <button class="icon-btn" id="new-chat" aria-label="Nouvelle conversation" hidden>
+  <button class="icon-btn" id="new-chat" aria-label="Nouvelle conversation" hidden data-i18n-aria="new_chat">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
     </svg>
   </button>
-  <button class="icon-btn" id="open-settings" aria-label="Réglages">
+  <button class="icon-btn" id="open-settings" aria-label="Réglages" data-i18n-aria="nav_settings">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M10.3 3.2h3.4l.5 2.4a7 7 0 0 1 1.7 1l2.3-.8 1.7 2.9-1.8 1.6a7 7 0 0 1 0 2l1.8 1.6-1.7 2.9-2.3-.8a7 7 0 0 1-1.7 1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.7-1l-2.3.8-1.7-2.9 1.8-1.6a7 7 0 0 1 0-2L4.1 8.7l1.7-2.9 2.3.8a7 7 0 0 1 1.7-1z"/>
       <circle cx="12" cy="12" r="2.8"/>
@@ -499,8 +499,8 @@
     <span class="lb-dot" aria-hidden="true"></span>
     <span id="listen-word" role="status" aria-live="polite"></span>
     <span id="listen-meta" aria-live="off"></span>
-    <button class="btn quiet" id="listen-clear" type="button" hidden>Tout effacer</button>
-    <button class="btn" id="listen-stop" type="button" hidden>Arrêter</button>
+    <button class="btn quiet" id="listen-clear" type="button" hidden data-i18n="listen_clear">Tout effacer</button>
+    <button class="btn" id="listen-stop" type="button" hidden data-i18n="listen_stop">Arrêter</button>
   </div>
   <div id="listen-sub" hidden></div>
 </div>
@@ -519,15 +519,15 @@
 <div id="power-line" class="hint" role="status" hidden>Économie d'énergie d'Android active : <span data-an>Jarvis</span> au ralenti</div>
 <div id="pending-card" class="card" role="group" aria-label="Dossiers en attente" hidden>
   <span id="pending-text"></span>
-  <button class="btn yes" id="pending-read" type="button">Lire</button>
+  <button class="btn yes" id="pending-read" type="button" data-i18n="pending_read">Lire</button>
 </div>
 
 <div id="orb-wrap">
-  <button id="orb" aria-label="Parler à Jarvis"><canvas id="orb-canvas" aria-hidden="true"></canvas></button>
+  <button id="orb" aria-label="Parler à Jarvis" data-i18n-aria="talk_to"><canvas id="orb-canvas" aria-hidden="true"></canvas></button>
   <div id="state">Touche le cercle pour parler</div>
 </div>
 
-<section id="welcome" aria-label="Accueil">
+<section id="welcome" aria-label="Accueil" data-i18n-aria="welcome_label">
   <h2 id="greeting">Bonjour. Que puis-je faire ?</h2>
   <div id="suggestions"></div>
 </section>
@@ -535,31 +535,31 @@
 <main id="feed" aria-live="polite"></main>
 
 <footer>
-  <button id="to-bottom" aria-label="Revenir en bas de la conversation" hidden>
+  <button id="to-bottom" aria-label="Revenir en bas de la conversation" hidden data-i18n-aria="to_bottom">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
   </button>
   <div class="composer">
-    <div id="chips" aria-label="Pièces jointes en attente"></div>
-    <textarea id="text" rows="1" placeholder="Écris à Jarvis…" autocomplete="off" enterkeyhint="send" aria-label="Message à Jarvis"></textarea>
+    <div id="chips" aria-label="Pièces jointes en attente" data-i18n-aria="chips_aria"></div>
+    <textarea id="text" rows="1" placeholder="Écris à Jarvis…" autocomplete="off" enterkeyhint="send" aria-label="Message à Jarvis" data-i18n-aria="message_to" data-i18n-placeholder="composer_placeholder"></textarea>
     <div class="tools">
-      <button class="tool" id="attach" aria-label="Joindre">
+      <button class="tool" id="attach" aria-label="Joindre" data-i18n-aria="attach">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
       </button>
       <input id="file" type="file" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json,.docx">
-      <button class="tool" id="mic" aria-label="Parler à Jarvis">
+      <button class="tool" id="mic" aria-label="Parler à Jarvis" data-i18n-aria="talk_to">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/>
         </svg>
       </button>
       <span class="grow"></span>
-      <button id="send" aria-label="Envoyer">
+      <button id="send" aria-label="Envoyer" data-i18n-aria="send">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M6 11l6-6 6 6"/></svg>
       </button>
       <button id="stop" aria-label="STOP : coupe la voix et l'action en cours"><span class="sq" aria-hidden="true"></span></button>
     </div>
       <div id="attach-menu" role="menu" aria-labelledby="attach" hidden>
-        <button type="button" role="menuitem" id="menu-file">Joindre un fichier</button>
-        <button type="button" role="menuitem" id="menu-listen">Écouter la conversation</button>
+        <button type="button" role="menuitem" id="menu-file" data-i18n="menu_file">Joindre un fichier</button>
+        <button type="button" role="menuitem" id="menu-listen" data-i18n="menu_listen">Écouter la conversation</button>
       </div>
   </div>
 </footer>
@@ -568,7 +568,7 @@
   <div class="inner">
     <div class="sheet-scroll">
       <div class="grab" aria-hidden="true"></div>
-      <div class="view-head"><h2 id="listen-sheet-title" tabindex="-1"></h2><button class="linkbtn" id="listen-close" type="button">Fermer</button></div>
+      <div class="view-head"><h2 id="listen-sheet-title" tabindex="-1"></h2><button class="linkbtn" id="listen-close" type="button" data-i18n="nav_close">Fermer</button></div>
       <div id="listen-sheet-body"></div>
     </div>
   </div>
@@ -581,47 +581,47 @@
 
       <!-- Liste « Essentiels d'abord » -->
       <section class="view" data-view="main">
-        <div class="view-head"><h2 id="set-title">Réglages</h2><button class="linkbtn" data-close>Fermer</button></div>
+        <div class="view-head"><h2 id="set-title" data-i18n="nav_settings">Réglages</h2><button class="linkbtn" data-close data-i18n="nav_close">Fermer</button></div>
         <div class="group-t">Essentiels</div>
         <div class="list">
-          <button class="cat" data-cat="savoir"><span class="lbl"><b>Ce que je sais faire</b><span id="sum-savoir"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="apparence"><span class="lbl"><b>Apparence</b><span id="sum-apparence"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="assistant"><span class="lbl"><b>Assistant</b><span id="sum-assistant"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="voix"><span class="lbl"><b>Voix</b><span id="sum-voix"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="eveil"><span class="lbl"><b>Mot d'éveil</b><span id="sum-eveil"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="copilote"><span class="lbl"><b>Copilote</b><span id="sum-copilote"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="notifs" hidden><span class="lbl"><b>Notifications</b><span id="sum-notifs"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="ecoute" hidden><span class="lbl"><b>Écoute</b><span id="sum-ecoute"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="modele"><span class="lbl"><b>Modèle et clé</b><span id="sum-modele"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-          <button class="cat" data-cat="connexions"><span class="lbl"><b>Connexions</b><span id="sum-connexions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="savoir"><span class="lbl"><b data-i18n="cat_know">Ce que je sais faire</b><span id="sum-savoir"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="apparence"><span class="lbl"><b data-i18n="cat_appearance">Apparence</b><span id="sum-apparence"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="assistant"><span class="lbl"><b data-i18n="cat_assistant">Assistant</b><span id="sum-assistant"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="voix"><span class="lbl"><b data-i18n="cat_voice">Voix</b><span id="sum-voix"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="eveil"><span class="lbl"><b data-i18n="cat_wake">Mot d'éveil</b><span id="sum-eveil"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="copilote"><span class="lbl"><b data-i18n="cat_copilot">Copilote</b><span id="sum-copilote"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="notifs" hidden><span class="lbl"><b data-i18n="cat_notifs">Notifications</b><span id="sum-notifs"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="ecoute" hidden><span class="lbl"><b data-i18n="cat_listen">Écoute</b><span id="sum-ecoute"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="modele"><span class="lbl"><b data-i18n="cat_model">Modèle et clé</b><span id="sum-modele"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+          <button class="cat" data-cat="connexions"><span class="lbl"><b data-i18n="cat_connections">Connexions</b><span id="sum-connexions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
         </div>
         <details class="adv" id="advanced"><summary>Avancés</summary>
           <div class="list">
-            <button class="cat" data-cat="memoire"><span class="lbl"><b>Mémoire et journal</b><span id="sum-memoire"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="cat" data-cat="actions"><span class="lbl"><b>Actions</b><span id="sum-actions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="cat" data-cat="accords"><span class="lbl"><b>Cartes d'accord</b><span id="sum-accords"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
-            <button class="cat" data-cat="apropos"><span class="lbl"><b>À propos</b><span id="sum-apropos"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="memoire"><span class="lbl"><b data-i18n="cat_memory">Mémoire et journal</b><span id="sum-memoire"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="actions"><span class="lbl"><b data-i18n="cat_actions">Actions</b><span id="sum-actions"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="accords"><span class="lbl"><b data-i18n="cat_cards">Cartes d'accord</b><span id="sum-accords"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+            <button class="cat" data-cat="apropos"><span class="lbl"><b data-i18n="cat_about">À propos</b><span id="sum-apropos"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
           </div>
-          <div class="row" id="replay-row" hidden><button class="btn" id="replay-onboarding">Rejouer l'accueil</button></div>
-          <div class="hint" id="replay-hint" hidden>Revoit les écrans d'accueil. Tu peux annuler à tout moment. Aucune autorisation ni aucun réglage n'est retiré.</div>
+          <div class="row" id="replay-row" hidden><button class="btn" id="replay-onboarding" data-i18n="replay_onboarding">Rejouer l'accueil</button></div>
+          <div class="hint" id="replay-hint" hidden data-i18n="replay_hint">Revoit les écrans d'accueil. Tu peux annuler à tout moment. Aucune autorisation ni aucun réglage n'est retiré.</div>
         </details>
       </section>
 
       <section class="view" data-view="savoir" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Ce que je sais faire</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_know">Ce que je sais faire</h2></div>
         <div class="pane">
-          <div class="hint">Tout ce que je peux faire pour toi. Rien ici n'est obligatoire.</div>
+          <div class="hint" data-i18n="know_hint">Tout ce que je peux faire pour toi. Rien ici n'est obligatoire.</div>
           <div class="cap-list" id="cap-list" aria-live="polite"></div>
         </div>
       </section>
 
       <section class="view" data-view="apparence" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Apparence</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_appearance">Apparence</h2></div>
         <div class="pane">
           <label>Thème</label>
-          <div class="seg" role="radiogroup" aria-label="Thème">
+          <div class="seg" role="radiogroup" aria-label="Thème" data-i18n-aria="appearance_theme">
             <label><input type="radio" name="theme" value="auto">Comme le téléphone</label>
             <label><input type="radio" name="theme" value="light">Clair</label>
             <label><input type="radio" name="theme" value="dark">Sombre</label>
@@ -644,15 +644,15 @@
       </section>
 
       <section class="view" data-view="assistant" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Assistant</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_assistant">Assistant</h2></div>
         <div class="pane group" id="grp-assistant" hidden><div id="fields-assistant"></div></div>
         <div class="hint" id="assistant-empty">Aucun réglage disponible avec cette version de <span data-an>Jarvis</span>.</div>
       </section>
 
       <section class="view" data-view="voix" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Voix</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_voice">Voix</h2></div>
         <div class="pane group" id="grp-voice">
           <div class="toggle"><span>Réponses à voix haute</span><input id="opt-voice" type="checkbox"></div>
           <div id="notif-read">
@@ -671,7 +671,7 @@
         <div class="pane native-only" id="native-voice">
           <label for="voice-engine">Moteur vocal</label>
           <select id="voice-engine"></select>
-          <label for="voice-name">Voix</label>
+          <label for="voice-name" data-i18n="cat_voice">Voix</label>
           <select id="voice-name"></select>
           <label for="voice-rate">Vitesse</label>
           <input id="voice-rate" type="range" min="0.6" max="1.6" step="0.05" value="1">
@@ -683,8 +683,8 @@
       </section>
 
       <section class="view" data-view="eveil" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Mot d'éveil</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_wake">Mot d'éveil</h2></div>
         <div class="pane group" id="grp-wake" hidden><div id="fields-wake"></div></div>
         <div class="pane native-only" id="native-box">
           <div class="toggle"><span>Écoute du mot d'éveil</span><input id="opt-wake" type="checkbox"></div>
@@ -709,8 +709,8 @@
       </section>
 
       <section class="view" data-view="copilote" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Copilote</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_copilot">Copilote</h2></div>
         <div class="pane group" id="grp-copilot">
           <div class="toggle"><span>Copilote proactif</span><input id="opt-copilot" type="checkbox" disabled></div>
           <div class="hint" id="copilot-hint">Message privé ou appel manqué : Jarvis prépare une réponse, puis te pose sa question de présence. Rien n'est dit à voix haute avant que tu répondes « Hey Jarvis, parle » (ou « parle » si le mot est appris).</div>
@@ -720,8 +720,8 @@
       </section>
 
       <section class="view" data-view="notifs" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Notifications</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_notifs">Notifications</h2></div>
         <div class="pane group" id="grp-notifs">
           <label for="notif-search">Applications que <span data-an>Jarvis</span> gère</label>
           <div class="hint">Décochée : <span data-an>Jarvis</span> ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.</div>
@@ -743,8 +743,8 @@
       </section>
 
       <section class="view" data-view="ecoute" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Écoute</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_listen">Écoute</h2></div>
         <div class="pane group" id="grp-listen" hidden>
           <div id="fields-listen"></div>
           <div class="hint" id="listen-missing" hidden>Ton app n'a pas encore l'écoute muette : elle arrive avec la prochaine version.</div>
@@ -753,8 +753,8 @@
       </section>
 
       <section class="view" data-view="modele" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Modèle et clé</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_model">Modèle et clé</h2></div>
         <div class="pane" id="llm-box">
           <div id="llm-choice" hidden>
             <div class="hint" id="llm-warn"></div>
@@ -794,8 +794,8 @@
       </section>
 
       <section class="view" data-view="connexions" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Connexions</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_connections">Connexions</h2></div>
         <div class="pane" id="screen-hint-box" hidden>
           <label>Écran</label>
           <div class="hint" id="screen-hint"></div>
@@ -836,8 +836,8 @@
       </section>
 
       <section class="view" data-view="memoire" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Mémoire et journal</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_memory">Mémoire et journal</h2></div>
         <div class="pane group" id="grp-memory" hidden><div id="fields-memory"></div></div>
         <div class="pane group" id="grp-style" hidden><h3>Mon style d'écriture</h3>
           <div class="hint">Ta façon d'écrire s'apprend seule, à partir de tes SMS envoyés et des messages que tu dictes. Elle sert quand un message est écrit pour toi. Tu n'as rien à remplir.</div>
@@ -851,16 +851,16 @@
       </section>
 
       <section class="view" data-view="actions" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Actions</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_actions">Actions</h2></div>
         <div class="pane group" id="grp-actions" hidden><div id="fields-actions"></div></div>
       </section>
 
       <section class="view" data-view="accords" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>Cartes d'accord</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_cards">Cartes d'accord</h2></div>
         <div class="pane">
-          <label for="confirm-mode">Cartes d'accord</label>
+          <label for="confirm-mode" data-i18n="cat_cards">Cartes d'accord</label>
           <select id="confirm-mode" disabled>
             <option value="never">Aucune</option>
             <option value="money_system">Argent, installation et réinitialisation seulement</option>
@@ -873,8 +873,8 @@
       </section>
 
       <section class="view" data-view="apropos" hidden>
-        <button class="linkbtn back" data-back>‹ Réglages</button>
-        <div class="view-head"><h2>À propos</h2></div>
+        <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
+        <div class="view-head"><h2 data-i18n="cat_about">À propos</h2></div>
         <div class="pane">
           <div class="about">Clovis</div>
           <div class="hint" id="app-version" style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">Lecture du numéro de version…</div>
@@ -893,19 +893,19 @@
   <div id="en-count" aria-live="polite"></div>
   <div class="hint" id="en-msg" aria-live="polite"></div>
   <div class="row">
-    <button class="btn" id="en-cancel">Annuler</button>
+    <button class="btn" id="en-cancel" data-i18n="cancel">Annuler</button>
     <button class="btn yes" id="en-action"></button>
   </div>
 </div>
 
 <!-- Accueil (lot 4, P1, piste B « conversation »). Le serveur ne sert que « / » : ce bloc vit donc dans la page au lieu d'un
      fichier onboarding.js. Il ne fait rien seul : le script principal l'appelle par window.jarvisOnboarding.attach(ctx). -->
-<div id="ob" role="dialog" aria-modal="true" aria-label="Accueil de l'assistant" hidden>
+<div id="ob" role="dialog" aria-modal="true" aria-label="Accueil de l'assistant" hidden data-i18n-aria="ob_aria">
   <div class="ob-head">
     <div class="ob-id">
-      <span class="ob-who" id="ob-who">Votre assistant</span>
+      <span class="ob-who" id="ob-who" data-i18n="ob_who">Votre assistant</span>
       <span class="ob-count" id="ob-count"></span>
-      <button type="button" class="ob-link ob-cancel" id="ob-cancel" data-act="cancel" aria-label="Annuler l'accueil" hidden>Annuler</button>
+      <button type="button" class="ob-link ob-cancel" id="ob-cancel" data-act="cancel" aria-label="Annuler l'accueil" hidden data-i18n="cancel" data-i18n-aria="ob_cancel_aria">Annuler</button>
     </div>
     <div class="ob-dots" id="ob-dots" aria-hidden="true"></div>
   </div>
@@ -913,9 +913,59 @@
   <div class="ob-dock" id="ob-dock"></div>
   <p id="ob-live" class="ob-sr" aria-live="polite"></p>
 </div>
+<script>window.CLOVIS_I18N = {"en":{"ob_prov_mistral_line":"Data stays in Europe, a few € a month.","ob_prov_anthropic_line":"The most reliable for acting on the phone, about €1 to 2 a month; servers in the USA.","ob_prov_gemini_line":"Free to start with a Google account; on the free tier, Google may use your conversations.","ob_prov_deepseek_line":"Very cheap and fast; your requests are processed in China.","ob_prov_openai_line":"Solid and well known, a few € to €10 a month.","ob_prov_groq_line":"Very fast and cheap, but it can't see images.","ob_prov_openrouter_line":"One key for all models; for the curious.","ob_prov_custom_line":"You enter the service address; price and country depend on the service.","ob_country_fr":"France","ob_country_us":"United States","ob_country_cn":"China","ob_country_any":"depends on the service","ob_prov_custom_name":"Other (OpenAI-compatible)","ob_key_ok_result":"Key valid","ob_key_ok_sentence":"Key valid.","ob_key_ok_label":"Working","ob_key_ok_short":"key working","ob_key_bad_key_result":"Key refused","ob_key_bad_key_sentence":"Key refused. Please check it.","ob_key_bad_key_label":"Refused","ob_key_bad_key_short":"key refused","ob_key_no_credit_result":"Out of credit","ob_key_no_credit_sentence":"This account has no credit. Add some at {p}, then try again.","ob_key_no_credit_label":"Out of credit","ob_key_no_credit_short":"out of credit","ob_key_rate_result":"Too many requests","ob_key_rate_sentence":"The service is overloaded. Try again in a minute.","ob_key_rate_label":"Too many requests","ob_key_rate_short":"too many requests","ob_key_bad_model_result":"Unknown model","ob_key_bad_model_sentence":"Unknown model.","ob_key_bad_model_label":"Unknown model","ob_key_bad_model_short":"unknown model","ob_key_network_result":"No network","ob_key_network_sentence":"No network: I couldn't check the key. Go on, or try again with a network.","ob_key_network_label":"No network","ob_key_network_short":"no network","ob_key_no_key_result":"No key saved for this provider","ob_key_no_key_sentence":"Paste the key first.","ob_key_untested_label":"Not tested yet","ob_key_untested_short":"key not tested yet","ob_listen_continuous":"Always on","ob_listen_conditional":"Only when unlocked","ob_listen_on_demand":"Only when I tap","ob_perm_mic_title":"Microphone","ob_perm_mic_role":"To hear you.","ob_perm_open_request":"Open Android's request","ob_perm_post_notifications_title":"App notifications","ob_perm_post_notifications_role":"To stay active and alert you.","ob_perm_notifications_title":"Notification access","ob_perm_notifications_role":"To read and answer your messages.","ob_perm_open_notifications":"Open “Notification access”","ob_perm_accessibility_title":"Accessibility","ob_perm_accessibility_role":"To read the screen and act in apps.","ob_perm_open_accessibility":"Open “Accessibility”","ob_perm_restricted_title":"Restricted settings","ob_perm_restricted_role":"Android blocks this access for apps installed by hand; you need to allow it once.","ob_perm_open_restricted":"Open the app's info page","ob_perm_contacts_title":"Contacts","ob_perm_contacts_role":"To find who to call or write to.","ob_perm_assistant_role_title":"Default assistant","ob_perm_assistant_role_role":"To open me with a long press, and so Android lets me handle calls and texts.","ob_perm_open_assistant_role":"Open “Default apps”","ob_perm_call_log_title":"Call log","ob_perm_call_log_role":"To know who called.","ob_perm_sms_read_title":"Reading texts","ob_perm_sms_read_role":"To read your texts.","ob_perm_sms_send_title":"Sending texts","ob_perm_sms_send_role":"To send a text after you agree.","ob_perm_call_title":"Calls","ob_perm_call_role":"To make a call.","ob_perm_battery_title":"Battery","ob_perm_battery_role":"So Android doesn't cut off listening.","ob_perm_open_battery":"Open Android's “Battery” dialog","ob_passage":"The market opens at seven. I pick up some bread, apples and the paper, then walk home through the park listening to the radio.","ob_count_a1":"1 of 3","ob_count_a2":"2 of 3","ob_count_a3":"3 of 3","ob_count_trial":"Trial","ob_count_ready":"Welcome","ob_back_termux":"Back to Termux","ob_granted":"Granted","ob_blocked_hint":"Android blocked this access. Tap “Open settings”, then Permissions.","ob_open_settings":"Open settings","ob_allow":"Allow","ob_continue":"Continue","ob_status_say":"I'm not connected to my server yet.","ob_status_builtin_termux":"The built-in server hasn't recognised me yet. Try again, or go back to Termux.","ob_status_builtin":"The built-in server hasn't recognised me yet. Try again.","ob_status_repair":"Restart pairing from the PC, then reopen me. Nothing is lost: your key and settings are kept on the server.","ob_retry":"Try again","ob_a1_hello":"Hello, I'm {name}.","ob_a1_lives":"I live on this phone. Some things still go elsewhere. Here they are.","ob_a1_stays":"Stays on this phone","ob_a1_voice":"Your voice and its print","ob_a1_wake":"The wake word","ob_a1_settings":"Your settings","ob_a1_goes":"Goes to the service that makes me think (you choose it right after)","ob_a1_requests":"Your requests","ob_a1_screen":"The screen text, when I read it","ob_a1_msgs":"The messages I summarise for you","ob_a1_callme":"You call me “{wake}”.","ob_change_name":"Change name","ob_a2_need":"To think, I need a service.","ob_a2_pick":"Pick one. Paste its key. I'll check that it works.","ob_later_key":"I'll come back later","ob_a3_say":"To hear you, I need the microphone.","ob_a3_kept":"Your earlier choice is kept.","ob_a3_needed":"The microphone and notifications are needed to continue.","ob_not_now":"Not now","ob_trial_tap":"Tap the circle whenever you want to talk to me.","ob_trial_say":"Say “{wake}” to try.","ob_trial_only":"Just say “{wake}”. I answer with a beep.","ob_go":"Let's go","ob_ready_say":"Everything is already set.","ob_ready_name":"Name: {wake}","ob_ready_brain":"Brain: {name}, key valid","ob_ready_mic":"Microphone and notifications: granted","ob_skip":"Skip","ob_review":"Review anyway","ob_name_say":"What would you like to call me?","ob_name_tap":"Tap a name, or type your own.","ob_name_other":"Another name","ob_name_take":"Use it","ob_name_old_app":"This version of the app can only learn “Jarvis”. Update the app to use another name.","ob_name_keep":"Keep the current name","ob_wake_noted":"“{name}”, noted.","ob_wake_ask":"Will you say “Hey {name}”, or just “{name}”?","ob_listen_aria":"Listening mode","ob_listen_lead":"I keep the microphone open to hear “{wake}”. The little green dot stays on.","ob_listen_android":"Android will ask for the microphone, then notifications. Accept both: without notifications, Android shuts me down.","ob_listen_unknown":"This version of the app doesn't say whether the microphone is granted. You can check in Settings, under Connections.","ob_key_trying":"Trying the key…","ob_the_service":"the service","ob_prov_nokey":"No key yet? You need to create an account with the service, often with a payment. Allow about ten minutes. I'll hold your place.","ob_prov_warn":"Each provider bills by usage on your own card. Set a spending limit with them. {name} uses more when it acts on the screen or when the copilot is on.","ob_prov_aria":"Provider","ob_prov_recommended":"Recommended to start","ob_prov_saved":"key already saved","ob_this_service":"this service","ob_ep_label":"Service address","ob_ep_placeholder":"https://… (usually ends with /v1)","ob_ep_error":"The address must start with https://","ob_model_label":"Model name","ob_key_where":"Where to find my key","ob_key_saved_note":"A key is already saved: “Try the key” tries it if the field stays empty.","ob_sent_to":"Goes to {label}: your requests, the screen text I read, the messages the copilot summarises. Country: {country}.","ob_key_of":"{label} key","ob_key_placeholder":"Key saved","ob_try_busy":"Trying…","ob_try":"Try the key","ob_fix":"Fix","ob_err_other":"For “Other”, you need an https address and a model name.","ob_err_key_refused":"Key refused by the engine.","ob_err_try":"Couldn't try the key.","ob_ring_main":"The circle on the main screen","ob_ring_listen":"Listening circle","ob_heard":"I heard you.","ob_try_later":"You can try later.","ob_noprint":"I don't know your voice yet: I may not hear you.","ob_learn_voice":"Learn my voice","ob_wake_form_hey":"“Hey {name}”","ob_wake_form_name":"“{name}”","ob_lang_say":"Which language should I speak with you?","ob_lang_aria":"Language","ob_lang_other":"Other languages","ob_err_unpaired":"Page not paired: restart the app.","ob_err_engine":"I can't reach the engine. Try again in a moment.","ob_err_refused":"Refused: {msg}","ob_err_setting":"setting refused","ob_enroll_say":"Let's learn your voice: say “{wake}” eight times, then read a short text.","ob_enroll_then":"Then I check that I recognise this name properly, and that I don't wake up during the reading.","ob_enroll_full8":"Say the whole call, eight times.","ob_enroll_name8":"Say the name, eight times.","ob_enroll_say_n":"Say “{wake}”… {n} of {total}","ob_enroll_alone_live":"Say the name on its own, three times, without Hey.","ob_enroll_alone":"Now say “{name}” on its own, {n} times. I'm learning not to wake up without the “Hey”.","ob_enroll_alone_count":"Without Hey: {i}/{n}","ob_enroll_read_live":"Read the text aloud.","ob_enroll_read":"Read aloud. {s} s left.","ob_enroll_checking":"Checking…","ob_enroll_weak":"With your voice, I can't tell “Hey {name}” from “{name}” alone very well: I may wake up on “{name}” alone.","ob_enroll_fail":"I didn't hear you well enough. Try again, or keep Jarvis?","ob_enroll_old_app":"This version of the app can't learn a voice here.","ob_restart":"Start over","ob_keep_jarvis":"Keep Jarvis","ob_later":"Later","ob_resume":"Resume","ob_stop":"Stop","ob_begin":"Start","ob_enroll_cant":"The app couldn't start the learning (a session may already be running).","ob_enroll_refused":"Recording refused.","ob_test_line":"{ok} of {total} recognised, {wakes}.","ob_test_valid":"The name is validated.","ob_test_wakes":"{n} wake-ups during the reading","ob_test_wake":"{n} wake-up during the reading","ob_test_nowake":"no wake-up during the reading","ob_voice_learned_q":"Voice learned (quality {q}).","ob_voice_learned":"Voice learned.","ob_selftest_fail":"The self-test didn't validate this name.","ob_learn_refused":"Learning refused.","ob_name_err_format":"A name of 2 to 20 letters, with no spaces or symbols.","ob_name_err_refused":"The app refuses this name: it looks like a reserved word or is too short.","nav_back":"‹ Settings","nav_close":"Close","nav_settings":"Settings","cat_know":"What I can do","cat_appearance":"Appearance","cat_assistant":"Assistant","cat_voice":"Voice","cat_wake":"Wake word","cat_copilot":"Copilot","cat_notifs":"Notifications","cat_listen":"Listening","cat_model":"Model and key","cat_connections":"Connections","cat_memory":"Memory and log","cat_actions":"Actions","cat_cards":"Approval cards","cat_about":"About","replay_onboarding":"Replay the welcome","replay_hint":"Goes through the welcome screens again. You can cancel at any time. No permission or setting is removed.","know_hint":"Everything I can do for you. Nothing here is required.","listen_clear":"Clear all","listen_stop":"Stop","pending_read":"Read","menu_file":"Attach a file","menu_listen":"Listen to the conversation","cancel":"Cancel","ob_who":"Your assistant","new_chat":"New conversation","talk_to":"Talk to Jarvis","message_to":"Message to Jarvis","send":"Send","attach":"Attach","welcome_label":"Home","ob_aria":"Assistant welcome","ob_cancel_aria":"Cancel the welcome","to_bottom":"Back to the bottom of the conversation","chips_aria":"Pending attachments","appearance_theme":"Theme","composer_placeholder":"Write to Jarvis…","greeting_evening":"Good evening. What can I do for you?","greeting_day":"Hello. What can I do for you?","sugg_notifs":"Read me my notifications","sugg_whatsapp":"Open WhatsApp","sugg_sms":"Send a text to …","sugg_call":"Call …","theme_auto":"Like the phone","theme_light":"Light","theme_dark":"Dark","orb_d":"Crown","orb_a":"Astrolabe","orb_b":"Pebble","orb_c":"Swarm","orb_e":"Stroke","state_listening":"Listening","state_thinking":"Thinking","state_speaking":"Speaking","state_offline":"Offline","state_working":"Working","state_ready":"Ready","state_tap":"Tap the circle to talk","err_unpaired":"Page not paired. Close and reopen the app.","msg_ready":"I'm ready. Say “{wake}”, or write to me.","err_welcome_unavailable":"Welcome unavailable: the engine isn't answering or doesn't know it yet.","lang_auto":"Automatic (phone language)","settings_language":"Language","settings_language_hint":"The page reloads to change language. Languages without a full translation show in English.","drop_no_reply":"no reply","drop_replaced":"replaced","drop_queue_full":"queue full","drop_stopped":"Request stopped","dropped":"Request dropped","state_hearing":"Listening…","state_name_speaks":"{name} is speaking…","state_name_thinks":"{name} is thinking…","err_dictation":"Voice dictation isn't available in this browser. Use Chrome.","err_mic_denied":"Microphone denied. Allow the microphone for this page in Chrome.","err_no_answer":"{name} isn't answering. Close and reopen the app.","remove_item":"Remove {name}","err_send_refused":"Send refused ({status}).","approval_required":"Approval required — ","failover":"The main provider isn't answering: {name} is taking over.","backup":"the backup","notification_dot":"Notification · ","state_name_stopped":"{name} has stopped. Close and reopen the app."},"fr":{"ob_prov_mistral_line":"Données en Europe, quelques € par mois.","ob_prov_anthropic_line":"Le plus fiable pour agir sur le téléphone, environ 1 à 2 € par mois ; serveurs aux USA.","ob_prov_gemini_line":"Gratuit pour commencer avec un compte Google ; en gratuit, Google peut utiliser vos échanges.","ob_prov_deepseek_line":"Très peu cher et rapide ; vos demandes sont traitées en Chine.","ob_prov_openai_line":"Solide et connu, quelques € à 10 € par mois.","ob_prov_groq_line":"Ultra-rapide et peu cher, mais il ne voit pas les images.","ob_prov_openrouter_line":"Une seule clé pour tous les modèles ; pour les curieux.","ob_prov_custom_line":"Adresse du service à saisir ; prix et pays selon le service.","ob_country_fr":"France","ob_country_us":"États-Unis","ob_country_cn":"Chine","ob_country_any":"selon le service","ob_prov_custom_name":"Autre (compatible OpenAI)","ob_key_ok_result":"Clé valide","ob_key_ok_sentence":"Clé valide.","ob_key_ok_label":"Fonctionne","ob_key_ok_short":"clé qui fonctionne","ob_key_bad_key_result":"Clé refusée","ob_key_bad_key_sentence":"Clé refusée. Vérifiez-la.","ob_key_bad_key_label":"Refusée","ob_key_bad_key_short":"clé refusée","ob_key_no_credit_result":"Crédit épuisé","ob_key_no_credit_sentence":"Ce compte n'a pas de crédit. Ajoutez-en chez {p}, puis réessayez.","ob_key_no_credit_label":"Plus de crédit","ob_key_no_credit_short":"plus de crédit","ob_key_rate_result":"Trop de demandes","ob_key_rate_sentence":"Le service est saturé. Réessayez dans une minute.","ob_key_rate_label":"Trop de demandes","ob_key_rate_short":"trop de demandes","ob_key_bad_model_result":"Modèle inconnu","ob_key_bad_model_sentence":"Modèle inconnu.","ob_key_bad_model_label":"Modèle inconnu","ob_key_bad_model_short":"modèle inconnu","ob_key_network_result":"Pas de réseau","ob_key_network_sentence":"Pas de réseau : je n'ai pas pu vérifier la clé. Continuez, ou réessayez avec du réseau.","ob_key_network_label":"Pas de réseau","ob_key_network_short":"pas de réseau","ob_key_no_key_result":"Aucune clé enregistrée pour ce fournisseur","ob_key_no_key_sentence":"Collez d'abord la clé.","ob_key_untested_label":"Pas encore testée","ob_key_untested_short":"clé pas encore testée","ob_listen_continuous":"En continu","ob_listen_conditional":"Seulement déverrouillé","ob_listen_on_demand":"Seulement quand je touche","ob_perm_mic_title":"Micro","ob_perm_mic_role":"Pour vous entendre.","ob_perm_open_request":"Ouvrir la demande d'Android","ob_perm_post_notifications_title":"Notifications de l'app","ob_perm_post_notifications_role":"Pour rester actif et vous prévenir.","ob_perm_notifications_title":"Accès aux notifications","ob_perm_notifications_role":"Pour lire et répondre à vos messages.","ob_perm_open_notifications":"Ouvrir « Accès aux notifications »","ob_perm_accessibility_title":"Accessibilité","ob_perm_accessibility_role":"Pour lire l'écran et agir dans les applis.","ob_perm_open_accessibility":"Ouvrir « Accessibilité »","ob_perm_restricted_title":"Paramètres restreints","ob_perm_restricted_role":"Android bloque cet accès pour les applis installées à la main ; il faut l'autoriser une fois.","ob_perm_open_restricted":"Ouvrir la fiche de l'app","ob_perm_contacts_title":"Contacts","ob_perm_contacts_role":"Pour trouver qui appeler ou écrire.","ob_perm_assistant_role_title":"Assistant par défaut","ob_perm_assistant_role_role":"Pour m'ouvrir par un appui long, et pour qu'Android me confie appels et SMS.","ob_perm_open_assistant_role":"Ouvrir « Applis par défaut »","ob_perm_call_log_title":"Journal d'appels","ob_perm_call_log_role":"Pour savoir qui a appelé.","ob_perm_sms_read_title":"Lecture des SMS","ob_perm_sms_read_role":"Pour lire vos SMS.","ob_perm_sms_send_title":"Envoi de SMS","ob_perm_sms_send_role":"Pour envoyer un SMS après votre accord.","ob_perm_call_title":"Appels","ob_perm_call_role":"Pour passer un appel.","ob_perm_battery_title":"Batterie","ob_perm_battery_role":"Pour qu'Android ne coupe pas l'écoute.","ob_perm_open_battery":"Ouvrir la boîte « Batterie » d'Android","ob_passage":"Le marché ouvre à sept heures. Je prends du pain, des pommes et le journal, puis je rentre par le parc en écoutant la radio.","ob_count_a1":"1 sur 3","ob_count_a2":"2 sur 3","ob_count_a3":"3 sur 3","ob_count_trial":"Essai","ob_count_ready":"Accueil","ob_back_termux":"Revenir à Termux","ob_granted":"Accordé","ob_blocked_hint":"Android a bloqué cet accès. Touchez « Ouvrir les réglages », puis Autorisations.","ob_open_settings":"Ouvrir les réglages","ob_allow":"Autoriser","ob_continue":"Continuer","ob_status_say":"Je ne suis pas encore relié à mon serveur.","ob_status_builtin_termux":"Le serveur intégré ne m'a pas encore reconnu. Réessayez, ou revenez à Termux.","ob_status_builtin":"Le serveur intégré ne m'a pas encore reconnu. Réessayez.","ob_status_repair":"Relancez l'appairage depuis le PC, puis rouvrez-moi. Rien n'est perdu : votre clé et vos réglages sont gardés sur le serveur.","ob_retry":"Réessayer","ob_a1_hello":"Bonjour, je suis {name}.","ob_a1_lives":"Je vis sur ce téléphone. Certaines choses partent quand même ailleurs. Les voici.","ob_a1_stays":"Reste sur ce téléphone","ob_a1_voice":"Votre voix et son empreinte","ob_a1_wake":"Le mot d'éveil","ob_a1_settings":"Vos réglages","ob_a1_goes":"Part chez le service qui me fait réfléchir (vous le choisissez juste après)","ob_a1_requests":"Vos demandes","ob_a1_screen":"Le texte de l'écran, quand je le lis","ob_a1_msgs":"Les messages que je résume pour vous","ob_a1_callme":"Vous m'appelez « {wake} ».","ob_change_name":"Changer de nom","ob_a2_need":"Pour réfléchir, j'ai besoin d'un service.","ob_a2_pick":"Choisissez-en un. Collez sa clé. Je vérifie qu'elle marche.","ob_later_key":"Je reviens plus tard","ob_a3_say":"Pour vous entendre, il me faut le micro.","ob_a3_kept":"Votre choix d'avant est gardé.","ob_a3_needed":"Le micro et les notifications sont nécessaires pour continuer.","ob_not_now":"Pas maintenant","ob_trial_tap":"Touchez le rond quand vous voulez me parler.","ob_trial_say":"Dites « {wake} » pour essayer.","ob_trial_only":"Dites seulement « {wake} ». Je réponds par un bip.","ob_go":"C'est parti","ob_ready_say":"Tout est déjà prêt.","ob_ready_name":"Nom : {wake}","ob_ready_brain":"Cerveau : {name}, clé valide","ob_ready_mic":"Micro et notifications : accordés","ob_skip":"Passer","ob_review":"Revoir quand même","ob_name_say":"Comment voulez-vous m'appeler ?","ob_name_tap":"Touchez un nom, ou tapez le vôtre.","ob_name_other":"Un autre nom","ob_name_take":"Prendre","ob_name_old_app":"Cette version de l'app ne sait apprendre que « Jarvis ». Mettez l'app à jour pour un autre nom.","ob_name_keep":"Garder le nom actuel","ob_wake_noted":"« {name} », c'est noté.","ob_wake_ask":"Vous direz « Hey {name} », ou seulement « {name} » ?","ob_listen_aria":"Mode d'écoute","ob_listen_lead":"Je garde le micro ouvert pour entendre « {wake} ». Le petit point vert reste allumé.","ob_listen_android":"Android va vous demander le micro, puis les notifications. Acceptez les deux : sans les notifications, Android me coupe.","ob_listen_unknown":"Cette version de l'app ne dit pas si le micro est accordé. Vous le vérifierez dans les réglages, rubrique Connexions.","ob_key_trying":"J'essaie la clé…","ob_the_service":"le service","ob_prov_nokey":"Pas encore de clé ? Il faut créer un compte chez le service, souvent avec un paiement. Comptez une dizaine de minutes. Je garde votre place.","ob_prov_warn":"Chaque fournisseur facture à l'usage sur votre propre carte. Fixez une limite de dépense chez lui. {name} consomme davantage quand il agit sur l'écran ou que le copilote est actif.","ob_prov_aria":"Fournisseur","ob_prov_recommended":"Conseillé pour commencer","ob_prov_saved":"clé déjà enregistrée","ob_this_service":"ce service","ob_ep_label":"Adresse du service","ob_ep_placeholder":"https://… (se termine en général par /v1)","ob_ep_error":"L'adresse doit commencer par https://","ob_model_label":"Nom du modèle","ob_key_where":"Où trouver ma clé","ob_key_saved_note":"Une clé est déjà enregistrée : « Essayer la clé » l'essaie si le champ reste vide.","ob_sent_to":"Part chez {label} : vos demandes, le texte de l'écran lu, les messages résumés par le copilote. Pays : {country}.","ob_key_of":"Clé de {label}","ob_key_placeholder":"Clé enregistrée","ob_try_busy":"Essai…","ob_try":"Essayer la clé","ob_fix":"Corriger","ob_err_other":"Pour « Autre », il faut une adresse https et un nom de modèle.","ob_err_key_refused":"Clé refusée par le moteur.","ob_err_try":"Essai impossible.","ob_ring_main":"Le rond de l'écran principal","ob_ring_listen":"Rond d'écoute","ob_heard":"Je vous ai entendu.","ob_try_later":"Vous pourrez essayer plus tard.","ob_noprint":"Je ne connais pas encore votre voix : je risque de ne pas vous entendre.","ob_learn_voice":"Apprendre ma voix","ob_wake_form_hey":"« Hey {name} »","ob_wake_form_name":"« {name} »","ob_lang_say":"Dans quelle langue voulez-vous que je vous parle ?","ob_lang_aria":"Langue","ob_lang_other":"Autres langues","ob_err_unpaired":"Page non appairée : relancez l'app.","ob_err_engine":"Je n'arrive pas à joindre le moteur. Réessayez dans un instant.","ob_err_refused":"Refusé : {msg}","ob_err_setting":"réglage refusé","ob_enroll_say":"Apprenons votre voix : dites « {wake} » huit fois, puis lisez un court texte.","ob_enroll_then":"Je vérifie ensuite que je reconnais bien ce nom, et que je ne me réveille pas pendant la lecture.","ob_enroll_full8":"Dites l'appel entier, huit fois.","ob_enroll_name8":"Dites le nom, huit fois.","ob_enroll_say_n":"Dites « {wake} »… {n} sur {total}","ob_enroll_alone_live":"Dites le nom tout seul, trois fois, sans Hey.","ob_enroll_alone":"Maintenant dites « {name} » tout seul, {n} fois. J'apprends à ne pas me réveiller sans le « Hey ».","ob_enroll_alone_count":"Sans le Hey : {i}/{n}","ob_enroll_read_live":"Lisez le texte à voix haute.","ob_enroll_read":"Lisez à voix haute. Encore {s} s.","ob_enroll_checking":"Je vérifie…","ob_enroll_weak":"Avec votre voix, je distingue mal « Hey {name} » de « {name} » seul : je peux me réveiller sur « {name} » seul.","ob_enroll_fail":"Je ne vous ai pas assez bien entendu. On recommence, ou on garde Jarvis ?","ob_enroll_old_app":"Cette version de l'app ne sait pas apprendre une voix ici.","ob_restart":"Recommencer","ob_keep_jarvis":"Garder Jarvis","ob_later":"Plus tard","ob_resume":"Reprendre","ob_stop":"Arrêter","ob_begin":"Commencer","ob_enroll_cant":"L'app n'a pas pu démarrer l'apprentissage (une séance est peut-être déjà en cours).","ob_enroll_refused":"Enregistrement refusé.","ob_test_line":"{ok} sur {total} reconnus, {wakes}.","ob_test_valid":"Le nom est validé.","ob_test_wakes":"{n} réveils pendant la lecture","ob_test_wake":"{n} réveil pendant la lecture","ob_test_nowake":"aucun réveil pendant la lecture","ob_voice_learned_q":"Voix apprise (qualité {q}).","ob_voice_learned":"Voix apprise.","ob_selftest_fail":"L'auto-test n'a pas validé ce nom.","ob_learn_refused":"Apprentissage refusé.","ob_name_err_format":"Un nom de 2 à 20 lettres, sans espace ni signe.","ob_name_err_refused":"L'app refuse ce nom : il ressemble à un mot réservé ou trop court.","nav_back":"‹ Réglages","nav_close":"Fermer","nav_settings":"Réglages","cat_know":"Ce que je sais faire","cat_appearance":"Apparence","cat_assistant":"Assistant","cat_voice":"Voix","cat_wake":"Mot d'éveil","cat_copilot":"Copilote","cat_notifs":"Notifications","cat_listen":"Écoute","cat_model":"Modèle et clé","cat_connections":"Connexions","cat_memory":"Mémoire et journal","cat_actions":"Actions","cat_cards":"Cartes d'accord","cat_about":"À propos","replay_onboarding":"Rejouer l'accueil","replay_hint":"Revoit les écrans d'accueil. Tu peux annuler à tout moment. Aucune autorisation ni aucun réglage n'est retiré.","know_hint":"Tout ce que je peux faire pour toi. Rien ici n'est obligatoire.","listen_clear":"Tout effacer","listen_stop":"Arrêter","pending_read":"Lire","menu_file":"Joindre un fichier","menu_listen":"Écouter la conversation","cancel":"Annuler","ob_who":"Votre assistant","new_chat":"Nouvelle conversation","talk_to":"Parler à Jarvis","message_to":"Message à Jarvis","send":"Envoyer","attach":"Joindre","welcome_label":"Accueil","ob_aria":"Accueil de l'assistant","ob_cancel_aria":"Annuler l'accueil","to_bottom":"Revenir en bas de la conversation","chips_aria":"Pièces jointes en attente","appearance_theme":"Thème","composer_placeholder":"Écris à Jarvis…","greeting_evening":"Bonsoir. Que puis-je faire ?","greeting_day":"Bonjour. Que puis-je faire ?","sugg_notifs":"Lis-moi mes notifications","sugg_whatsapp":"Ouvre WhatsApp","sugg_sms":"Envoie un SMS à …","sugg_call":"Appelle …","theme_auto":"Comme le téléphone","theme_light":"Clair","theme_dark":"Sombre","orb_d":"Couronne","orb_a":"Astrolabe","orb_b":"Galet","orb_c":"Essaim","orb_e":"Trait","state_listening":"Écoute","state_thinking":"Réfléchit","state_speaking":"Parle","state_offline":"Hors ligne","state_working":"Travaille","state_ready":"Prêt","state_tap":"Touche le cercle pour parler","err_unpaired":"Page non appairée. Ferme puis rouvre l'application.","msg_ready":"Je suis prêt. Dites « {wake} », ou écrivez-moi.","err_welcome_unavailable":"Accueil indisponible : le moteur ne répond pas ou ne le connaît pas encore.","lang_auto":"Automatique (langue du téléphone)","settings_language":"Langue","settings_language_hint":"La page se recharge pour changer de langue. Les langues sans traduction complète s'affichent en anglais.","drop_no_reply":"sans réponse","drop_replaced":"remplacée","drop_queue_full":"file pleine","drop_stopped":"Demande arrêtée","dropped":"Demande abandonnée","state_hearing":"J'écoute…","state_name_speaks":"{name} parle…","state_name_thinks":"{name} réfléchit…","err_dictation":"La dictée vocale n'est pas disponible dans ce navigateur. Utilise Chrome.","err_mic_denied":"Micro refusé. Autorise le micro pour cette page dans Chrome.","err_no_answer":"{name} ne répond pas. Ferme puis rouvre l'application.","remove_item":"Retirer {name}","err_send_refused":"Envoi refusé ({status}).","approval_required":"Accord requis — ","failover":"Le fournisseur principal ne répond pas : {name} prend le relais.","backup":"le secours","notification_dot":"Notification · ","state_name_stopped":"{name} est arrêté. Ferme puis rouvre l'application"}};</script>
+<script>
+(() => {
+  "use strict";
+  // --- langue de la page. UNE règle de résolution, côté serveur (jarvis/i18n.py) : la page envoie navigator.language à
+  // GET /api/lang?sys=… et reçoit la langue effective (réglage ui_lang, ou langue du système si « auto »).
+  // Les catalogues (jarvis/ui/src/i18n/<code>.json) sont embarqués dans la page par tools/page/assembler.py : aucun réseau.
+  // Repli d'un texte : langue -> en -> la clé. Changer de langue enregistre ui_lang puis recharge la page.
+  const CAT = window.CLOVIS_I18N || {};
+  const LANG_KEY = "jarvisLang";
+  function readLang() {
+    let sys = "";
+    try { sys = navigator.language || (navigator.languages && navigator.languages[0]) || ""; } catch (error) { sys = ""; }
+    try {
+      const xhr = new XMLHttpRequest();
+      xhr.open("GET", "/api/lang?sys=" + encodeURIComponent(sys), false);   // synchrone : la langue est connue avant le premier affichage
+      xhr.send();
+      const code = xhr.status === 200 ? String(JSON.parse(xhr.responseText).lang || "") : "";
+      if (code) { try { localStorage.setItem(LANG_KEY, code); } catch (error) { /* sans stockage */ } return code; }
+    } catch (error) { /* serveur injoignable : dernière langue connue */ }
+    try { return localStorage.getItem(LANG_KEY) || "en"; } catch (error) { return "en"; }
+  }
+  const lang = readLang();
+  const t = (key, vars) => {
+    const text = (CAT[lang] && CAT[lang][key]) ?? (CAT.en && CAT.en[key]) ?? key;
+    return vars ? text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m)) : text;
+  };
+  // Textes statiques de la page : data-i18n (texte), data-i18n-aria, data-i18n-placeholder, data-i18n-title.
+  function applyStatic(root) {
+    for (const [attr, set] of [["data-i18n", (el, v) => { el.textContent = v; }], ["data-i18n-aria", (el, v) => el.setAttribute("aria-label", v)],
+      ["data-i18n-placeholder", (el, v) => el.setAttribute("placeholder", v)], ["data-i18n-title", (el, v) => el.setAttribute("title", v)]]) {
+      root.querySelectorAll("[" + attr + "]").forEach((el) => set(el, t(el.getAttribute(attr))));
+    }
+    document.documentElement.lang = lang;
+  }
+  // Noms des langues, chacun dans sa propre langue (jamais traduits).
+  const names = { en: "English", fr: "Français", es: "Español", "pt-BR": "Português (Brasil)", hi: "हिन्दी", id: "Bahasa Indonesia",
+    "zh-CN": "简体中文", ru: "Русский", de: "Deutsch", ja: "日本語" };
+  // Après l'enregistrement de ui_lang : on garde la langue choisie en cache et on recharge la page.
+  function reload(code) {
+    try { if (code) localStorage.setItem(LANG_KEY, code); else localStorage.removeItem(LANG_KEY); } catch (error) { /* sans stockage */ }
+    // L'appli Android lit aussi ui_lang (notifications, voix, dictée) : même valeur, par le pont natif s'il existe.
+    try { if (window.JarvisNative && typeof window.JarvisNative.setAppSetting === "function") window.JarvisNative.setAppSetting("ui_lang", code || "auto"); } catch (error) { /* hors appli */ }
+    location.reload();
+  }
+  window.clovisI18n = Object.freeze({ lang, t, applyStatic, names, reload, catalog: CAT });
+  applyStatic(document);
+})();
+</script>
 <script>
 window.jarvisOnboarding = (() => {
   "use strict";
+  const t = window.clovisI18n.t;   // textes : jarvis/ui/src/i18n/<langue>.json (voir js/i18n-page.js)
   // Accueil v2 (cahier notes internes, 1.61) : trois écrans (Bonjour, Mon cerveau, Vous entendre), l'essai « Hey Jarvis »,
   // « Tout est déjà prêt » quand tout est en place, l'accueil réduit après une app remise à zéro, l'écran d'état sur 401.
   // Les anciens écrans (langue, voix, apparence, dictée, autorisations détaillées, PC, récapitulatif) vivent dans les Réglages,
@@ -924,55 +974,55 @@ window.jarvisOnboarding = (() => {
   const NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ]{2,20}$/, HTTPS_RE = /^https:\/\/[^\s/]+/i, REPLAY_MARK = "jarvisObReplay";
   // Ordre d'affichage = providers.DISPLAY_ORDER ; phrases = etudes-v2/fournisseurs.md §5 ; pages et modèles = providers.py.
   const PROVIDERS = [
-    { id: "mistral", name: "Mistral", line: "Données en Europe, quelques € par mois.", country: "France", page: "https://console.mistral.ai/api-keys", model: "mistral-small-latest" },
-    { id: "anthropic", name: "Claude", line: "Le plus fiable pour agir sur le téléphone, environ 1 à 2 € par mois ; serveurs aux USA.", country: "États-Unis", page: "https://platform.claude.com/settings/keys", model: "claude-haiku-5-5" },
-    { id: "gemini", name: "Gemini", line: "Gratuit pour commencer avec un compte Google ; en gratuit, Google peut utiliser vos échanges.", country: "États-Unis", page: "https://aistudio.google.com/apikey", model: "gemini-flash-lite-latest" },
-    { id: "deepseek", name: "DeepSeek", line: "Très peu cher et rapide ; vos demandes sont traitées en Chine.", country: "Chine", page: "https://platform.deepseek.com/api_keys", model: "deepseek-flash" },
-    { id: "openai", name: "OpenAI", line: "Solide et connu, quelques € à 10 € par mois.", country: "États-Unis", page: "https://platform.openai.com/api-keys", model: "gpt-5-mini" },
-    { id: "groq", name: "Groq", line: "Ultra-rapide et peu cher, mais il ne voit pas les images.", country: "États-Unis", page: "https://console.groq.com/keys", model: "openai/gpt-oss-120b" },
-    { id: "openrouter", name: "OpenRouter", line: "Une seule clé pour tous les modèles ; pour les curieux.", country: "États-Unis", page: "https://openrouter.ai/settings/keys", model: "deepseek/deepseek-chat" },
-    { id: "custom", name: "Autre (compatible OpenAI)", line: "Adresse du service à saisir ; prix et pays selon le service.", country: "selon le service", page: "", model: "" },
+    { id: "mistral", name: "Mistral", line: t("ob_prov_mistral_line"), country: t("ob_country_fr"), page: "https://console.mistral.ai/api-keys", model: "mistral-small-latest" },
+    { id: "anthropic", name: "Claude", line: t("ob_prov_anthropic_line"), country: t("ob_country_us"), page: "https://platform.claude.com/settings/keys", model: "claude-haiku-5-5" },
+    { id: "gemini", name: "Gemini", line: t("ob_prov_gemini_line"), country: t("ob_country_us"), page: "https://aistudio.google.com/apikey", model: "gemini-flash-lite-latest" },
+    { id: "deepseek", name: "DeepSeek", line: t("ob_prov_deepseek_line"), country: t("ob_country_cn"), page: "https://platform.deepseek.com/api_keys", model: "deepseek-flash" },
+    { id: "openai", name: "OpenAI", line: t("ob_prov_openai_line"), country: t("ob_country_us"), page: "https://platform.openai.com/api-keys", model: "gpt-5-mini" },
+    { id: "groq", name: "Groq", line: t("ob_prov_groq_line"), country: t("ob_country_us"), page: "https://console.groq.com/keys", model: "openai/gpt-oss-120b" },
+    { id: "openrouter", name: "OpenRouter", line: t("ob_prov_openrouter_line"), country: t("ob_country_us"), page: "https://openrouter.ai/settings/keys", model: "deepseek/deepseek-chat" },
+    { id: "custom", name: t("ob_prov_custom_name"), line: t("ob_prov_custom_line"), country: t("ob_country_any"), page: "", model: "" },
   ];
   // UNE table des états d'une clé (1.67) : chaque colonne est un texte affiché quelque part, mot pour mot.
   // result = ligne sous « Essayer la clé » des Réglages ; sentence = écran « Mon cerveau » ({p} = le fournisseur) ;
   // label = état de la clé enregistrée (vue « Modèle et clé ») ; short = sous-titre de la liste des Réglages.
   const KEY_TEXTS = {
-    ok: { result: "Clé valide", sentence: "Clé valide.", label: "Fonctionne", short: "clé qui fonctionne" },
-    bad_key: { result: "Clé refusée", sentence: "Clé refusée. Vérifiez-la.", label: "Refusée", short: "clé refusée" },
-    no_credit: { result: "Crédit épuisé", sentence: "Ce compte n'a pas de crédit. Ajoutez-en chez {p}, puis réessayez.", label: "Plus de crédit", short: "plus de crédit" },
-    rate: { result: "Trop de demandes", sentence: "Le service est saturé. Réessayez dans une minute.", label: "Trop de demandes", short: "trop de demandes" },
-    bad_model: { result: "Modèle inconnu", sentence: "Modèle inconnu.", label: "Modèle inconnu", short: "modèle inconnu" },
-    network: { result: "Pas de réseau", sentence: "Pas de réseau : je n'ai pas pu vérifier la clé. Continuez, ou réessayez avec du réseau.", label: "Pas de réseau", short: "pas de réseau" },
-    no_key: { result: "Aucune clé enregistrée pour ce fournisseur", sentence: "Collez d'abord la clé." },
-    untested: { label: "Pas encore testée", short: "clé pas encore testée" },
+    ok: { result: t("ob_key_ok_result"), sentence: t("ob_key_ok_sentence"), label: t("ob_key_ok_label"), short: t("ob_key_ok_short") },
+    bad_key: { result: t("ob_key_bad_key_result"), sentence: t("ob_key_bad_key_sentence"), label: t("ob_key_bad_key_label"), short: t("ob_key_bad_key_short") },
+    no_credit: { result: t("ob_key_no_credit_result"), sentence: t("ob_key_no_credit_sentence"), label: t("ob_key_no_credit_label"), short: t("ob_key_no_credit_short") },
+    rate: { result: t("ob_key_rate_result"), sentence: t("ob_key_rate_sentence"), label: t("ob_key_rate_label"), short: t("ob_key_rate_short") },
+    bad_model: { result: t("ob_key_bad_model_result"), sentence: t("ob_key_bad_model_sentence"), label: t("ob_key_bad_model_label"), short: t("ob_key_bad_model_short") },
+    network: { result: t("ob_key_network_result"), sentence: t("ob_key_network_sentence"), label: t("ob_key_network_label"), short: t("ob_key_network_short") },
+    no_key: { result: t("ob_key_no_key_result"), sentence: t("ob_key_no_key_sentence") },
+    untested: { label: t("ob_key_untested_label"), short: t("ob_key_untested_short") },
   };
   const keyView = (field) => Object.fromEntries(Object.entries(KEY_TEXTS).filter(([, t]) => t[field] !== undefined).map(([code, t]) => [code, t[field]]));
   const KEY_RESULTS = keyView("result");
   const KEY_STATES = keyView("sentence");
   const KEY_PASS = ["ok", "rate", "network"];
   const LISTEN = [
-    { id: "continuous", name: "En continu" },
-    { id: "conditional", name: "Seulement déverrouillé" },
-    { id: "on_demand", name: "Seulement quand je touche" },
+    { id: "continuous", name: t("ob_listen_continuous") },
+    { id: "conditional", name: t("ob_listen_conditional") },
+    { id: "on_demand", name: t("ob_listen_on_demand") },
   ];
   // Les 12 accès de la spec §2.1, dans l'ordre ; « role » = phrase dite et affichée, mot pour mot. Le panneau Connexions les reprend.
   const PERMS = [
-    { id: "mic", title: "Micro", role: "Pour vous entendre.", open: "Ouvrir la demande d'Android", req: true },
-    { id: "post_notifications", title: "Notifications de l'app", role: "Pour rester actif et vous prévenir.", open: "Ouvrir la demande d'Android", req: true },
-    { id: "notifications", title: "Accès aux notifications", role: "Pour lire et répondre à vos messages.", open: "Ouvrir « Accès aux notifications »" },
-    { id: "accessibility", title: "Accessibilité", role: "Pour lire l'écran et agir dans les applis.", open: "Ouvrir « Accessibilité »" },
-    { id: "restricted", title: "Paramètres restreints", role: "Android bloque cet accès pour les applis installées à la main ; il faut l'autoriser une fois.", open: "Ouvrir la fiche de l'app" },
-    { id: "contacts", title: "Contacts", role: "Pour trouver qui appeler ou écrire.", open: "Ouvrir la demande d'Android" },
-    { id: "assistant_role", title: "Assistant par défaut", role: "Pour m'ouvrir par un appui long, et pour qu'Android me confie appels et SMS.", open: "Ouvrir « Applis par défaut »" },
-    { id: "call_log", title: "Journal d'appels", role: "Pour savoir qui a appelé.", open: "Ouvrir la demande d'Android", byRole: true },
-    { id: "sms_read", title: "Lecture des SMS", role: "Pour lire vos SMS.", open: "Ouvrir la demande d'Android", byRole: true },
-    { id: "sms_send", title: "Envoi de SMS", role: "Pour envoyer un SMS après votre accord.", open: "Ouvrir la demande d'Android", byRole: true },
-    { id: "call", title: "Appels", role: "Pour passer un appel.", open: "Ouvrir la demande d'Android" },
-    { id: "battery", title: "Batterie", role: "Pour qu'Android ne coupe pas l'écoute.", open: "Ouvrir la boîte « Batterie » d'Android" },
+    { id: "mic", title: t("ob_perm_mic_title"), role: t("ob_perm_mic_role"), open: t("ob_perm_open_request"), req: true },
+    { id: "post_notifications", title: t("ob_perm_post_notifications_title"), role: t("ob_perm_post_notifications_role"), open: t("ob_perm_open_request"), req: true },
+    { id: "notifications", title: t("ob_perm_notifications_title"), role: t("ob_perm_notifications_role"), open: t("ob_perm_open_notifications") },
+    { id: "accessibility", title: t("ob_perm_accessibility_title"), role: t("ob_perm_accessibility_role"), open: t("ob_perm_open_accessibility") },
+    { id: "restricted", title: t("ob_perm_restricted_title"), role: t("ob_perm_restricted_role"), open: t("ob_perm_open_restricted") },
+    { id: "contacts", title: t("ob_perm_contacts_title"), role: t("ob_perm_contacts_role"), open: t("ob_perm_open_request") },
+    { id: "assistant_role", title: t("ob_perm_assistant_role_title"), role: t("ob_perm_assistant_role_role"), open: t("ob_perm_open_assistant_role") },
+    { id: "call_log", title: t("ob_perm_call_log_title"), role: t("ob_perm_call_log_role"), open: t("ob_perm_open_request"), byRole: true },
+    { id: "sms_read", title: t("ob_perm_sms_read_title"), role: t("ob_perm_sms_read_role"), open: t("ob_perm_open_request"), byRole: true },
+    { id: "sms_send", title: t("ob_perm_sms_send_title"), role: t("ob_perm_sms_send_role"), open: t("ob_perm_open_request"), byRole: true },
+    { id: "call", title: t("ob_perm_call_title"), role: t("ob_perm_call_role"), open: t("ob_perm_open_request") },
+    { id: "battery", title: t("ob_perm_battery_title"), role: t("ob_perm_battery_role"), open: t("ob_perm_open_battery") },
   ];
-  const PASSAGE = "Le marché ouvre à sept heures. Je prends du pain, des pommes et le journal, puis je rentre par le parc en écoutant la radio.";
+  const PASSAGE = t("ob_passage");
   const ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg>';
-  const COUNTS = { a1: "1 sur 3", a2: "2 sur 3", a3: "3 sur 3", trial: "Essai", ready: "Accueil" };
+  const COUNTS = { a1: t("ob_count_a1"), a2: t("ob_count_a2"), a3: t("ob_count_a3"), trial: t("ob_count_trial"), ready: t("ob_count_ready") };
   const DOT_SCREENS = ["a1", "a2", "a3", "trial"];
 
   let ctx = null, root = null, S = null, timers = [], lastLive = "", swallowUntil = 0, lockTimer = 0, releaseText = "";
@@ -1019,7 +1069,7 @@ window.jarvisOnboarding = (() => {
     const h = has("getServerHost") ? nativeJson("getServerHost", null) : null;
     return h && typeof h === "object" && h.host === "app" ? { termux: h.termux_installed === true } : null;
   }
-  const backLink = () => (S.host && S.host.termux && has("backToTermux") ? btn("back-termux", "Revenir à Termux", { cls: "ob-link" }) : "");
+  const backLink = () => (S.host && S.host.termux && has("backToTermux") ? btn("back-termux", t("ob_back_termux"), { cls: "ob-link" }) : "");
   const granted = (access, id) => !!(access && access[id] && access[id].granted);
   const accessOk = (access) => granted(access, "mic") && granted(access, "post_notifications");
 
@@ -1032,93 +1082,106 @@ window.jarvisOnboarding = (() => {
   const chip = (act, val, label, pressed) => `<button type="button" class="ob-chip"${attrs(act, val)} aria-pressed="${!!pressed}">${label}</button>`;
   const opt = (act, val, title, line, checked) => `<button type="button" class="ob-opt" role="radio"${attrs(act, val)} aria-checked="${!!checked}"><span class="ob-rd" aria-hidden="true"></span><span class="ob-tx"><b>${title}</b>${line ? `<span>${line}</span>` : ""}</span></button>`;
   const sayLines = (lines) => lines.map((p) => `<p class="ob-say">${p}</p>`).join("");
-  const goBtn = (label = "Continuer") => btn("next", label, { cls: "ob-btn yes wide", dis: S.busy });
+  const goBtn = (label = t("ob_continue")) => btn("next", label, { cls: "ob-btn yes wide", dis: S.busy });
 
   // ---------- écrans ----------
   function accessRow(id, title, state) {
     const v = state && state.granted ? "ok" : state && state.blocked ? "blocked" : "todo";
     const p = PERMS.find((x) => x.id === id);
-    if (v === "ok") return `<div class="ob-pdone"><span class="ob-ck">${ICON_CHECK}</span><span class="ob-tx"><b>${title}</b><span>Accordé</span></span></div>`;
-    const blocked = v === "blocked" ? `<p class="ob-st">Android a bloqué cet accès. Touchez « Ouvrir les réglages », puis Autorisations.</p>` : "";
-    const open = v === "blocked" ? btn("app-details", "Ouvrir les réglages") : btn("perm", "Autoriser", { cls: "ob-btn yes", val: id });
+    if (v === "ok") return `<div class="ob-pdone"><span class="ob-ck">${ICON_CHECK}</span><span class="ob-tx"><b>${title}</b><span>${t("ob_granted")}</span></span></div>`;
+    const blocked = v === "blocked" ? `<p class="ob-st">${t("ob_blocked_hint")}</p>` : "";
+    const open = v === "blocked" ? btn("app-details", t("ob_open_settings")) : btn("perm", t("ob_allow"), { cls: "ob-btn yes", val: id });
     return `<div class="ob-pcard req"><div class="ob-ptop"><b>${title}</b><span class="ob-tag">${p ? esc(p.role) : ""}</span></div>${blocked}<div class="ob-row">${open}</div></div>`;
   }
   const SCREENS = {
+    lang: {
+      say: () => [t("ob_lang_say")],
+      block: () => langBlock(),
+      dock: () => btn("next", t("ob_continue"), { cls: "ob-btn yes wide", dis: S.busy }) },
     status: {
-      say: () => ["Je ne suis pas encore relié à mon serveur."],
+      say: () => [t("ob_status_say")],
       block: () => (S.host
-        ? `<p class="ob-muted">Le serveur intégré ne m'a pas encore reconnu. Réessayez${backLink() ? ", ou revenez à Termux" : ""}.</p>`
-        : `<p class="ob-muted">Relancez l'appairage depuis le PC, puis rouvrez-moi. Rien n'est perdu : votre clé et vos réglages sont gardés sur le serveur.</p>`),
-      dock: () => (S.host && has("retryServer") ? btn("retry-server", "Réessayer", { cls: "ob-btn yes wide" }) : "") + backLink() },
+        ? `<p class="ob-muted">${backLink() ? t("ob_status_builtin_termux") : t("ob_status_builtin")}</p>`
+        : `<p class="ob-muted">${t("ob_status_repair")}</p>`),
+      dock: () => (S.host && has("retryServer") ? btn("retry-server", t("ob_retry"), { cls: "ob-btn yes wide" }) : "") + backLink() },
     a1: {
-      say: () => [`Bonjour, je suis ${esc(S.name)}.`, "Je vis sur ce téléphone. Certaines choses partent quand même ailleurs. Les voici."],
-      block: () => `<div class="ob-split"><div><h3>Reste sur ce téléphone</h3><ul><li>Votre voix et son empreinte</li><li>Le mot d'éveil</li><li>Vos réglages</li></ul></div>
-        <div><h3>Part chez le service qui me fait réfléchir (vous le choisissez juste après)</h3><ul><li>Vos demandes</li><li>Le texte de l'écran, quand je le lis</li><li>Les messages que je résume pour vous</li></ul></div></div>
-        <p class="ob-say">Vous m'appelez « ${esc(wakeText())} ».</p>${btn("name-open", "Changer de nom", { cls: "ob-link" })}`,
+      say: () => [t("ob_a1_hello", { name: esc(S.name) }), t("ob_a1_lives")],
+      block: () => `<div class="ob-split"><div><h3>${t("ob_a1_stays")}</h3><ul><li>${t("ob_a1_voice")}</li><li>${t("ob_a1_wake")}</li><li>${t("ob_a1_settings")}</li></ul></div>
+        <div><h3>${t("ob_a1_goes")}</h3><ul><li>${t("ob_a1_requests")}</li><li>${t("ob_a1_screen")}</li><li>${t("ob_a1_msgs")}</li></ul></div></div>
+        <p class="ob-say">${t("ob_a1_callme", { wake: esc(wakeText()) })}</p>${btn("name-open", t("ob_change_name"), { cls: "ob-link" })}`,
       dock: () => goBtn() + backLink() },
     a2: {
-      say: () => ["Pour réfléchir, j'ai besoin d'un service.", "Choisissez-en un. Collez sa clé. Je vérifie qu'elle marche."],
+      say: () => [t("ob_a2_need"), t("ob_a2_pick")],
       block: providerBlock,
-      dock: () => btn("next", "Continuer", { cls: "ob-btn yes wide", dis: S.busy || !KEY_PASS.includes(S.keyCode) }) + btn("later-key", "Je reviens plus tard", { cls: "ob-link" }) },
+      dock: () => btn("next", t("ob_continue"), { cls: "ob-btn yes wide", dis: S.busy || !KEY_PASS.includes(S.keyCode) }) + btn("later-key", t("ob_later_key"), { cls: "ob-link" }) },
     a3: {
-      say: () => ["Pour vous entendre, il me faut le micro."],
+      say: () => [t("ob_a3_say")],
       block: listenBlock,
-      dock: () => (S.reduced ? `<p class="ob-why">Votre choix d'avant est gardé.</p>` : "") + (accessGate() ? "" : `<p class="ob-why">Le micro et les notifications sont nécessaires pour continuer.</p>`) + btn("next", "Continuer", { cls: "ob-btn yes wide", dis: S.busy || !accessGate() })
-        + (S.reduced ? btn("not-now", "Pas maintenant", { cls: "ob-link" }) : "") },
-    trial: { say: () => (S.listen === "on_demand" ? ["Touchez le rond quand vous voulez me parler."]
-        : [`Dites « ${esc(wakeText())} » pour essayer.`, `Dites seulement « ${esc(wakeText())} ». Je réponds par un bip.`]),
-      block: trialBlock, dock: () => btn("go", "C'est parti", { cls: "ob-btn yes wide", dis: S.busy }) },
+      dock: () => (S.reduced ? `<p class="ob-why">${t("ob_a3_kept")}</p>` : "") + (accessGate() ? "" : `<p class="ob-why">${t("ob_a3_needed")}</p>`) + btn("next", t("ob_continue"), { cls: "ob-btn yes wide", dis: S.busy || !accessGate() })
+        + (S.reduced ? btn("not-now", t("ob_not_now"), { cls: "ob-link" }) : "") },
+    trial: { say: () => (S.listen === "on_demand" ? [t("ob_trial_tap")]
+        : [t("ob_trial_say", { wake: esc(wakeText()) }), t("ob_trial_only", { wake: esc(wakeText()) })]),
+      block: trialBlock, dock: () => btn("go", t("ob_go"), { cls: "ob-btn yes wide", dis: S.busy }) },
     ready: {
-      say: () => ["Tout est déjà prêt."],
-      block: () => `<ul class="ob-checks"><li><span class="ob-ck">${ICON_CHECK}</span>Nom : ${esc(wakeText())}</li><li><span class="ob-ck">${ICON_CHECK}</span>Cerveau : ${esc(prov() ? prov().name : "")}, clé valide</li><li><span class="ob-ck">${ICON_CHECK}</span>Micro et notifications : accordés</li></ul>`,
-      dock: () => btn("pass", "Passer", { cls: "ob-btn yes wide", dis: S.busy }) + btn("review", "Revoir quand même", { cls: "ob-link" }) },
+      say: () => [t("ob_ready_say")],
+      block: () => `<ul class="ob-checks"><li><span class="ob-ck">${ICON_CHECK}</span>${t("ob_ready_name", { wake: esc(wakeText()) })}</li><li><span class="ob-ck">${ICON_CHECK}</span>${t("ob_ready_brain", { name: esc(prov() ? prov().name : "") })}</li><li><span class="ob-ck">${ICON_CHECK}</span>${t("ob_ready_mic")}</li></ul>`,
+      dock: () => btn("pass", t("ob_skip"), { cls: "ob-btn yes wide", dis: S.busy }) + btn("review", t("ob_review"), { cls: "ob-link" }) },
     name: {
-      say: () => ["Comment voulez-vous m'appeler ?", "Touchez un nom, ou tapez le vôtre."],
+      say: () => [t("ob_name_say"), t("ob_name_tap")],
       block: () => {
         const list = ["Jarvis"].concat(S.names).map((n) => chip("name", n, esc(n), S.name === n)).join("");
-        const typed = `<div><label for="ob-name">Un autre nom</label><div class="ob-inrow"><input id="ob-name" class="ob-field" data-in="nameTyped" data-k="in-name" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(S.nameTyped)}">${btn("name-typed", "Prendre")}</div>${S.nameErr ? `<p class="ob-fielderr">${esc(S.nameErr)}</p>` : ""}</div>`;
-        const old = !isJarvis() && !has("startEnroll") ? `<p class="ob-bad">Cette version de l'app ne sait apprendre que « Jarvis ». Mettez l'app à jour pour un autre nom.</p>` : "";
+        const typed = `<div><label for="ob-name">${t("ob_name_other")}</label><div class="ob-inrow"><input id="ob-name" class="ob-field" data-in="nameTyped" data-k="in-name" maxlength="20" autocomplete="off" spellcheck="false" value="${esc(S.nameTyped)}">${btn("name-typed", t("ob_name_take"))}</div>${S.nameErr ? `<p class="ob-fielderr">${esc(S.nameErr)}</p>` : ""}</div>`;
+        const old = !isJarvis() && !has("startEnroll") ? `<p class="ob-bad">${t("ob_name_old_app")}</p>` : "";
         return `<div class="ob-chips">${list}</div>${typed}${old}`;
       },
-      dock: () => btn("name-next", "Continuer", { cls: "ob-btn yes wide", dis: !S.name || (!isJarvis() && !has("startEnroll")) }) + btn("name-back", "Garder le nom actuel", { cls: "ob-link" }) },
+      dock: () => btn("name-next", t("ob_continue"), { cls: "ob-btn yes wide", dis: !S.name || (!isJarvis() && !has("startEnroll")) }) + btn("name-back", t("ob_name_keep"), { cls: "ob-link" }) },
     wake: {
-      say: () => [`« ${esc(S.name)} », c'est noté.`, `Vous direz « Hey ${esc(S.name)} », ou seulement « ${esc(S.name)} » ?`],
-      block: () => `<div class="ob-chips">${chip("wake", "hey", "« Hey " + esc(S.name) + " »", S.wakeForm === "hey")}${chip("wake", "nom", "« " + esc(S.name) + " »", S.wakeForm === "nom")}</div>`,
-      dock: () => btn("wake-next", "Continuer", { cls: "ob-btn yes wide" }) },
+      say: () => [t("ob_wake_noted", { name: esc(S.name) }), t("ob_wake_ask", { name: esc(S.name) })],
+      block: () => `<div class="ob-chips">${chip("wake", "hey", t("ob_wake_form_hey", { name: esc(S.name) }), S.wakeForm === "hey")}${chip("wake", "nom", t("ob_wake_form_name", { name: esc(S.name) }), S.wakeForm === "nom")}</div>`,
+      dock: () => btn("wake-next", t("ob_continue"), { cls: "ob-btn yes wide" }) },
     enroll: { say: () => enrollSay(), block: enrollBlock, dock: enrollDock },
   };
+  // ---------- choix de la langue : présélection = langue résolue par le serveur (réglage auto + langue du système) ----------
+  const LANG_MAIN = ["en", "fr"];
+  function langBlock() {
+    const names = window.clovisI18n.names, others = Object.keys(names).filter((c) => !LANG_MAIN.includes(c));
+    const open = S.langMore || others.includes(S.langSel);
+    const main = `<div class="ob-opts" role="radiogroup" aria-label="${esc(t("ob_lang_aria"))}">${LANG_MAIN.map((c) => opt("lang", c, esc(names[c]), "", S.langSel === c)).join("")}</div>`;
+    if (!open) return main + btn("lang-more", t("ob_lang_other"), { cls: "ob-link" });
+    return main + `<div class="ob-opts" role="radiogroup" aria-label="${esc(t("ob_lang_other"))}">${others.map((c) => opt("lang", c, esc(names[c]), "", S.langSel === c)).join("")}</div>`;
+  }
   function accessGate() { return !S.access || accessOk(S.access); }
   function listenBlock() {
-    const list = `<div class="ob-opts" role="radiogroup" aria-label="Mode d'écoute">${LISTEN.map((l) => opt("listen", l.id, l.name, "", S.listen === l.id)).join("")}</div>`;
-    const lead = `<p class="ob-muted">Je garde le micro ouvert pour entendre « ${esc(wakeText())} ». Le petit point vert reste allumé.</p>`;
-    const text = `<p class="ob-muted">Android va vous demander le micro, puis les notifications. Acceptez les deux : sans les notifications, Android me coupe.</p>`;
-    const rows = S.access ? `<div class="ob-perms">${accessRow("mic", "Micro", S.access.mic)}${accessRow("post_notifications", "Notifications de l'app", S.access.post_notifications)}</div>`
-      : `<p class="ob-muted">Cette version de l'app ne dit pas si le micro est accordé. Vous le vérifierez dans les réglages, rubrique Connexions.</p>`;
+    const list = `<div class="ob-opts" role="radiogroup" aria-label="${t("ob_listen_aria")}">${LISTEN.map((l) => opt("listen", l.id, l.name, "", S.listen === l.id)).join("")}</div>`;
+    const lead = `<p class="ob-muted">${t("ob_listen_lead", { wake: esc(wakeText()) })}</p>`;
+    const text = `<p class="ob-muted">${t("ob_listen_android")}</p>`;
+    const rows = S.access ? `<div class="ob-perms">${accessRow("mic", t("ob_perm_mic_title"), S.access.mic)}${accessRow("post_notifications", t("ob_perm_post_notifications_title"), S.access.post_notifications)}</div>`
+      : `<p class="ob-muted">${t("ob_listen_unknown")}</p>`;
     return lead + list + text + rows;
   }
 
   // ---------- Mon cerveau : la clé ne vit que dans le champ, le temps de l'envoyer ----------
   function keyText() {
-    if (S.testing) return `<p class="ob-muted" id="ob-keyres" data-live>J'essaie la clé…</p>`;
+    if (S.testing) return `<p class="ob-muted" id="ob-keyres" data-live>${t("ob_key_trying")}</p>`;
     if (!S.keyCode) return `<p class="ob-muted" id="ob-keyres" data-live></p>`;
-    const p = prov(), text = (KEY_STATES[S.keyCode] || KEY_STATES.network).replace("{p}", p ? p.name : "le service");
+    const p = prov(), text = (KEY_STATES[S.keyCode] || KEY_STATES.network).replace("{p}", p ? p.name : t("ob_the_service"));
     return `<p class="${S.keyCode === "ok" ? "ob-ok" : KEY_PASS.includes(S.keyCode) ? "ob-muted" : "ob-bad"}" id="ob-keyres" data-live>${esc(text)}</p>`;
   }
   function providerBlock() {
-    const help = `<p class="ob-muted">Pas encore de clé ? Il faut créer un compte chez le service, souvent avec un paiement. Comptez une dizaine de minutes. Je garde votre place.</p>`;
-    const warn = `<p class="ob-warn"><strong>Chaque fournisseur facture à l'usage sur votre propre carte. Fixez une limite de dépense chez lui. ${esc(S.name)} consomme davantage quand il agit sur l'écran ou que le copilote est actif.</strong></p>`;
-    const list = `<div class="ob-opts" role="radiogroup" aria-label="Fournisseur">${PROVIDERS.map((p) => opt("provider", p.id, esc(p.name),
-      (p.id === S.recommended ? "<em>Conseillé pour commencer</em> · " : "") + esc(p.line) + (S.hasKeys[p.id] ? " · clé déjà enregistrée" : ""), S.provider === p.id)).join("")}</div>`;
+    const help = `<p class="ob-muted">${t("ob_prov_nokey")}</p>`;
+    const warn = `<p class="ob-warn"><strong>${t("ob_prov_warn", { name: esc(S.name) })}</strong></p>`;
+    const list = `<div class="ob-opts" role="radiogroup" aria-label="${t("ob_prov_aria")}">${PROVIDERS.map((p) => opt("provider", p.id, esc(p.name),
+      (p.id === S.recommended ? "<em>" + t("ob_prov_recommended") + "</em> · " : "") + esc(p.line) + (S.hasKeys[p.id] ? " · " + t("ob_prov_saved") : ""), S.provider === p.id)).join("")}</div>`;
     const p = prov();
     if (!p) return help + warn + list;
-    const custom = p.id === "custom", label = custom ? "ce service" : p.name;
-    const ep = custom ? `<div><label for="ob-ep">Adresse du service</label><input id="ob-ep" class="ob-field" data-in="endpoint" data-k="in-ep" autocomplete="off" spellcheck="false" placeholder="https://… (se termine en général par /v1)" value="${esc(S.endpoint)}"><p class="ob-fielderr" id="ob-eperr"${epBad() ? "" : " hidden"}>L'adresse doit commencer par https://</p></div>
-      <div><label for="ob-model">Nom du modèle</label><input id="ob-model" class="ob-field" data-in="model" data-k="in-model" autocomplete="off" spellcheck="false" value="${esc(S.model)}"></div>` : "";
-    const page = custom ? "" : `<a class="ob-link" href="${esc(p.page)}" target="_blank" rel="noopener noreferrer" data-k="keypage">Où trouver ma clé</a>`;
-    const saved = S.hasKeys[p.id] ? `<p class="ob-muted">Une clé est déjà enregistrée : « Essayer la clé » l'essaie si le champ reste vide.</p>` : "";
-    const sent = `<p class="ob-muted">Part chez ${esc(label)} : vos demandes, le texte de l'écran lu, les messages résumés par le copilote. Pays : ${esc(p.country)}.</p>`;
-    const key = `<div><label for="ob-key">Clé de ${esc(label)}</label><div class="ob-inrow"><input id="ob-key" class="ob-field" type="password" data-in="key" data-k="in-key" data-p="${esc(p.id)}"${S.hasKeys[p.id] ? ' placeholder="Clé enregistrée"' : ""} autocomplete="off" autocapitalize="off" spellcheck="false">${btn("try", S.testing ? "Essai…" : "Essayer la clé", { dis: S.testing })}</div></div>`;
-    const fix = S.keyCode && !KEY_PASS.includes(S.keyCode) && S.keyCode !== "no_key" ? btn("fix", "Corriger", { cls: "ob-btn" }) : "";
+    const custom = p.id === "custom", label = custom ? t("ob_this_service") : p.name;
+    const ep = custom ? `<div><label for="ob-ep">${t("ob_ep_label")}</label><input id="ob-ep" class="ob-field" data-in="endpoint" data-k="in-ep" autocomplete="off" spellcheck="false" placeholder="${t("ob_ep_placeholder")}" value="${esc(S.endpoint)}"><p class="ob-fielderr" id="ob-eperr"${epBad() ? "" : " hidden"}>${t("ob_ep_error")}</p></div>
+      <div><label for="ob-model">${t("ob_model_label")}</label><input id="ob-model" class="ob-field" data-in="model" data-k="in-model" autocomplete="off" spellcheck="false" value="${esc(S.model)}"></div>` : "";
+    const page = custom ? "" : `<a class="ob-link" href="${esc(p.page)}" target="_blank" rel="noopener noreferrer" data-k="keypage">${t("ob_key_where")}</a>`;
+    const saved = S.hasKeys[p.id] ? `<p class="ob-muted">${t("ob_key_saved_note")}</p>` : "";
+    const sent = `<p class="ob-muted">${t("ob_sent_to", { label: esc(label), country: esc(p.country) })}</p>`;
+    const key = `<div><label for="ob-key">${t("ob_key_of", { label: esc(label) })}</label><div class="ob-inrow"><input id="ob-key" class="ob-field" type="password" data-in="key" data-k="in-key" data-p="${esc(p.id)}"${S.hasKeys[p.id] ? ' placeholder="${t("ob_key_placeholder")}"' : ""} autocomplete="off" autocapitalize="off" spellcheck="false">${btn("try", S.testing ? t("ob_try_busy") : t("ob_try"), { dis: S.testing })}</div></div>`;
+    const fix = S.keyCode && !KEY_PASS.includes(S.keyCode) && S.keyCode !== "no_key" ? btn("fix", t("ob_fix"), { cls: "ob-btn" }) : "";
     return `${help}${warn}${list}${ep}${key}${keyText()}${fix}${page}${saved}${sent}`;
   }
   const epBad = () => { const v = S.endpoint.trim().toLowerCase(); return !!v && !HTTPS_RE.test(v) && !"https://".startsWith(v); };
@@ -1129,7 +1192,7 @@ window.jarvisOnboarding = (() => {
     let key = field && field.dataset.p === p.id ? field.value.trim() : "";
     if (field) field.value = "";   // la clé ne reste jamais dans la page après l'envoi
     const custom = p.id === "custom", base = S.endpoint.trim();
-    if (custom && (!HTTPS_RE.test(base) || !S.model.trim())) { key = ""; set({ err: "Pour « Autre », il faut une adresse https et un nom de modèle." }); render(false); return; }
+    if (custom && (!HTTPS_RE.test(base) || !S.model.trim())) { key = ""; set({ err: t("ob_err_other") }); render(false); return; }
     if (!key && !S.hasKeys[p.id]) { set({ keyCode: "no_key", err: "" }); render(false); return; }
     set({ testing: true, keyCode: null, err: "" }); render(false);
     try {
@@ -1140,11 +1203,11 @@ window.jarvisOnboarding = (() => {
         const saved = ctx.api("/api/llm/key", body);
         body.key = "";
         const answer = await saved;
-        if (!answer || answer.error) throw new Error(answer && answer.error ? String(answer.error) : "Clé refusée par le moteur.");
+        if (!answer || answer.error) throw new Error(answer && answer.error ? String(answer.error) : t("ob_err_key_refused"));
         set({ hasKeys: Object.assign({}, S.hasKeys, { [p.id]: answer.has_key === true }) });
       }
       const test = await ctx.api("/api/llm/test", custom ? { provider: p.id, model: S.model.trim() } : { provider: p.id });
-      if (!test || test.error) throw new Error(test && test.error ? String(test.error) : "Essai impossible.");
+      if (!test || test.error) throw new Error(test && test.error ? String(test.error) : t("ob_err_try"));
       set({ testing: false, keyCode: test.ok === true ? "ok" : String(test.code || "network") });
     } catch (error) { set({ testing: false, keyCode: null, err: errText(error) }); }
     render(false);
@@ -1159,11 +1222,11 @@ window.jarvisOnboarding = (() => {
   // ---------- essai « Hey Jarvis » : jamais bloquant ----------
   function voiceprintMissing() { const v = has("getVoiceprint") ? nativeJson("getVoiceprint", null) : null; return !!v && v.enrolled === false; }
   function trialBlock() {
-    const t = S.trial;
-    const ring = `<div class="ob-rond${t.heard ? " heard" : ""}" role="img" aria-label="${S.listen === "on_demand" ? "Le rond de l'écran principal" : "Rond d'écoute"}"><i></i></div>`;
+    const tr = S.trial;
+    const ring = `<div class="ob-rond${tr.heard ? " heard" : ""}" role="img" aria-label="${S.listen === "on_demand" ? t("ob_ring_main") : t("ob_ring_listen")}"><i></i></div>`;
     if (S.listen === "on_demand") return ring;
-    const state = t.heard ? `<p class="ob-ok" data-live>Je vous ai entendu.</p>` : t.over ? `<p class="ob-muted" data-live>Vous pourrez essayer plus tard.</p>` : "";
-    const voice = t.noprint ? `<div class="ob-pcard"><p class="ob-ph">Je ne connais pas encore votre voix : je risque de ne pas vous entendre.</p><div class="ob-row">${btn("enroll-voice", "Apprendre ma voix")}</div></div>` : "";
+    const state = tr.heard ? `<p class="ob-ok" data-live>${t("ob_heard")}</p>` : tr.over ? `<p class="ob-muted" data-live>${t("ob_try_later")}</p>` : "";
+    const voice = tr.noprint ? `<div class="ob-pcard"><p class="ob-ph">${t("ob_noprint")}</p><div class="ob-row">${btn("enroll-voice", t("ob_learn_voice"))}</div></div>` : "";
     return ring + state + voice;
   }
   async function setLock(on) {
@@ -1194,36 +1257,36 @@ window.jarvisOnboarding = (() => {
     return !!app && typeof app.enroll_alone_call === "string" && app.enroll_alone_call !== "";
   }
   function enrollSay() {
-    return [`Apprenons votre voix : dites « ${esc(wakeText())} » huit fois, puis lisez un court texte.`, "Je vérifie ensuite que je reconnais bien ce nom, et que je ne me réveille pas pendant la lecture."];
+    return [t("ob_enroll_say", { wake: esc(wakeText()) }), t("ob_enroll_then")];
   }
   function enrollBlock() {
     const e = S.enroll;
     const ticks = `<div class="ob-ticks" aria-hidden="true">${Array.from({ length: WORDS }, (_, i) => `<i class="${i < e.clips ? "on" : ""}"></i>`).join("")}</div>`;
     const msg = e.msg ? `<p class="ob-bad">${esc(e.msg)}</p>` : "";
-    if (e.phase === "word") return `${ticks}<p class="ob-muted" data-live="${S.wakeForm === "hey" ? "Dites l'appel entier, huit fois." : "Dites le nom, huit fois."}">Dites « ${esc(wakeText())} »… ${e.clips} sur ${WORDS}</p>${msg}`;
-    if (e.phase === "alone") return `${ticks}<p class="ob-muted" data-live="Dites le nom tout seul, trois fois, sans Hey.">Maintenant dites « ${esc(S.name)} » tout seul, ${ALONE} fois. J'apprends à ne pas me réveiller sans le « Hey ».</p><p class="ob-muted">Sans le Hey : ${Math.min(ALONE, e.alone + 1)}/${ALONE}</p>${msg}`;
-    if (e.phase === "reading") return `${ticks}<p class="ob-passage">${PASSAGE}</p><p class="ob-muted" data-live="Lisez le texte à voix haute.">Lisez à voix haute. Encore ${e.left} s.</p>`;
-    if (e.phase === "finishing") return `${ticks}<p class="ob-muted" data-live>Je vérifie…</p>`;
-    if (e.phase === "done") return `${ticks}<p class="ob-ok" data-live>${esc(e.line)}</p>${e.weak ? `<p class="ob-muted">Avec votre voix, je distingue mal « Hey ${esc(S.name)} » de « ${esc(S.name)} » seul : je peux me réveiller sur « ${esc(S.name)} » seul.</p>` : ""}`;
-    if (e.phase === "fail") return `${ticks}<p class="ob-bad" data-live>${S.back === "a1" && !isJarvis() ? "Je ne vous ai pas assez bien entendu. On recommence, ou on garde Jarvis ?" : esc(e.line)}</p>${S.back === "a1" && !isJarvis() ? `<p class="ob-muted">${esc(e.line)}</p>` : ""}`;
+    if (e.phase === "word") return `${ticks}<p class="ob-muted" data-live="${S.wakeForm === "hey" ? t("ob_enroll_full8") : t("ob_enroll_name8")}">${t("ob_enroll_say_n", { wake: esc(wakeText()), n: e.clips, total: WORDS })}</p>${msg}`;
+    if (e.phase === "alone") return `${ticks}<p class="ob-muted" data-live="t("ob_enroll_alone_live")">${t("ob_enroll_alone", { name: esc(S.name), n: ALONE })}</p><p class="ob-muted">${t("ob_enroll_alone_count", { i: Math.min(ALONE, e.alone + 1), n: ALONE })}</p>${msg}`;
+    if (e.phase === "reading") return `${ticks}<p class="ob-passage">${PASSAGE}</p><p class="ob-muted" data-live="t("ob_enroll_read_live")">${t("ob_enroll_read", { s: e.left })}</p>`;
+    if (e.phase === "finishing") return `${ticks}<p class="ob-muted" data-live>${t("ob_enroll_checking")}</p>`;
+    if (e.phase === "done") return `${ticks}<p class="ob-ok" data-live>${esc(e.line)}</p>${e.weak ? `<p class="ob-muted">${t("ob_enroll_weak", { name: esc(S.name) })}</p>` : ""}`;
+    if (e.phase === "fail") return `${ticks}<p class="ob-bad" data-live>${S.back === "a1" && !isJarvis() ? t("ob_enroll_fail") : esc(e.line)}</p>${S.back === "a1" && !isJarvis() ? `<p class="ob-muted">${esc(e.line)}</p>` : ""}`;
     if (e.phase === "paused") return `${ticks}${msg}`;
-    return ticks + (!has("startEnroll") && !has("enrollStart") ? `<p class="ob-muted">Cette version de l'app ne sait pas apprendre une voix ici.</p>` : "");
+    return ticks + (!has("startEnroll") && !has("enrollStart") ? `<p class="ob-muted">${t("ob_enroll_old_app")}</p>` : "");
   }
   function enrollDock() {
     const ph = S.enroll.phase, naming = S.back === "a1" && !isJarvis();
     if (ph === "done") return goBtn();
-    if (ph === "fail") return `<div class="ob-row">${btn("enroll-start", "Recommencer")}${naming ? btn("keep-jarvis", "Garder Jarvis", { cls: "ob-btn yes" }) : btn("enroll-back", "Plus tard", { cls: "ob-btn yes" })}</div>`;
-    if (ph === "paused") return `<div class="ob-row">${btn("enroll-start", "Recommencer")}${btn("enroll-resume", "Reprendre", { cls: "ob-btn yes" })}</div>`;
-    if (["word", "alone", "reading", "finishing"].includes(ph)) return btn("enroll-back", "Arrêter", { cls: "ob-link" });
+    if (ph === "fail") return `<div class="ob-row">${btn("enroll-start", t("ob_restart"))}${naming ? btn("keep-jarvis", t("ob_keep_jarvis"), { cls: "ob-btn yes" }) : btn("enroll-back", t("ob_later"), { cls: "ob-btn yes" })}</div>`;
+    if (ph === "paused") return `<div class="ob-row">${btn("enroll-start", t("ob_restart"))}${btn("enroll-resume", t("ob_resume"), { cls: "ob-btn yes" })}</div>`;
+    if (["word", "alone", "reading", "finishing"].includes(ph)) return btn("enroll-back", t("ob_stop"), { cls: "ob-link" });
     const can = has("startEnroll") || (isJarvis() && has("enrollStart"));
-    return `<div class="ob-row">${btn("enroll-back", "Plus tard")}${can ? btn("enroll-start", "Commencer", { cls: "ob-btn yes" }) : ""}</div>`;
+    return `<div class="ob-row">${btn("enroll-back", t("ob_later"))}${can ? btn("enroll-start", t("ob_begin"), { cls: "ob-btn yes" }) : ""}</div>`;
   }
   function enrollStart() {
     clearTimers();
     let started = false;
     if (has("startEnroll")) started = nativeCall("startEnroll", S.name) === true;
     else if (isJarvis() && has("enrollStart")) { nativeCall("setEnrollTarget", "wake"); nativeCall("enrollStart"); started = true; }
-    if (!started) { set({ enroll: Object.assign(freshEnroll(), { phase: "fail", line: "L'app n'a pas pu démarrer l'apprentissage (une séance est peut-être déjà en cours)." }) }); render(false); return; }
+    if (!started) { set({ enroll: Object.assign(freshEnroll(), { phase: "fail", line: t("ob_enroll_cant") }) }); render(false); return; }
     set({ enroll: Object.assign(freshEnroll(), { phase: "word" }) });
     render(false);
     later(() => recordNext(), 600);
@@ -1247,7 +1310,7 @@ window.jarvisOnboarding = (() => {
     if (!info.ok && e.phase === "alone" && e.alone === 0 && /rien n'a été enregistré/.test(String(info.message || ""))) {
       set({ enroll: Object.assign({}, e, { phase: "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 400); return;
     }
-    if (!info.ok) { clearTimers(); set({ enroll: Object.assign({}, e, { phase: "paused", resume: e.phase, msg: String(info.message || "Enregistrement refusé.") }) }); render(false); return; }
+    if (!info.ok) { clearTimers(); set({ enroll: Object.assign({}, e, { phase: "paused", resume: e.phase, msg: String(info.message || t("ob_enroll_refused")) }) }); render(false); return; }
     if (e.phase === "word") {
       const clips = Math.min(WORDS, Number(info.count) || e.clips + 1);
       if (clips >= WORDS) { set({ enroll: Object.assign({}, e, { clips, phase: aloneSupported() ? "alone" : "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 700); }
@@ -1268,7 +1331,7 @@ window.jarvisOnboarding = (() => {
   function testLine(r, ok) {
     if (!r || r.tested !== true) return "";
     const wakes = Number(r.reading_wakes) || 0;
-    return `${Number(r.recognized) || 0} sur ${Number(r.clips) || WORDS} reconnus, ${wakes ? wakes + (wakes > 1 ? " réveils" : " réveil") + " pendant la lecture" : "aucun réveil pendant la lecture"}.` + (ok ? " Le nom est validé." : "");
+    return t("ob_test_line", { ok: Number(r.recognized) || 0, total: Number(r.clips) || WORDS, wakes: wakes ? (wakes > 1 ? t("ob_test_wakes", { n: wakes }) : t("ob_test_wake", { n: wakes })) : t("ob_test_nowake") }) + (ok ? " " + t("ob_test_valid") : "");
   }
   // Nom libre : validé seulement si l'auto-test de l'app est passé POUR CE nom (enrollResult), pas sur le seul info.ok.
   function selfTestPassed(r) {
@@ -1279,11 +1342,11 @@ window.jarvisOnboarding = (() => {
     if (S.enroll.phase !== "finishing" || !info) return;
     const r = has("enrollResult") ? nativeJson("enrollResult", null) : null;
     if (info.ok && selfTestPassed(r)) {
-      const line = testLine(r, true) || `Voix apprise${info.quality ? " (qualité " + String(info.quality) + ")" : ""}.`;
+      const line = testLine(r, true) || (info.quality ? t("ob_voice_learned_q", { q: String(info.quality) }) : t("ob_voice_learned"));
       set({ enroll: Object.assign({}, S.enroll, { phase: "done", line, weak: S.wakeForm === "hey" && separationWeak(info, () => (has("getAppSettings") ? nativeJson("getAppSettings", null) : null)) }) });
       if (!isJarvis()) saveQuiet({ assistant_name: S.name });
     } else {
-      const line = testLine(r, false) || String((!info.ok && info.message) || (r && r.reason) || (info.ok ? "L'auto-test n'a pas validé ce nom." : "Apprentissage refusé."));
+      const line = testLine(r, false) || String((!info.ok && info.message) || (r && r.reason) || (info.ok ? t("ob_selftest_fail") : t("ob_learn_refused")));
       set({ enroll: Object.assign({}, S.enroll, { phase: "fail", line }) });
     }
     render(false);
@@ -1310,22 +1373,22 @@ window.jarvisOnboarding = (() => {
   }
   function takeTyped() {
     const raw = S.nameTyped.trim();
-    if (!NAME_RE.test(raw)) { set({ nameErr: "Un nom de 2 à 20 lettres, sans espace ni signe." }); return; }
+    if (!NAME_RE.test(raw)) { set({ nameErr: t("ob_name_err_format") }); return; }
     if (raw.toLowerCase() === "jarvis") { set({ name: "Jarvis", nameErr: "" }); return; }
     const checked = has("checkWakeName") ? String(nativeCall("checkWakeName", raw) || "") : raw.charAt(0).toUpperCase() + raw.slice(1);
-    if (!checked || !NAME_RE.test(checked)) { set({ nameErr: "L'app refuse ce nom : il ressemble à un mot réservé ou trop court." }); return; }
+    if (!checked || !NAME_RE.test(checked)) { set({ nameErr: t("ob_name_err_refused") }); return; }
     set({ name: checked, nameErr: "" });
   }
 
   // ---------- réglages ----------
   function errText(error) {
-    if (error && error.message === "unpaired") return "Page non appairée : relancez l'app.";
-    if (!error || error instanceof TypeError || error instanceof SyntaxError) return "Je n'arrive pas à joindre le moteur. Réessayez dans un instant.";
-    return "Refusé : " + String(error.message).slice(0, 160);
+    if (error && error.message === "unpaired") return t("ob_err_unpaired");
+    if (!error || error instanceof TypeError || error instanceof SyntaxError) return t("ob_err_engine");
+    return t("ob_err_refused", { msg: String(error.message).slice(0, 160) });
   }
   async function save(patch) {
     const data = await ctx.api("/api/config", patch);
-    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : "réglage refusé");
+    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : t("ob_err_setting"));
     if (data.settings) set({ settings: Object.assign({}, S.settings, data.settings) });
     return data;
   }
@@ -1373,6 +1436,8 @@ window.jarvisOnboarding = (() => {
     const act = el.dataset.act, val = el.dataset.val;
     switch (act) {
       case "next": return stepNext();
+      case "lang": set({ langSel: val }); break;
+      case "lang-more": set({ langMore: true }); break;
       case "name-open": set({ nameTyped: "", nameErr: "", prevName: S.name, prevForm: S.wakeForm, names: readNames() }); show("name"); return;
       case "name": set({ name: val, nameErr: "" }); break;
       case "name-typed": takeTyped(); break;
@@ -1410,6 +1475,7 @@ window.jarvisOnboarding = (() => {
   }
   function stepNext() {
     const id = S.screen, after = () => show(mainAfter(id));
+    if (id === "lang") return validate({ ui_lang: S.langSel }, () => { if (S.langSel !== window.clovisI18n.lang) window.clovisI18n.reload(S.langSel); else after(); });
     if (id === "a1") return validate(Object.assign({ welcome_read: "on", onboarding_step: 1 }, S.fresh ? { phone_backend: "app" } : {}), after);
     if (id === "a2") return KEY_PASS.includes(S.keyCode) && prov() ? validate(Object.assign(providerPatch(), { onboarding_step: 2 }), after) : undefined;
     if (id === "a3") return accessGate() ? validate({ listen_mode: S.listen, onboarding_step: 3 }, after) : undefined;
@@ -1489,6 +1555,7 @@ window.jarvisOnboarding = (() => {
   function buildRoute(o) {
     if (o.reduced) return ["a3", "trial"];
     const route = [];
+    if (!o.welcome && o.uiLang === "auto") route.push("lang");   // premier lancement seulement : ui_lang encore « auto »
     if (!o.welcome) route.push("a1");
     if (!(o.keyed && (o.code === "ok" || o.code === "rate"))) route.push("a2");
     if (!(o.welcome && o.access && accessOk(o.access))) route.push("a3");
@@ -1498,14 +1565,14 @@ window.jarvisOnboarding = (() => {
     const replayed = o.replayed === true, reduced = o.reduced === true, access = readAccess();
     const welcome = settings.welcome_read === "on", id = String(settings.llm_provider || "deepseek");
     const probe = reduced ? { id, code: "no_key" } : await keyProbe(settings, hasKeys);
-    const route = buildRoute({ reduced, welcome, keyed: hasKeys[id] === true, code: probe.code, access });
+    const route = buildRoute({ uiLang: String(settings.ui_lang || ""), reduced, welcome, keyed: hasKeys[id] === true, code: probe.code, access });
     const fresh = freshInstall(settings, hasKeys, replayed);
     const verdict = replayVerdict(replayMarked(settings, readLocal(REPLAY_MARK) === "1"), replayed, anyKey(hasKeys), fresh);
     if (verdict.clear) writeLocal(REPLAY_MARK, "");
     const d = ctx.display();
     S = { open: true, screen: route[0], route, settings: Object.assign({}, settings), hasKeys: Object.assign({}, hasKeys), busy: false, err: "", reduced, review: false,
       name: String(settings.assistant_name || "Jarvis") || "Jarvis", wakeForm: settings.wake_form === "name" ? "nom" : "hey", names: readNames(), nameTyped: "", nameErr: "",
-      enroll: freshEnroll(), back: "a1", host: readHost(), provider: id, recommended: id,
+      enroll: freshEnroll(), back: "a1", host: readHost(), provider: id, langSel: window.clovisI18n.lang, langMore: false, recommended: id,
       keyCode: hasKeys[id] === true ? probe.code : null,
       testing: false, endpoint: String(settings.llm_base_url || ""), model: "", listen: String(settings.listen_mode || "continuous"), access, trial: { heard: false, over: false, noprint: false },
       replaying: verdict.show, fresh, lockOn: false, sound: d.sound === "off" ? "off" : "on" };
@@ -1583,6 +1650,7 @@ window.jarvisOnboarding = (() => {
 <script>
 (() => {
   "use strict";
+  const t = window.clovisI18n.t;   // textes : jarvis/ui/src/i18n/<langue>.json
   const $ = (id) => document.getElementById(id);
   const feed = $("feed"), orb = $("orb"), stateLine = $("state"), input = $("text");
   // Tables de l'accueil (fournisseurs, accès, résultats d'essai de clé), partagées pour que les réglages disent la même chose.
@@ -1597,8 +1665,8 @@ window.jarvisOnboarding = (() => {
   };
   const writeLocal = catalog ? catalog.writeLocal : (name, value) => { try { localStorage.setItem(name, value); } catch (error) { /* sans stockage */ } };
   const THEMES = ["auto", "light", "dark"], ORB_STYLES = ["D", "A", "B", "C", "E"];
-  const THEME_LABELS = { auto: "Comme le téléphone", light: "Clair", dark: "Sombre" };
-  const ORB_NAMES = { D: "Couronne", A: "Astrolabe", B: "Galet", C: "Essaim", E: "Trait" };
+  const THEME_LABELS = { auto: t("theme_auto"), light: t("theme_light"), dark: t("theme_dark") };
+  const ORB_NAMES = { D: t("orb_d"), A: t("orb_a"), B: t("orb_b"), C: t("orb_c"), E: t("orb_e") };
   const display = { theme: readLocal("jarvisTheme", THEMES, "auto"), orb: readLocal("jarvisOrb", ORB_STYLES, "D"), sound: readLocal("jarvisOrbSound", ["on", "off"], "on") };
   const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -1915,7 +1983,7 @@ window.jarvisOnboarding = (() => {
   }
 
   // --- file d'attente du serveur (événements « queued » / « dropped », champ « queue » de /api/events)
-  const DROP_LABELS = { sans_reponse: "sans réponse", remplacee: "remplacée", file_pleine: "file pleine", silence: "Demande arrêtée" };
+  const DROP_LABELS = { sans_reponse: t("drop_no_reply"), remplacee: t("drop_replaced"), file_pleine: t("drop_queue_full"), silence: t("drop_stopped") };
   const QUEUE_TEXT_MAX = 80;
   const norm = (value) => String(value || "").replace(/…$/, "").trim().toLowerCase();
   function findUserBubble(text) {
@@ -1946,7 +2014,7 @@ window.jarvisOnboarding = (() => {
     if (pill) pill.remove();
     const reason = DROP_LABELS[d.reason];
     if (d.reason === "silence") { add("msg dropped", reason); return; }   // 1.66 : ordre de silence, rien n'est dit
-    add("msg dropped", "Demande abandonnée" + (reason ? " : " + reason : ""));
+    add("msg dropped", t("dropped") + (reason ? " : " + reason : ""));
   }
   function renderQueue(count) {
     const box = $("queue-count");
@@ -1958,21 +2026,21 @@ window.jarvisOnboarding = (() => {
 
   // --- état : en un mot dans l'en-tête ; le bouton rond devient STOP dès qu'il y a quelque chose à arrêter
   let serverBusy = false, offline = false;
-  const STATE_WORDS = { listening: "Écoute", thinking: "Réfléchit", speaking: "Parle" };
+  const STATE_WORDS = { listening: t("state_listening"), thinking: t("state_thinking"), speaking: t("state_speaking") };
   function stoppable() { return serverBusy || orb.className === "listening" || orb.className === "speaking"; }
   function renderAction() {
     document.body.classList.toggle("stoppable", stoppable());
     $("send").classList.toggle("ready", !!input.value.trim() || pending.length > 0);
     $("mic").classList.toggle("on", orb.className === "listening");
     const word = $("state-word");
-    word.textContent = offline ? "Hors ligne" : STATE_WORDS[orb.className] || (serverBusy ? "Travaille" : "Prêt");
+    word.textContent = offline ? t("state_offline") : STATE_WORDS[orb.className] || (serverBusy ? t("state_working") : t("state_ready"));
     word.className = offline ? "off" : (orb.className || serverBusy ? "live" : "");
   }
 
   function setState(mode, label) {
     orb.className = mode || "";
     orbView.setMode(mode || "");
-    stateLine.textContent = label || "Touche le cercle pour parler";
+    stateLine.textContent = label || t("state_tap");
     renderAction();
   }
 
@@ -1998,10 +2066,10 @@ window.jarvisOnboarding = (() => {
     onSpeechError: (message) => { if (window.jarvisObApi && window.jarvisObApi.swallowSpeech()) { listening = false; return; } listening = false; add("msg error", String(message || "Erreur de reconnaissance vocale.")); setState("", ""); },
     onSpeechState: (value) => {
       listening = value === "listening";
-      if (listening) setState("listening", "J'écoute…"); else if (orb.className === "listening") setState("", "");
+      if (listening) setState("listening", t("state_hearing")); else if (orb.className === "listening") setState("", "");
     },
     onTtsState: (value) => {
-      if (value === "speaking") { maybeVoiceLink(); clearTimeout(followUpTimer); setState("speaking", assistantName + " parle…"); }
+      if (value === "speaking") { maybeVoiceLink(); clearTimeout(followUpTimer); setState("speaking", t("state_name_speaks", { name: assistantName })); }
       else {
         if (orb.className === "speaking") setState("", "");
         if (followUpWanted) { clearTimeout(followUpTimer); followUpTimer = setTimeout(fireFollowUp, FOLLOW_UP_SETTLE_MS); }
@@ -2384,7 +2452,7 @@ window.jarvisOnboarding = (() => {
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "fr-FR";
-    utterance.onstart = () => setState("speaking", assistantName + " parle…");
+    utterance.onstart = () => setState("speaking", t("state_name_speaks", { name: assistantName }));
     utterance.onend = () => setState("", "");
     speechSynthesis.speak(utterance);
     return true;
@@ -2397,20 +2465,20 @@ window.jarvisOnboarding = (() => {
       if (listening) { native.stopListening(); return; }
       cancelFollowUp(); native.stopSpeaking(); native.listen(); return;
     }
-    if (!Recognition) { add("msg error", "La dictée vocale n'est pas disponible dans ce navigateur. Utilise Chrome."); return; }
+    if (!Recognition) { add("msg error", t("err_dictation")); return; }
     if (listening) { recognition.stop(); return; }
     speechSynthesis.cancel();
     recognition = new Recognition();
     recognition.lang = "fr-FR";
     recognition.interimResults = true;
-    recognition.onstart = () => { listening = true; setState("listening", "J'écoute…"); };
+    recognition.onstart = () => { listening = true; setState("listening", t("state_hearing")); };
     recognition.onresult = (event) => {
       const result = event.results[event.results.length - 1];
       stateLine.textContent = result[0].transcript;
       if (result.isFinal) send(result[0].transcript, { voice: true });
     };
     recognition.onerror = (event) => {
-      if (event.error === "not-allowed") add("msg error", "Micro refusé. Autorise le micro pour cette page dans Chrome.");
+      if (event.error === "not-allowed") add("msg error", t("err_mic_denied"));
     };
     recognition.onend = () => { listening = false; if (orb.className === "listening") setState("", ""); };
     recognition.start();
@@ -2445,9 +2513,9 @@ window.jarvisOnboarding = (() => {
       if (answer.error) { add("msg error", answer.error); return; }
       pending = pending.filter((item) => !ids.includes(item.id));
       renderChips();
-    } catch (error) { add("msg error", error.message === "unpaired" ? unpaired() : assistantName + " ne répond pas. Ferme puis rouvre l'application."); }
+    } catch (error) { add("msg error", error.message === "unpaired" ? unpaired() : t("err_no_answer", { name: assistantName })); }
   }
-  const unpaired = () => "Page non appairée. Ferme puis rouvre l'application.";
+  const unpaired = () => t("err_unpaired");
 
   // --- pièces jointes
   const SMALL_IMAGE_BYTES = 300 * 1024, MAX_SIDE = 1600;
@@ -2460,7 +2528,7 @@ window.jarvisOnboarding = (() => {
       const chip = document.createElement("div"); chip.className = "chip";
       const label = document.createElement("span"); label.textContent = item.name;
       const remove = document.createElement("button");
-      remove.textContent = "✕"; remove.setAttribute("aria-label", "Retirer " + item.name);
+      remove.textContent = "✕"; remove.setAttribute("aria-label", t("remove_item", { name: item.name }));
       remove.onclick = () => { pending = pending.filter((other) => other.id !== item.id); renderChips(); };
       chip.append(label, remove); chips.appendChild(chip);
     }
@@ -2492,7 +2560,7 @@ window.jarvisOnboarding = (() => {
     });
     if (response.status === 401) throw new Error("unpaired");
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Envoi refusé (" + response.status + ").");
+    if (!response.ok) throw new Error(data.error || t("err_send_refused", { status: response.status }));
     addPending(data);
   }
 
@@ -2507,7 +2575,7 @@ window.jarvisOnboarding = (() => {
   // `nonce` : celui de la carte (événement confirm), donné à l'app pour la preuve du « oui » vocal ; jamais une clé.
   function setConfirmPending(id, nonce) { confirmId = id; nativeCall("setConfirmPending", id, nonce || ""); }
   function confirmCard(data) {
-    const card = add("card confirm", data.summary, "Accord requis — " + data.reason);
+    const card = add("card confirm", data.summary, t("approval_required") + data.reason);
     setConfirmPending(String(data.id), String(data.voice_nonce || ""));
     const row = document.createElement("div"); row.className = "row";
     const no = document.createElement("button"); no.className = "btn"; no.textContent = "Non";
@@ -2542,7 +2610,7 @@ window.jarvisOnboarding = (() => {
         const bubble = add("msg user", [d.text, ...(d.attachments || []).map((a) => "📎 " + a.name)].filter(Boolean).join("\n"));
         bubble.dataset.text = String(d.text || "");
         introState.lastUser = String(d.text || "");   // mémoire de la page seulement, jamais écrite
-        if (live) { pinned = true; scrollFeed(); setState("thinking", assistantName + " réfléchit…"); }
+        if (live) { pinned = true; scrollFeed(); setState("thinking", t("state_name_thinks", { name: assistantName })); }
         break;
       }
       case "step": {
@@ -2563,11 +2631,11 @@ window.jarvisOnboarding = (() => {
         }
         break;
       case "auto": addStep("Fait sans carte : " + (d.summary || "")); break;
-      case "llm_failover": addStep("Le fournisseur principal ne répond pas : " + String((providerOf(d.to) || {}).name || d.to || "le secours") + " prend le relais."); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
+      case "llm_failover": addStep(t("failover", { name: String((providerOf(d.to) || {}).name || d.to || t("backup")) })); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
       case "error": add("msg error", d.text); if (live) setState("", ""); break;
       case "confirm": if (live) confirmCard(d); else { replayedCard = d; setTimeout(showReplayedCard, 0); } break;
       case "notification":
-        add("card note", (d.title ? d.title + " — " : "") + d.text, "Notification · " + d.app);
+        add("card note", (d.title ? d.title + " — " : "") + d.text, t("notification_dot") + d.app);
         if (live && readsNotificationAloud(d, prefs.notif, copilotMode)) speak("Notification. " + d.title + ". " + d.text, event.id);
         break;
       case "audio": break;   // 1.60 : réveil seulement, le champ `audio` de la réponse suffit
@@ -2724,7 +2792,7 @@ window.jarvisOnboarding = (() => {
     } catch (error) {
       if (error.message === "unpaired") { add("msg error", unpaired()); return; }
       serverBusy = false; offline = true;
-      setState("", assistantName + " est arrêté. Ferme puis rouvre l'application");
+      setState("", t("state_name_stopped", { name: assistantName }));
       setTimeout(poll, 4000);
     }
   }
@@ -2802,6 +2870,8 @@ window.jarvisOnboarding = (() => {
       choices: ON_OFF, hint: "Relie SMS, appels et messageries : « as-tu reçu mon SMS ? » reçu sur WhatsApp est compris." },
     { group: "copilot", where: "server", key: "copilot_ask_window_s", kind: "int", label: "Délai pour poser la question", unit: "secondes",
       hint: "Passé ce délai après l'arrivée du message, Jarvis ne te questionne plus ; le dossier reste lisible sur demande." },
+    { group: "assistant", where: "server", key: "ui_lang", kind: "enum", label: t("settings_language"), choices: { auto: t("lang_auto"), en: "English", fr: "Français", es: "Español", "pt-BR": "Português (Brasil)", hi: "हिन्दी", id: "Bahasa Indonesia", "zh-CN": "简体中文", ru: "Русский", de: "Deutsch", ja: "日本語" },
+      hint: t("settings_language_hint") },
     { group: "assistant", where: "server", key: "address_form", kind: "enum", label: "Forme d'adresse", choices: { monsieur: "Monsieur", madame: "Madame", aucune: "Aucune" },
       hint: "Monsieur : « Monsieur ? Êtes-vous présent ? ». Madame : « Madame ? Êtes-vous présente ? ». Aucune : « Vous êtes là ? »." },
     { group: "copilot", where: "server", key: "copilot_proposals", kind: "enum", label: "Propositions de réponse",
@@ -2981,6 +3051,7 @@ window.jarvisOnboarding = (() => {
       if (nativeCall("setAppSetting", "address_form", String(form)) !== true) throw new Error("Réglage refusé par l'application.");
       appSettings = Object.assign({}, appSettings, { address_form: form });
     }
+    if (def.key === "ui_lang") { const asked = String(saved.ui_lang || value); window.clovisI18n.reload(asked === "auto" ? "" : asked); return; }   // la langue résolue est relue au rechargement
     if (def.key.indexOf("mute_listen") === 0 || def.key === "listen_mode") listenSettingsSaved();
     if (def.key === "topo_auto" || def.key === "topo_mode") topoLoad();   // 1.84 : le bouton de rangement et l'état suivent tout de suite
     if (saved.confirm_mode) confirmMode = saved.confirm_mode;
@@ -3659,10 +3730,10 @@ window.jarvisOnboarding = (() => {
     input.style.height = Math.min(input.scrollHeight, 148) + "px";
   }
   // --- accueil (fil vide) : salut selon l'heure et demandes à toucher ; « … » = texte à compléter avant l'envoi
-  const SUGGESTIONS = ["Lis-moi mes notifications", "Ouvre WhatsApp", "Envoie un SMS à …", "Appelle …"];
+  const SUGGESTIONS = [t("sugg_notifs"), t("sugg_whatsapp"), t("sugg_sms"), t("sugg_call")];
   function renderWelcome() {
     const hour = new Date().getHours();
-    $("greeting").textContent = (hour >= 18 || hour < 5 ? "Bonsoir." : "Bonjour.") + " Que puis-je faire ?";
+    $("greeting").textContent = (hour >= 18 || hour < 5 ? t("greeting_evening") : t("greeting_day"));
     const box = $("suggestions");
     box.replaceChildren();
     for (const text of SUGGESTIONS) {
@@ -5209,7 +5280,7 @@ window.jarvisOnboarding = (() => {
       },
       onClosed: (info) => {
         orbView.wake(); renderWakeTexts(); renderSummaries(); loadName();
-        if (info && info.ready) add("msg jarvis", "Je suis prêt. Dites « " + info.wake + " », ou écrivez-moi.");   // bulle locale, non dite
+        if (info && info.ready) add("msg jarvis", t("msg_ready", { wake: info.wake }));   // bulle locale, non dite
         refreshIntro("open");
       },
     })
@@ -5225,7 +5296,7 @@ window.jarvisOnboarding = (() => {
       $("replay-onboarding").disabled = true;
       const opened = await onboarding.replay();
       $("replay-onboarding").disabled = false;
-      if (opened) closeSheet(); else add("msg error", "Accueil indisponible : le moteur ne répond pas ou ne le connaît pas encore.");
+      if (opened) closeSheet(); else add("msg error", t("err_welcome_unavailable"));
     };
     // L'écran principal reste masqué tant que l'on ne sait pas si l'accueil doit s'ouvrir (au plus OB_WAIT_MS).
     document.body.classList.add("ob-wait");

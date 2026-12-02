@@ -13,7 +13,7 @@ import java.util.Map;
 final class AccessRoutes {
     static final String ACCESS = "/v1/access";
     static final String OPEN = "/v1/access/open";
-    static final String UNKNOWN_TEXT = "Accès inconnu.";
+    static final String UNKNOWN_TEXT = UiText.t("err_access_unknown", "Accès inconnu.");
 
     private final AccessActions access;
     private final ScreenRules.AccessWindow window;

@@ -149,13 +149,13 @@ final class BridgeFormat {
             case "mic_off": return "Micro non accordé à Jarvis.";
             case "post_notifications_off": return "Notifications de Jarvis coupées.";
             case "unknown": return "Inconnu.";
-            case "no_media": return "Rien ne joue.";
+            case "no_media": return UiText.t("err_nothing_playing", "Rien ne joue.");
             case "no_app": return "Aucune app ne sait le faire.";
             case "system_screen": return ScreenRules.SYSTEM_SCREEN_TEXT;
             case "shade": return ScreenRules.SHADE_GUARD_TEXT;
             case "unreadable": return ScreenRules.SCREEN_UNREADABLE_TEXT;
             case "timeout": return "Pas de réponse du téléphone à temps.";
-            default: return "Erreur interne du pont.";
+            default: return UiText.t("err_bridge_internal", "Erreur interne du pont.");
         }
     }
 

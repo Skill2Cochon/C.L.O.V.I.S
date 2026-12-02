@@ -8,11 +8,11 @@ import java.util.Map;
  * {@code WakeNotifier} (littéral 1.41). Aucun texte entendu ni valeur reçue dans un journal : clés fixes seulement.
  */
 enum MicMode {
-    CONTINUOUS("continuous", "Jarvis écoute — dis \"Hey Jarvis\"", ""),
-    CONDITIONAL("conditional", "Jarvis écoute le mot d'éveil quand le téléphone est déverrouillé.",
-            "Mot d'éveil seulement téléphone déverrouillé."),
-    ON_DEMAND("on_demand", "Jarvis n'écoute pas le mot d'éveil. Touche « Parler » pour lui parler.",
-            "Mot d'éveil coupé : touche « Parler ».");
+    CONTINUOUS("continuous", UiText.t("mic_continuous_title", "Jarvis écoute — dis \"Hey Jarvis\""), ""),
+    CONDITIONAL("conditional", UiText.t("mic_conditional_title", "Jarvis écoute le mot d'éveil quand le téléphone est déverrouillé."),
+            UiText.t("mic_conditional_short", "Mot d'éveil seulement téléphone déverrouillé.")),
+    ON_DEMAND("on_demand", UiText.t("mic_on_demand_title", "Jarvis n'écoute pas le mot d'éveil. Touche « Parler » pour lui parler."),
+            UiText.t("mic_on_demand_short", "Mot d'éveil coupé : touche « Parler »."));
 
     static final String ORIGIN_PAGE = "page";
     static final String ORIGIN_POLL = "sondage";
@@ -103,7 +103,7 @@ enum MicMode {
     }
 
     static final String LINE_UNKNOWN_VALUE = "micro : valeur inconnue";
-    static final String RETURN_NOTICE = "Le micro de veille est de nouveau ouvert";
+    static final String RETURN_NOTICE = UiText.t("mic_return_notice", "Le micro de veille est de nouveau ouvert");
 
     private static MicMode orDefault(MicMode mode) {
         return mode == null ? CONTINUOUS : mode;

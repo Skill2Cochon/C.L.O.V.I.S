@@ -201,14 +201,14 @@ final class BridgeRouter {
         if (!known(head.method, head.path)) {
             if (GETS.contains(head.path) && POSTS.contains(head.path)) {
                 // Chemin à deux méthodes (/v1/media, /v1/volume), autre méthode : 400 (la table des codes n'a pas de 405).
-                return Reply.error("bad_request", "Méthode non permise.");
+                return Reply.error("bad_request", UiText.t("err_method_not_allowed", "Méthode non permise."));
             }
-            return Reply.error("not_found", "Route inconnue.");
+            return Reply.error("not_found", UiText.t("err_route_unknown", "Route inconnue."));
         }
         try {
             if ("GET".equals(head.method)) {
                 if (request.body.length != 0) {
-                    return Reply.error("bad_request", "Corps inattendu.");
+                    return Reply.error("bad_request", UiText.t("err_body_unexpected", "Corps inattendu."));
                 }
                 return read(head, nonce);
             }
@@ -216,7 +216,7 @@ final class BridgeRouter {
                 return Reply.error("media_type", null);
             }
             if (head.query != null) {
-                return Reply.error("bad_request", "Paramètres inattendus.");
+                return Reply.error("bad_request", UiText.t("err_unexpected_params", "Paramètres inattendus."));
             }
             Map<String, Object> body = jsonObject(request.body);
             if (SCREEN_POSTS.contains(head.path)) {
@@ -330,7 +330,7 @@ final class BridgeRouter {
 
     private Reply battery(BridgeHttp.Head head) throws PhoneActions.Failure {
         if (head.query != null) {
-            return Reply.error("bad_request", "Paramètres inattendus.");
+            return Reply.error("bad_request", UiText.t("err_unexpected_params", "Paramètres inattendus."));
         }
         return Reply.ok(actions.battery());
     }
@@ -401,7 +401,7 @@ final class BridgeRouter {
             throw new BadField("text");
         }
         if (!smsLedger.claim(nonce)) {
-            return Reply.error("signature", "Requête d'envoi déjà reçue : rien n'est renvoyé.");
+            return Reply.error("signature", UiText.t("err_send_replay", "Requête d'envoi déjà reçue : rien n'est renvoyé."));
         }
         int sent = actions.sendSms(number, parts);
         return Reply.ok(Collections.singletonMap("parts", (Object) (long) sent));

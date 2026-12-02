@@ -30,16 +30,16 @@ final class ListenResults {
         static final String CHANNEL_MUTE = "jarvis_listen";
         /** Canal neuf du bandeau (importance haute, sans son ni vibration) : résultat avec au moins une proposition. */
         static final String CHANNEL_RESULT = "jarvis_listen_result";
-        static final String CHANNEL_RESULT_NAME = "Résultat d'écoute";
-        static final String PUBLIC_DONE = "Jarvis a fini d'écouter";
-        static final String TITLE_EMPTY = "Écoute terminée";
-        static final String TEXT_SHORT_CALL = "Appel trop court";
-        static final String TEXT_SHORT_ROOM = "Conversation trop courte";
-        static final String TEXT_NOTHING = "Rien à proposer";
-        static final String TEXT_FAILED = "Analyse en échec";
-        static final String TEXT_NO_KEY = "Aucune clé";
+        static final String CHANNEL_RESULT_NAME = UiText.t("listen_result_channel", "Résultat d'écoute");
+        static final String PUBLIC_DONE = UiText.t("listen_done_public", "Jarvis a fini d'écouter");
+        static final String TITLE_EMPTY = UiText.t("listen_done_title", "Écoute terminée");
+        static final String TEXT_SHORT_CALL = UiText.t("listen_call_too_short", "Appel trop court");
+        static final String TEXT_SHORT_ROOM = UiText.t("listen_room_too_short", "Conversation trop courte");
+        static final String TEXT_NOTHING = UiText.t("listen_nothing", "Rien à proposer");
+        static final String TEXT_FAILED = UiText.t("listen_analysis_failed", "Analyse en échec");
+        static final String TEXT_NO_KEY = UiText.t("listen_no_key", "Aucune clé");
         /** Texte du bandeau quand le téléphone est verrouillé : aucun mot du résumé ne sort sur l'écran verrouillé. */
-        static final String TEXT_LOCKED = "Déverrouille pour voir.";
+        static final String TEXT_LOCKED = UiText.t("listen_unlock_to_see", "Déverrouille pour voir.");
 
         /** Aucun bouton (à vide), « Accepter » et « Ignorer » (1 proposition), « Voir » et « Tout ignorer » (2 et plus). */
         enum Buttons { NONE, ACCEPT, VIEW }
@@ -90,25 +90,25 @@ final class ListenResults {
         static String kindPhrase(Map<String, Object> proposal) {
             Object kind = proposal == null ? null : proposal.get("kind");
             if ("note".equals(kind)) {
-                return "Note proposée.";
+                return UiText.t("listen_note_proposed", "Note proposée.");
             }
             if ("liste".equals(kind)) {
-                return "Liste proposée.";
+                return UiText.t("listen_list_proposed", "Liste proposée.");
             }
             if ("mail".equals(kind)) {
-                return "Brouillon de mail proposé.";
+                return UiText.t("listen_mail_proposed", "Brouillon de mail proposé.");
             }
             if ("agenda".equals(kind)) {
-                return "Rendez-vous proposé.";
+                return UiText.t("listen_event_proposed", "Rendez-vous proposé.");
             }
             if (!"rappel".equals(kind)) {
                 return "";
             }
             Object time = proposal.get("time");
             if (time instanceof Map && ((Map<?, ?>) time).get("in_minutes") != null) {
-                return "Minuteur proposé.";
+                return UiText.t("listen_timer_proposed", "Minuteur proposé.");
             }
-            return time instanceof Map && ((Map<?, ?>) time).get("at") != null ? "Alarme proposée." : "Rappel proposé.";
+            return time instanceof Map && ((Map<?, ?>) time).get("at") != null ? UiText.t("listen_alarm_proposed", "Alarme proposée.") : UiText.t("listen_reminder_proposed", "Rappel proposé.");
         }
 
         /** Code fermé du serveur (1.46) ; sans code (serveur plus ancien), la phrase du serveur lue par ses mots-clés. */

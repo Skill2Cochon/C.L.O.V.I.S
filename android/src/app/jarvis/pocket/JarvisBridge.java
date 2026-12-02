@@ -272,7 +272,7 @@ final class JarvisBridge {
     public void decideListen(String session, int index, boolean accepted) {
         ListenDriver d = ListenHub.driver;
         if (d == null) {
-            ListenHub.toPage("onListenDecided", "{\"ok\":false,\"index\":" + index + ",\"error\":\"Écoute indisponible.\"}");
+            ListenHub.toPage("onListenDecided", "{\"ok\":false,\"index\":" + index + ",\"error\":\"" + AppLocale.t(R.string.listen_unavailable) + "\"}");
             return;
         }
         d.decide(session == null ? "" : session, index, accepted, o -> {

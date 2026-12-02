@@ -4,10 +4,10 @@
     input.style.height = Math.min(input.scrollHeight, 148) + "px";
   }
   // --- accueil (fil vide) : salut selon l'heure et demandes à toucher ; « … » = texte à compléter avant l'envoi
-  const SUGGESTIONS = ["Lis-moi mes notifications", "Ouvre WhatsApp", "Envoie un SMS à …", "Appelle …"];
+  const SUGGESTIONS = [t("sugg_notifs"), t("sugg_whatsapp"), t("sugg_sms"), t("sugg_call")];
   function renderWelcome() {
     const hour = new Date().getHours();
-    $("greeting").textContent = (hour >= 18 || hour < 5 ? "Bonsoir." : "Bonjour.") + " Que puis-je faire ?";
+    $("greeting").textContent = (hour >= 18 || hour < 5 ? t("greeting_evening") : t("greeting_day"));
     const box = $("suggestions");
     box.replaceChildren();
     for (const text of SUGGESTIONS) {

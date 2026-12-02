@@ -15,6 +15,7 @@ import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Reconnaissance vocale UNIQUEMENT sur l'appareil. Ne retombe jamais sur le reconnaisseur par défaut.
@@ -39,9 +40,6 @@ final class LocalRecognizer {
         void onSessionEnd(int errorCode);
     }
 
-    static final String MSG_UNAVAILABLE =
-            "Reconnaissance vocale hors ligne indisponible sur ce téléphone pour le français.";
-    static final String MSG_DOWNLOADING = "Téléchargement du modèle vocal français en cours…";
 
     private static final String TAG = "JarvisWake";
     private static final long DOWNLOAD_RECHECK_MS = 15000;
@@ -53,7 +51,7 @@ final class LocalRecognizer {
     private final Handler main = new Handler(Looper.getMainLooper());
 
     private SpeechRecognizer recognizer;
-    private String languageTag = Config.STT_FALLBACK_TAG;
+    private String languageTag = AppLocale.sttTag();
     private boolean released;
     private int downloadChecks;
     private long sessionStartMs;
@@ -65,6 +63,16 @@ final class LocalRecognizer {
         this.events = events;
     }
 
+    private String unavailableText() {
+        return AppLocale.t(context, R.string.stt_offline_unavailable, languageName());
+    }
+
+    /** Nom de la langue choisie, écrit dans cette langue (« français », « English »). */
+    private String languageName() {
+        Locale locale = AppLocale.locale(context);
+        return locale.getDisplayLanguage(locale);
+    }
+
     static boolean isAvailable(Context context) {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
                 && SpeechRecognizer.isOnDeviceRecognitionAvailable(context);
@@ -74,7 +82,7 @@ final class LocalRecognizer {
 
     void prepare() {
         if (!isAvailable(context)) {
-            events.onUnavailable(MSG_UNAVAILABLE);
+            events.onUnavailable(unavailableText());
             return;
         }
         createRecognizer();
@@ -108,11 +116,11 @@ final class LocalRecognizer {
             return;
         }
         try {
-            recognizer.checkRecognitionSupport(baseIntent(Config.STT_FALLBACK_TAG), context.getMainExecutor(),
+            recognizer.checkRecognitionSupport(baseIntent(AppLocale.sttTag(context)), context.getMainExecutor(),
                     new SupportCallback());
         } catch (RuntimeException e) {
             Log.w(TAG, "checkRecognitionSupport : " + e.getClass().getSimpleName());
-            useLanguage(Config.STT_FALLBACK_TAG);
+            useLanguage(AppLocale.sttTag(context));
         }
     }
 
@@ -128,14 +136,14 @@ final class LocalRecognizer {
             if (released) {
                 return;
             }
-            String installed = pickFrench(support.getInstalledOnDeviceLanguages());
+            String installed = pickLanguage(support.getInstalledOnDeviceLanguages());
             if (installed != null) {
                 useLanguage(installed);
                 return;
             }
-            String downloadable = pickFrench(support.getSupportedOnDeviceLanguages());
+            String downloadable = pickLanguage(support.getSupportedOnDeviceLanguages());
             if (downloadable == null) {
-                events.onUnavailable(MSG_UNAVAILABLE);
+                events.onUnavailable(unavailableText());
                 return;
             }
             downloadModel(downloadable);
@@ -145,14 +153,27 @@ final class LocalRecognizer {
         public void onError(int error) {
             Log.w(TAG, "checkRecognitionSupport erreur " + error);
             if (!released) {
-                useLanguage(Config.STT_FALLBACK_TAG);
+                useLanguage(AppLocale.sttTag(context));
             }
         }
     }
 
-    /** fr-BE s'il est dans la liste, sinon fr-FR, sinon tout autre fr-xx ; null si aucun. */
-    private static String pickFrench(List<String> tags) {
+    /** Français : fr-BE s'il est dans la liste, sinon fr-FR, sinon tout autre fr-xx ; null si aucun. */
+    private String pickLanguage(List<String> tags) {
         if (tags == null) {
+            return null;
+        }
+        String want = AppLocale.sttTag(context);
+        if (!want.startsWith("fr")) {   // autre langue : l'étiquette voulue, sinon une autre région de la même langue
+            if (tags.contains(want)) {
+                return want;
+            }
+            String prefix = want.split("-")[0];
+            for (String tag : tags) {
+                if (tag != null && tag.startsWith(prefix)) {
+                    return tag;
+                }
+            }
             return null;
         }
         if (tags.contains(Config.STT_BELGIAN_TAG)) {
@@ -171,15 +192,15 @@ final class LocalRecognizer {
 
     private void downloadModel(String tag) {
         if (++downloadChecks > DOWNLOAD_MAX_CHECKS) {
-            events.onUnavailable(MSG_UNAVAILABLE);
+            events.onUnavailable(unavailableText());
             return;
         }
-        events.onStatus(MSG_DOWNLOADING);
+        events.onStatus(AppLocale.t(context, R.string.stt_model_downloading, languageName()));
         try {
             recognizer.triggerModelDownload(baseIntent(tag));
         } catch (RuntimeException e) {
             Log.w(TAG, "triggerModelDownload : " + e.getClass().getSimpleName());
-            events.onUnavailable(MSG_UNAVAILABLE);
+            events.onUnavailable(unavailableText());
             return;
         }
         main.postDelayed(this::resolveLanguage, DOWNLOAD_RECHECK_MS);

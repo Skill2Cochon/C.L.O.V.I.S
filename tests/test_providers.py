@@ -114,7 +114,7 @@ def test_new_settings_defaults_and_bounds():
     assert view["listen_mode"] == "continuous" and view["pc_link"] == "off" and view["onboarding_step"] == 0
     assert policy.check_setting("onboarding_step", 13) == (13, None)
     assert policy.check_setting("onboarding_step", 14)[1]
-    assert policy.check_setting("ui_lang", "en")[1]
+    assert policy.check_setting("ui_lang", "en") == ("en", None) and policy.check_setting("ui_lang", "xx")[1]
     assert policy.check_setting("llm_provider", "custom") == ("custom", None)
     assert policy.check_setting("llm_provider", "azure")[1]
     assert policy.settings_schema()["assistant_name"] == {"type": "text", "min": 2, "max": 20, "default": "Jarvis"}

@@ -63,7 +63,7 @@ final class AndroidPhoneActions implements PhoneActions {
     public Map<String, Object> battery() throws Failure {
         Intent sticky = context.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (sticky == null) {
-            throw new Failure("internal", "État de la batterie indisponible.");
+            throw new Failure("internal", AppLocale.t(R.string.err_battery_unavailable));
         }
         return BridgeFormat.battery(
                 sticky.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
@@ -78,7 +78,7 @@ final class AndroidPhoneActions implements PhoneActions {
     public Map<String, Object> setVolume(int streamType, int level) throws Failure {
         AudioManager audio = context.getSystemService(AudioManager.class);
         if (audio == null) {
-            throw new Failure("internal", "Réglage du volume indisponible.");
+            throw new Failure("internal", AppLocale.t(R.string.err_volume_unavailable));
         }
         int max = audio.getStreamMaxVolume(streamType);
         int target = Math.max(0, Math.min(level, max));
@@ -97,16 +97,16 @@ final class AndroidPhoneActions implements PhoneActions {
     public Map<String, Object> torch(boolean on) throws Failure {
         CameraManager cameras = context.getSystemService(CameraManager.class);
         if (cameras == null) {
-            throw new Failure("not_found", "Aucune lampe sur ce téléphone.");
+            throw new Failure("not_found", AppLocale.t(R.string.err_no_flashlight));
         }
         try {
             String id = flashCamera(cameras);
             if (id == null) {
-                throw new Failure("not_found", "Aucune lampe sur ce téléphone.");
+                throw new Failure("not_found", AppLocale.t(R.string.err_no_flashlight));
             }
             cameras.setTorchMode(id, on);
         } catch (CameraAccessException | IllegalArgumentException e) {
-            throw new Failure("internal", "Lampe indisponible (appareil photo occupé ?).");
+            throw new Failure("internal", AppLocale.t(R.string.err_flashlight_unavailable));
         }
         return Collections.singletonMap("on", (Object) on);
     }
@@ -154,32 +154,32 @@ final class AndroidPhoneActions implements PhoneActions {
             throw new Failure("timeout", null);
         }
         if (failure.get() != null) {
-            throw new Failure("internal", "Presse-papiers indisponible.");
+            throw new Failure("internal", AppLocale.t(R.string.err_clipboard));
         }
     }
 
     @Override
     public void setWallpaper(byte[] image, boolean lockscreen) throws Failure {
         if (context.checkSelfPermission(Manifest.permission.SET_WALLPAPER) != PackageManager.PERMISSION_GRANTED) {
-            throw new Failure("permission", "Fond d'écran");
+            throw new Failure("permission", AppLocale.t(R.string.access_wallpaper));
         }
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(image, 0, image.length, bounds);
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            throw new Failure("bad_request", "Image illisible.");
+            throw new Failure("bad_request", AppLocale.t(R.string.err_image_unreadable));
         }
         int which = lockscreen ? WallpaperManager.FLAG_LOCK : WallpaperManager.FLAG_SYSTEM;
         try {
             int id = WallpaperManager.getInstance(context).setStream(new ByteArrayInputStream(image), null, true,
                     which);
             if (id == 0) {
-                throw new Failure("internal", "Fond d'écran refusé par Android.");
+                throw new Failure("internal", AppLocale.t(R.string.err_wallpaper_refused));
             }
         } catch (IOException e) {
-            throw new Failure("internal", "Fond d'écran refusé par Android.");
+            throw new Failure("internal", AppLocale.t(R.string.err_wallpaper_refused));
         } catch (SecurityException e) {
-            throw new Failure("permission", "Fond d'écran");
+            throw new Failure("permission", AppLocale.t(R.string.access_wallpaper));
         }
     }
 
@@ -202,10 +202,10 @@ final class AndroidPhoneActions implements PhoneActions {
      */
     @Override
     public List<PhoneRows.Contact> contacts() throws Failure {
-        require(Manifest.permission.READ_CONTACTS, "Contacts");
+        require(Manifest.permission.READ_CONTACTS, AppLocale.t(R.string.access_contacts));
         List<PhoneRows.PhoneNumber> numbers = new ArrayList<>();
         try (Cursor phones = query(ContactsContract.CommonDataKinds.Phone.CONTENT_URI, PHONE_COLUMNS, PHONE_SELECTION,
-                null, "Contacts")) {
+                null, AppLocale.t(R.string.access_contacts))) {
             int number = phones.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.NUMBER);
             int contactId = phones.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.CONTACT_ID);
             while (phones.moveToNext()) {
@@ -214,7 +214,7 @@ final class AndroidPhoneActions implements PhoneActions {
         }
         List<PhoneRows.Person> people = new ArrayList<>();
         try (Cursor cursor = query(ContactsContract.Contacts.CONTENT_URI, null, null,
-                ContactsContract.Contacts.DISPLAY_NAME, "Contacts")) {
+                ContactsContract.Contacts.DISPLAY_NAME, AppLocale.t(R.string.access_contacts))) {
             int name = cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME);
             int id = cursor.getColumnIndexOrThrow(ContactsContract.Contacts._ID);
             while (cursor.moveToNext()) {
@@ -226,10 +226,10 @@ final class AndroidPhoneActions implements PhoneActions {
 
     @Override
     public List<PhoneRows.Call> callLog(int limit) throws Failure {
-        require(Manifest.permission.READ_CALL_LOG, "Journal d'appels");
+        require(Manifest.permission.READ_CALL_LOG, AppLocale.t(R.string.access_call_log));
         List<PhoneRows.Call> out = new ArrayList<>();
         try (Cursor cursor = query(CallLog.Calls.CONTENT_URI, CALL_COLUMNS, null, CallLog.Calls.DATE + " DESC",
-                "Journal d'appels")) {
+                AppLocale.t(R.string.access_call_log))) {
             while (out.size() < limit && cursor.moveToNext()) {
                 out.add(new PhoneRows.Call(cursor.getString(0), cursor.getString(1), cursor.getInt(2),
                         cursor.getLong(3), cursor.getLong(4), cursor.getString(5)));
@@ -316,7 +316,7 @@ final class AndroidPhoneActions implements PhoneActions {
             throw new Failure("permission", label);
         }
         if (cursor == null) {
-            throw new Failure("internal", "Lecture impossible : " + label + ".");
+            throw new Failure("internal", AppLocale.t(R.string.err_read_failed, label));
         }
         return cursor;
     }
@@ -330,10 +330,10 @@ final class AndroidPhoneActions implements PhoneActions {
      */
     @Override
     public int sendSms(String number, List<String> parts) throws Failure {
-        require(Manifest.permission.SEND_SMS, "Envoi de SMS");
+        require(Manifest.permission.SEND_SMS, AppLocale.t(R.string.access_send_sms));
         SmsManager sms = smsManager();
         if (sms == null) {
-            throw new Failure("internal", "Envoi de SMS indisponible sur ce téléphone.");
+            throw new Failure("internal", AppLocale.t(R.string.err_sms_unavailable));
         }
         String action = SMS_SENT_ACTION + Long.toHexString(RANDOM.nextLong()) + Long.toHexString(RANDOM.nextLong());
         SmsRules.Receipt receipt = new SmsRules.Receipt(parts.size());
@@ -365,9 +365,9 @@ final class AndroidPhoneActions implements PhoneActions {
             try {
                 sms.sendMultipartTextMessage(number, null, new ArrayList<>(parts), sent, null);
             } catch (SecurityException e) {
-                throw new Failure("permission", "Envoi de SMS", PhoneAccessState.SMS_SEND);
+                throw new Failure("permission", AppLocale.t(R.string.access_send_sms), PhoneAccessState.SMS_SEND);
             } catch (IllegalArgumentException e) {
-                throw new Failure("bad_request", "SMS refusé par le téléphone (numéro ou texte).");
+                throw new Failure("bad_request", AppLocale.t(R.string.err_sms_refused));
             }
             boolean all = awaitReceipt(done);
             return verdict(receipt, all, parts.size());

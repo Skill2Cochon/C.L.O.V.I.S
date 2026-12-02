@@ -14,6 +14,7 @@ import re
 from typing import TYPE_CHECKING
 
 from . import policy
+from .i18n import lang_of, tr
 
 if TYPE_CHECKING:
     from .agent import Agent
@@ -134,7 +135,7 @@ def repeated_clarify(agent: "Agent", request: object, reply: object, source: obj
 
 def fragment_reply(config: dict) -> str:
     """FRAGMENT_REPLY avec le nom et la formule de réveil choisis (identique avec « Jarvis » et « Hey »)."""
-    return policy.with_name(FRAGMENT_REPLY, policy.assistant_name(config), policy.setting(config, "wake_form"))
+    return policy.with_name(tr("fragment_reply", lang_of(config)), policy.assistant_name(config), policy.setting(config, "wake_form"))
 
 
 def note_said(agent: "Agent", expects: bool, text: object = "") -> None:

@@ -44,12 +44,12 @@ final class ListenResultNotice {
                 .setStyle(new Notification.BigTextStyle().bigText(plan.text))
                 .setContentIntent(ListenNotifier.openApp(context));
         if (plan.buttons == ListenResults.Notice.Buttons.ACCEPT) {
-            b.addAction(new Notification.Action.Builder(null, "Accepter", accept(view.session)).build());
-            b.addAction(new Notification.Action.Builder(null, "Ignorer", ListenNotifier.broadcast(context,
+            b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.accept), accept(view.session)).build());
+            b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.ignore), ListenNotifier.broadcast(context,
                     ListenActionReceiver.ACTION_IGNORE, 5, view.session, 0)).build());
         } else if (plan.buttons == ListenResults.Notice.Buttons.VIEW) {
-            b.addAction(new Notification.Action.Builder(null, "Voir", ListenNotifier.openApp(context)).build());
-            b.addAction(new Notification.Action.Builder(null, "Tout ignorer", ListenNotifier.broadcast(context,
+            b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.view), ListenNotifier.openApp(context)).build());
+            b.addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.ignore_all), ListenNotifier.broadcast(context,
                     ListenActionReceiver.ACTION_IGNORE_ALL, 6, view.session, 0)).build());
         }
         NotificationManager m = context.getSystemService(NotificationManager.class);

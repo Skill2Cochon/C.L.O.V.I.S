@@ -31,7 +31,7 @@ final class VoiceCatalog {
         if (chosen != null) {
             tts.setVoice(chosen);
         } else {
-            tts.setLanguage(Locale.forLanguageTag(Config.TTS_LANGUAGE_TAG));
+            tts.setLanguage(Locale.forLanguageTag(AppLocale.ttsTag()));
         }
         tts.setSpeechRate(settings.rate());
         tts.setPitch(settings.pitch());
@@ -107,7 +107,12 @@ final class VoiceCatalog {
 
     private static boolean isFrench(Voice voice) {
         Locale locale = voice.getLocale();
-        return locale != null && (FRENCH.equals(locale.getLanguage()) || FRENCH_ISO3.equals(locale.getLanguage()));
+        if (locale == null) {
+            return false;
+        }
+        String wanted = new Locale(AppLocale.lang().split("-")[0]).getLanguage();   // « fr » : l'ancien comportement
+        String have = locale.getLanguage();
+        return wanted.equals(have) || (FRENCH.equals(wanted) && FRENCH_ISO3.equals(have));
     }
 
     private static boolean isInstalled(Voice voice) {
@@ -119,22 +124,23 @@ final class VoiceCatalog {
         String name = voice.getName();
         int marker = name.indexOf("-x-");
         String shortName = marker >= 0 ? name.substring(marker + 3) : name;
-        String network = voice.isNetworkConnectionRequired() ? "réseau requis" : "hors ligne";
-        return voice.getLocale().getDisplayName(Locale.FRENCH) + " · " + qualityName(voice.getQuality())
+        String network = AppLocale.t(voice.isNetworkConnectionRequired() ? R.string.voice_network_required
+                : R.string.voice_offline);
+        return voice.getLocale().getDisplayName(AppLocale.locale(AppLocale.context())) + " · " + qualityName(voice.getQuality())
                 + " (" + network + ") · " + shortName;
     }
 
     private static String qualityName(int quality) {
         if (quality >= Voice.QUALITY_VERY_HIGH) {
-            return "qualité très haute";
+            return AppLocale.t(R.string.voice_quality_very_high);
         }
         if (quality >= Voice.QUALITY_HIGH) {
-            return "qualité haute";
+            return AppLocale.t(R.string.voice_quality_high);
         }
         if (quality >= Voice.QUALITY_NORMAL) {
-            return "qualité normale";
+            return AppLocale.t(R.string.voice_quality_normal);
         }
-        return "qualité basse";
+        return AppLocale.t(R.string.voice_quality_low);
     }
 
     static String settingsJson(VoiceSettings settings) {

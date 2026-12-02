@@ -14,7 +14,8 @@ from . import (access_claim, agent_access, agent_briefing, agent_budget, agent_c
                agent_pending, agent_reminders, agent_routines, agent_style, agent_tasks, agent_tools, agent_topo, fragment_guard, journal, llm, llm_failover, note_claim, note_tally, notes, policy, trace)
 from .memory import (Gesture, _flatten_tool_history, _since_last_user, merge_same_roles, notes_in_context, reduce_turn,
                      repair_history, strip_private)
-from .agent_prompt import HISTORY_LIMIT, RECALL_TOOL, TOOLS, current_context, system_prompt
+from .agent_prompt import HISTORY_LIMIT, RECALL_TOOL, TOOLS, agent_lang, current_context, system_prompt
+from .i18n import tr
 from .agent_text import TEXT_ARG_TOOLS, _args_text, _is_tool_history_error, _parsed_args, follow_up_expected
 from .agent_briefing import BRIEFING_CONTEXT_S, BRIEFING_SECTION
 from .agent_queue import (ABANDON_ALL, ABANDON_NO_REPLY, ABANDON_REPLACED, ABANDON_SILENCE, ABANDON_STOP,
@@ -234,7 +235,7 @@ def run(agent: "Agent") -> None:
             return
         if run_calls(agent, calls, config):
             return
-    say(agent, "J'ai atteint la limite de %d étapes. Je m'arrête ici." % policy.MAX_STEPS, False)
+    say(agent, tr("loop_max_steps", agent_lang(agent), steps=policy.MAX_STEPS), False)
 
 
 def saved_guard(agent: "Agent", text: str) -> str | None:
@@ -290,9 +291,10 @@ def stopped(agent: "Agent") -> None:
     if reason == ABANDON_SILENCE:   # 1.66 : rien n'est dit ; la page voit seulement « Demande arrêtée »
         dropped(agent, "silence", agent._request_text, agent._source, agent._exchange)
         return
-    spoken = {ABANDON_NO_REPLY: NO_ANSWER_SPOKEN, ABANDON_ALL: CANCEL_ALL_SPOKEN}.get(reason)
+    lang = agent_lang(agent)
+    spoken = {ABANDON_NO_REPLY: tr("queue_no_answer", lang), ABANDON_ALL: tr("queue_cancel_all", lang)}.get(reason)
     if spoken is None:   # ordre d'arrêt textuel : formule brève ; bouton STOP et /api/stop (raison vide) : « Arrêté. »
-        spoken = abandon_spoken(agent) if reason == ABANDON_STOP else STOPPED_SPOKEN
+        spoken = abandon_spoken(agent) if reason == ABANDON_STOP else tr("queue_stopped", lang)
     say(agent, spoken, False)
 
 

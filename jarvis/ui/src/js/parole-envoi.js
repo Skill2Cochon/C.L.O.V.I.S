@@ -21,7 +21,7 @@
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "fr-FR";
-    utterance.onstart = () => setState("speaking", assistantName + " parle…");
+    utterance.onstart = () => setState("speaking", t("state_name_speaks", { name: assistantName }));
     utterance.onend = () => setState("", "");
     speechSynthesis.speak(utterance);
     return true;
@@ -34,20 +34,20 @@
       if (listening) { native.stopListening(); return; }
       cancelFollowUp(); native.stopSpeaking(); native.listen(); return;
     }
-    if (!Recognition) { add("msg error", "La dictée vocale n'est pas disponible dans ce navigateur. Utilise Chrome."); return; }
+    if (!Recognition) { add("msg error", t("err_dictation")); return; }
     if (listening) { recognition.stop(); return; }
     speechSynthesis.cancel();
     recognition = new Recognition();
     recognition.lang = "fr-FR";
     recognition.interimResults = true;
-    recognition.onstart = () => { listening = true; setState("listening", "J'écoute…"); };
+    recognition.onstart = () => { listening = true; setState("listening", t("state_hearing")); };
     recognition.onresult = (event) => {
       const result = event.results[event.results.length - 1];
       stateLine.textContent = result[0].transcript;
       if (result.isFinal) send(result[0].transcript, { voice: true });
     };
     recognition.onerror = (event) => {
-      if (event.error === "not-allowed") add("msg error", "Micro refusé. Autorise le micro pour cette page dans Chrome.");
+      if (event.error === "not-allowed") add("msg error", t("err_mic_denied"));
     };
     recognition.onend = () => { listening = false; if (orb.className === "listening") setState("", ""); };
     recognition.start();
@@ -82,9 +82,9 @@
       if (answer.error) { add("msg error", answer.error); return; }
       pending = pending.filter((item) => !ids.includes(item.id));
       renderChips();
-    } catch (error) { add("msg error", error.message === "unpaired" ? unpaired() : assistantName + " ne répond pas. Ferme puis rouvre l'application."); }
+    } catch (error) { add("msg error", error.message === "unpaired" ? unpaired() : t("err_no_answer", { name: assistantName })); }
   }
-  const unpaired = () => "Page non appairée. Ferme puis rouvre l'application.";
+  const unpaired = () => t("err_unpaired");
 
   // --- pièces jointes
   const SMALL_IMAGE_BYTES = 300 * 1024, MAX_SIDE = 1600;
@@ -97,7 +97,7 @@
       const chip = document.createElement("div"); chip.className = "chip";
       const label = document.createElement("span"); label.textContent = item.name;
       const remove = document.createElement("button");
-      remove.textContent = "✕"; remove.setAttribute("aria-label", "Retirer " + item.name);
+      remove.textContent = "✕"; remove.setAttribute("aria-label", t("remove_item", { name: item.name }));
       remove.onclick = () => { pending = pending.filter((other) => other.id !== item.id); renderChips(); };
       chip.append(label, remove); chips.appendChild(chip);
     }
@@ -129,7 +129,7 @@
     });
     if (response.status === 401) throw new Error("unpaired");
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Envoi refusé (" + response.status + ").");
+    if (!response.ok) throw new Error(data.error || t("err_send_refused", { status: response.status }));
     addPending(data);
   }
 
@@ -144,7 +144,7 @@
   // `nonce` : celui de la carte (événement confirm), donné à l'app pour la preuve du « oui » vocal ; jamais une clé.
   function setConfirmPending(id, nonce) { confirmId = id; nativeCall("setConfirmPending", id, nonce || ""); }
   function confirmCard(data) {
-    const card = add("card confirm", data.summary, "Accord requis — " + data.reason);
+    const card = add("card confirm", data.summary, t("approval_required") + data.reason);
     setConfirmPending(String(data.id), String(data.voice_nonce || ""));
     const row = document.createElement("div"); row.className = "row";
     const no = document.createElement("button"); no.className = "btn"; no.textContent = "Non";
@@ -179,7 +179,7 @@
         const bubble = add("msg user", [d.text, ...(d.attachments || []).map((a) => "📎 " + a.name)].filter(Boolean).join("\n"));
         bubble.dataset.text = String(d.text || "");
         introState.lastUser = String(d.text || "");   // mémoire de la page seulement, jamais écrite
-        if (live) { pinned = true; scrollFeed(); setState("thinking", assistantName + " réfléchit…"); }
+        if (live) { pinned = true; scrollFeed(); setState("thinking", t("state_name_thinks", { name: assistantName })); }
         break;
       }
       case "step": {
@@ -200,11 +200,11 @@
         }
         break;
       case "auto": addStep("Fait sans carte : " + (d.summary || "")); break;
-      case "llm_failover": addStep("Le fournisseur principal ne répond pas : " + String((providerOf(d.to) || {}).name || d.to || "le secours") + " prend le relais."); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
+      case "llm_failover": addStep(t("failover", { name: String((providerOf(d.to) || {}).name || d.to || t("backup")) })); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
       case "error": add("msg error", d.text); if (live) setState("", ""); break;
       case "confirm": if (live) confirmCard(d); else { replayedCard = d; setTimeout(showReplayedCard, 0); } break;
       case "notification":
-        add("card note", (d.title ? d.title + " — " : "") + d.text, "Notification · " + d.app);
+        add("card note", (d.title ? d.title + " — " : "") + d.text, t("notification_dot") + d.app);
         if (live && readsNotificationAloud(d, prefs.notif, copilotMode)) speak("Notification. " + d.title + ". " + d.text, event.id);
         break;
       case "audio": break;   // 1.60 : réveil seulement, le champ `audio` de la réponse suffit

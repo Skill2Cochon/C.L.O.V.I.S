@@ -16,6 +16,8 @@ import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Callable
 
+from .agent_prompt import agent_lang
+from .i18n import tr
 from . import agent_briefing, agent_style, copilot_rules, lock_check, outbox, people, phone, policy, reply_route
 
 if TYPE_CHECKING:
@@ -251,14 +253,14 @@ def _send(agent: "Agent", target: reply_route.ReplyTarget, text: str, quote: str
     app = label_of(target.package)
     if status == "sent":
         _succeeded(agent, target, book, prep)
-        return "Message envoyé à %s par la notification. Dis seulement : « %s »" % (target.name, SENT_SPOKEN % target.name)
+        return "Message envoyé à %s par la notification. Dis seulement : « %s »" % (target.name, tr("reply_sent", agent_lang(agent), name=target.name))
     if status in (outbox.UNKNOWN, "error"):
-        spoken = UNCERTAIN_SPOKEN % (target.name, app)
+        spoken = tr("reply_uncertain", agent_lang(agent), name=target.name, app=app)
         return "Envoi incertain : ne réessaie pas. Dis seulement : « %s »" % spoken
     if target.package == SMS_PACKAGE and target.number:
         phone.send_sms(target.number, text)
         _succeeded(agent, target, book, prep)
-        return "SMS envoyé à %s. Dis seulement : « %s »" % (target.name, SENT_SPOKEN % target.name)
+        return "SMS envoyé à %s. Dis seulement : « %s »" % (target.name, tr("reply_sent", agent_lang(agent), name=target.name))
     if _on(agent._get_config(), "reply_when_locked") and agent.desk.lock.locked is True and not _really_unlocked(agent):
         return _hold(agent, target, text, quote)
     agent._approved = ApprovedSend(target.package, text, agent.desk.clock(), target.name)
@@ -435,7 +437,7 @@ def end_of_turn(agent: "Agent"):
 def announce_expired(agent: "Agent") -> None:
     for held in agent.desk.held.expired():
         log.info("réponse : retenue %s expirée", held.id)
-        agent._emit("reply", {"text": EXPIRED_SPOKEN % held.name, "expects_answer": False})
+        agent._emit("reply", {"text": tr("reply_expired", agent_lang(agent), name=held.name), "expects_answer": False})
 
 
 def offer_held(agent: "Agent"):
@@ -453,7 +455,7 @@ def offer_held(agent: "Agent"):
             if agent._abandon in ("sans_reponse", "remplacee"):   # pas de « non » : elle reste prête pour plus tard
                 agent.desk.held.hold(taken)
                 return None
-            agent._emit("reply", {"text": ERASED_SPOKEN % taken.name, "expects_answer": False})
+            agent._emit("reply", {"text": tr("reply_erased", agent_lang(agent), name=taken.name), "expects_answer": False})
             continue
         follow = _send_held(agent, taken)
         if follow is not None:
@@ -469,15 +471,15 @@ def _send_held(agent: "Agent", held: outbox.HeldReply):
     agent_style.note_typed(agent, held.package, held.text)   # 1.35 : un SMS de Jarvis n'est jamais récolté
     if status == "sent":
         agent.desk.touch(target, book)
-        agent._emit("reply", {"text": SENT_SPOKEN % held.name, "expects_answer": False})
+        agent._emit("reply", {"text": tr("reply_sent", agent_lang(agent), name=held.name), "expects_answer": False})
         return None
     if status in (outbox.UNKNOWN, "error"):
-        agent._emit("reply", {"text": UNCERTAIN_SPOKEN % (held.name, label_of(held.package)), "expects_answer": False})
+        agent._emit("reply", {"text": tr("reply_uncertain", agent_lang(agent), name=held.name, app=label_of(held.package)), "expects_answer": False})
         return None
     if held.package == SMS_PACKAGE and held.number:
         phone.send_sms(held.number, held.text)
         agent.desk.touch(target, book)
-        agent._emit("reply", {"text": SENT_SPOKEN % held.name, "expects_answer": False})
+        agent._emit("reply", {"text": tr("reply_sent", agent_lang(agent), name=held.name), "expects_answer": False})
         return None
     agent._approved = ApprovedSend(held.package, held.text, agent.desk.clock(), held.name)
     # Le texte n'est PAS dans la demande : il part comme donnée (`data`), jamais comme ordre ; l'appui final est approuvé.

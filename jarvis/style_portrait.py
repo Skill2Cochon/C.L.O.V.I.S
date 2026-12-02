@@ -12,6 +12,7 @@ import json
 import re
 
 from . import policy, privacy, style, style_guard
+from .i18n import output_language_rule
 
 MIN_TEXTS = 8              # textes d'un registre pour avoir un portrait
 INPUT_TEXTS = 40           # textes les plus récents envoyés au modèle
@@ -104,7 +105,7 @@ Règles :
 
 # ---------------------------------------------------------------- prompt
 
-def build_messages(texts: list[str], profile_line: str, nonce: str) -> list[dict]:
+def build_messages(texts: list[str], profile_line: str, nonce: str, lang: str = "fr") -> list[dict]:
     """Messages du modèle ; `texts` du plus récent au plus ancien. Chaque texte est neutralisé et borné."""
     lines: list[str] = []
     total = 0
@@ -115,7 +116,7 @@ def build_messages(texts: list[str], profile_line: str, nonce: str) -> list[dict
         total += len(line)
         lines.append(line)
     body = ["<<<TEXTES-%s>>>" % nonce, *lines, "<<<FIN-TEXTES-%s>>>" % nonce, "Profil : " + profile_line]
-    return [{"role": "system", "content": SYSTEM.replace("{nonce}", nonce)},
+    return [{"role": "system", "content": SYSTEM.replace("{nonce}", nonce) + output_language_rule(lang)},
             {"role": "user", "content": "\n".join(body)}]
 
 

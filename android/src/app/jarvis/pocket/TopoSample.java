@@ -25,16 +25,16 @@ final class TopoSample {
     }
 
     private static final String[] TEXT = {
-        "A|Bonjour, on est mercredi 2 décembre. Il fait 3 degrés ce matin, jusqu'à 9 degrés cet après-midi, avec de la pluie vers midi.",
-        "B|Alors on prend le parapluie. Et côté planning, qu'est-ce qui t'attend ?",
-        "A|Un point d'équipe à 9 h 30, puis une heure sur le dossier de la fête de l'école à 11 heures, et le déjeuner à 12 h 45.",
-        "B|Et l'après-midi ?",
-        "A|Un rendez-vous chez le dentiste à 15 h 15, puis une visioconférence de 16 h 30 à 17 h 15.",
-        "B|Et dans les choses à faire : rendre la perceuse au voisin, acheter du pain, appeler le garagiste avant 17 heures.",
-        "A|N'oublie pas le virement de 248 euros 50 pour l'électricité, à régler avant le 5 décembre.",
-        "B|Merci, je le note. Et demain, ça donne quoi ?",
-        "A|Demain, 6 degrés et du soleil. Ce soir, tu pourras donc sortir sans te presser.",
-        "B|Bonne journée, et à demain pour le prochain topo !",
+        UiText.t("topo_line_1", "A|Bonjour, on est mercredi 2 décembre. Il fait 3 degrés ce matin, jusqu'à 9 degrés cet après-midi, avec de la pluie vers midi."),
+        UiText.t("topo_line_2", "B|Alors on prend le parapluie. Et côté planning, qu'est-ce qui t'attend ?"),
+        UiText.t("topo_line_3", "A|Un point d'équipe à 9 h 30, puis une heure sur le dossier de la fête de l'école à 11 heures, et le déjeuner à 12 h 45."),
+        UiText.t("topo_line_4", "B|Et l'après-midi ?"),
+        UiText.t("topo_line_5", "A|Un rendez-vous chez le dentiste à 15 h 15, puis une visioconférence de 16 h 30 à 17 h 15."),
+        UiText.t("topo_line_6", "B|Et dans les choses à faire : rendre la perceuse au voisin, acheter du pain, appeler le garagiste avant 17 heures."),
+        UiText.t("topo_line_7", "A|N'oublie pas le virement de 248 euros 50 pour l'électricité, à régler avant le 5 décembre."),
+        UiText.t("topo_line_8", "B|Merci, je le note. Et demain, ça donne quoi ?"),
+        UiText.t("topo_line_9", "A|Demain, 6 degrés et du soleil. Ce soir, tu pourras donc sortir sans te presser."),
+        UiText.t("topo_line_10", "B|Bonne journée, et à demain pour le prochain topo !"),
     };
 
     /** Les répliques dans l'ordre de lecture. */

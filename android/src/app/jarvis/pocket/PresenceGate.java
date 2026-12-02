@@ -38,10 +38,10 @@ final class PresenceGate {
     static final long STALE_MS = 30000;
     private static final long HOUR_MS = 3600000;
 
-    static final String QUESTION = "Monsieur ? Êtes-vous présent ?";
-    static final String QUESTION_MADAME = "Madame ? Êtes-vous présente ?";
-    static final String QUESTION_NONE = "Vous êtes là ?";
-    static final String PREPARING_SAY = "Je prépare le message, un instant.";
+    static final String QUESTION = UiText.t("presence_question", "Monsieur ? Êtes-vous présent ?");
+    static final String QUESTION_MADAME = UiText.t("presence_question_madam", "Madame ? Êtes-vous présente ?");
+    static final String QUESTION_NONE = UiText.t("presence_question_none", "Vous êtes là ?");
+    static final String PREPARING_SAY = UiText.t("headless_preparing", "Je prépare le message, un instant.");
 
     private static final List<String> PARLE_PHRASES = Arrays.asList("parle", "parles", "parlez", "parle moi",
             "je t ecoute", "je vous ecoute", "vas y parle", "oui parle", "je suis la");

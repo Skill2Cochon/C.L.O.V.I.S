@@ -13,7 +13,7 @@ import urllib.parse
 from dataclasses import dataclass
 from typing import Callable
 
-from . import notif_levels, providers, whatsnew
+from . import i18n, notif_levels, providers, whatsnew
 
 # Apps que Jarvis ne lit jamais et ne touche jamais : banque, crypto, identité, codes 2FA.
 BLOCKED_PACKAGES = frozenset({
@@ -1507,7 +1507,7 @@ SETTINGS = {
     # welcome_read : A1 lu ; whatsnew_seen : dernière version dont l'utilisateur a lu la carte de mise à jour.
     "welcome_read": Setting("enum", "off", ON_OFF),
     "whatsnew_seen": Setting("text", whatsnew.RELEASE, low=3, high=5, check=whatsnew.valid),
-    "ui_lang": Setting("enum", "fr", ("fr",)),
+    "ui_lang": Setting("enum", i18n.AUTO, (i18n.AUTO,) + i18n.LANGS),   # `auto` = langue du système (jarvis/i18n.py)
     "assistant_name": Setting("text", DEFAULT_ASSISTANT_NAME, low=2, high=20, check=_valid_name),
     "wake_form": Setting("enum", WAKE_HEY_NAME, WAKE_FORMS),   # app de l'utilisateur : `wake_phrase = hey`
     "llm_provider": Setting("enum", "deepseek", LLM_PROVIDERS),

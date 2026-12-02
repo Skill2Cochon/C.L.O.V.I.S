@@ -223,13 +223,13 @@ public final class ListenActionCheck {
         t.seance();
         ListenActions.Plan.traceLaunch(t, ok("type", "timer", "minutes", 9, "seconds", 540, "label", "Sortir le pain"), null);
         expect("LANCE : minuteur parti", p.last().endsWith(" LANCE parti type=minuteur"));
-        ListenActions.Plan.traceLaunch(t, ok("type", "alarm", "hour", 18, "minute", 30), ListenActions.NO_ALARM_PERMISSION);
+        ListenActions.Plan.traceLaunch(t, ok("type", "alarm", "hour", 18, "minute", 30), ListenActions.Texts.NO_ALARM_PERMISSION);
         expect("LANCE : alarme refusée par Android", p.last().endsWith(" LANCE refuse type=alarme"));
-        ListenActions.Plan.traceLaunch(t, ok("type", "mail", "subject", "Bilan"), ListenActions.NO_APP);
+        ListenActions.Plan.traceLaunch(t, ok("type", "mail", "subject", "Bilan"), ListenActions.Texts.NO_APP);
         expect("LANCE : courriel sans application", p.last().endsWith(" LANCE sans_appli type=courriel"));
         expect("LANCE : issues fermées", ListenActions.Plan.launchOf(null) == ListenTrace.Launch.PARTI
-                && ListenActions.Plan.launchOf(ListenActions.NO_ALARM_PERMISSION) == ListenTrace.Launch.REFUSE
-                && ListenActions.Plan.launchOf(ListenActions.NO_APP) == ListenTrace.Launch.SANS_APPLI
+                && ListenActions.Plan.launchOf(ListenActions.Texts.NO_ALARM_PERMISSION) == ListenTrace.Launch.REFUSE
+                && ListenActions.Plan.launchOf(ListenActions.Texts.NO_APP) == ListenTrace.Launch.SANS_APPLI
                 && ListenActions.Plan.launchOf("autre cause") == ListenTrace.Launch.SANS_APPLI);
         boolean clean = p.lines.size() == 3;
         for (String line : p.lines) {
@@ -238,11 +238,11 @@ public final class ListenActionCheck {
         }
         expect("LANCE : 3 lignes au format, sans étiquette ni objet", clean);
         ListenActions.Plan.traceLaunch(t, ok("type", "timer", "minutes", 9, "seconds", 540, "label", "Sortir le pain"),
-                ListenActions.LATE);
+                ListenActions.Texts.LATE);
         expect("LANCE : minuteur lancé trop tard (délai passé), rien n'est parti", p.last().endsWith(
                 " LANCE trop_tard type=minuteur") && ListenTrace.wellFormed(p.last())
-                && ListenActions.Plan.launchOf(ListenActions.LATE) == ListenTrace.Launch.TROP_TARD
-                && "Délai déjà passé.".equals(ListenActions.LATE));
+                && ListenActions.Plan.launchOf(ListenActions.Texts.LATE) == ListenTrace.Launch.TROP_TARD
+                && "Délai déjà passé.".equals(ListenActions.Texts.LATE));
     }
 
     /**

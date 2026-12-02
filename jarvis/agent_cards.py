@@ -10,7 +10,9 @@ import time
 from typing import TYPE_CHECKING
 
 from . import agent_briefing, agent_drive, agent_queue, agent_reply, phone, policy, trace
+from .agent_prompt import agent_lang
 from .agent_queue import ABANDON_NO_REPLY, ABANDON_REPLACED
+from .i18n import tr
 
 if TYPE_CHECKING:
     from .agent import Agent
@@ -96,7 +98,7 @@ def confirm(agent: "Agent", reason: str, summary: str, disk_summary: str | None 
         agent._awaiting_confirmation = True  # avant d'émettre la carte : qui la voit peut déjà y répondre
     spoken = spoken_summary(summary)
     # Dit à voix haute (et affiché) avant la carte : l'app écoute ensuite la réponse, sans mot d'éveil.
-    agent._emit("reply", {"text": "%s ? Après le bip, réponds oui ou non." % spoken, "expects_answer": False})
+    agent._emit("reply", {"text": tr("card_beep", agent_lang(agent), summary=spoken), "expects_answer": False})
     agent._emit("confirm", {"id": agent._confirm_id, "reason": reason, "summary": summary, "spoken": spoken,
                             "voice_nonce": nonce})
     waited = time.perf_counter()
