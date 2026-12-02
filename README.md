@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://discord.gg/HxCMQZFzDc"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Clovis Discord"></a>
-  <a href="https://github.com/Skill2Cochon/clovis/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/clovis?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
+  <a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/C.L.O.V.I.S?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-d4a017?style=for-the-badge" alt="License Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Android-11%2B%20arm64-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+ arm64">
 </p>
@@ -33,7 +33,7 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 
 The app itself is in French. Button names below are the ones you will see.
 
-1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/clovis/releases/latest). Android 11 or later, arm64.
+1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 or later, arm64.
 2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-1.85.apk SHA256` (Windows). If they differ, delete the file.
 3. **Allow the install.** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
 4. **Open Clovis.** A welcome screen (*Bonjour*) tells you what stays on the phone and what leaves it. Tap *Continuer*.
@@ -42,7 +42,7 @@ The app itself is in French. Button names below are the ones you will see.
 7. **Say the wake word.** The test screen says: say “Hey Jarvis” (the wake word is still Jarvis, see [what is missing](#what-is-missing)). The phone answers with a beep. Tap *C'est parti*.
 8. **Turn on the accessibility service.** Without it Clovis cannot read the screen or tap. Open *Réglages* (top of the main screen) *> Ce que je sais faire*, find *Agir à l'écran* and tap *Ouvrir la page*. Android opens its Accessibility settings: find **Clovis**, switch it on and accept. If the switch is greyed out, go back, tap *Paramètres restreints d'Android* then *Ouvrir la fiche de l'app*, allow restricted settings from the menu of that Android page, and try again. Contacts, calls, SMS and battery are on the same page and optional.
 9. **Try a first order.** Say “Hey Jarvis”, wait for the beep, then: *« Ouvre l'horloge. »*
-10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/clovis/issues/new/choose). In the app, *Réglages > Avancés > À propos > Signaler un problème* prepares a report you can read before posting.
+10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). In the app, *Réglages > Avancés > À propos > Signaler un problème* prepares a report you can read before posting.
 
 ## What leaves the phone
 

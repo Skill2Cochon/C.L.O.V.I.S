@@ -78,7 +78,7 @@ final class Config {
     static final boolean PRESENCE_WINDOW_ENABLED = true;
 
     /** Dépôt public : création d'un ticket. L'application n'y envoie rien, elle ouvre le navigateur. */
-    static final String ISSUES_URL = "https://github.com/Skill2Cochon/clovis/issues/new";
+    static final String ISSUES_URL = "https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new";
 
     private Config() {
     }

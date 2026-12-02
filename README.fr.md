@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://discord.gg/HxCMQZFzDc"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Clovis Discord"></a>
-  <a href="https://github.com/Skill2Cochon/clovis/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/clovis?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
+  <a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/C.L.O.V.I.S?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-d4a017?style=for-the-badge" alt="License Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Android-11%2B%20arm64-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+ arm64">
 </p>
@@ -33,7 +33,7 @@ Vote pour la suite dans **#roadmap**, propose tes idées dans **#ideas-and-votes
 
 L'application est en français. Les noms de boutons ci-dessous sont ceux que tu verras.
 
-1. **Télécharge** l'APK depuis la [dernière version](https://github.com/Skill2Cochon/clovis/releases/latest). Android 11 ou plus, arm64.
+1. **Télécharge** l'APK depuis la [dernière version](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 ou plus, arm64.
 2. **Vérifie-le.** La page de la version donne le SHA-256 de l'APK. Compare avec le tien : `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) ou `certutil -hashfile clovis-1.85.apk SHA256` (Windows). S'ils diffèrent, supprime le fichier.
 3. **Autorise l'installation.** Android demande de laisser l'application que tu as utilisée (navigateur, Fichiers) installer des applis inconnues. Autorise, reviens en arrière, puis installe.
 4. **Ouvre Clovis.** Un écran d'accueil (*Bonjour*) dit ce qui reste sur le téléphone et ce qui en sort. Touche *Continuer*.
@@ -42,7 +42,7 @@ L'application est en français. Les noms de boutons ci-dessous sont ceux que tu 
 7. **Dis le mot d'éveil.** L'écran d'essai te demande de dire « Hey Jarvis » (le mot d'éveil est toujours Jarvis, voir [ce qui manque](#ce-qui-manque)). Le téléphone répond par un bip. Touche *C'est parti*.
 8. **Active le service d'accessibilité.** Sans lui, Clovis ne peut ni lire l'écran ni appuyer. Ouvre *Réglages* (en haut de l'écran principal) *> Ce que je sais faire*, repère *Agir à l'écran* et touche *Ouvrir la page*. Android ouvre ses réglages d'accessibilité : trouve **Clovis**, active-le et accepte. Si l'interrupteur est grisé, reviens, touche *Paramètres restreints d'Android* puis *Ouvrir la fiche de l'app*, autorise les paramètres restreints depuis le menu de cette page Android, puis réessaie. Contacts, appels, SMS et batterie sont sur la même page, facultatifs.
 9. **Essaie un premier ordre.** Dis « Hey Jarvis », attends le bip, puis : *« Ouvre l'horloge. »*
-10. **Ça ne marche pas ?** Demande sur [Discord](https://discord.gg/HxCMQZFzDc), salon **#install-help**, ou [ouvre une issue](https://github.com/Skill2Cochon/clovis/issues/new/choose). Dans l'appli, *Réglages > Avancés > À propos > Signaler un problème* prépare un rapport que tu relis avant de le publier.
+10. **Ça ne marche pas ?** Demande sur [Discord](https://discord.gg/HxCMQZFzDc), salon **#install-help**, ou [ouvre une issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). Dans l'appli, *Réglages > Avancés > À propos > Signaler un problème* prépare un rapport que tu relis avant de le publier.
 
 ## Ce qui sort du téléphone
 
