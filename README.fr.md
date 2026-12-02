@@ -2,11 +2,15 @@
 
 # Clovis
 
+<sub><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone (« petit valet ouvert et malin, dans ton téléphone »)</sub>
+
 **Un Jarvis, dans ton téléphone.** Tu lui parles, il agit dans tes applications. Gratuit, libre, avec le modèle d'IA que tu choisis.
 
 *« Réponds à Paul que j'ai dix minutes de retard. » « Qu'est-ce que j'ai raté ? » « Silence. »*
 
 [English version](README.md)
+
+Communauté : [Discord](https://discord.gg/HxCMQZFzDc). Vote pour la suite dans **#roadmap**, propose tes idées dans **#ideas-and-votes**.
 
 > **Version jeune, on cherche des testeurs.** Il n'a tourné que sur un seul téléphone. Le tien est différent et peut le faire planter : c'est justement ce qu'on veut savoir. [Signale un problème](#aide-nous-à-tester), ou lis d'abord [ce qui manque](#ce-qui-manque). À utiliser [à tes risques et périls](#à-tes-risques-et-périls).
 
@@ -17,6 +21,21 @@
 - **Il demande d'abord.** Dès qu'il a lu le message d'un tiers, tout envoi que tu n'as pas dicté attend ton accord, avec le texte entier. Quelques gestes y échappent : recherche de musique, cartes et presse-papiers.
 - **Ta clé, ton modèle.** DeepSeek par défaut, ou Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, ou ton propre serveur.
 - **Il sait se taire.** Dis « silence » : il s'arrête, ne répond rien et ferme le micro.
+
+## Bien commencer
+
+L'application est en français. Les noms de boutons ci-dessous sont ceux que tu verras.
+
+1. **Télécharge** l'APK depuis la [dernière version](https://github.com/Skill2Cochon/clovis/releases/latest). Android 11 ou plus, arm64.
+2. **Vérifie-le.** La page de la version donne le SHA-256 de l'APK. Compare avec le tien : `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) ou `certutil -hashfile clovis-1.85.apk SHA256` (Windows). S'ils diffèrent, supprime le fichier.
+3. **Autorise l'installation.** Android demande de laisser l'application que tu as utilisée (navigateur, Fichiers) installer des applis inconnues. Autorise, reviens en arrière, puis installe.
+4. **Ouvre Clovis.** Un écran d'accueil (*Bonjour*) dit ce qui reste sur le téléphone et ce qui en sort. Touche *Continuer*.
+5. **Entre ta clé d'API** (écran *Mon cerveau*). DeepSeek est choisi par défaut. Touche *Où trouver ma clé* ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), crée une clé, colle-la dans *Clé de DeepSeek*, touche *Essayer la clé*, attends *Clé valide*, puis *Continuer*. Le fournisseur facture ta propre carte : fixe-y une limite de dépense. DeepSeek traite tes demandes en Chine ; choisis un autre fournisseur dans la même liste si tu préfères. Tu pourras le changer dans *Réglages > Modèle et clé*.
+6. **Accorde les deux permissions obligatoires** (écran suivant). Choisis un mode d'écoute (*En continu* par défaut), puis touche *Autoriser* à côté de *Micro*, puis de *Notifications de l'app*. Android demande chacune (la demande de notifications n'existe que depuis Android 13). Les deux sont nécessaires pour continuer. Si Android en a bloqué une, touche *Ouvrir les réglages*, puis *Autorisations*.
+7. **Dis le mot d'éveil.** L'écran d'essai te demande de dire « Hey Jarvis » (le mot d'éveil est toujours Jarvis, voir [ce qui manque](#ce-qui-manque)). Le téléphone répond par un bip. Touche *C'est parti*.
+8. **Active le service d'accessibilité.** Sans lui, Clovis ne peut ni lire l'écran ni appuyer. Ouvre *Réglages* (en haut de l'écran principal) *> Ce que je sais faire*, repère *Agir à l'écran* et touche *Ouvrir la page*. Android ouvre ses réglages d'accessibilité : trouve **Clovis**, active-le et accepte. Si l'interrupteur est grisé, reviens, touche *Paramètres restreints d'Android* puis *Ouvrir la fiche de l'app*, autorise les paramètres restreints depuis le menu de cette page Android, puis réessaie. Contacts, appels, SMS et batterie sont sur la même page, facultatifs.
+9. **Essaie un premier ordre.** Dis « Hey Jarvis », attends le bip, puis : *« Ouvre l'horloge. »*
+10. **Ça ne marche pas ?** Demande sur [Discord](https://discord.gg/HxCMQZFzDc), salon **#install-help**, ou [ouvre une issue](https://github.com/Skill2Cochon/clovis/issues/new/choose). Dans l'appli, *Réglages > Avancés > À propos > Signaler un problème* prépare un rapport que tu relis avant de le publier.
 
 ## Ce qui sort du téléphone
 

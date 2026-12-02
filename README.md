@@ -2,11 +2,15 @@
 
 # Clovis
 
+<sub><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone</sub>
+
 **Think Jarvis, on your phone.** You talk to it, it does things in your apps. Free, open source, with the AI model you choose.
 
 *“Reply to Paul that I'm ten minutes late.” “What did I miss?” “Silence.”*
 
 [Version française](README.fr.md)
+
+Community: [Discord](https://discord.gg/HxCMQZFzDc). Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 
 > **Early version, we need testers.** So far it has run on one phone only. Phones differ, so yours may break it: that is exactly what we want to know. [Report a problem](#help-us-test) or read [what is missing](#what-is-missing) first. Use it [at your own risk](#use-at-your-own-risk).
 
@@ -17,6 +21,21 @@
 - **Asks first.** Once it has read someone else's message, sending something you did not dictate needs your approval, with the full text shown. A few gestures are exempt: music search, maps and clipboard.
 - **Uses your key, your model.** DeepSeek by default, or Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or your own server.
 - **Knows when to be quiet.** Say “silence” and it stops, answers nothing and closes the microphone.
+
+## Get started
+
+The app itself is in French. Button names below are the ones you will see.
+
+1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/clovis/releases/latest). Android 11 or later, arm64.
+2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-1.85.apk SHA256` (Windows). If they differ, delete the file.
+3. **Allow the install.** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
+4. **Open Clovis.** A welcome screen (*Bonjour*) tells you what stays on the phone and what leaves it. Tap *Continuer*.
+5. **Enter your API key** (screen *Mon cerveau*). DeepSeek is selected by default. Tap *Où trouver ma clé* ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), create a key, paste it in *Clé de DeepSeek*, tap *Essayer la clé*, wait for *Clé valide*, then *Continuer*. The provider bills your own card: set a spending limit there. DeepSeek processes your requests in China; pick another provider in the same list if you prefer. You can change it later in *Réglages > Modèle et clé*.
+6. **Grant the two required permissions** (next screen). Pick a listening mode (*En continu* is the default), then tap *Autoriser* next to *Micro*, then next to *Notifications de l'app*. Android asks for each (the notification prompt only exists on Android 13 and later). Both are needed to continue. If Android has blocked one, tap *Ouvrir les réglages*, then *Autorisations*.
+7. **Say the wake word.** The test screen says: say “Hey Jarvis” (the wake word is still Jarvis, see [what is missing](#what-is-missing)). The phone answers with a beep. Tap *C'est parti*.
+8. **Turn on the accessibility service.** Without it Clovis cannot read the screen or tap. Open *Réglages* (top of the main screen) *> Ce que je sais faire*, find *Agir à l'écran* and tap *Ouvrir la page*. Android opens its Accessibility settings: find **Clovis**, switch it on and accept. If the switch is greyed out, go back, tap *Paramètres restreints d'Android* then *Ouvrir la fiche de l'app*, allow restricted settings from the menu of that Android page, and try again. Contacts, calls, SMS and battery are on the same page and optional.
+9. **Try a first order.** Say “Hey Jarvis”, wait for the beep, then: *« Ouvre l'horloge. »*
+10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/clovis/issues/new/choose). In the app, *Réglages > Avancés > À propos > Signaler un problème* prepares a report you can read before posting.
 
 ## What leaves the phone
 
