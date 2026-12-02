@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.jarvis.pocket"
+    android:versionCode="85"
+    android:versionName="1.85">
+
+    <uses-sdk
+        android:minSdkVersion="30"
+        android:targetSdkVersion="34" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Visualizer en mode mesure sur la session audio de la voix de Jarvis (niveau de la Couronne) -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Pont local (lot 3, L2) : service de premier plan « specialUse » et route /v1/wallpaper (permissions normales) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- Lectures du pont (lot 3, L3), dangereuses : accordées par l'utilisateur depuis le panneau
+         « Autorisations du téléphone », jamais par ADB. READ_CALL_LOG et READ_SMS sont des permissions restreintes. -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <!-- Envoi de SMS par le pont (lot 3, L4), dangereuse et restreinte : accordée par l'utilisateur depuis le même
+         panneau, jamais par ADB. Pas de rôle SMS par défaut. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- Appel par le pont (lot 3, L5), dangereuse : accordée par l'utilisateur depuis le même panneau, jamais par ADB.
+         Pas de READ_PHONE_STATE ni de QUERY_ALL_PACKAGES. -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Lot 4, A1 : boîte Android « Autoriser / Refuser » de l'exception de batterie (permission normale ; l'utilisateur
+         choisit lui-même, jamais Jarvis). -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- 1.34 : puce « Claude travaille » (Android 16, Live Updates). Permission NON runtime, sans effet avant Android 16. -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <!-- 1.38 : minuteur et alarme PRÉREMPLIS d'une proposition acceptée de l'écoute (permission normale, sans boîte de
+         dialogue ; l'utilisateur valide dans l'appli Horloge). Décidée par l'utilisateur le 22/11/2026. -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
+    <queries>
+        <package android:name="com.termux" />
+        <!-- Liste des apps lançables (/v1/packages, /v1/app) sans QUERY_ALL_PACKAGES -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- 1.52 : recherche musicale et guidage (sans elles, resolveActivity avec setPackage rend null). Déclarations
+             seulement : aucune permission. -->
+        <package android:name="com.google.android.apps.youtube.music" />
+        <package android:name="com.google.android.apps.maps" />
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="google.navigation" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".ClovisApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:extractNativeLibs="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode|density|fontScale|locale|layoutDirection"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="app.jarvis.pocket.PAIR" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <!-- Le rôle d'assistant accordé avant la 1.16 vise encore cet écran : il doit continuer à recevoir l'appui
+                 long. Priorité basse pour qu'un nouveau choix d'assistant retienne AssistActivity. -->
+            <intent-filter android:priority="-1">
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Appui long sur le bouton d'alimentation : sans affichage, hors de la tâche de l'app, sur l'écran verrouillé -->
+        <activity
+            android:name=".AssistActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- 1.50 : retour de la connexion Google (schéma personnalisé du client Android, sans secret). Exportée : Chrome l'ouvre.
+             Sans affichage ; ne garde que code, state, error (bornés) et les remet au serveur local. -->
+        <activity
+            android:name=".OAuthRedirectActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.googleusercontent.apps.123456789012-exempleexempleexempleexempleexem" />
+            </intent-filter>
+        </activity>
+
+        <!-- Lot 4, A1 : ouverture de la page d'un accès. NON exportée : seuls le service d'accessibilité de Jarvis et la
+             notification « Ouvrir la page » (PendingIntent immuable) la lancent ; jamais sur l'écran verrouillé. -->
+        <activity
+            android:name=".AccessOpenActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Raccourci « Revenir à Termux » de l'icône (appui long) : activité translucide NON exportée, ouvre la boîte du choix
+             du serveur puis se termine. Aucune permission ajoutée. -->
+        <activity
+            android:name=".ServerHostActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- 1.69 : serveur Jarvis intégré (CPython par JNA), processus à part, NON exporté ; lié depuis le processus principal
+             (repli : démarré au premier plan). Aucune permission ajoutée. -->
+        <service
+            android:name=".ServerService"
+            android:process=":serveur"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="serveur Jarvis intégré à l'application" />
+        </service>
+
+        <service
+            android:name=".WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- 1.48 : service de premier plan COURT, la durée d'un appel seulement (écoute des appels par événement) -->
+        <service
+            android:name=".CallListenService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Pont local : 127.0.0.1:8766 seulement, chaque requête signée (notes internes §2) -->
+        <service
+            android:name=".BridgeService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="pont local entre l'assistant et le téléphone" />
+        </service>
+
+        <!-- Accessibilité de Jarvis (lot 3, L5) : activée par l'utilisateur dans Réglages > Accessibilité, jamais par
+             le code ; liée par le système seul (permission BIND_ACCESSIBILITY_SERVICE), non exportée. -->
+        <service
+            android:name=".JarvisAccessibilityService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_config" />
+        </service>
+
+        <service
+            android:name=".MessageListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Widget d'accueil (1.32) : fournisseur et récepteur des appuis, tous deux NON exportés. Le système (uid 1000)
+             atteint quand même le fournisseur ; les boutons passent par des PendingIntent immuables vers le récepteur. -->
+        <receiver
+            android:name=".JarvisWidget"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".WidgetActionReceiver"
+            android:exported="false" />
+
+        <!-- 1.34 : signaux de Claude (WORK_START / WORK_END). Exporté MAIS protégé par DUMP : seuls le shell ADB et le
+             système la détiennent, aucune app tierce ne peut l'appeler. -->
+        <receiver
+            android:name=".WorkSignalReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <!-- 1.34 : écart de la notification par l'utilisateur (PendingIntent immuable) -->
+        <receiver
+            android:name=".WorkDismissReceiver"
+            android:exported="false" />
+
+        <!-- 1.36, lot 3b : écoute muette. Boutons des notifications : récepteur NON exporté (PendingIntent immuables). -->
+        <receiver
+            android:name=".ListenActionReceiver"
+            android:exported="false" />
+
+        <!-- « Accepter » d'une proposition : activité transparente NON exportée ; l'écran verrouillé exige le déverrouillage. -->
+        <activity
+            android:name=".ListenActionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Sonde des essais C1 à C5 (adb) : exportée MAIS protégée par DUMP (signature/privilégié : shell ADB et système
+             seulement), comme WorkSignalReceiver. -->
+        <receiver
+            android:name=".ListenProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <!-- Calibrage du rond et du contour (adb) : même protection que la sonde du micro (DUMP). Aucune permission ajoutée. -->
+        <receiver
+            android:name=".RingProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+
+        <receiver
+            android:name=".ConfirmReceiver"
+            android:exported="false" />
+
+        <!-- 1.51 : boutons des notifications du topo du matin (Pause, Reprendre, Arrêter, Écouter). NON exporté ;
+             un composant, aucune permission ajoutée. -->
+        <receiver
+            android:name=".TopoActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

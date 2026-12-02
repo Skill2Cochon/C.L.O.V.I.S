@@ -1,0 +1,114 @@
+{
+  "contract": "passation des données Termux -> serveur intégré (notes internes, § 4.2 et 4.4)",
+  "version": 1,
+  "factice": "Toutes les valeurs ci-dessous sont FACTICES (jamais un vrai secret, une vraie clé ni une vraie donnée).",
+  "rules": {
+    "derived_key": "k = HMAC_SHA256(secret du pont en ASCII, \"jarvis-handoff-v1\"), en hexadécimal minuscule ; le TEXTE hexadécimal de k est la clé (ASCII) des MAC suivants.",
+    "request_sig": "X-Handoff-Sig = HMAC_SHA256(k, \"handoff-req\\n\" + METHOD + \"\\n\" + chemin + \"\\n\" + time_ms + \"\\n\" + nonce + \"\\n\" + sha256(corps)). chemin = cible HTTP complète telle que reçue (une query est refusée).",
+    "response_sig": "X-Handoff-Sig (réponse) = HMAC_SHA256(k, \"handoff-resp\\n\" + chemin + \"\\n\" + nonce de la requête + \"\\n\" + statut + \"\\n\" + sha256(corps brut de la réponse)). Toute réponse à une requête authentifiée est signée, 400 et 409 compris.",
+    "proof": "X-Handoff-Proof = HMAC_SHA256(clé d'appairage de Termux, nonce) en hexadécimal minuscule (pc_call.hello_proof).",
+    "headers": "X-Handoff-Time (ms, entier), X-Handoff-Nonce (32 hex minuscules), X-Handoff-Sig (64 hex), X-Handoff-Proof (64 hex) ; horloge +/- 10 s ; nonce jamais vu ; aucun X-Jarvis-Key, Origin, Referer ni Transfer-Encoding ; Content-Length obligatoire, 64 Kio au plus.",
+    "manifest_sha256": "SHA-256 (hex) du JSON canonique de la liste `files` triée par `name` : json.dumps(liste, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False) encodé en UTF-8. Chaque élément : {\"name\", \"size\", \"sha256\"}.",
+    "open_reply": "Corps de la réponse d'`open` : json.dumps(payload) de Python (séparateurs « , » et « : » avec espace, ASCII échappé), clés dans l'ordre session, expires, files, ignored, total, google ; `manifest_sha256` du vecteur = empreinte de la liste `files` de ce corps."
+  },
+  "secret": "FACTICE-secret-du-pont-0123456789-ABCDEFGHI",
+  "pair_key": "FACTICE-cle-de-termux-9876543210-abcdefghij",
+  "derived_key": "df81973a19b2faad9c6e4d91773e4306c4d8d2b6c943d9154866431160c6efb7",
+  "time_ms": "1700000000000",
+  "nonce": "00112233445566778899aabbccddeeff",
+  "proof": "f807b1e9db882bb9a41535f7442a0a4a21467ef639569e9396d0d1ceb29d1285",
+  "request_json": {
+    "method": "POST",
+    "path": "/api/handoff/chunk",
+    "body": "{\"session\":\"s\",\"name\":\"memory.json\",\"offset\":0,\"length\":1024}",
+    "body_sha256": "195082d10be61492997b9a5f7798ba819c03bb21504556d122d11667d018733e",
+    "sig": "885a774c69d2d50e263b4abe1a38523108f981c7c02442c2922d1ca4378df07b"
+  },
+  "request_binary": {
+    "method": "POST",
+    "path": "/api/handoff/finish",
+    "body_hex": "00050a0f14191e23282d32373c41464b50555a5f64696e73787d82878c91969ba0a5aaafb4b9bec3c8cdd2d7dce1e6ebf0f5faff0d0a00ff",
+    "body_sha256": "542075d504b91b459c32f5847299c9c72da4eafa79e64a469fcaa0030ee87050",
+    "sig": "e732a04145cc8a63412bb3db5f1545cb96d317d226c28733c6a4e78fb2a507db"
+  },
+  "response_json": {
+    "path": "/api/handoff/open",
+    "nonce": "ffeeddccbbaa99887766554433221100",
+    "status": 409,
+    "body": "{\"error\":\"occupe\"}",
+    "sig": "a40575d581303080e4c238aa215a32964a639efd042a4f79a9c85d642cedef73"
+  },
+  "response_binary": {
+    "path": "/api/handoff/chunk",
+    "nonce": "ffeeddccbbaa99887766554433221100",
+    "status": 200,
+    "body_hex": "fafbfcfdfeff000162696e61697265",
+    "sig": "3570b91546c42e5add33ca9317e70c8fbefba6a8db964befded70b7f1cd1ccee"
+  },
+  "bridge_signatures_to_reject": {
+    "response": {
+      "path": "/api/handoff/open",
+      "nonce": "ffeeddccbbaa99887766554433221100",
+      "status": 409,
+      "body": "{\"error\":\"occupe\"}",
+      "sig": "c6f5c6cd3b1e10517294a6dfe78cc1fcbfb946dd1ee0d7835eff818b4d121506",
+      "note": "phone_bridge.response_signature(secret, nonce, status, body) : ne vaut pas handoff-resp"
+    },
+    "request": {
+      "method": "POST",
+      "path": "/api/handoff/chunk",
+      "body": "{\"session\":\"s\",\"name\":\"memory.json\",\"offset\":0,\"length\":1024}",
+      "sig": "a4c23f2f153cd58df68ce87eb08e8df6966d7809036aec1e094c391098dd08d5",
+      "note": "phone_bridge.request_signature(secret, ...) : ne vaut pas handoff-req"
+    }
+  },
+  "manifest": {
+    "files": [
+      {
+        "name": "config.json",
+        "size": 4,
+        "sha256": "8edc3c5effd16dacdb4cc427d9b2fb527fc7d53bc95d53c5433573bc3cf91590"
+      },
+      {
+        "name": "journal/2026-11-30.jsonl",
+        "size": 5,
+        "sha256": "fe9d9907da5ee9a793fffe9833635093f8f166c2b9f7f9a2646713ef8054a35c"
+      },
+      {
+        "name": "people.json",
+        "size": 12,
+        "sha256": "c9022680f888674e2b2274758755bfa07dea729b68d71cde5c521ed70ef261bf"
+      }
+    ],
+    "canonical_json": "[{\"name\":\"config.json\",\"sha256\":\"8edc3c5effd16dacdb4cc427d9b2fb527fc7d53bc95d53c5433573bc3cf91590\",\"size\":4},{\"name\":\"journal/2026-11-30.jsonl\",\"sha256\":\"fe9d9907da5ee9a793fffe9833635093f8f166c2b9f7f9a2646713ef8054a35c\",\"size\":5},{\"name\":\"people.json\",\"sha256\":\"c9022680f888674e2b2274758755bfa07dea729b68d71cde5c521ed70ef261bf\",\"size\":12}]",
+    "manifest_sha256": "3a8e268355d0c4b6f6111339e63cfab8263ef148c2b97a0bb1a8034bb21472cf"
+  },
+  "open_reply": {
+    "note": "Corps EXACT d'un vrai `open` du serveur sur ces données FACTICES (session fixée par injection, horloge fixée : expires = 600). pytest le reproduit ; HandoffWireCheck le relit avec parseOpen.",
+    "config_source": {
+      "pair_key": "FACTICE-cle-de-termux-9876543210-abcdefghij",
+      "portal_token": "jeton-factice",
+      "phone_backend": "termux",
+      "champ_inconnu": {
+        "liste": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "files": {
+      "people.json": "{\"p\": []}",
+      "journal/2026-11-30.jsonl": "{\"t\": 1}\n",
+      "topo/state.json": "{}",
+      "google.json": "{\"client_source\": \"builtin\"}"
+    },
+    "ignored_files": [
+      "unknown.dat",
+      "key_health.json"
+    ],
+    "session": "0123456789abcdef0123456789abcdef",
+    "body": "{\"session\": \"0123456789abcdef0123456789abcdef\", \"expires\": 600, \"files\": [{\"name\": \"config.json\", \"size\": 101, \"sha256\": \"3a5c3adb6334bdc7bbf4046f921d42aed3cd46f96f8c4afafc2018fba527643b\"}, {\"name\": \"google.json\", \"size\": 28, \"sha256\": \"79c1145673cec7b83a0c478074aa335ad016ab1f1925855224259fff28cb9b80\"}, {\"name\": \"journal/2026-11-30.jsonl\", \"size\": 10, \"sha256\": \"a7cb1c768842a3645a2475abe69afda2cdf9bca12a22f1d0191fc96040e3b962\"}, {\"name\": \"people.json\", \"size\": 9, \"sha256\": \"7bb5e0a89013d544f869f6d0b64cb99dfc8576ccc1359b3dccceff4369840b3a\"}, {\"name\": \"topo/state.json\", \"size\": 2, \"sha256\": \"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a\"}], \"ignored\": 3, \"total\": 150, \"google\": \"copie\"}",
+    "manifest_sha256": "56352c57517d7e868b9d59f16cb69e43f99973718425de7939b03e90bdc99008"
+  }
+}

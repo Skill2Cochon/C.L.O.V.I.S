@@ -1,0 +1,16 @@
+Modèle de vérification du locuteur (Clovis)
+
+Fichier : campplus-cmn.onnx (publié sous le nom wespeaker_en_voxceleb_CAM++.onnx)
+Source  : https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models
+Taille  : 29 281 675 octets (original : 29 281 636)
+SHA-256 : 00eddc01af58afef93d870df1138e41711619b4b7c1c505b48106ee003daa833
+          (original : 7acd352a0372de23ce49379b02864833b7f3f501b4ea25248fc977389f08e5fc)
+Modèle  : WeSpeaker CAM++ entraîné sur VoxCeleb (anglais), converti en ONNX
+Licence : Creative Commons Attribution 4.0 International (CC BY 4.0). Les modèles WeSpeaker suivent la licence de
+          leur jeu de données (VoxCeleb) : https://github.com/wenet-e2e/wespeaker/blob/master/docs/pretrained.md
+          Texte relu le 02/12/2026, section « Model License » : « The pretrained model in WeNet follows the
+          license of it's corresponding dataset. For example, the pretrained model on VoxCeleb follows Creative
+          Commons Attribution 4.0 International License ».
+Mention : modèle WeSpeaker CAM++ (VoxCeleb), CC BY 4.0, via k2-fsa/sherpa-onnx. Modifié : conversion ONNX ;
+          en 1.80, métadonnée feature_normalize_type = global-mean ajoutée (39 octets), poids inchangés.
+Limite  : ne protège ni d'un enregistrement rejoué ni d'une voix clonée.

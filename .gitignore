@@ -1,0 +1,70 @@
+# .gitignore
+# Repart du .gitignore du projet ; « tools/ » n'est plus exclu en bloc.
+
+# --- Secrets et données privées (jamais dans le dépôt) ---
+android/keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env
+.env.*
+config.json
+bridge.json
+bridge.pending.json
+journal/
+memory.json
+people.json
+
+# --- Environnements, caches, index locaux ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.gitnexus/
+.claude/
+
+# --- Builds, binaires, archives ---
+android/build/
+android/libs/*
+!android/libs/SOURCES.txt
+android/assets/
+apk/
+sauvegardes/
+*.apk
+*.aab
+*.dex
+*.so
+*.jar
+*.aar
+*.class
+*.zip
+*.tar
+*.tar.bz2
+*.tar.gz
+*.7z
+
+# --- Modèles et audio ---
+*.onnx
+*.ort
+*.bin
+*.wav
+*.mp3
+*.ogg
+
+# --- tools/ : on garde les scripts, on exclut SDK, modèles et binaires téléchargés ---
+tools/android-sdk/
+tools/sdk-dl/
+tools/parakeet-model/
+tools/parakeet-model-dl/
+tools/parakeet-check-wavs/
+tools/vosk-model/
+tools/vosk-desktop/
+tools/onnxruntime-desktop/
+tools/spectre-reference/
+tools/sherpa-aar/
+tools/sherpa-aar-x/
+tools/sherpa-jvm/
+tools/sherpa-jvm-x/
+tools/sherpa-win-x64/

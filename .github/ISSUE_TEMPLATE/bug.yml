@@ -1,0 +1,25 @@
+name: Problem on my phone / Problème sur mon téléphone
+description: Something broke or does not work as expected. / Quelque chose plante ou ne marche pas.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "This page is public. No name, number, key or private message. / Cette page est publique : ni nom, ni numéro, ni clé, ni message privé."
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version / Téléphone et version d'Android
+      placeholder: "Brand, model, Android 15"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened? / Qu'as-tu fait, et que s'est-il passé ?
+    validations:
+      required: true
+  - type: textarea
+    id: report
+    attributes:
+      label: Report from the app / Rapport de l'application
+      description: "Settings > About > Report a problem > Copy. / Réglages > À propos > Signaler un problème > Copier."

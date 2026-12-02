@@ -1,0 +1,14 @@
+name: It works on my phone / Ça marche sur mon téléphone
+description: Tell us which phones are fine. / Dis-nous quels téléphones marchent.
+labels: [works]
+body:
+  - type: input
+    id: phone
+    attributes:
+      label: Brand, model, Android version / Marque, modèle, version d'Android
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What works, what does not? / Ce qui marche, ce qui ne marche pas ?

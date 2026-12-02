@@ -1,0 +1,103 @@
+{
+  "provenance": {
+    "source": "vecteurs-telephone-v1.json",
+    "copie_le": "2026-11-15",
+    "sha256_du_fichier_source": "a80fc4b41fa8b1a00ea47ca1a8421f031023fb0e56abcd6dc40c6949b45b6dd1",
+    "note": "copie fidele des vecteurs produits par le code du PC (signature.ts) ; seule la cle provenance est ajoutee ; cle de test publique"
+  },
+  "contrat": "telephone v1 (contrat du poste)",
+  "produit_le": "2026-11-15T17:39:48.774Z",
+  "regle": "sig = HMAC-SHA256(cle en octets UTF-8, signableString(msg) en UTF-8), hexadécimal minuscule, 64 caractères",
+  "ordre_des_champs": "jarvis-telephone, v, sens, type, id, ts, nonce, kid, priorite, ref (vide si absente), resume ; séparateur \\n (0x0A), pas de \\n final, aucune normalisation Unicode",
+  "cle_de_test": "cle-de-test-publique-ne-jamais-utiliser-en-service",
+  "kid_de_test": "test-montant-1",
+  "vecteurs": [
+    {
+      "message_sans_sig": {
+        "v": 1,
+        "kid": "test-montant-1",
+        "sens": "montant",
+        "priorite": 3,
+        "id": "vec-001-etat",
+        "ts": "2026-11-15T18:00:00Z",
+        "type": "etat",
+        "resume": "batterie 82 %, wifi, app 1.26",
+        "nonce": "nonce-vec-001-0001"
+      },
+      "chaine_signee": "jarvis-telephone\n1\nmontant\netat\nvec-001-etat\n2026-11-15T18:00:00Z\nnonce-vec-001-0001\ntest-montant-1\n3\n\nbatterie 82 %, wifi, app 1.26",
+      "octets_utf8": 132,
+      "sha256_de_la_chaine": "47e0a57fb21a5c0613a4f2976b39eec37009d8f3cd9e81a87e3a98e2f65cfb04",
+      "sig": "7e007ba8fbe94b3dc08e5c1caf4f7e742e507599cdc48a7d1472d2ebe7a812f6"
+    },
+    {
+      "message_sans_sig": {
+        "v": 1,
+        "kid": "test-montant-1",
+        "sens": "montant",
+        "priorite": 4,
+        "id": "vec-002-demande",
+        "ts": "2026-11-15T18:00:01.250Z",
+        "type": "demande",
+        "resume": "Envoie ça au PC : prépare le dossier de demain.",
+        "nonce": "nonce-vec-002-0002"
+      },
+      "chaine_signee": "jarvis-telephone\n1\nmontant\ndemande\nvec-002-demande\n2026-11-15T18:00:01.250Z\nnonce-vec-002-0002\ntest-montant-1\n4\n\nEnvoie ça au PC : prépare le dossier de demain.",
+      "octets_utf8": 162,
+      "sha256_de_la_chaine": "55b6a08766fc455aa34b52110175863b353e260480cc291f8197e3bfd30d9d01",
+      "sig": "3f2726e19babe325868829fc9277dc85efe4cad461424b878162b47648a05167"
+    },
+    {
+      "message_sans_sig": {
+        "v": 1,
+        "kid": "test-montant-1",
+        "sens": "montant",
+        "priorite": 3,
+        "id": "vec-003-appel",
+        "ts": "2026-11-15T18:00:02Z",
+        "type": "appel_manque",
+        "resume": "Appel manqué à 17 h 58, rappel demandé.",
+        "ref": "appel:2026-11-15T16:58:00Z",
+        "nonce": "nonce-vec-003-0003"
+      },
+      "chaine_signee": "jarvis-telephone\n1\nmontant\nappel_manque\nvec-003-appel\n2026-11-15T18:00:02Z\nnonce-vec-003-0003\ntest-montant-1\n3\nappel:2026-11-15T16:58:00Z\nAppel manqué à 17 h 58, rappel demandé.",
+      "octets_utf8": 180,
+      "sha256_de_la_chaine": "083c53eb79a039f26cf6d6b663271127bea466c652ae1f41ea5e288ca9f3d18b",
+      "sig": "16bb8c36aeeb10dd05e23adc584a054a229eca89894e757c2d6aee61a0cb6b2f"
+    },
+    {
+      "message_sans_sig": {
+        "v": 1,
+        "kid": "test-montant-1",
+        "sens": "montant",
+        "priorite": 2,
+        "id": "vec-004-accents",
+        "ts": "2026-11-15T18:00:03Z",
+        "type": "message",
+        "resume": "Résumé accentué : été, cœur, naïve, 10 €.\nDeuxième ligne avec « guillemets » et tiret - simple.",
+        "nonce": "nonce-vec-004-0004"
+      },
+      "chaine_signee": "jarvis-telephone\n1\nmontant\nmessage\nvec-004-accents\n2026-11-15T18:00:03Z\nnonce-vec-004-0004\ntest-montant-1\n2\n\nRésumé accentué : été, cœur, naïve, 10 €.\nDeuxième ligne avec « guillemets » et tiret - simple.",
+      "octets_utf8": 216,
+      "sha256_de_la_chaine": "1e6ea2ebf8b4974451e10033ebfe8a87fcad0bb38f3bd3a263afbb7e0ed9b412",
+      "sig": "b7c0168b894025b9f49ab01a250433f09cdfee9d4d223a60660af29c06971921"
+    },
+    {
+      "message_sans_sig": {
+        "v": 1,
+        "kid": "test-montant-1",
+        "sens": "montant",
+        "priorite": 1,
+        "id": "vec-005-min",
+        "ts": "2026-01-01T00:00:00.000Z",
+        "type": "demande",
+        "resume": "x",
+        "ref": "r",
+        "nonce": "AAAAAAAAAAAAAAAA"
+      },
+      "chaine_signee": "jarvis-telephone\n1\nmontant\ndemande\nvec-005-min\n2026-01-01T00:00:00.000Z\nAAAAAAAAAAAAAAAA\ntest-montant-1\n1\nr\nx",
+      "octets_utf8": 109,
+      "sha256_de_la_chaine": "682ca52e57f20f2261d755344ff02ca5c2ad37c250eeb28abc65f915fed1d60d",
+      "sig": "3e18c4e5a627fc6bcad23ccbc75b14c372ea3108f8b9b5bda35639bdef43f36e"
+    }
+  ]
+}

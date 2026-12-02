@@ -1,0 +1,334 @@
+{
+ "contract": "ordre de silence (notes internes, sections 3 et 7.1) ; lu par pytest et par SilenceOrderCheck, jamais écrit par le code",
+ "version": 1,
+ "max_words": 8,
+ "max_useful": 4,
+ "phrases": [
+  "silence",
+  "chut",
+  "tais toi",
+  "taisez vous",
+  "taisez",
+  "tais toi donc",
+  "arrete de parler",
+  "arretez de parler",
+  "arrete de causer",
+  "arrete de jacasser",
+  "ne parle plus",
+  "parle plus",
+  "ne dis rien",
+  "dis rien",
+  "ne dis plus rien",
+  "dis plus rien",
+  "plus un mot",
+  "pas un mot",
+  "ca suffit",
+  "c est assez",
+  "assez",
+  "ferme la",
+  "la ferme",
+  "boucle la",
+  "mets toi en veille",
+  "met toi en veille",
+  "mettez vous en veille",
+  "en veille",
+  "veille",
+  "retourne en veille",
+  "retourne dormir",
+  "rendors toi",
+  "rendort toi",
+  "dors",
+  "va dormir",
+  "laisse moi tranquille",
+  "laissez moi tranquille",
+  "fous moi la paix",
+  "fiche moi la paix",
+  "foutez moi la paix",
+  "pas maintenant",
+  "je ne te parlais pas",
+  "je te parlais pas",
+  "je ne parlais pas a toi",
+  "je parlais pas a toi",
+  "c est pas a toi que je parle",
+  "ce n est pas a toi que je parle",
+  "je ne t ai pas appele",
+  "je t ai pas appele",
+  "fausse alerte",
+  "c etait pas pour toi",
+  "ce n etait pas pour toi",
+  "ta gueule",
+  "ferme ta gueule",
+  "ferme ta bouche",
+  "ferme ton clapet",
+  "ta bouche",
+  "la ferme toi",
+  "boucle la toi",
+  "ta gueule toi",
+  "shut up",
+  "be quiet",
+  "quiet",
+  "hush",
+  "stop talking",
+  "enough",
+  "that s enough",
+  "go to sleep",
+  "leave me alone",
+  "not now",
+  "false alarm",
+  "tes toi",
+  "t es toi",
+  "tait toi",
+  "taie toi",
+  "tai toi",
+  "tes toit",
+  "tais toit",
+  "chute",
+  "chutt",
+  "chuut",
+  "chuuut",
+  "chhut",
+  "silences",
+  "si lance",
+  "si lence",
+  "silence silence",
+  "ta gueul",
+  "t a gueule",
+  "ta geule",
+  "ferme la toi",
+  "boucles la",
+  "boucle las",
+  "mais toi en veille",
+  "shot up",
+  "shut op"
+ ],
+ "heads": [
+  "oh",
+  "bon",
+  "allez",
+  "ok",
+  "okay",
+  "mais",
+  "non",
+  "bref",
+  "c est bon",
+  "ca va",
+  "stop",
+  "bon ben",
+  "putain",
+  "merde"
+ ],
+ "tails": [
+  "maintenant",
+  "tout de suite",
+  "un peu",
+  "deja",
+  "now",
+  "bordel",
+  "putain",
+  "merde",
+  "please",
+  "toi"
+ ],
+ "cases": [
+  {
+   "text": "silence",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "Silence.",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "chuuut",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "Jarvis, tais-toi",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "t'es toi",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "taisez-vous",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "ta gueule",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "ferme ta gueule, Jarvis",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "Hey Jarvis, boucle-la",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "arrête de parler",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "ne dis plus rien",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "ça suffit maintenant",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "c'est bon, tais-toi",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "mets-toi en veille",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "rendors-toi",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "fous-moi la paix",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "je ne te parlais pas",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "fausse alerte",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "shut up",
+   "name": "Jarvis",
+   "expected": "silence"
+  },
+  {
+   "text": "Pégase, stop",
+   "name": "Pégase",
+   "expected": "stop"
+  },
+  {
+   "text": "mets le téléphone en silencieux",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "mets le téléphone en silence",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "annule tout",
+   "name": "Jarvis",
+   "expected": "tout"
+  },
+  {
+   "text": "silence radio de Paul depuis hier, écris-lui",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "dis à Marc de se taire",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "mets une alarme et tais-toi",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "écris : tais-toi",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "envoie à Paul : ferme ta gueule",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "appelle Silence",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "c'est toi ?",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "joue Le Silence des agneaux",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "pourquoi tu te tais ?",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "ne dis rien à Marie",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "ce n'est pas assez fort",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "laisse-moi tranquille cinq minutes puis rappelle-moi",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "mets la télé en veille",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "réveille-moi à sept heures",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "ferme l'application",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "c'est bon",
+   "name": "Jarvis",
+   "expected": null
+  },
+  {
+   "text": "stop la musique",
+   "name": "Jarvis",
+   "expected": null
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Clovis</string>
+    <string name="a11y_summary">Lit l\'écran et fait les gestes que vous demandez à Clovis.</string>
+    <string name="a11y_description">Ce service permet à Clovis, seulement quand vous lui demandez quelque chose : de lire l\'écran (textes, boutons, nom de l\'app ouverte), d\'appuyer, de faire défiler, d\'écrire dans le champ actif, d\'utiliser Retour, Accueil, Récents et le volet des notifications, d\'ouvrir une app ou un lien, de lancer un appel et de faire une capture d\'écran. Ce qui est lu est transmis à l\'assistant Clovis, qui l\'envoie au modèle d\'IA choisi pour répondre à votre demande. Clovis ne lit jamais un champ de mot de passe et n\'y écrit jamais. Il ne lit, ne capture et ne touche pas les apps de banque, de crypto ou d\'authentification. Téléphone verrouillé, il ne lit pas l\'écran et ne fait aucun geste. Il ne fait rien de lui-même. Vous pouvez le couper à tout moment ici.</string>
+    <string name="widget_silence">Faire taire Clovis</string>
+    <string name="widget_listen">Parler à Clovis</string>
+    <string name="widget_description">Deux boutons : faire taire Clovis tout de suite, ou lui parler sans mot d\'éveil.</string>
+</resources>

@@ -1,0 +1,46 @@
+Sources et empreintes SHA-256 (téléchargés le 2026-11-13)
+
+openWakeWord v0.5.1 (https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/) -> android/assets/wake/
+70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f *embedding_model.onnx
+94a13cfe60075b132f6a472e7e462e8123ee70861bc3fb58434a73712ee0d2cb *hey_jarvis_v0.1.onnx
+
+Même release v0.5.1 -> tools/spectre-reference/ : référence de banc PC, jamais dans l'APK, licence inconnue
+ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f *melspectrogram.onnx
+
+ONNX Runtime Android 1.31.1 (Maven Central com.microsoft.onnxruntime:onnxruntime-android, SHA-1 Maven vérifié : 3c0fccc45f50e684c9d79a8f016f674488377223)
+d4d50660300ed2c4f38ffdfd5ab5bfa3a22f995f282dda24f42ea3ea55467b49 *onnxruntime-android-1.31.1.aar
+
+ONNX Runtime bureau 1.31.1 (test PC uniquement, jamais dans l'APK; SHA-1 Maven vérifié : 4d8eba74d43e2592907829036084c19858d5a84e) -> tools/onnxruntime-desktop/
+854b4fae9b5202371eb8cd978d2e872eafb75664ef2db2f3c91f2b095b518b62 *onnxruntime-1.31.1.jar
+
+Vosk (Apache-2.0), téléchargé le 2026-11-13
+Modèle français https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip -> assets/stt/vosk-model-small-fr.zip (zip d'origine, non modifié)
+cabf6180e177eb9b3a9a9d43a437bd5e549f3a7d09525e5d69a3fed787be12ad *vosk-model-small-fr-0.22.zip
+Maven Central com.alphacephei:vosk-android 0.3.75 (SHA-1 Maven vérifié : 40764b038a882055e1a57c33136c86ab9b7db2ee) -> libs/
+ab2f8b91ac8051561aa325546b35fed9a68b36b8121bac5c6fb927525c4adfad *vosk-android-0.3.75.aar
+Maven Central net.java.dev.jna:jna 5.19.1 en AAR, version demandée par le .pom de vosk-android (SHA-1 Maven vérifié : af25a9b1e286a62e2786388671c703b9a1f75a65) -> libs/
+b57125cb7d16253f0d65a80f7d3a4c3664effa711b8bdbb7f87fb572ce1624ed *jna-5.19.1.aar
+Bureau (test PC uniquement, jamais dans l'APK) -> tools/vosk-desktop/ ; dernière version bureau de Vosk = 0.3.45, dont le .pom demande JNA 5.7.0
+(SHA-1 Maven vérifiés : f6e44146c02e03e662718f71ff22e4a49642bdda ; a04e3db7cf0011d1b6a4bcfaee30ab20f077014b)
+9e38e96e4448a41d889bb254b2f8424945554945c6e77e1cd97a3d8633fac2ba *vosk-0.3.45.jar
+c34e3e002cca6e197379c105b554255cc0638101ed7a09ef00334dade0013621 *jna-5.7.0.jar
+Modèle décompressé pour le banc PC : tools/vosk-model/vosk-model-small-fr-0.22/
+
+sherpa-onnx v2.0.1 (k2-fsa, Apache-2.0), téléchargé le 2026-11-13, SHA-256 = valeur publiée par l'API GitHub des releases
+https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/ (chaque fichier dans son dossier neuf sous tools/)
+07e042d97f3a6bd5b7fe74d4eef0513dc01a714b16c15a903250095aba43a575 *sherpa-onnx-static-link-onnxruntime-2.0.1.aar -> libs/ (seule libsherpa-onnx-jni.so arm64-v8a est utilisée : ONNX Runtime y est lié statiquement, aucun NEEDED libonnxruntime.so ; copie source dans tools/sherpa-aar/)
+8320e2457b6e38dd624fb619d3552e11ef78ffeb394622056126b16f2fd99d12 *sherpa-onnx-jvm-2.0.1.jar -> libs/ (API Java : OfflineRecognizer, OfflineStream… ; copie source dans tools/sherpa-jvm/)
+536f1c09025996a780b22f972b2e56e0e8b2064e1ceb534456ea7eba0a6ae4cd *sherpa-onnx-native-lib-win-x64-2.0.1.jar (banc PC uniquement, jamais dans l'APK) -> tools/sherpa-win-x64/
+
+Modèle Parakeet TDT 0.6b v3 int8 (NVIDIA, CC-BY-4.0, via k2-fsa), hors APK, téléchargé le 2026-11-13
+https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2
+1495e91b59d7fc53ddca91f3431758ec99f8fa253fdb0e1e851be0f72b14b0f9 *sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2 (archive dans tools/parakeet-model-dl/)
+Décompressé dans tools/parakeet-model/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/ (encoder.int8.onnx, decoder.int8.onnx, joiner.int8.onnx, tokens.txt) ; sur le téléphone : getExternalFilesDir("stt-parakeet")
+
+Modèle de vérification du locuteur WeSpeaker CAM++ VoxCeleb (CC BY 4.0, via k2-fsa/sherpa-onnx), dans l'APK, 1.48
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models (publié sous le nom wespeaker_en_voxceleb_CAM++.onnx) -> android/assets/speaker/ ; mention et limites dans android/assets/speaker/LICENCE.txt
+00eddc01af58afef93d870df1138e41711619b4b7c1c505b48106ee003daa833 *campplus-cmn.onnx (29281675 octets ; original 7acd352a0372de23ce49379b02864833b7f3f501b4ea25248fc977389f08e5fc de 29 281 636 octets + métadonnée feature_normalize_type = global-mean, 1.80 ; SHA-256 recalculé sur le fichier présent le 2026-11-30)
+
+CPython 3.14.10 officiel pour Android arm64 (licence PSF v2 ; OpenSSL 3 Apache-2.0, SQLite domaine public), dans l'APK depuis la 1.69 (licences : android/assets/licences/python/)
+https://www.python.org/ftp/python/3.14.10/python-3.14.10-aarch64-linux-android.tar.gz -> android/libs/python-3.14.10-android/ (dans l'APK depuis la 1.69, par tools/python-embarque/)
+423c80b957330cf0ebb92b9b20f2294c292144a441bdb0ceb8c69d14928e569b *python-3.14.10-aarch64-linux-android.tar.gz (23 027 305 octets ; téléchargé le 2026-11-30 ; signature Sigstore VÉRIFIÉE le 2026-11-30 (identité hugo@python.org, émetteur https://github.com/login/oauth, outil sigstore-js 4.1.0 fourni avec npm, racines de confiance embarquées dans npm, sans réseau ; contrôles négatifs : autre identité refusée, fichier modifié refusé))
