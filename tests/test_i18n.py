@@ -81,4 +81,4 @@ def test_assembled_page_embeds_both_catalogs_without_network():
     assert "window.CLOVIS_I18N = " in html
     start = html.index("window.CLOVIS_I18N = ") + len("window.CLOVIS_I18N = ")
     embedded = json.loads(html[start:html.index(";</script>", start)].replace("<\/", "</"))
-    assert embedded == CAT
+    assert embedded == {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in (SRC / "i18n").glob("*.json")}
