@@ -1,5 +1,12 @@
 [
  {
+  "version": "1.97",
+  "date": "2026-12-03",
+  "items": [
+   "Translated 125 dynamic UI strings across 7 Settings & core screens (Settings home summaries, Writing style, Speaker verification, Accessibility/version info, Audio controls, Live activity labels, and Wake word/voice training) into all 10 supported languages (757 synchronized keys per catalog)."
+  ]
+ },
+ {
   "version": "1.96",
   "date": "2026-12-03",
   "items": [

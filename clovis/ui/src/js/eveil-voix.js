@@ -3,8 +3,8 @@
   let wakePhrase = native ? "nom" : "hey";
   function wakeCall() { return wakePhrase === "hey" ? "Hey " + wakeName : wakeName; }
   function renderWakeTexts() {
-    $("follow-up-hint").textContent = "Le micro se rouvre tout seul, sans dire « " + wakeCall() + " », quand il attend ta réponse.";
-    $("copilot-hint").textContent = "Message privé ou appel manqué : " + assistantName + " prépare une réponse, puis te pose sa question de présence. Rien n'est dit à voix haute avant que tu répondes « " + wakeCall() + ", parle » (ou « parle » si le mot est appris).";
+    $("follow-up-hint").textContent = t("u7_084") + wakeCall() + t("u7_085");
+    $("copilot-hint").textContent = t("u7_086") + assistantName + t("u7_087") + wakeCall() + t("u7_088");
     renderPresence(); renderVoiceprint();
   }
   // --- nom de l'assistant (lot 4, P2) : réglage serveur assistant_name, sinon celui de l'app ; « Clovis » affiché
@@ -18,10 +18,10 @@
   function applyNames() {
     document.title = assistantName;
     for (const node of document.querySelectorAll("[data-an]")) node.textContent = assistantName;
-    orb.setAttribute("aria-label", "Parler à " + assistantName);
-    $("mic").setAttribute("aria-label", "Parler à " + assistantName);
-    input.placeholder = "Écris à " + assistantName + "…";
-    input.setAttribute("aria-label", "Message à " + assistantName);
+    orb.setAttribute("aria-label", t("u7_089") + assistantName);
+    $("mic").setAttribute("aria-label", t("u7_089") + assistantName);
+    input.placeholder = t("u7_090") + assistantName + "…";
+    input.setAttribute("aria-label", t("u7_091") + assistantName);
     if (en.phase === "closed") en.word = wakeName;
     renderWakeTexts();
     if ($("sheet").classList.contains("open") && serverSettings !== null) renderSettings();
@@ -59,7 +59,7 @@
     if (schema.wake_form && form && form !== settings.wake_form) patch.wake_form = form;
     if (!Object.keys(patch).length) return settings;
     const data = await api("/api/config", patch);
-    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : "réglage refusé");
+    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : t("rc_04"));
     const saved = Object.assign({}, settings, data.settings || patch);
     if (saved.assistant_name) setNames({ server: saved.assistant_name });
     return saved;
@@ -79,17 +79,17 @@
     renderSummaries();
   }
   // --- empreinte vocale : état dans les réglages
-  const SENS_LABELS = ["très basse", "basse", "normale", "haute", "très haute"];
+  const SENS_LABELS = [t("u7_092"), "basse", "normale", "haute", t("u7_093")];
   function weakText() {
-    return "Avec ta voix, je distingue mal « " + wakeCall() + " » de « " + wakeName + " » seul : je peux me réveiller sur « " + wakeName + " » seul.";
+    return t("u7_094") + wakeCall() + t("u7_095") + wakeName + t("u7_096") + wakeName + t("u7_097");
   }
   const separationWeak = (info) => (catalog ? catalog.separationWeak(info, () => (appBridge() ? nativeJson("getAppSettings", null) : null)) : false);
   function renderVoiceprint() {
     const info = nativeJson("getVoiceprint", {});
     const learned = !!info.enrolled;
     $("vp-state").textContent = learned
-      ? "Voix apprise (" + Number(info.samples || 0) + " enregistrements, qualité " + String(info.quality || "") + ")"
-      : "Voix non apprise";
+      ? t("u7_098") + Number(info.samples || 0) + t("u7_099") + String(info.quality || "") + ")"
+      : t("u7_100");
     const presence = nativeJson("getPresencePrint", null);
     const app = appBridge() ? nativeJson("getAppSettings", null) : null;
     let relearn = document.querySelector("[data-vp-relearn]");
@@ -100,7 +100,7 @@
     }
     const stale = !!app && wakePhrase === "hey" && learned && typeof app.voiceprint_form === "string" && app.voiceprint_form !== "hey_name";
     relearn.hidden = !stale;
-    relearn.textContent = stale ? "Ta voix a été apprise sur « " + wakeName + " » seul. Réapprends-la en disant « " + wakeCall() + " » pour que l'appel marche." : "";
+    relearn.textContent = stale ? t("u7_101") + wakeName + t("u7_102") + wakeCall() + t("u7_103") : "";
     let sep = document.querySelector("[data-vp-weak]");
     if (!sep) {
       sep = document.createElement("div");
@@ -124,14 +124,14 @@
     $("pp-state").hidden = !info; $("pp-learn").hidden = !info;
     if (!info) return;
     $("pp-state").textContent = info.enrolled
-      ? "Mot « parle » appris (" + Number(info.samples || 0) + " enregistrements, qualité " + String(info.quality || "") + "). « " + wakeCall() + ", parle » marche aussi, à tout moment."
-      : "Mot « parle » non appris : à sa question de présence, réponds « " + wakeCall() + ", parle ».";
+      ? t("u7_104") + Number(info.samples || 0) + t("u7_099") + String(info.quality || "") + "). « " + wakeCall() + t("u7_105")
+      : t("u7_106") + wakeCall() + t("u7_107");
   }
 
   // --- séance guidée d'apprentissage (plein écran)
   const ENROLL_WORDS = 8, ENROLL_SPEECH_MS = 20000, ENROLL_WORD_MS = 2500, ENROLL_PHRASE_MS = 3000;
-  const ENROLL_TEXT = "Ce matin, j'ai ouvert la fenêtre et le ciel était clair. Je prépare un café, puis je regarde mes messages avant de partir. Cet après-midi, je dois passer au marché acheter du pain, des pommes et un peu de fromage. Ce soir, nous mangerons tôt, et demain je me lèverai de bonne heure pour aller marcher au bord de l'eau.";
-  const ENROLL_ADVICE = "Recommence dans un endroit calme, en parlant comme d'habitude.";
+  const ENROLL_TEXT = t("u7_108");
+  const ENROLL_ADVICE = t("u7_109");
   const ENROLL_ALONE = 3;
   const en = { phase: "closed", count: 0, alone: 0, aloneOn: false, timer: null, target: "wake", word: "Jarvis" };
   // Étape « nom seul » : forme « Hey <nom> » seulement, et si l'app la connaît (enroll_alone_call). Sinon la séance est celle d'avant.
@@ -147,15 +147,15 @@
     return !!app && typeof app.voiceprint_form === "string";
   }
   function enWordMs() { return en.target === "wake" && appLearnsPhrase() ? ENROLL_PHRASE_MS : ENROLL_WORD_MS; }
-  function enAloneCounter() { return "Sans le Hey : " + Math.min(en.alone + 1, ENROLL_ALONE) + "/" + ENROLL_ALONE; }
+  function enAloneCounter() { return t("u7_110") + Math.min(en.alone + 1, ENROLL_ALONE) + "/" + ENROLL_ALONE; }
   function enAlonePrompt(msg) {
     en.phase = "alone-prompt"; enProgress(0);
-    enView({ title: "Dis : " + wakeName + " (sans Hey)", text: "Maintenant dis « " + wakeName + " » tout seul, " + ENROLL_ALONE + " fois. J'apprends à ne pas me réveiller sans le « Hey ».",
+    enView({ title: t("u7_111") + wakeName + t("u7_112"), text: t("u7_113") + wakeName + t("u7_114") + ENROLL_ALONE + t("u7_115"),
       count: enAloneCounter(), msg, action: "Enregistrer" });
   }
   function enFinish() {
     en.phase = "finishing"; enProgress(0);
-    enView({ title: "Calcul de l'empreinte…", text: "Un instant.", count: ENROLL_WORDS + "/" + ENROLL_WORDS });
+    enView({ title: t("u7_053"), text: t("u7_054"), count: ENROLL_WORDS + "/" + ENROLL_WORDS });
     nativeCall("enrollFinish");
   }
 
@@ -184,11 +184,11 @@
   function enCounter() { return Math.min(en.count + 1, ENROLL_WORDS) + "/" + ENROLL_WORDS; }
   function enSpeechIntro(msg) {
     en.phase = "speech-intro"; enProgress(0);
-    enView({ title: "Lis ce texte à voix haute pendant 20 secondes", text: ENROLL_TEXT, msg, action: "Commencer" });
+    enView({ title: t("u7_116"), text: ENROLL_TEXT, msg, action: "Commencer" });
   }
   function enWordPrompt(msg) {
     en.phase = "word-prompt"; enProgress(0);
-    enView({ title: "Dis : " + en.word, text: "Appuie sur Enregistrer, puis dis « " + en.word + " » une fois, naturellement.",
+    enView({ title: t("u7_111") + en.word, text: t("u7_117") + en.word + t("u7_118"),
       count: enCounter(), msg, action: "Enregistrer" });
   }
   function enOpen(target) {
@@ -211,17 +211,17 @@
   function enAction() {
     if (en.phase === "speech-intro") {
       en.phase = "speech-rec";
-      enView({ title: "Lis le texte à voix haute…", text: ENROLL_TEXT, msg: "Enregistrement en cours.", busy: true, action: "Commencer" });
+      enView({ title: t("u7_119"), text: ENROLL_TEXT, msg: t("u7_120"), busy: true, action: "Commencer" });
       enProgress(ENROLL_SPEECH_MS);
       nativeCall("enrollRecord", "speech");
     } else if (en.phase === "word-prompt") {
       en.phase = "word-rec";
-      enView({ title: "Dis : " + en.word, text: "Parle maintenant…", count: enCounter(), busy: true, action: "Enregistrer" });
+      enView({ title: t("u7_111") + en.word, text: t("u7_051"), count: enCounter(), busy: true, action: "Enregistrer" });
       enProgress(enWordMs());
       nativeCall("enrollRecord", "word");
     } else if (en.phase === "alone-prompt") {
       en.phase = "alone-rec";
-      enView({ title: "Dis : " + wakeName + " (sans Hey)", text: "Parle maintenant…", count: enAloneCounter(), busy: true, action: "Enregistrer" });
+      enView({ title: t("u7_111") + wakeName + t("u7_112"), text: t("u7_051"), count: enAloneCounter(), busy: true, action: "Enregistrer" });
       enProgress(ENROLL_WORD_MS);
       nativeCall("enrollRecord", "alone");
     } else if (en.phase === "result-fail") {
@@ -256,18 +256,18 @@
     if (info.ok) {
       en.phase = "result-ok";
       const weak = en.target === "wake" && wakePhrase === "hey" && separationWeak(info);
-      enView({ title: en.target === "presence" ? "Mot « parle » appris" : "Voix apprise", text: "Qualité : " + String(info.quality || "") + " (" + Number(info.samples || 0) + " enregistrements).",
+      enView({ title: en.target === "presence" ? t("u7_121") : t("u7_055"), text: t("u7_122") + String(info.quality || "") + " (" + Number(info.samples || 0) + t("u7_123"),
         msg: weak ? weakText() : "", action: "Terminer", cancel: "Fermer" });
     } else {
       en.phase = "result-fail";
-      enView({ title: "Apprentissage refusé", text: String(info.message || ""), msg: ENROLL_ADVICE, action: "Recommencer", cancel: "Fermer" });
+      enView({ title: t("u7_057"), text: String(info.message || ""), msg: ENROLL_ADVICE, action: "Recommencer", cancel: "Fermer" });
     }
   }
 
   function loadVoices() {
     const settings = nativeJson("getVoiceSettings", {});
-    fillSelect($("voice-engine"), nativeJson("listEngines", []), String(settings.engine || ""), "Aucun moteur");
-    fillSelect($("voice-name"), nativeJson("listVoices", []), String(settings.voice || ""), "Voix par défaut");
+    fillSelect($("voice-engine"), nativeJson("listEngines", []), String(settings.engine || ""), t("u7_124"));
+    fillSelect($("voice-name"), nativeJson("listVoices", []), String(settings.voice || ""), t("u7_125"));
     if (settings.rate) $("voice-rate").value = String(settings.rate);
   }
   function setupNativeBox() {

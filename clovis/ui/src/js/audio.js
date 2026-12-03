@@ -5,7 +5,7 @@
   const AUDIO_PAUSE_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
   const AUDIO_WAIT_MS = 10000, AUDIO_ERROR_MS = 4000;
   const AUDIO_WANT = { pause: "paused", resume: "playing", stop: null };
-  const AUDIO_WAIT_NOTES = { pause: "Pause…", resume: "Reprise…", stop: "Arrêt…" };
+  const AUDIO_WAIT_NOTES = { pause: "Pause…", resume: "Reprise…", stop: t("u7_066") };
   const audioBar = { cur: null, at: 0, pending: null, error: "", tick: 0, waitTimer: 0, errorTimer: 0 };
 
   function audioClock(seconds, long) {
@@ -28,7 +28,7 @@
   function audioNote() {
     if (audioBar.error) return { text: audioBar.error, err: true };
     if (audioBar.pending) return { text: AUDIO_WAIT_NOTES[audioBar.pending.action] || "", err: false };
-    return { text: audioBar.cur && audioBar.cur.state === "paused" ? "En pause" : "", err: false };
+    return { text: audioBar.cur && audioBar.cur.state === "paused" ? t("u7_067") : "", err: false };
   }
   function audioDraw() {
     const audio = audioBar.cur, bar = $("audio-bar");
@@ -48,7 +48,7 @@
     const playing = audio.state === "playing", busy = !!audioBar.pending;
     const toggle = $("audio-toggle");
     toggle.innerHTML = playing ? AUDIO_PAUSE_ICON : AUDIO_PLAY_ICON;
-    toggle.setAttribute("aria-label", playing ? "Mettre en pause" : "Reprendre la lecture");
+    toggle.setAttribute("aria-label", playing ? t("u7_068") : t("u7_069"));
     for (const button of [toggle, $("audio-stop")]) { button.disabled = busy; button.setAttribute("aria-disabled", busy ? "true" : "false"); }
     const note = audioNote(), noteBox = $("audio-note");
     noteBox.textContent = note.text; noteBox.classList.toggle("err", note.err);
@@ -85,7 +85,7 @@
     audioBar.error = "";
     audioBar.pending = { action, until: performance.now() + AUDIO_WAIT_MS };
     clearTimeout(audioBar.waitTimer);
-    audioBar.waitTimer = setTimeout(() => audioFail("Le téléphone n'a pas répondu."), AUDIO_WAIT_MS);
+    audioBar.waitTimer = setTimeout(() => audioFail(t("u7_070")), AUDIO_WAIT_MS);
     audioDraw();
     try {
       const answer = await api("/api/audio/control", { id: audio.id, action });
@@ -96,11 +96,11 @@
       }
       const code = answer && answer.error;
       if (code === "aucun_audio") { renderAudio(null, 0); return; }
-      if (code === "verrouille") audioFail("Déverrouille ton téléphone pour reprendre.");
-      else audioFail(action === "resume" ? "Le téléphone n'a pas pu reprendre." : "Le téléphone n'a pas pu le faire.");
+      if (code === "verrouille") audioFail(t("u7_071"));
+      else audioFail(action === "resume" ? t("u7_072") : t("u7_073"));
     } catch (error) {
       if (error && error.message === "unpaired") { audioClearWait(); audioDraw(); return; }
-      audioFail("Pas de réponse du serveur.");
+      audioFail(t("u7_074"));
     }
   }
   $("audio-toggle").onclick = () => audioPress(audioBar.cur && audioBar.cur.state === "playing" ? "pause" : "resume");

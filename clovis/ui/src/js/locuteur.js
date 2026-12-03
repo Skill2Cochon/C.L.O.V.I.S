@@ -18,13 +18,13 @@
   }
   function speakerPrompt(message) {
     sp.phase = "prompt"; enProgress(0);
-    enView({ title: "Apprendre ma voix", text: "Dis une phrase de ton choix, comme tu parles d'habitude, pendant 4 à 5 secondes sans t'arrêter. Appuie sur Enregistrer, puis parle.",
+    enView({ title: t("ob_learn_voice"), text: t("u7_049"),
       count: Math.min(sp.n + 1, sp.total) + "/" + sp.total, msg: message, action: "Enregistrer" });
   }
   function speakerOpen() {
     if (sp.phase !== "closed" || en.phase !== "closed") return;
     if (nativeCall("speakerEnrollStart") !== true) {
-      $("speaker-state").textContent = "Impossible de commencer : le modèle de voix est absent ou le micro est pris. Réessaie dans un instant.";
+      $("speaker-state").textContent = t("u7_050");
       return;
     }
     sp.n = 0; sp.total = 8;
@@ -42,12 +42,12 @@
   function speakerAction() {
     if (sp.phase === "prompt") {
       sp.phase = "rec";
-      enView({ title: "Apprendre ma voix", text: "Parle maintenant…", count: Math.min(sp.n + 1, sp.total) + "/" + sp.total, busy: true, action: "Enregistrer" });
+      enView({ title: t("ob_learn_voice"), text: t("u7_051"), count: Math.min(sp.n + 1, sp.total) + "/" + sp.total, busy: true, action: "Enregistrer" });
       enProgress(8000);
       nativeCall("speakerEnrollRecord");
       clearTimeout(spGuard);   // prise de 8 s au plus : sans réponse de l'application, l'écran ne reste pas bloqué
       spGuard = setTimeout(() => {
-        if (sp.phase === "rec") speakerPrompt("L'application n'a pas répondu. Ferme Clovis, rouvre-le, puis recommence.");
+        if (sp.phase === "rec") speakerPrompt(t("u7_052"));
       }, SPEAKER_GUARD_MS);
     } else if (sp.phase === "done-ok") speakerClose(false);
     else if (sp.phase === "done-fail") { speakerClose(false); speakerOpen(); }
@@ -60,7 +60,7 @@
     if (state !== "ok") { speakerPrompt(speakerStepText(state)); return; }
     if (sp.n >= sp.total) {
       sp.phase = "finishing"; enProgress(0);
-      enView({ title: "Calcul de l'empreinte…", text: "Un instant.", count: sp.total + "/" + sp.total });
+      enView({ title: t("u7_053"), text: t("u7_054"), count: sp.total + "/" + sp.total });
       nativeCall("speakerEnrollFinish");
     } else speakerPrompt("");
   }
@@ -70,12 +70,12 @@
     enProgress(0);
     if (info.ok === true) {
       sp.phase = "done-ok";
-      enView({ title: "Voix apprise", text: "Ton empreinte est enregistrée sur ce téléphone, sans aucun son. Allume « Vérifier que c'est ma voix » pour t'en servir.",
+      enView({ title: t("u7_055"), text: t("u7_056"),
         action: "Terminer", cancel: "Fermer" });
     } else if (info.reason === "annule") speakerClose(false);
     else {
       sp.phase = "done-fail";
-      enView({ title: "Apprentissage refusé", text: speakerDoneText(info.reason), action: info.reason === "modele_absent" ? "" : "Recommencer", cancel: "Fermer" });
+      enView({ title: t("u7_057"), text: speakerDoneText(info.reason), action: info.reason === "modele_absent" ? "" : "Recommencer", cancel: "Fermer" });
     }
   }
   $("speaker-learn").onclick = speakerOpen;

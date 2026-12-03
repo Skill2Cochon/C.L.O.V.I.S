@@ -25,13 +25,13 @@
     const def = FIELDS.find((item) => item.key === key && item.choices);
     return def && def.choices[value] !== undefined ? withName(def.choices[value], nameOf(def)) : String(value);
   }
-  const SHORT_CONFIRM = { never: "Aucune carte", money_system: "Argent et sécurité seulement", always: "Toujours" };
-  const SHORT_FOLLOW = { question: "écoute après une question", always: "écoute après chaque réponse", never: "pas d'écoute de suite" };
+  const SHORT_CONFIRM = { never: t("u7_001"), money_system: t("u7_002"), always: "Toujours" };
+  const SHORT_FOLLOW = { question: t("u7_003"), always: t("u7_004"), never: t("u7_005") };
   const KEY_STATE_SHORT = catalog ? catalog.keyView("short") : {};   // 1.67 : une seule table d'états de clé (accueil, catalog.keyView)
   function modelSummary() {
-    if (!llmSupported()) return link.key === null ? "Clé : état inconnu" : link.key ? "Clé enregistrée" : "Clé absente";
-    const id = activeProvider(), state = hasKeys[id] ? KEY_STATE_SHORT[keyState(id)] || KEY_STATE_SHORT.untested : "clé absente";
-    return (providerOf(id) || { name: "Modèle" }).name + " · " + state;
+    if (!llmSupported()) return link.key === null ? t("u7_006") : link.key ? t("ob_key_placeholder") : t("u7_007");
+    const id = activeProvider(), state = hasKeys[id] ? KEY_STATE_SHORT[keyState(id)] || KEY_STATE_SHORT.untested : t("u7_008");
+    return (providerOf(id) || { name: t("sf_190") }).name + " · " + state;
   }
   function setSummary(name, text) { $("sum-" + name).textContent = text; }
   function renderSummaries() {
@@ -42,23 +42,23 @@
     if (form !== undefined) parts.push(choiceLabel("address_form", form));
     if (srv.home_country !== undefined) parts.push(choiceLabel("home_country", srv.home_country).replace(/\s*\(\+\d+\)$/, ""));
     setSummary("assistant", parts.join(" · "));
-    setSummary("voix", (prefs.voice ? "Réponses à voix haute" : "Voix coupée") + (followUpMode ? " · " + SHORT_FOLLOW[followUpMode] : ""));
+    setSummary("voix", (prefs.voice ? t("set_voice_out") : t("u7_009")) + (followUpMode ? " · " + SHORT_FOLLOW[followUpMode] : ""));
     const wakeText = "« " + wakeCall() + " »";
-    setSummary("eveil", native ? ($("opt-wake").checked ? "Écoute active · " : "Écoute coupée · ") + wakeText : wakeText);
+    setSummary("eveil", native ? ($("opt-wake").checked ? t("u7_010") : t("u7_011")) + wakeText : wakeText);
     const count = copilotAppCount(srv);   // 1.67 : les applis réglées sur « Annoncer » ou « Important » (notif_levels), sinon l'ancienne liste
-    const apps = count === null ? "" : count === 0 ? " · aucune appli" : " · " + count + (count > 1 ? " applis" : " appli");
-    setSummary("copilote", copilotMode === null ? "État inconnu" : copilotMode === "on" ? "Activé" + apps : "Coupé");
+    const apps = count === null ? "" : count === 0 ? t("u7_012") : " · " + count + (count > 1 ? t("u7_013") : t("u7_014"));
+    setSummary("copilote", copilotMode === null ? t("u7_015") : copilotMode === "on" ? t("u7_016") + apps : t("u7_017"));
     setSummary("modele", modelSummary());
     const conn = [];
-    if (link.portal !== null) conn.push(link.screen ? (link.portal ? "écran" : "écran absent") : (link.portal ? "accès aux apps" : "accès aux apps absent"));
+    if (link.portal !== null) conn.push(link.screen ? (link.portal ? t("u7_018") : t("u7_019")) : (link.portal ? t("u7_020") : t("u7_021")));
     setSummary("connexions", conn.join(" · "));
-    setSummary("memoire", srv.memory_mode === undefined ? "" : (srv.memory_mode === "on" ? "Mémoire activée" : "Mémoire coupée")
-      + (srv.journal_mode === "off" ? " · journal coupé" : srv.journal_days !== undefined ? " · journal " + srv.journal_days + " jours" : ""));
+    setSummary("memoire", srv.memory_mode === undefined ? "" : (srv.memory_mode === "on" ? t("u7_022") : t("u7_023"))
+      + (srv.journal_mode === "off" ? t("u7_024") : srv.journal_days !== undefined ? t("u7_025") + srv.journal_days + t("u7_026") : ""));
     setSummary("actions", srv.action_mode === undefined ? "" : srv.action_mode === "fixe"
-      ? "Limite fixe : " + srv.action_fixed + " actions" : "Adaptée · plafond " + srv.action_ceiling + " actions");
-    setSummary("ecoute", srv.mute_listen === undefined || !listenUsable() ? "" : srv.mute_listen === "on" ? "Allumée" : "Coupée");
+      ? t("u7_027") + srv.action_fixed + t("u7_028") : t("u7_029") + srv.action_ceiling + t("u7_028"));
+    setSummary("ecoute", srv.mute_listen === undefined || !listenUsable() ? "" : srv.mute_listen === "on" ? t("u7_030") : t("sf_005"));
     setSummary("notifs", notifsAvailable() ? notifsSummary(serverSettings.notif_levels) : "");
-    setSummary("accords", confirmMode ? SHORT_CONFIRM[confirmMode] || confirmMode : "État inconnu");
+    setSummary("accords", confirmMode ? SHORT_CONFIRM[confirmMode] || confirmMode : t("u7_015"));
     const version = renderVersion();
     setSummary("apropos", aboutSummary(version, serverVersion));
   }

@@ -274,9 +274,9 @@
   };
 
   const STEP_LABELS = {
-    read_screen: "lit l'écran", tap: "appuie", type_text: "écrit", swipe: "fait défiler", press: "touche",
-    open_app: "ouvre", open_link: "ouvre le lien", list_notifications: "lit les notifications",
-    find_contact: "cherche le contact", call: "appelle", send_sms: "prépare un SMS",
-    set_wallpaper: "change le fond d'écran", device: "réglage", wait: "attend",
+    read_screen: t("u7_075"), tap: "appuie", type_text: t("u7_076"), swipe: t("u7_077"), press: "touche",
+    open_app: "ouvre", open_link: t("u7_078"), list_notifications: t("u7_079"),
+    find_contact: t("u7_080"), call: "appelle", send_sms: t("u7_081"),
+    set_wallpaper: t("u7_082"), device: t("u7_083"), wait: "attend",
   };
 

@@ -51,6 +51,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.94** : parité vocale anglaise complète pour les notes/listes (`notes.py`) et les routines vocales (`routine_voice.py`, avec garde de préposition pour ne jamais supprimer une routine lors d'une modification) ; traduction en 10 langues des 34 messages dynamiques de l'écran « Modèle et clé » (`modele-cle.js`, 625 clés par catalogue).
 - **1.95** : parité vocale anglaise des raccourcis rapides sans modèle (`media_phrases.py` musique/volume/lampe, `topo_rules.py` briefing matinal et salutations, `agent_pending.py` réponses copilote, `routine_rules.py` lancement de routines par la voix).
 - **1.96** : parité vocale anglaise pour l'écoute muette de réunions côté Android (`ListenPhrase.java` + banc `ListenPhraseCheck.java`) et traduction en 10 langues des 7 derniers messages d'erreur dynamiques des Réglages (`reglages-champs.js`, 632 clés par catalogue).
+- **1.97** : traduction en 10 langues de 125 chaînes dynamiques sur 7 écrans clés de l'interface (`navigation.js`, `style.js`, `locuteur.js`, `acces.js`, `audio.js`, `base-apparence.js`, `eveil-voix.js` — 757 clés synchronisées par catalogue).
 
 ---
 

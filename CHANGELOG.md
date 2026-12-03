@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.97 (03/12/2026)
+
+- Translated 125 dynamic UI strings across 7 Settings & core UI screens (`navigation.js` Settings home summaries, `style.js` Writing style, `locuteur.js` Speaker verification, `acces.js` Accessibility & version info, `audio.js` Audio playback controls, `base-apparence.js` Live activity labels, and `eveil-voix.js` Wake word & voice training) into all 10 supported languages (757 synchronized keys per catalog).
+
 ## 1.96 (03/12/2026)
 
 - Added English voice parity to Android on-device silent listening / meeting transcription (`ListenPhrase.java` & `ListenPhraseCheck.java`: `listen to the meeting`, `transcribe our conversation`, `start listening`, `listen quietly`, `stop listening`, `end transcription`, while strictly refusing calls, music, briefings, negations, and standalone `silence`).

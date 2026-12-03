@@ -30,7 +30,7 @@
   const PHONE_ACCESS = Object.fromEntries((catalog && catalog.perms || []).map((p) => [p.id, [p.title, p.role]]));
   // Phrases d'explication gardées de l'ancien panneau, affichées sous la ligne tant que l'accès manque.
   const PHONE_ACCESS_NOTES = {
-    accessibility: "Elle s'active dans les réglages Android (Accessibilité), jamais par Clovis. Clovis ne lit jamais un champ de mot de passe.",
+    accessibility: t("u7_058"),
     restricted: PHONE_ACCESS.restricted ? PHONE_ACCESS.restricted[1] : "",
   };
   // UN seul lecteur des accès : {id: {granted, blocked}}, ou null (pont absent ou réponse illisible). Même forme que l'accueil.
@@ -48,17 +48,17 @@
   }
   function versionText(info, server) {
     if (info && server) {
-      return sameVersion(info.version, server) ? "Version " + server + "."
-        : "Application " + info.version + ", serveur " + server + ". Mets l'application à jour pour avoir le même numéro.";
+      return sameVersion(info.version, server) ? t("u7_059") + server + "."
+        : t("u7_060") + info.version + t("u7_061") + server + ". Mets l'application à jour pour avoir le même numéro.";
     }
-    if (info) return "Application, version " + info.version + ". Le serveur ne donne pas encore son numéro.";
-    if (server) return "Serveur, version " + server + ". Cette application est trop ancienne pour donner son numéro.";
-    return "Numéro de version indisponible : l'application est trop ancienne et le serveur ne répond pas.";
+    if (info) return t("u7_062") + info.version + ". Le serveur ne donne pas encore son numéro.";
+    if (server) return t("u7_063") + server + ". Cette application est trop ancienne pour donner son numéro.";
+    return t("u7_064");
   }
   // 1.66 : le résumé replié montre l'écart quand l'application et le serveur n'ont pas le même numéro.
   function aboutSummary(info, server) {
-    if (info && server && !sameVersion(info.version, server)) return "Application " + info.version + " · serveur " + server;
-    return info || server ? "Version " + (server || info.version) : "";
+    if (info && server && !sameVersion(info.version, server)) return t("u7_060") + info.version + t("u7_065") + server;
+    return info || server ? t("u7_059") + (server || info.version) : "";
   }
   function renderVersion() {
     const info = appVersion();
