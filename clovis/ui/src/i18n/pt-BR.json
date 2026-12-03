@@ -902,5 +902,13 @@
   "u8_144": "Feito sem cartão: ",
   "u8_145": "Notificação. ",
   "u8_146": "Tela",
-  "u8_147": "Acesso a apps"
+  "u8_147": "Acesso a apps",
+  "about_updates": "Atualizações (Play Store)",
+  "about_privacy": "Política de privacidade",
+  "google_extra_title": "Serviços adicionais do Google",
+  "google_extra_profile": "+ Perfil",
+  "google_extra_contacts": "+ Contatos",
+  "google_extra_drivefile": "+ Docs e Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ Todas as agendas"
 }

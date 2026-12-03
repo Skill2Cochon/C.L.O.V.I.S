@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">C.L.O.V.I.S.</string>
     <string name="a11y_summary">Reads the screen and performs the gestures you ask Clovis for.</string>
+    <string name="a11y_disclosure_title">Accessibility service disclosure</string>
+    <string name="a11y_disclosure_continue">Continue to Settings</string>
+    <string name="a11y_disclosure_decline">Not now</string>
     <string name="a11y_description">This service lets Clovis, only when you ask it something: read the screen (texts, buttons, name of the open app), tap, scroll, type in the active field, use Back, Home, Recents and the notification shade, open an app or a link, place a call and take a screenshot. What is read is sent to the Clovis assistant, which passes it to the AI model you chose to answer your request. Clovis never reads a password field and never types in one. It does not read, capture or touch banking, crypto or authentication apps. While the phone is locked, it does not read the screen and makes no gesture. It does nothing on its own. You can turn it off at any time here.</string>
     <string name="widget_silence">Silence Clovis</string>
     <string name="widget_listen">Talk to Clovis</string>

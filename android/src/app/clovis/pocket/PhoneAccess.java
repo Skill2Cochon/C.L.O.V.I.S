@@ -2,6 +2,7 @@ package app.clovis.pocket;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.app.role.RoleManager;
 import android.content.ComponentName;
@@ -238,10 +239,38 @@ final class PhoneAccess {
     }
 
     /**
-     * Écran Réglages > Accessibilité (seul écran public ; l'écran de détail d'un service est réservé au système), avec
-     * l'indice de mise en évidence de la ligne de Clovis là où Réglages le comprend. L'utilisateur active lui-même.
+     * 2.0 (Google Play Prominent Disclosure) : affiche une divulgation visible expliquant exactement l'usage du service
+     * d'accessibilité avant d'ouvrir Réglages > Accessibilité. L'utilisateur choisit explicitement Continuer ou Refuser.
      */
     private static boolean openAccessibilitySettings(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return false;
+        }
+        Runnable done = () -> {
+            if (activity instanceof AccessOpenActivity && !activity.isFinishing()) {
+                activity.finish();
+            }
+        };
+        try {
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.a11y_disclosure_title)
+                    .setMessage(R.string.a11y_description)
+                    .setPositiveButton(R.string.a11y_disclosure_continue, (dialog, which) -> {
+                        launchAccessibilitySettings(activity);
+                        done.run();
+                    })
+                    .setNegativeButton(R.string.a11y_disclosure_decline, (dialog, which) -> done.run())
+                    .setOnCancelListener(dialog -> done.run())
+                    .show();
+            return true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "autorisations : dialogue accessibilité non ouvert (" + e.getClass().getSimpleName() + ")");
+            done.run();
+            return false;
+        }
+    }
+
+    private static boolean launchAccessibilitySettings(Activity activity) {
         String component = new ComponentName(activity, ClovisAccessibilityService.class).flattenToString();
         Bundle args = new Bundle();
         args.putString(FRAGMENT_ARG_KEY, component);

@@ -902,5 +902,13 @@
   "u8_144": "कार्ड के बिना किया गया: ",
   "u8_145": "सूचना। ",
   "u8_146": "स्क्रीन",
-  "u8_147": "ऐप एक्सेस"
+  "u8_147": "ऐप एक्सेस",
+  "about_updates": "अपडेट (Play Store)",
+  "about_privacy": "गोपनीयता नीति",
+  "google_extra_title": "अतिरिक्त Google सेवाएँ",
+  "google_extra_profile": "+ प्रोफ़ाइल",
+  "google_extra_contacts": "+ संपर्क",
+  "google_extra_drivefile": "+ Docs और Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ सभी कैलेंडर"
 }

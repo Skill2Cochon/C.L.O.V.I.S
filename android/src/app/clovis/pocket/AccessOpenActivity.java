@@ -45,7 +45,8 @@ public final class AccessOpenActivity extends Activity {
         ScreenRules.PROCESS_WINDOW.opened();
         PhoneAccessState.Action done = PhoneAccess.perform(this, id, true);
         Log.i(TAG, "accès : ouverture de " + id + " -> " + (done == null ? "rien" : done));
-        waitingForAnswer = done == PhoneAccessState.Action.ASK;
+        waitingForAnswer = done == PhoneAccessState.Action.ASK
+                || done == PhoneAccessState.Action.OPEN_ACCESSIBILITY_SETTINGS;
         if (!waitingForAnswer) {
             finish();
         }

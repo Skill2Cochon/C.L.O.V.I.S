@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">C.L.O.V.I.S.</string>
     <string name="a11y_summary">Lê a tela e faz os gestos que você pedir ao Clovis.</string>
+    <string name="a11y_disclosure_title">Aviso do serviço de acessibilidade</string>
+    <string name="a11y_disclosure_continue">Continuar para Configurações</string>
+    <string name="a11y_disclosure_decline">Agora não</string>
     <string name="a11y_description">Este serviço permite que o Clovis, apenas quando você pedir: leia a tela (textos, botões, nome do app aberto), toque, role, digite no campo ativo, use Voltar, Início, Recentes e a área de notificações, abra um app ou link, faça uma ligação e tire uma captura de tela. O que for lido é enviado ao assistente Clovis, que passa para o modelo de IA que você escolheu responder seu pedido. O Clovis nunca lê campo de senha e nunca digita em um. Não lê, captura nem toca apps bancários, de cripto ou autenticação. Com o celular bloqueado, não lê a tela e não faz gestos. Não faz nada por conta própria. Você pode desligar a qualquer momento aqui.</string>
     <string name="widget_silence">Silenciar o Clovis</string>
     <string name="widget_listen">Falar com o Clovis</string>

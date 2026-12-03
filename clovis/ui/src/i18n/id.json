@@ -902,5 +902,13 @@
   "u8_144": "Dilakukan tanpa kartu: ",
   "u8_145": "Notifikasi. ",
   "u8_146": "Layar",
-  "u8_147": "Akses aplikasi"
+  "u8_147": "Akses aplikasi",
+  "about_updates": "Pembaruan (Play Store)",
+  "about_privacy": "Kebijakan Privasi",
+  "google_extra_title": "Layanan Google tambahan",
+  "google_extra_profile": "+ Profil",
+  "google_extra_contacts": "+ Kontak",
+  "google_extra_drivefile": "+ Docs & Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ Semua kalender"
 }

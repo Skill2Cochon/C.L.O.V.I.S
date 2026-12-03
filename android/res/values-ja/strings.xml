@@ -2,6 +2,9 @@
 <resources>
     <string name="app_name">C.L.O.V.I.S.</string>
     <string name="a11y_summary">画面を読み上げ、Clovisに依頼したジェスチャーを実行します。</string>
+    <string name="a11y_disclosure_title">ユーザー補助サービスの説明</string>
+    <string name="a11y_disclosure_continue">設定へ進む</string>
+    <string name="a11y_disclosure_decline">今はしない</string>
     <string name="a11y_description">このサービスは、Clovisが何かを尋ねたときだけ、画面を読み上げ、タップ、スクロール、入力フィールドに入力、Back、Home、Recents、通知シェードの操作、アプリやリンクの開き、電話、スクリーンショット撮影を可能にします。読み上げられる内容は、選んだAIモデルに渡され、あなたの要望に応えるためにClovisアシスタントが処理します。Clovisはパスワードフィールドを読み上げず、入力しません。銀行、暗号、認証アプリには触れません。ロック状態の間は画面を読みません。何も自動で行いません。いつでもここでオフにできます。</string>
     <string name="widget_silence">Clovisを静止</string>
     <string name="widget_listen">Clovisと話す</string>

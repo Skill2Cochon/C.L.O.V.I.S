@@ -902,5 +902,13 @@
   "u8_144": "Ohne Karte erledigt: ",
   "u8_145": "Benachrichtigung. ",
   "u8_146": "Bildschirm",
-  "u8_147": "App-Zugriff"
+  "u8_147": "App-Zugriff",
+  "about_updates": "Updates (Play Store)",
+  "about_privacy": "Datenschutz",
+  "google_extra_title": "Weitere Google-Dienste",
+  "google_extra_profile": "+ Profil",
+  "google_extra_contacts": "+ Kontakte",
+  "google_extra_drivefile": "+ Docs & Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ Alle Kalender"
 }

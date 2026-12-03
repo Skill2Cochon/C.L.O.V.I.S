@@ -902,5 +902,13 @@
   "u8_144": "Done without card: ",
   "u8_145": "Notification. ",
   "u8_146": "Screen",
-  "u8_147": "App access"
+  "u8_147": "App access",
+  "about_updates": "Updates (Play Store)",
+  "about_privacy": "Privacy Policy",
+  "google_extra_title": "Additional Google services",
+  "google_extra_profile": "+ Profile",
+  "google_extra_contacts": "+ Contacts",
+  "google_extra_drivefile": "+ Docs & Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ All calendars"
 }

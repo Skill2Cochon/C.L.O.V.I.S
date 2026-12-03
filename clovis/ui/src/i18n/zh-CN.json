@@ -902,5 +902,13 @@
   "u8_144": "无卡片执行：",
   "u8_145": "通知。 ",
   "u8_146": "屏幕",
-  "u8_147": "应用访问权限"
+  "u8_147": "应用访问权限",
+  "about_updates": "更新 (Play Store)",
+  "about_privacy": "隐私政策",
+  "google_extra_title": "更多 Google 服务",
+  "google_extra_profile": "+ 个人资料",
+  "google_extra_contacts": "+ 通讯录",
+  "google_extra_drivefile": "+ Docs 与 Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ 所有日历"
 }

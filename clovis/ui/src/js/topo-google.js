@@ -153,8 +153,63 @@
     $("google-state").textContent = line + (google.notice ? " " + google.notice : "");
     const relink = connected && (st.error === "revoked" || st.error === "bad_client");   // jeton refusé : compte « relié » mais muet
     showError($("google-error"), google.error || ((!connected && !pending) || relink ? googleErrorText(st.error) : ""));
-    if (!connected) $("google-log-box").hidden = true;
+    if (!connected) { $("google-log-box").hidden = true; $("google-profile").hidden = true; $("google-extras").hidden = true; }
+    else renderGoogleExtras(st);
     if (typeof renderTopo === "function") renderTopo();   // 1.51 : le bloc du topo suit le compte
+  }
+  const GOOGLE_EXTRA_SPECS = [
+    ["profile", t("google_extra_profile")],
+    ["contacts", t("google_extra_contacts")],
+    ["drivefile", t("google_extra_drivefile")],
+    ["youtube", t("google_extra_youtube")],
+    ["calendar_list", t("google_extra_calendar_list")],
+  ];
+  function renderGoogleExtras(st) {
+    const box = $("google-extras"), list = $("google-extras-list");
+    if (!box || !list) return;
+    const sv = st && st.services && typeof st.services === "object" ? st.services : {};
+    if (!st || st.connected !== true || st.builtin !== true || st.redirect !== "scheme") { box.hidden = true; return; }
+    const missing = GOOGLE_EXTRA_SPECS.filter(([id]) => sv[id] !== true);
+    box.hidden = missing.length === 0;
+    if (box.hidden) return;
+    list.replaceChildren(...missing.map(([id, label]) => {
+      const btn = el("button", "btn", label); btn.type = "button";
+      btn.onclick = () => googleConnectExtraService(btn, id);
+      return btn;
+    }));
+  }
+  async function googleConnectExtraService(button, service) {
+    google.error = ""; google.notice = "";
+    button.disabled = true;
+    let data = null;
+    try { data = await api("/api/google/extra/connect", { service }); }
+    catch (error) { data = { error: error.message === "unpaired" ? "unpaired" : "reseau" }; }
+    button.disabled = false;
+    if (!data || data.error) {
+      const code = data && typeof data.error === "string" ? data.error : "";
+      google.error = code === "unpaired" ? unpaired() : t("u8_068");
+      googleLoad();
+      return;
+    }
+    if (!googleAuthUrlOk(data.auth_url)) { google.error = t("u8_069"); renderGoogle(); return; }
+    google.status = Object.assign({}, google.status, { extra_pending: service, extra_error: "" });
+    renderGoogle();
+    googleWatchStart();
+    clearTimeout(google.timer); google.timer = setTimeout(googleLoad, 3000);
+    location.href = data.auth_url;
+  }
+  async function googleLoadProfile() {
+    const node = $("google-profile");
+    if (!node || !google.status || !google.status.connected || !(google.status.services && google.status.services.profile)) {
+      if (node) node.hidden = true;
+      return;
+    }
+    let data = null;
+    try { data = await api("/api/google/profile"); } catch (error) { data = null; }
+    const p = data && data.profile && typeof data.profile === "object" ? data.profile : null;
+    const text = p ? [p.name, p.email ? "(" + p.email + ")" : ""].filter(Boolean).join(" ") : "";
+    node.textContent = text;
+    node.hidden = !text;
   }
   async function googleLoad() {
     clearTimeout(google.timer);
@@ -165,7 +220,7 @@
     if (!data || typeof data.connected !== "boolean") { google.status = null; renderGoogle(); return; }   // ancien serveur : bloc masqué
     google.status = data; renderGoogle();
     const driveDone = googleDrive(data);
-    if (data.connected) { if (!data.extra_pending) google.until = 0; googleLoadLog(); if (typeof topoLoad === "function") topoLoad(); }
+    if (data.connected) { if (!data.extra_pending) google.until = 0; googleLoadLog(); googleLoadProfile(); if (typeof topoLoad === "function") topoLoad(); }
     else if (data.pending !== true && data.error) google.until = 0;   // refus lu : la raison s'affiche, plus de relecture
     if ((!data.connected || data.relink === true) && (data.pending === true || googleWatching()) && googleViewVisible()) google.timer = setTimeout(googleLoad, 3000);
     else if (data.connected && (!driveDone || data.extra_pending === "drivefile") && (data.extra_pending === "drive" || data.extra_pending === "drivefile" || googleWatching()) && googleViewVisible()) {

@@ -902,5 +902,13 @@
   "u8_144": "カードなしで実行: ",
   "u8_145": "通知. ",
   "u8_146": "画面",
-  "u8_147": "アプリへのアクセス"
+  "u8_147": "アプリへのアクセス",
+  "about_updates": "アップデート (Play Store)",
+  "about_privacy": "プライバシーポリシー",
+  "google_extra_title": "追加の Google サービス",
+  "google_extra_profile": "+ プロフィール",
+  "google_extra_contacts": "+ 連絡先",
+  "google_extra_drivefile": "+ Docs & Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ すべてのカレンダー"
 }

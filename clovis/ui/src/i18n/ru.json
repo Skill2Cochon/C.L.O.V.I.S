@@ -902,5 +902,13 @@
   "u8_144": "Выполнено без карточки: ",
   "u8_145": "Уведомление. ",
   "u8_146": "Экран",
-  "u8_147": "Доступ к приложениям"
+  "u8_147": "Доступ к приложениям",
+  "about_updates": "Обновления (Play Store)",
+  "about_privacy": "Политика конфиденциальности",
+  "google_extra_title": "Дополнительные сервисы Google",
+  "google_extra_profile": "+ Профиль",
+  "google_extra_contacts": "+ Контакты",
+  "google_extra_drivefile": "+ Docs и Sheets",
+  "google_extra_youtube": "+ YouTube",
+  "google_extra_calendar_list": "+ Все календари"
 }

@@ -803,6 +803,7 @@
         <div class="pane" id="google-box" hidden>
           <label data-i18n="set_google_account">Compte Google</label>
           <div class="hint" id="google-state" role="status"></div>
+          <div class="hint" id="google-profile" hidden></div>
           <div class="hint">Avec ton compte, <span data-an>Clovis</span> range les publicités de ta boîte Gmail et lit ton agenda.</div>
           <div id="google-easy" hidden>
             <div class="hint" data-i18n="set_google_easy_hint">Google te demandera ton accord. Rien ne passe par Google tant que tu ne te connectes pas.</div>
@@ -816,6 +817,10 @@
             <label for="google-client-secret" data-i18n="set_google_client_secret">Secret du client</label>
             <input id="google-client-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
             <div class="row"><button class="btn yes" id="google-connect" type="button" data-i18n="set_google_connect">Connecter</button></div>
+          </div>
+          <div id="google-extras" hidden>
+            <label data-i18n="google_extra_title">Services Google supplémentaires</label>
+            <div class="row" id="google-extras-list" style="flex-wrap:wrap;gap:8px"></div>
           </div>
           <div class="row"><button class="btn" id="google-disconnect" type="button" hidden data-i18n="set_google_disconnect">Déconnecter</button></div>
           <div class="hint field-error" id="google-error" hidden></div>
@@ -881,6 +886,10 @@
           <button class="btn" id="report-problem" hidden data-i18n="about_report">Signaler un problème</button>
           <div class="hint" id="report-hint" hidden data-i18n="about_report_hint">Tu relis le rapport avant de le publier. Rien ne part tout seul.</div>
           <button class="btn" id="open-licenses" hidden data-i18n="about_licenses">Licences</button>
+          <div class="row" style="flex-wrap:wrap;gap:12px;margin-top:8px">
+            <a class="linkbtn" id="open-updates" href="https://play.google.com/store/apps/details?id=app.clovis.pocket" rel="noopener" data-i18n="about_updates">Mises à jour (Play Store)</a>
+            <a class="linkbtn" id="open-privacy" href="https://clovis-app.vercel.app/privacy.html" rel="noopener" data-i18n="about_privacy">Politique de confidentialité</a>
+          </div>
         </div>
       </section>
     </div>
