@@ -102,8 +102,24 @@ def get(provider_id: object) -> Provider:
     return PROVIDERS.get(provider_id if isinstance(provider_id, str) else "", PROVIDERS[DEFAULT_PROVIDER])
 
 
+LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost"})
+RESERVED_LOOPBACK_PORTS = frozenset({8765, 8766})   # 1.91 : serveur Clovis et pont local, jamais cible LLM
+
+
+def is_loopback_base(url: str) -> bool:
+    """Vrai pour un serveur LLM local sur le téléphone (`http://127.0.0.1:<port>/…` ou `localhost`, hors 8765/8766)."""
+    parts = urllib.parse.urlsplit(url)
+    try:
+        port = parts.port
+    except ValueError:
+        return False
+    return (parts.scheme == "http" and (parts.hostname or "").lower() in LOOPBACK_HOSTS
+            and port is not None and port not in RESERVED_LOOPBACK_PORTS)
+
+
 def clean_base_url(value: object) -> str | None:
-    """URL https propre (sans identifiants, requête ni fragment, sans « / » final) ; "" pour vide ; None si invalide."""
+    """URL https propre (ou http loopback local pour un modèle sur le téléphone, hors 8765/8766), sans identifiants,
+    requête ni fragment, sans « / » final ; "" pour vide ; None si invalide."""
     if not isinstance(value, str):
         return None
     text = value.strip()
@@ -116,7 +132,8 @@ def clean_base_url(value: object) -> str | None:
         port = parts.port
     except ValueError:
         return None
-    if (parts.scheme != "https" or not parts.hostname or parts.username is not None or parts.password is not None
+    scheme_ok = parts.scheme == "https" or is_loopback_base(text)
+    if (not scheme_ok or not parts.hostname or parts.username is not None or parts.password is not None
             or parts.query or parts.fragment or "@" in parts.netloc or port == 0):
         return None
     return text.rstrip("/")
@@ -134,9 +151,13 @@ def host_of(url: str) -> str:
 
 
 def same_host(url: str, provider: Provider, custom_base: str = "") -> bool:
-    """Vrai seulement si `url` est en https vers l'hôte du fournisseur (garde de la clé, §3.1)."""
+    """Vrai seulement si `url` est en https vers l'hôte du fournisseur (ou http vers le même hôte:port loopback)."""
     base = base_of(provider, custom_base)
-    return bool(base) and url.startswith("https://") and host_of(url) == host_of(base) != ""
+    if not base:
+        return False
+    if is_loopback_base(base):
+        return url.startswith("http://") and urllib.parse.urlsplit(url).netloc.lower() == urllib.parse.urlsplit(base).netloc.lower()
+    return url.startswith("https://") and host_of(url) == host_of(base) != ""
 
 
 def headers(provider: Provider, key: str) -> dict:

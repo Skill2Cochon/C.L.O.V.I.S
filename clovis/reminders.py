@@ -43,12 +43,15 @@ ACTIVE_STATES = (WAITING, READY)
 
 # ---------------------------------------------------------------- lecture de l'heure (pure)
 
-_HOUR = frozenset({"h", "heure", "heures"})
+_HOUR = frozenset({"h", "heure", "heures", "hour", "hours", "hr", "hrs"})
 _MINUTE = frozenset({"min", "mins", "minute", "minutes"})
-_SECOND = frozenset({"s", "sec", "secs", "seconde", "secondes"})
+_SECOND = frozenset({"s", "sec", "secs", "seconde", "secondes", "second", "seconds"})
 _DAY_WORDS = frozenset({"lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche", "prochain",
                         "prochaine", "janvier", "fevrier", "mars", "avril", "mai", "juin", "juillet", "aout",
-                        "septembre", "octobre", "novembre", "decembre", "semaine"})
+                        "septembre", "octobre", "novembre", "decembre", "semaine",
+                        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "next",
+                        "january", "february", "march", "april", "may", "june", "july", "august",
+                        "september", "october", "november", "december", "week"})
 REASONS = {
     "aucune": "Je n'ai pas d'heure : redis-moi à quelle heure ou dans combien de temps (« à 16 h 45 », « dans 10 minutes »).",
     "plusieurs": "J'ai compris plusieurs heures : redis-moi une seule heure.",
@@ -83,11 +86,23 @@ def _tokens(request: object) -> list[str]:
 
 
 def _clock_at(toks: list[str], i: int) -> tuple[int, int, int] | None:
-    """(heure, minute, indice suivant) d'une heure dite en `i` : « 16 h 45 », « 16 : 45 », « 16 h et quart », « midi »."""
+    """(heure, minute, indice suivant) d'une heure dite en `i` : « 16 h 45 », « 16 : 45 », « 16 h et quart », « midi »,
+    ou en anglais « 9 am », « 6 : 30 pm », « noon », « midnight »."""
     word = toks[i]
-    if word == "midi":
+    if word in ("midi", "noon"):
         half = toks[i + 1:i + 3] in (["et", "demi"], ["et", "demie"])
         return 12, 30 if half else 0, i + (3 if half else 1)
+    if word == "midnight":
+        return 0, 0, i + 1
+    if word.isdigit() and i + 1 < len(toks) and toks[i + 1] in ("am", "pm"):
+        hour = int(word)
+        if 1 <= hour <= 12:
+            if toks[i + 1] == "am" and hour == 12:
+                hour = 0
+            elif toks[i + 1] == "pm" and hour < 12:
+                hour += 12
+            return hour, 0, i + 2
+        return None
     if not word.isdigit() or i + 1 >= len(toks) or toks[i + 1] not in _HOUR | {":"}:
         return None
     hour, j = int(word), i + 2
@@ -100,29 +115,38 @@ def _clock_at(toks: list[str], i: int) -> tuple[int, int, int] | None:
     elif j < len(toks) and toks[j].isdigit() and len(toks[j]) == 2 and not (
             j + 1 < len(toks) and toks[j + 1] in _HOUR | _MINUTE):
         minute, j = int(toks[j]), j + 1
+    if j < len(toks) and toks[j] in ("am", "pm") and 1 <= hour <= 12:
+        if toks[j] == "am" and hour == 12:
+            hour = 0
+        elif toks[j] == "pm" and hour < 12:
+            hour += 12
+        j += 1
     return hour, minute, j
 
 
-_HALF = (["et", "demie"], ["et", "demi"])
+_HALF = (["et", "demie"], ["et", "demi"], ["and", "a", "half"])
 BAD_DELAY = -1   # délai lu mais impossible (« dans 1 h 75 ») : refusé, jamais arrondi
 
 
 def _hours_tail(toks: list[str], j: int) -> tuple[int, int]:
-    """(minutes, indice suivant) après « N h » d'un délai : « et quart », « et demie », « 30 », « 30 minutes »."""
+    """(minutes, indice suivant) après « N h » d'un délai : « et quart », « et demie », « 30 », « 30 minutes », « and 30 minutes »."""
     tail = toks[j:j + 2]
     if tail == ["et", "quart"]:
         return 15, j + 2
-    if tail in _HALF:
+    if tail in (["et", "demie"], ["et", "demi"]):
         return 30, j + 2
-    if j < len(toks) and toks[j].isdigit() and not (j + 1 < len(toks) and toks[j + 1] in _HOUR):
-        minute, j = int(toks[j]), j + 1
-        return minute, j + 1 if j < len(toks) and toks[j] in _MINUTE else j
+    if toks[j:j + 3] == ["and", "a", "half"]:
+        return 30, j + 3
+    k = j + 1 if toks[j:j + 1] in (["et"], ["and"]) and j + 1 < len(toks) and toks[j + 1].isdigit() else j
+    if k < len(toks) and toks[k].isdigit() and not (k + 1 < len(toks) and toks[k + 1] in _HOUR):
+        minute, k = int(toks[k]), k + 1
+        return minute, k + 1 if k < len(toks) and toks[k] in _MINUTE else k
     return 0, j
 
 
 def _minutes_tail(toks: list[str], j: int) -> tuple[int, int]:
-    """(secondes, indice suivant) après « N minutes » d'un délai : « 30 », « 30 secondes », « et 30 secondes »."""
-    k = j + 1 if toks[j:j + 1] == ["et"] and j + 1 < len(toks) and toks[j + 1].isdigit() else j
+    """(secondes, indice suivant) après « N minutes » d'un délai : « 30 », « 30 secondes », « et 30 secondes », « and 30 seconds »."""
+    k = j + 1 if toks[j:j + 1] in (["et"], ["and"]) and j + 1 < len(toks) and toks[j + 1].isdigit() else j
     if k < len(toks) and toks[k].isdigit() and not (k + 1 < len(toks) and toks[k + 1] in _HOUR | _MINUTE):
         second, k = int(toks[k]), k + 1
         return second, k + 1 if k < len(toks) and toks[k] in _SECOND else k
@@ -130,16 +154,19 @@ def _minutes_tail(toks: list[str], j: int) -> tuple[int, int]:
 
 
 def _delay_at(toks: list[str], i: int) -> tuple[int, int] | None:
-    """(secondes, indice suivant) d'un délai dit après « dans » en `i` : « 10 minutes », « 2 heures », « 2 h », « 1 h
-    30 », « 2 heures et demie », « un quart d'heure », « une demi-heure ». BAD_DELAY si les minutes dépassent 59."""
-    if toks[i] != "dans" or i + 1 >= len(toks):
+    """(secondes, indice suivant) d'un délai dit après « dans » ou « in » en `i`."""
+    if toks[i] not in ("dans", "in") or i + 1 >= len(toks):
         return None
-    rest = toks[i + 1:i + 5]
+    rest = toks[i + 1:i + 6]
     if rest[:2] == ["un", "quart"] and rest[2:4] == ["d", "heure"]:
         return 15 * 60, i + 5
+    if rest[:5] == ["a", "quarter", "of", "an", "hour"]:
+        return 15 * 60, i + 6
     if rest[:1] in (["un"], ["une"]) and rest[1:3] == ["demi", "heure"]:
         return 30 * 60, i + 4
-    if rest[0] in ("un", "une") and len(rest) > 1 and rest[1] in _MINUTE | _HOUR | _SECOND:
+    if rest[:3] == ["half", "an", "hour"]:
+        return 30 * 60, i + 4
+    if rest[0] in ("un", "une", "a", "an") and len(rest) > 1 and rest[1] in _MINUTE | _HOUR | _SECOND:
         rest = ["1", *rest[1:]]
         toks = [*toks[:i + 1], "1", *toks[i + 2:]]
     if not (rest[0].isdigit() and len(rest) > 1 and rest[1] in _MINUTE | _HOUR | _SECOND):
@@ -162,7 +189,8 @@ def parse_when(request: object, now: float) -> tuple[float | None, str]:
     """(échéance en secondes, "") lue dans la demande, ou (None, raison de REASONS). Une seule heure, aujourd'hui ou
     demain, jamais récurrente, entre 1 minute et 7 jours devant `now`."""
     toks = _tokens(request)
-    if "chaque" in toks or any(a in ("tous", "toutes") and b == "les" for a, b in zip(toks, toks[1:])):
+    if ("chaque" in toks or "every" in toks or "daily" in toks or "weekly" in toks
+            or any(a in ("tous", "toutes") and b == "les" for a, b in zip(toks, toks[1:]))):
         return None, "recurrent"
     if _DAY_WORDS & set(toks):
         return None, "jour"
@@ -194,7 +222,8 @@ def parse_when(request: object, now: float) -> tuple[float | None, str]:
             hour += 12
         if hour > 23 or minute > 59:
             return None, "aucune"
-        day = 2 if "apres" in toks and "demain" in toks else 1 if "demain" in toks else 0
+        day = (2 if ("apres" in toks and "demain" in toks) or ("after" in toks and "tomorrow" in toks)
+               else 1 if ("demain" in toks or "tomorrow" in toks) else 0)
         base = datetime.fromtimestamp(now).replace(hour=hour, minute=minute, second=0, microsecond=0)
         due = (base + timedelta(days=day)).timestamp()
         if day == 0 and due <= now:

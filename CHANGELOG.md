@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.91 (03/12/2026)
+
+- Added full English natural time parsing for reminders (`clovis/reminders.py`: `in 10 minutes`, `in half an hour`, `at 6:30 pm`, `noon`, `midnight`, `tomorrow`, `every day`, weekday/month limits) and English saving/reminder triggers (`clovis/note_claim.py`).
+- Enabled local loopback LLM servers (`http://127.0.0.1:<port>/...` and `http://localhost:<port>/...`, explicitly blocking Clovis ports `8765`/`8766` and external plain HTTP) in `clovis/providers.py` to support on-device models (such as Pixel Tensor TPU LiteRT-LM or `llama-server`).
+- Hardened Turn-2 security on `calendar(create)` and `tasks(add)`: when third-party content is in conversation history or memory, event/task titles must share meaningful words with the user's current request.
+
 ## 1.90 (03/12/2026)
 
 - Added zero-key read-only `web_search` tool (`clovis/agent_web.py`, DuckDuckGo Lite + Wikipedia fallback) with anti-exfiltration guards (blocked after private/third-party reads, rejects emails/URLs/codes/long numbers, requires request grounding across tainted turns) and prompt-injection fencing.

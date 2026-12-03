@@ -153,7 +153,7 @@ def _list(agent: "Agent", hub: object) -> str:
 
 
 def _add(agent: "Agent", hub: object, args: dict) -> str:
-    from . import agent_connector
+    from . import agent_connector, agent_provenance
     refused = refusal(agent, "add", relaxed=agent_connector.fallback_trusted(agent, "tasks"))
     if refused:
         return refused
@@ -161,6 +161,9 @@ def _add(agent: "Agent", hub: object, args: dict) -> str:
     clean = " ".join(title.split()) if isinstance(title, str) else ""
     if not clean or len(clean) > TITLE_MAX or (due is not None and (not isinstance(due, str) or not DATE_RE.fullmatch(due))):
         return "Erreur : title (120 car. au plus), due AAAA-MM-JJ."
+    if agent_provenance.in_context(agent) and not agent_calendar._title_grounded(
+            clean, getattr(agent, "_request_text", "") or ""):
+        return REFUSALS["lu"]
     task = hub.tasks_add(clean, due)
     agent._emit("auto", {"summary": "Tâche ajoutée", "reason": "demande de l'utilisateur"})
     return "Tâche ajoutée (%s)." % str(task.get("id", ""))[:40]

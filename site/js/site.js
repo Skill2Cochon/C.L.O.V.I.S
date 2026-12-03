@@ -48,7 +48,7 @@
   function minorOf(ver) { var p = String(ver || '').split('.'); return parseInt(p[1] || '0', 10) || 0; }
   var ERAS = [
     { id: 'latest', key: 'log_latest', fallback: 'Latest', match: function (_v, i) { return i < 5; } },
-    { id: '1.70', label: '1.70–1.89', match: function (v) { var m = minorOf(v.version); return m >= 70; } },
+    { id: '1.70', label: '1.70+', match: function (v) { var m = minorOf(v.version); return m >= 70; } },
     { id: '1.50', label: '1.50–1.69', match: function (v) { var m = minorOf(v.version); return m >= 50 && m < 70; } },
     { id: '1.30', label: '1.30–1.49', match: function (v) { var m = minorOf(v.version); return m >= 30 && m < 50; } },
     { id: '1.11', label: '1.11–1.29', match: function (v) { var m = minorOf(v.version); return m < 30; } },

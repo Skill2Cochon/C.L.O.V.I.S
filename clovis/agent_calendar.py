@@ -11,6 +11,8 @@ import secrets
 import time
 from typing import TYPE_CHECKING
 
+from . import policy
+
 if TYPE_CHECKING:  # pragma: no cover
     from .agent import Agent
 
@@ -141,8 +143,18 @@ def _list(agent: "Agent", hub: object, args: dict) -> str:
     return "\n".join([head, "<<<AGENDA-%s>>>" % nonce, *shown, "<<<FIN-AGENDA-%s>>>" % nonce])
 
 
+def _title_grounded(title: str, request: str) -> bool:
+    """1.91 : si un contexte tiers existe (historique/mémoire), un mot porteur du titre doit venir de la demande."""
+    req = set(policy.normalize_words(request))
+    words = [w for w in policy.normalize_words(title) if len(w) >= 3]
+    if not words:
+        return bool(set(policy.normalize_words(title)) & req)
+    return any(w in req or any(rw.startswith(w[:4]) or w.startswith(rw[:4]) for rw in req if len(rw) >= 4)
+               for w in words)
+
+
 def _create(agent: "Agent", hub: object, args: dict) -> str:
-    from . import agent_connector   # import tardif : agent_connector importe ce module
+    from . import agent_connector, agent_provenance   # import tardif
     refused = refusal(agent, relaxed=agent_connector.fallback_trusted(agent, "calendar"))
     if refused:
         return refused
@@ -152,6 +164,8 @@ def _create(agent: "Agent", hub: object, args: dict) -> str:
     if (not clean or len(clean) > TITLE_MAX or not isinstance(start, str) or not ISO_LOCAL.fullmatch(start)
             or minutes is None or (end is not None and (not isinstance(end, str) or not ISO_LOCAL.fullmatch(end)))):
         return "Erreur : title (120 car. au plus), start AAAA-MM-JJTHH:MM, minutes de 15 à 480."
+    if agent_provenance.in_context(agent) and not _title_grounded(clean, getattr(agent, "_request_text", "") or ""):
+        return REFUSALS["lu"]
     event = hub.create_event(clean, start, minutes) if end is None else hub.create_event_until(clean, start, end)
     agent._emit("auto", {"summary": "Événement ajouté à l'agenda", "reason": "demande de l'utilisateur"})
     return "Événement créé (%s)." % str(event.get("id", ""))[:40]

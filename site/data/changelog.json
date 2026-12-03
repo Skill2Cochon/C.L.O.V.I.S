@@ -1,5 +1,14 @@
 [
  {
+  "version": "1.91",
+  "date": "2026-12-03",
+  "items": [
+   "Added English natural time parsing for reminders (in 10 minutes, in half an hour, at 6:30 pm, noon, midnight, tomorrow, recurring limits) and English saving triggers.",
+   "Enabled local loopback LLM endpoints (http://127.0.0.1:<port> and localhost, blocking Clovis ports 8765/8766) to support on-device models on phone NPU/TPU.",
+   "Hardened Turn-2 Calendar and Tasks creation: event and task titles must match the user's current request when third-party content is in history or memory."
+  ]
+ },
+ {
   "version": "1.90",
   "date": "2026-12-03",
   "items": [

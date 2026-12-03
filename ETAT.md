@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 1.90)
+## 3. Jalons livrés (1.65 → 1.91)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -45,6 +45,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.88** : écran natif « Licences » dans Réglages → Avancés → À propos (`LicenseCatalog`, `LicensesDialog`, `ClovisBridge.openLicenses`, lecture hors ligne de `assets/licences/`) ; traduction en 10 langues des écrans « À propos », « Avancés » et « Ce que je sais faire ».
 - **1.89** : traduction en 10 langues de tous les sous-écrans statiques des Réglages (Apparence, Voix, Mot d'éveil, Copilote, Notifications, Écoute, Modèle et clé, Connexions, Style d'écriture, Cartes d'accord ; +67 clés) et mise à jour de `README.md`.
 - **1.90** : outil `web_search` en lecture seule sans clé (`agent_web.py`, DuckDuckGo Lite + Wikipédia, anti-exfiltration et bornes anti-injection) ; durcissement anti-injection (pages navigateur bloquant notes/rappels, boutons destructeurs bloqués derrière carte en contexte tiers, suite adversariale) ; actualités OSINT gratuites du topo matinal (`topo_news.py`, 8 thèmes RSS/Atom + cases à cocher dans Réglages et accueil en 10 langues) ; parité bilingue FR/EN (`policy.py`, `VoiceCatalog.java`) ; refonte du changelog (80 versions complètes 1.11–1.90) et optimisation SEO/GEO du site public.
+- **1.91** : rappels et déclencheurs de notes bilingues anglais (`reminders.py`, `note_claim.py`) ; support des serveurs LLM locaux loopback (`http://127.0.0.1:<port>` hors ports `8765`/`8766`, `providers.py`) pour préparer les modèles locaux sur TPU/NPU ; durcissement tour 2 sur `agent_calendar` et `agent_tasks` (titres ancrés dans la demande en contexte tiers).
 
 ---
 

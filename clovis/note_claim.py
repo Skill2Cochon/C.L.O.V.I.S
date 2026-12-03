@@ -102,8 +102,10 @@ REMIND_NOT_SAVED = {
 _SAVING_WORDS = frozenset({"note", "notes", "noter", "notez", "noté", "retiens", "retenir", "retenez", "souviens",
                            "souvenir", "souvenez", "ajoute", "ajouter", "ajoutez", "enregistre", "enregistrer",
                            "garde", "garder", "gardez", "mets", "mettre", "programme", "programmer", "previens",
-                           "prevenir", "oublie", "oublier", "agenda", "courses", "memo", "memos", "pense", "bete"})
-_SAVING_PREFIXES = ("list", "rappel", "rappell", "memo")
+                           "prevenir", "oublie", "oublier", "agenda", "courses", "memo", "memos", "pense", "bete",
+                           "remind", "reminder", "reminders", "remember", "save", "add", "keep", "write",
+                           "schedule", "shopping", "todo", "calendar"})
+_SAVING_PREFIXES = ("list", "rappel", "rappell", "memo", "remind")
 # Mots de correction (« non, plutôt à 16 h ») : même ensemble que `notes._CORRECTIONS` (un test vérifie l'égalité).
 CORRECTION_WORDS = frozenset({"non", "plutot"})
 
