@@ -97,5 +97,19 @@
   "src_cache": "Dari GitHub",
   "src_snapshot": "Cuplikan",
   "status_updated": "{src}, diperbarui {when}",
-  "gh_offline": "GitHub sedang tidak merespons saat ini. Lihat repositorinya secara langsung."
+  "gh_offline": "GitHub sedang tidak merespons saat ini. Lihat repositorinya secara langsung.",
+  "log_latest": "Terbaru",
+  "log_all": "Semua",
+  "log_search": "Cari versi…",
+  "log_empty": "Tidak ada versi yang cocok.",
+  "log_count": "{n} rilis",
+  "faq_h": "Pertanyaan yang sering diajukan",
+  "faq1_q": "Apakah Clovis mengirim data saya ke server Clovis?",
+  "faq1_a": "Tidak. Tidak ada server Clovis di mana pun. Memori, catatan, rutinitas, pengingat, dan kunci tetap di ponsel Anda; panggilan HTTPS keluar langsung dari perangkat hanya ke penyedia AI dan layanan opsional yang Anda aktifkan.",
+  "faq2_q": "Model AI apa saja yang bisa digunakan?",
+  "faq2_a": "DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, atau server kustom yang kompatibel dengan OpenAI. Anda bisa menggantinya kapan saja di Pengaturan.",
+  "faq3_q": "Bagaimana Clovis mencegah prompt injection dan tindakan tak sengaja?",
+  "faq3_a": "Teks yang dibaca dari email, pesan, halaman web, notifikasi, atau Drive diisolasi sebagai data tak tepercaya. Aturan asal di sisi server mewajibkan kartu persetujuan Ya/Tidak sebelum mengirim, menelepon, menghapus, atau membuka tautan.",
+  "faq4_q": "Ponsel apa saja yang didukung?",
+  "faq4_a": "Ponsel arm64 apa pun dengan Android 11 atau lebih baru. Gratis dan open source di bawah lisensi Apache 2.0 — laporan uji di Samsung, Xiaomi, OnePlus, dan merek lain sangat membantu."
 }

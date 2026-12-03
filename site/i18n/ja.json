@@ -97,5 +97,19 @@
   "src_cache": "GitHubより",
   "src_snapshot": "スナップショット",
   "status_updated": "{src}・更新: {when}",
-  "gh_offline": "現在GitHubから応答がありません。リポジトリを直接ご覧ください。"
+  "gh_offline": "現在GitHubから応答がありません。リポジトリを直接ご覧ください。",
+  "log_latest": "最新",
+  "log_all": "すべて",
+  "log_search": "バージョンを検索…",
+  "log_empty": "一致するバージョンはありません。",
+  "log_count": "{n}件のリリース",
+  "faq_h": "よくある質問",
+  "faq1_q": "Clovisは個人データをClovisのサーバーに送信しますか？",
+  "faq1_a": "いいえ。Clovisのサーバーはどこにも存在しません。メモリ、メモ、ルーティン、リマインダー、APIキーはすべてスマホ内に保存され、HTTPS通信は選択したAIプロバイダーと任意の連携先のみに直接送信されます。",
+  "faq2_q": "どのAIモデルが使えますか？",
+  "faq2_a": "DeepSeek、Claude、Mistral、Gemini、OpenAI、Groq、OpenRouter、またはOpenAI互換の自作サーバーに対応しています。設定からいつでも切り替えられます。",
+  "faq3_q": "プロンプトインジェクションや誤操作はどう防いでいますか？",
+  "faq3_a": "メール、メッセージ、Webページ、通知、ドライブから読んだ文章は信頼できないデータとして隔離されます。サーバー側の検証ルールにより、送信・発信・削除・リンク起動の前に必ず「はい／いいえ」の確認を求めます。",
+  "faq4_q": "どのAndroid端末で動作しますか？",
+  "faq4_a": "Android 11以降のarm64端末に対応しています。Apache 2.0の実験的なフリーソフトウェアであり、Samsung、Xiaomi、OnePlusなどの動作報告が開発の助けになります。"
 }

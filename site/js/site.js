@@ -20,7 +20,7 @@
 
   // i18n: English in the page source, other languages from i18n/<lang>.json
   var LANGS = ['en', 'fr', 'es', 'de', 'pt-BR', 'ru', 'hi', 'id', 'ja', 'zh-CN'], T = {}, currentLang = 'en';
-  var lastData = null, lastSource = null, lastOffline = false;
+  var lastData = null, lastSource = null, lastOffline = false, allReleases = [], logFilter = 'latest', logQuery = '';
   function pickLang() {
     try { var s = localStorage.getItem('clovis-lang'); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
     var n = (navigator.language || 'en'), full = LANGS.filter(function (l) { return l.toLowerCase() === n.toLowerCase(); })[0];
@@ -34,7 +34,9 @@
         if (t.title) document.title = t.title;
         Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { var k = n.getAttribute('data-i18n'); if (t[k]) n.textContent = t[k]; });
         Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { var k = n.getAttribute('data-i18n-aria'); if (t[k]) n.setAttribute('aria-label', t[k]); });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-placeholder]'), function (n) { var k = n.getAttribute('data-i18n-placeholder'); if (t[k]) n.setAttribute('placeholder', t[k]); });
         $('lang').value = lang;
+        if (allReleases.length) renderChangelog();
         if (lastData) render(lastData, lastSource);
         else if (lastOffline) $('status').textContent = t.gh_offline || 'GitHub is not answering right now. See the repository directly.';
       });
@@ -42,17 +44,56 @@
   applyLang(pickLang());
   $('lang').addEventListener('change', function () { var l = this.value; try { localStorage.setItem('clovis-lang', l); } catch (e) {} applyLang(l); });
 
-  // changelog: data/changelog.json, newest first, one collapsible block per version
-  fetch('data/changelog.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
-    var box = $('changelog'); if (!box) return;
-    list.forEach(function (v, i) {
-      var d = document.createElement('details'); if (i < 3) d.open = true;
+  // changelog: compact era tabs + instant filter inside a bounded scroll box
+  function minorOf(ver) { var p = String(ver || '').split('.'); return parseInt(p[1] || '0', 10) || 0; }
+  var ERAS = [
+    { id: 'latest', key: 'log_latest', fallback: 'Latest', match: function (_v, i) { return i < 5; } },
+    { id: '1.70', label: '1.70–1.89', match: function (v) { var m = minorOf(v.version); return m >= 70; } },
+    { id: '1.50', label: '1.50–1.69', match: function (v) { var m = minorOf(v.version); return m >= 50 && m < 70; } },
+    { id: '1.30', label: '1.30–1.49', match: function (v) { var m = minorOf(v.version); return m >= 30 && m < 50; } },
+    { id: '1.11', label: '1.11–1.29', match: function (v) { var m = minorOf(v.version); return m < 30; } },
+    { id: 'all', key: 'log_all', fallback: 'All', match: function () { return true; } }
+  ];
+  function renderChangelog() {
+    var box = $('changelog'), tabs = $('log-tabs'), badge = $('log-count');
+    if (!box || !tabs) return;
+    tabs.textContent = '';
+    ERAS.forEach(function (era) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'log-tab'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(!logQuery && logFilter === era.id));
+      b.textContent = era.label || (T[era.key] || era.fallback);
+      b.addEventListener('click', function () { logFilter = era.id; logQuery = ''; if ($('log-search')) $('log-search').value = ''; renderChangelog(); });
+      tabs.appendChild(b);
+    });
+    var q = logQuery.trim().toLowerCase();
+    var era = ERAS.filter(function (e) { return e.id === logFilter; })[0] || ERAS[0];
+    var shown = allReleases.filter(function (v, i) {
+      if (q) {
+        var hay = ('v' + v.version + ' ' + (v.date || '') + ' ' + (v.items || []).join(' ')).toLowerCase();
+        return hay.indexOf(q) >= 0;
+      }
+      return era.match(v, i);
+    });
+    if (badge) badge.textContent = (T.log_count || '{n} releases').replace('{n}', String(allReleases.length));
+    box.textContent = '';
+    if (!shown.length) {
+      var p = document.createElement('p'); p.className = 'log-empty'; p.textContent = T.log_empty || 'No matching releases.';
+      box.appendChild(p); return;
+    }
+    shown.forEach(function (v, i) {
+      var d = document.createElement('details'); if (i < (q ? 5 : 2)) d.open = true;
       var s = document.createElement('summary'); s.textContent = 'v' + v.version + ' ';
       if (v.date) { var sp = document.createElement('span'); sp.textContent = v.date; s.appendChild(sp); }
       var ul = document.createElement('ul');
       (v.items || []).forEach(function (it) { var li = document.createElement('li'); li.textContent = it; ul.appendChild(li); });
       d.appendChild(s); d.appendChild(ul); box.appendChild(d);
     });
+  }
+  if ($('log-search')) $('log-search').addEventListener('input', function () { logQuery = this.value; renderChangelog(); });
+  fetch('data/changelog.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+    allReleases = Array.isArray(list) ? list : [];
+    renderChangelog();
   }).catch(function () {});
   var mini = M && $('live-mascot') ? M.mount($('live-mascot'), { mood: 'listen', touch: false }) : null;
 

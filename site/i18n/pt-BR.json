@@ -97,5 +97,19 @@
   "src_cache": "Do GitHub",
   "src_snapshot": "Instantâneo",
   "status_updated": "{src}, atualizado {when}",
-  "gh_offline": "O GitHub não está respondendo agora. Veja o repositório diretamente."
+  "gh_offline": "O GitHub não está respondendo agora. Veja o repositório diretamente.",
+  "log_latest": "Recentes",
+  "log_all": "Todas",
+  "log_search": "Filtrar versões…",
+  "log_empty": "Nenhuma versão encontrada.",
+  "log_count": "{n} versões",
+  "faq_h": "Perguntas frequentes",
+  "faq1_q": "O Clovis envia meus dados para um servidor do Clovis?",
+  "faq1_a": "Não. Não existe servidor do Clovis em lugar nenhum. Memória, notas, rotinas, lembretes e chaves ficam no seu celular; as chamadas HTTPS saem diretamente do aparelho apenas para o provedor de IA e os serviços opcionais que você ativar.",
+  "faq2_q": "Quais modelos de IA posso usar?",
+  "faq2_a": "DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter ou qualquer servidor compatível com OpenAI. Você troca quando quiser nas Configurações.",
+  "faq3_q": "Como o Clovis bloqueia injeções de prompt e ações acidentais?",
+  "faq3_a": "Todo texto lido de e-mails, mensagens, páginas web, notificações ou Drive é isolado como dado não confiável. Regras de proveniência no servidor exigem seu Sim/Não antes de enviar, ligar, excluir ou abrir links.",
+  "faq4_q": "Quais celulares funcionam com o Clovis?",
+  "faq4_a": "Qualquer celular arm64 com Android 11 ou superior. É experimental e gratuito sob licença Apache 2.0 — testes em Samsung, Xiaomi, OnePlus e outras marcas ajudam toda a comunidade."
 }

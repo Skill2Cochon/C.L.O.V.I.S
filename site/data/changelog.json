@@ -1,5 +1,15 @@
 [
  {
+  "version": "1.90",
+  "date": "2026-12-03",
+  "items": [
+   "Added zero-key read-only web search tool (DuckDuckGo Lite + Wikipedia fallback) with anti-exfiltration and prompt-injection fencing.",
+   "Hardened prompt-injection defenses across webpages, emails, and messages (browser reads block notes/reminders; destructive UI taps require approval cards when tainted).",
+   "Added free open-source OSINT morning news feeds (8 curated topics) with checkboxes in Settings and first-run Onboarding across all 10 languages.",
+   "Improved French and English bilingual parity for spoken Yes/No verdicts, stop/cancel orders, provenance rules, and Android TTS voice switching."
+  ]
+ },
+ {
   "version": "1.89",
   "date": "2026-12-03",
   "items": [
@@ -78,7 +88,10 @@
  {
   "version": "1.79",
   "date": "2026-12-01",
-  "items": []
+  "items": [
+   "Added autonomous on-device morning briefing generation (phase 1): collects calendar, tasks, Open-Meteo weather, email summary, and newsletter briefs into a two-host dialogue script across 4 formats and 3 lengths.",
+   "Added an About menu preview for the phone's two-voice morning briefing TTS output."
+  ]
  },
  {
   "version": "1.78",
@@ -233,21 +246,23 @@
   "version": "1.58",
   "date": "2026-11-29",
   "items": [
-   "No feature details provided."
+   "Added voice-managed routines tool (list, create, update, enable, disable, delete) with safety guards and confirmation cards.",
+   "Added morning briefing voice tool (play, stop, status) with tolerant voice matching and lock-state re-verification."
   ]
  },
  {
   "version": "1.57",
   "date": "2026-11-29",
   "items": [
-   "No feature details provided."
+   "Refined audio level normalization and added wake-word score histogram telemetry.",
+   "Added device event signals for routines (charger, audio accessories, first unlock) and lock-screen voice verification policy."
   ]
  },
  {
   "version": "1.56",
   "date": "2026-11-29",
   "items": [
-   "No feature details provided."
+   "Added audio level normalization on a copy of microphone audio before Vosk verification to improve wake-word detection at low speaking volume."
   ]
  },
  {
@@ -261,63 +276,108 @@
   "version": "1.54",
   "date": "2026-11-29",
   "items": [
-   "No feature details provided."
+   "Added read-only Google Drive voice tool (Docs, Sheets, text/Markdown, and PDFs; disabled by default) with strict third-party data isolation."
   ]
  },
  {
   "version": "1.53",
   "date": "2026-11-29",
   "items": [
-   "No feature details provided."
+   "Added server-side voice routines engine supporting instant morning, night, and departure triggers without LLM calls."
   ]
  },
  {
   "version": "1.52",
   "date": "2026-11-29",
   "items": [
-   "No feature details provided."
+   "Added screenless media remote control, music search, Maps navigation, volume, timers, and alarms with no extra permissions.",
+   "Added intent_guard blocking media search, navigation, and clock actions after reading third-party data."
   ]
  },
  {
   "version": "1.51",
   "date": "2026-11-28",
   "items": [
-   "No feature details provided."
+   "Added Morning Briefing audio playback from Google Drive with once-per-day auto-play at first unlock and DND/silent/call respect.",
+   "Re-enforced mandatory wake-word prefix detection and added optional voice-verified lock-screen briefing playback."
   ]
  },
  {
   "version": "1.50",
   "date": "2026-11-28",
   "items": [
-   "No feature details provided."
+   "Switched Google OAuth to an Android client with custom URI scheme redirect for secret-free sign-in.",
+   "Added voiced-segment fallback to recognize follow-up speech after copilot prompts without re-triggering wake verification."
   ]
  },
  {
   "version": "1.49",
   "date": "2026-11-28",
   "items": [
-   "No feature details provided."
+   "Made voice enrollment resilient to background noise spikes with enrollment diagnostics.",
+   "Added one-button Google OAuth sign-in using an embedded public client ID."
   ]
  },
  {
   "version": "1.48",
   "date": "2026-11-28",
   "items": [
-   "No feature details provided."
+   "Moved voice, copilot, outbox, and listening orchestration into the unified background service with shared microphone arbitration.",
+   "Replaced polling with a unified event channel; added per-app notification levels, pre-LLM triage, and battery-saver awareness.",
+   "Added event-driven call listening, optional safe post-call actions with undo, Google OAuth connectors (Gmail triage, Calendar), and optional speaker verification (WeSpeaker CAM++)."
   ]
  },
  {
   "version": "1.47",
   "date": "2026-11-25",
   "items": [
-   "No feature details provided."
+   "Added durable call-listening startup and refusal tracing (codes and numbers only).",
+   "Improved call analysis to extract concrete details (appointments, locations, action items, decisions) as selectable notes."
   ]
  },
  {
   "version": "1.46",
   "date": "2026-11-24",
   "items": [
-   "No feature details provided."
+   "Enabled silent listening analysis on short phone calls (starting at 6 words and 10 seconds) and preserved end-of-call audio.",
+   "Added elapsed-time-aware timer proposals, subtle empty-result notices, and numeric-only listening diagnostics."
+  ]
+ },
+ {
+  "version": "1.45",
+  "date": "2026-11-23",
+  "items": [
+   "Added configurable assistant voice audio stream and volume (ringtone, notifications, alarms, or media with automatic DND/silent/call/headphone fallback).",
+   "Recentered the listening indicator ring in portrait mode and fixed DND policy enforcement."
+  ]
+ },
+ {
+  "version": "1.44",
+  "date": "2026-11-23",
+  "items": [
+   "Hardened notes and reminders safety: prevented writes without explicit user request, added post-write verification, 5-minute deduplication, and eliminated false confirmation messages on failure."
+  ]
+ },
+ {
+  "version": "1.43",
+  "date": "2026-11-23",
+  "items": [
+   "Added private daily wake-word statistics counters (rejection reasons, score distributions, mic usage; numbers only, 31-day retention)."
+  ]
+ },
+ {
+  "version": "1.42",
+  "date": "2026-11-23",
+  "items": [
+   "Added microphone listening mode setting (Continuous vs On-demand, keeping standby microphone closed until manually triggered)."
+  ]
+ },
+ {
+  "version": "1.41",
+  "date": "2026-11-23",
+  "items": [
+   "Treated unknown screen-lock states as locked across app and server for safer lock-screen handling.",
+   "Disabled automatic mic reopening after background announcements and persisted onboarding replay state server-side."
   ]
  },
  {
@@ -325,6 +385,13 @@
   "date": "2026-11-23",
   "items": [
    "Allow canceling replayed welcome message."
+  ]
+ },
+ {
+  "version": "1.39",
+  "date": "2026-11-23",
+  "items": [
+   "Added durable, text-free request lifecycle tracing to diagnose dropped voice commands without storing private text."
   ]
  },
  {
@@ -389,7 +456,9 @@
   "version": "1.30",
   "date": "2026-11-16",
   "items": [
-   "No feature details provided."
+   "Added local Notes and Lists tool with write safety guards preventing edits after reading third-party content.",
+   "Added configurable post-gesture wait delay, per-step latency tracing, and clean truncation for oversized screen trees.",
+   "Added dictation language guard, prevented duplicate server launches at startup, and modularized the agent core."
   ]
  },
  {
@@ -424,6 +493,13 @@
   ]
  },
  {
+  "version": "1.25",
+  "date": "2026-11-15",
+  "items": [
+   "Introduced the guided onboarding welcome flow, 5 sound-reactive orb styles, 8 selectable LLM providers with per-provider keys, and customizable assistant name (bundled with 1.26)."
+  ]
+ },
+ {
   "version": "1.24",
   "date": "2026-11-15",
   "items": [
@@ -443,6 +519,13 @@
   "date": "2026-11-15",
   "items": [
    "SMS sending and home accessibility support."
+  ]
+ },
+ {
+  "version": "1.21",
+  "date": "2026-11-15",
+  "items": [
+   "Internal build alignment release (version code jumped directly from 1.20 to 1.22)."
   ]
  },
  {
@@ -501,17 +584,28 @@
   ]
  },
  {
+  "version": "1.13",
+  "date": "2026-11-13",
+  "items": [
+   "Prevented duplicate spoken replies between the UI page and background wake service via a shared spoken-event ledger.",
+   "Stop button and spoken stop orders now halt both audio paths simultaneously."
+  ]
+ },
+ {
   "version": "1.12",
   "date": "2026-11-13",
   "items": [
-   "No feature details provided."
+   "Extended follow-up listening after assistant questions (up to 6 consecutive turns with an 8-second response window).",
+   "Added configurable follow-up listening modes (after questions, after every reply, or never)."
   ]
  },
  {
   "version": "1.11",
   "date": "2026-11-13",
   "items": [
-   "No feature details provided."
+   "Replaced Google dictation with local Vosk transcription on the mic button and added high-precision local dictation via Parakeet v3.",
+   "Added two-stage wake-word verification (voiceprint plus local closed-grammar check).",
+   "Added spoken yes/no approval confirmation, 3-mode approval card settings, and automatic follow-up listening after questions."
   ]
  }
 ]

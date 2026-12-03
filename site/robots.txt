@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+
+# AI & Generative Search Crawlers
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://clovis-app.vercel.app/sitemap.xml
+# LLM-friendly project overview: https://clovis-app.vercel.app/llms.txt

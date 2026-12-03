@@ -97,5 +97,19 @@
   "src_cache": "Von GitHub",
   "src_snapshot": "Momentaufnahme",
   "status_updated": "{src}, aktualisiert {when}",
-  "gh_offline": "GitHub antwortet gerade nicht. Schau direkt im Repository vorbei."
+  "gh_offline": "GitHub antwortet gerade nicht. Schau direkt im Repository vorbei.",
+  "log_latest": "Neueste",
+  "log_all": "Alle",
+  "log_search": "Versionen filtern…",
+  "log_empty": "Keine passenden Versionen.",
+  "log_count": "{n} Versionen",
+  "faq_h": "Häufige Fragen",
+  "faq1_q": "Sendet Clovis meine Daten an einen Clovis-Server?",
+  "faq1_a": "Nein. Es gibt nirgendwo einen Clovis-Server. Gedächtnis, Notizen, Routinen, Erinnerungen und Schlüssel bleiben auf deinem Handy; HTTPS-Anfragen gehen direkt vom Gerät nur an den KI-Anbieter und optionale Dienste, die du aktivierst.",
+  "faq2_q": "Welche KI-Modelle kann ich nutzen?",
+  "faq2_a": "DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter oder jeden eigenen OpenAI-kompatiblen Server. Der Anbieter lässt sich jederzeit in den Einstellungen wechseln.",
+  "faq3_q": "Wie verhindert Clovis Prompt-Injections und versehentliche Aktionen?",
+  "faq3_a": "Text aus E-Mails, Nachrichten, Webseiten, Benachrichtigungen oder Drive wird als nicht vertrauenswürdige Daten isoliert. Serverseitige Herkunftsregeln verlangen deine Ja/Nein-Freigabe vor dem Senden, Anrufen, Löschen oder Öffnen von Links.",
+  "faq4_q": "Welche Handys werden unterstützt?",
+  "faq4_a": "Jedes arm64-Handy mit Android 11 oder neuer. Clovis ist experimentell und frei unter Apache 2.0 — Testberichte auf Samsung, Xiaomi, OnePlus und anderen Marken helfen allen."
 }

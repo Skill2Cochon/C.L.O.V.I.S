@@ -1,0 +1,29 @@
+# Clovis (C.L.O.V.I.S.) — Open-Source Android Voice Assistant
+
+> **Clever Little Open Valet In your Smartphone** — a free, open-source (Apache 2.0), privacy-first AI voice assistant that lives entirely inside your Android phone with no Clovis backend server.
+
+- Website: https://clovis-app.vercel.app/
+- GitHub Repository: https://github.com/Skill2Cochon/C.L.O.V.I.S
+- Latest APK Releases (Android 11+, arm64): https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest
+- Community & Roadmap Voting (Discord): https://discord.gg/HxCMQZFzDc
+- License: Apache License 2.0 (wake word model: openWakeWord CC BY-NC-SA 4.0)
+
+## What Makes Clovis Different
+
+1. **Zero Backend Server**: A complete Python 3.14 agent server (CPython standard library only) runs embedded inside the single Android APK right next to the Java app, communicating over a signed `127.0.0.1` loopback bridge. There is no Clovis cloud account, subscription, or telemetry server.
+2. **Hands, Not Just a Voice**: Through Android's Accessibility service, Clovis can read screens, tap, type, open apps, place calls, reply to messages (SMS, WhatsApp, Telegram, Signal, Messenger), set timers/alarms, play music, and manage Google Calendar, Tasks, and read-only Drive.
+3. **Server-Side Approval Cards & Prompt-Injection Defense**: Sensitive actions (payments, app installs, system settings, deletions, and any message/call/link triggered after reading third-party content like emails, webpages, notifications, or Drive files) are guarded by deterministic server-side provenance rules and spoken/on-screen Yes/No approval cards. Untrusted data is nonce-fenced and neutralized.
+4. **Bring Your Own AI Brain**: Supports DeepSeek, Claude (Anthropic), Mistral, Gemini, OpenAI, Groq, OpenRouter, or any OpenAI-compatible self-hosted/local server. API keys stay on the phone and go straight to the chosen provider over HTTPS.
+5. **On-Device Voice Pipeline**: Wake word detection (openWakeWord + custom Java Mel spectrogram), optional speaker verification (WeSpeaker CAM++), and on-device speech-to-text dictation (Parakeet v3 / Vosk) run locally on the phone.
+6. **Personal Partner Features**: Learns your writing tone locally, remembers topics across conversations, listens to meetings/calls on request to propose follow-ups, delivers a customizable morning briefing (weather, agenda, tasks, open-source news feeds), and supports 10 interface languages (English, French, Spanish, German, Portuguese, Russian, Hindi, Indonesian, Japanese, Simplified Chinese).
+
+## Frequently Asked Questions
+
+- **Does Clovis have a cloud server or collect my data?**
+  No. All memory, notes, routines, reminders, writing-style examples, and API keys stay locally on the Android device. Outbound HTTPS calls only go to the AI model provider and optional services you explicitly enable.
+- **Which phones are supported?**
+  Android 11+ on arm64 devices. Currently experimental and actively seeking community test reports across Samsung, Xiaomi, OnePlus, Oppo, and Pixel devices.
+- **How is Clovis different from Siri, Google Assistant, or Gemini?**
+  Clovis is 100% open source (Apache 2.0), vendor-independent (switch LLMs anytime), requires no Clovis account, runs its agent loop and safety guards locally on the phone, and enforces strict server-side confirmation before sending messages or acting on untrusted content.
+- **How can I contribute?**
+  Install the APK on non-Pixel Android phones and share test reports, review the Java/Python codebase on GitHub, translate strings, or vote on roadmap features on Discord.

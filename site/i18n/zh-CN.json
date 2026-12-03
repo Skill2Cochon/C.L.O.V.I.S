@@ -97,5 +97,19 @@
   "src_cache": "来自 GitHub",
   "src_snapshot": "快照",
   "status_updated": "{src} · {when}更新",
-  "gh_offline": "GitHub 暂时没有响应，请直接查看代码仓库。"
+  "gh_offline": "GitHub 暂时没有响应，请直接查看代码仓库。",
+  "log_latest": "最新",
+  "log_all": "全部",
+  "log_search": "筛选版本…",
+  "log_empty": "没有匹配的版本。",
+  "log_count": "共 {n} 个版本",
+  "faq_h": "常见问题",
+  "faq1_q": "Clovis 会把我的数据发送到 Clovis 服务器吗？",
+  "faq1_a": "不会。不存在任何 Clovis 服务器。记忆、笔记、例行安排、提醒和 API 密钥全部保存在手机本地；HTTPS 请求仅由手机直接发往你选择的 AI 服务商和开启的可选服务。",
+  "faq2_q": "可以使用哪些 AI 模型？",
+  "faq2_a": "支持 DeepSeek、Claude、Mistral、Gemini、OpenAI、Groq、OpenRouter 或任意兼容 OpenAI 的自建服务器，可随时在设置中切换。",
+  "faq3_q": "Clovis 如何防范提示词注入和误操作？",
+  "faq3_a": "来自邮件、消息、网页、通知或云端硬盘的文本都会被隔离标记为不可信数据。服务端来源规则会在发送消息、拨打电话、删除内容或打开链接前强制弹出「是 / 否」审批卡片。",
+  "faq4_q": "支持哪些 Android 手机？",
+  "faq4_a": "支持运行 Android 11 及以上的 arm64 手机。项目采用 Apache 2.0 开源协议免费发布，欢迎提交三星、小米、一加等机型的测试反馈。"
 }

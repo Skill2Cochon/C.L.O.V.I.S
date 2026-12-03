@@ -4,13 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title data-i18n="title">Clovis — the voice assistant that lives in your phone</title>
-<meta name="description" content="Clovis is a free, open-source voice assistant for Android that remembers, reminds and plans with you. Your own AI model, and it asks before it sends.">
-<meta property="og:title" content="Clovis — the voice assistant that lives in your phone">
-<meta property="og:image" content="img/clovis-banner.png">
+<meta name="description" content="Clovis (C.L.O.V.I.S.) is a free, open-source Android voice assistant with an embedded Python agent, zero backend server, your choice of AI model (DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, local), and strict approval cards before sending.">
+<meta name="keywords" content="Clovis, open source Android voice assistant, privacy AI assistant, bring your own LLM, self-hosted voice assistant, on-device dictation, Apache 2.0 Android AI agent">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://clovis-app.vercel.app/">
+<link rel="alternate" type="text/plain" title="LLM Overview" href="https://clovis-app.vercel.app/llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Clovis">
+<meta property="og:url" content="https://clovis-app.vercel.app/">
+<meta property="og:title" content="Clovis — the open-source voice assistant that lives in your phone">
+<meta property="og:description" content="Free, Apache 2.0 Android AI voice assistant with zero backend server, bring-your-own LLM, hands in your apps, and strict approval cards before sending.">
+<meta property="og:image" content="https://clovis-app.vercel.app/img/clovis-banner.png">
+<meta property="og:image:alt" content="Clovis open-source Android voice assistant banner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clovis — the open-source voice assistant that lives in your phone">
+<meta name="twitter:description" content="Zero backend server. Embedded Python 3.14 inside one Android APK. Your AI model, your privacy, and it asks before it sends.">
+<meta name="twitter:image" content="https://clovis-app.vercel.app/img/clovis-banner.png">
 <meta name="theme-color" content="#f7d58b">
 <link rel="icon" href="img/icon-512.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&display=swap">
 <link rel="stylesheet" href="css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Clovis (C.L.O.V.I.S.)",
+      "alternateName": "Clever Little Open Valet In your Smartphone",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Android 11+",
+      "softwareVersion": "1.90",
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "url": "https://clovis-app.vercel.app/",
+      "downloadUrl": "https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest",
+      "codeRepository": "https://github.com/Skill2Cochon/C.L.O.V.I.S",
+      "image": "https://clovis-app.vercel.app/img/clovis-banner.png",
+      "inLanguage": ["en", "fr", "es", "de", "pt-BR", "ru", "hi", "id", "ja", "zh-CN"],
+      "description": "Free, open-source Android voice assistant with an embedded Python 3.14 server inside the APK, no cloud backend, bring-your-own AI model, on-device wake word and dictation, and server-side approval cards."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Clovis send my personal data to a Clovis cloud server?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. There is no Clovis server anywhere. Memory, notes, routines, reminders, and API keys stay locally on your phone inside the APK; HTTPS traffic goes directly from your phone only to the AI model and optional services you choose." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which AI models and providers work with Clovis?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Clovis supports DeepSeek, Claude (Anthropic), Mistral, Gemini, OpenAI, Groq, OpenRouter, or any custom OpenAI-compatible self-hosted server, switchable anytime in Settings." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Clovis prevent prompt injections and unwanted actions?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Untrusted data from screens, emails, notifications, web pages, and Drive is nonce-fenced and neutralized. Server-side provenance rules enforce spoken or on-screen Yes/No approval cards before sending messages, calling, deleting, or opening links." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which Android phones are supported?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Clovis targets arm64 devices running Android 11 or newer. It is open source under the Apache 2.0 license and free to download from GitHub Releases." }
+        }
+      ]
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header class="hero">
@@ -120,10 +182,29 @@
     </div>
   </section>
 
-  <section class="wrap log">
-    <h2 data-i18n="log_h"></h2>
-    <p class="note" data-i18n="log_t"></p>
-    <div id="changelog"></div>
+  <section class="wrap log" aria-labelledby="log-h">
+    <div class="log-head">
+      <div>
+        <h2 id="log-h" data-i18n="log_h"></h2>
+        <p class="note" data-i18n="log_t"></p>
+      </div>
+      <span class="log-badge" id="log-count"></span>
+    </div>
+    <div class="log-bar">
+      <div class="log-tabs" id="log-tabs" role="tablist"></div>
+      <input class="log-search" id="log-search" type="search" placeholder="Filter releases…" data-i18n-placeholder="log_search" aria-label="Filter releases" data-i18n-aria="log_search">
+    </div>
+    <div class="log-box" id="changelog"></div>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="faq-h">
+    <h2 id="faq-h" data-i18n="faq_h">Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open><summary data-i18n="faq1_q">Does Clovis send my data to a Clovis server?</summary><p data-i18n="faq1_a">No. There is no Clovis server anywhere. Memory, notes, routines, reminders, and keys stay on your phone; HTTPS calls go directly from your device only to the AI provider and optional services you enable.</p></details>
+      <details><summary data-i18n="faq2_q">Which AI models can I use?</summary><p data-i18n="faq2_a">DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or any custom OpenAI-compatible server. You can switch providers anytime in Settings.</p></details>
+      <details><summary data-i18n="faq3_q">How does Clovis stop prompt injections and accidental actions?</summary><p data-i18n="faq3_a">Text read from emails, messages, web pages, notifications, or Drive is fenced as untrusted data. Server-side provenance rules require your Yes/No approval card before sending, calling, deleting, or opening links.</p></details>
+      <details><summary data-i18n="faq4_q">Which phones work with Clovis?</summary><p data-i18n="faq4_a">Any arm64 phone running Android 11 or newer. It is experimental and free under Apache 2.0 — test reports on Samsung, Xiaomi, OnePlus, and other brands help everyone.</p></details>
+    </div>
   </section>
 
   <section class="wrap help">
