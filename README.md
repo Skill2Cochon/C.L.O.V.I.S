@@ -31,18 +31,18 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 
 ## Get started
 
-The app follows your phone's language. Names in quotes below are the English texts of the app. A few Settings screens are still French only, so for those the step describes the action without quoting a label.
+The app follows your phone's language (10 languages included). Names in quotes below are the English texts of the app.
 
 1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 or later, arm64.
-2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-1.85.apk SHA256` (Windows). If they differ, delete the file.
+2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-1.89.apk SHA256` (Windows). If they differ, delete the file.
 3. **Allow the install.** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
 4. **Open Clovis.** A welcome screen (“Hello, I'm Clovis.”, step 1 of 3) tells you what stays on the phone and what goes elsewhere. Tap “Continue”.
 5. **Enter your API key** (step 2 of 3, “To think, I need a service.”). DeepSeek is selected by default. Tap “Where to find my key” ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), create a key, paste it in “DeepSeek key”, tap “Try the key”, wait for “Key valid”, then tap “Continue”. The provider bills your own card: set a spending limit there. DeepSeek processes your requests in China; pick another provider in the same list if you prefer. You can change it later in “Settings” > “Model and key”.
 6. **Grant the two required permissions** (next screen). Pick a listening mode (“Always on” is the default), then tap “Allow” next to “Microphone”, then next to “App notifications”. Android asks for each (the notification prompt only exists on Android 13 and later). Both are needed to continue. If Android has blocked one, tap “Open settings”, then Permissions.
 7. **Say the wake word.** The test screen says: say “Hey Jarvis” (the wake word is still Jarvis, see [what is missing](#what-is-missing)). The phone answers with a beep. Tap “Let's go”.
-8. **Turn on the accessibility service.** Without it Clovis cannot read the screen or tap. Open “Settings” (top of the main screen) > “What I can do”, find the row about acting on the screen and use its button to open the page (that row and button are still French only). Android opens its Accessibility settings: find **Clovis**, switch it on and accept. If the switch is greyed out, go back to the row about Android's restricted settings and use its button to open the app's info page, allow restricted settings from the menu of that Android page, and try again. Contacts, calls, texts and battery are on the same screen and optional.
+8. **Turn on the accessibility service.** Without it Clovis cannot read the screen or tap. Open “Settings” (top of the main screen) > “What I can do”, find “Act on screen” and tap “Open page”. Android opens its Accessibility settings: find **Clovis**, switch it on and accept. If the switch is greyed out, go back to “Android restricted settings” and tap “Open app info”, allow restricted settings from the menu of that Android page, and try again. Contacts, calls, texts and battery are on the same screen and optional.
 9. **Try a first order.** Say “Hey Jarvis”, wait for the beep, then: *“Open the clock.”*
-10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). In the app, the “Settings” > “About” screen (inside the collapsed advanced section) has a button to report a problem; it prepares a report you can read before posting.
+10. **It does not work?** Ask in [Discord](https://discord.gg/HxCMQZFzDc), channel **#install-help**, or [open an issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). In the app, “Settings” > “Advanced” > “About” > “Report a problem” prepares a report you can read before posting.
 
 ## What leaves the phone
 
@@ -56,7 +56,7 @@ The local server listens on `127.0.0.1` only, and bridge requests are signed.
 ## Help us test
 
 1. Build it, or install an APK you trust, and use it for a day.
-2. Something wrong? Open “Settings” > “About” and use the button to report a problem (it sits in the collapsed advanced section, and its label is still French only).
+2. Something wrong? Open “Settings” > “Advanced” > “About” and tap “Report a problem”.
 3. Read the report, edit it, then post it on GitHub.
 
 After a crash, the app offers the report by itself. **It never sends anything alone.** The report holds the app and Android versions, the brand and model, the recent stops and the call stacks: no message text, name, number or key. Fixes are welcome too: see [CONTRIBUTING.md](CONTRIBUTING.md).

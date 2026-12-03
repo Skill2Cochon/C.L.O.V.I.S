@@ -1,5 +1,12 @@
 [
  {
+  "version": "1.89",
+  "date": "2026-12-03",
+  "items": [
+   "Translated all static Settings sub-screens (Appearance, Voice, Wake word, Copilot, Notifications, Model and key, Connections, Writing style, Approval cards) into all 10 languages."
+  ]
+ },
+ {
   "version": "1.88",
   "date": "2026-12-03",
   "items": [

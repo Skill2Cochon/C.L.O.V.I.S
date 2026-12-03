@@ -620,24 +620,24 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_appearance">Apparence</h2></div>
         <div class="pane">
-          <label>Thème</label>
+          <label data-i18n="appearance_theme">Thème</label>
           <div class="seg" role="radiogroup" aria-label="Thème" data-i18n-aria="appearance_theme">
-            <label><input type="radio" name="theme" value="auto">Comme le téléphone</label>
-            <label><input type="radio" name="theme" value="light">Clair</label>
-            <label><input type="radio" name="theme" value="dark">Sombre</label>
+            <label><input type="radio" name="theme" value="auto"><span data-i18n="theme_auto">Comme le téléphone</span></label>
+            <label><input type="radio" name="theme" value="light"><span data-i18n="theme_light">Clair</span></label>
+            <label><input type="radio" name="theme" value="dark"><span data-i18n="theme_dark">Sombre</span></label>
           </div>
-          <label>Style du rond</label>
-          <div class="styles" role="radiogroup" aria-label="Style du rond">
-            <label><input type="radio" name="orb-style" value="D"><canvas data-thumb="D" aria-hidden="true"></canvas>Couronne</label>
-            <label><input type="radio" name="orb-style" value="A"><canvas data-thumb="A" aria-hidden="true"></canvas>Astrolabe</label>
-            <label><input type="radio" name="orb-style" value="B"><canvas data-thumb="B" aria-hidden="true"></canvas>Galet</label>
-            <label><input type="radio" name="orb-style" value="C"><canvas data-thumb="C" aria-hidden="true"></canvas>Essaim</label>
-            <label><input type="radio" name="orb-style" value="E"><canvas data-thumb="E" aria-hidden="true"></canvas>Trait</label>
+          <label data-i18n="set_orb_style">Style du rond</label>
+          <div class="styles" role="radiogroup" aria-label="Style du rond" data-i18n-aria="set_orb_style">
+            <label><input type="radio" name="orb-style" value="D"><canvas data-thumb="D" aria-hidden="true"></canvas><span data-i18n="orb_d">Couronne</span></label>
+            <label><input type="radio" name="orb-style" value="A"><canvas data-thumb="A" aria-hidden="true"></canvas><span data-i18n="orb_a">Astrolabe</span></label>
+            <label><input type="radio" name="orb-style" value="B"><canvas data-thumb="B" aria-hidden="true"></canvas><span data-i18n="orb_b">Galet</span></label>
+            <label><input type="radio" name="orb-style" value="C"><canvas data-thumb="C" aria-hidden="true"></canvas><span data-i18n="orb_c">Essaim</span></label>
+            <label><input type="radio" name="orb-style" value="E"><canvas data-thumb="E" aria-hidden="true"></canvas><span data-i18n="orb_e">Trait</span></label>
           </div>
-          <label>Rond sensible au son</label>
-          <div class="seg" role="radiogroup" aria-label="Rond sensible au son">
-            <label><input type="radio" name="orb-sound" value="on">Oui</label>
-            <label><input type="radio" name="orb-sound" value="off">Non</label>
+          <label data-i18n="set_orb_sound">Rond sensible au son</label>
+          <div class="seg" role="radiogroup" aria-label="Rond sensible au son" data-i18n-aria="set_orb_sound">
+            <label><input type="radio" name="orb-sound" value="on"><span data-i18n="yes">Oui</span></label>
+            <label><input type="radio" name="orb-sound" value="off"><span data-i18n="no">Non</span></label>
           </div>
           <div class="hint">Oui : le rond suit la voix que le micro entend et celle de <span data-an>Clovis</span>. Non : animation en boucle. Gardé sur ce téléphone.</div>
         </div>
@@ -654,30 +654,30 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_voice">Voix</h2></div>
         <div class="pane group" id="grp-voice">
-          <div class="toggle"><span>Réponses à voix haute</span><input id="opt-voice" type="checkbox"></div>
+          <div class="toggle"><span data-i18n="set_voice_out">Réponses à voix haute</span><input id="opt-voice" type="checkbox"></div>
           <div id="notif-read">
-            <div class="toggle"><span>Lire les messages quand le copilote est coupé</span><input id="opt-notif" type="checkbox"></div>
-            <div class="hint">Seules les notifications des applis réglées sur « Annoncer » sont lues (jamais un code ni un message de banque), et seulement si le copilote est coupé. Jeux, mises à jour et autres notifications ne sont jamais lues à voix haute.</div>
+            <div class="toggle"><span data-i18n="set_voice_notif">Lire les messages quand le copilote est coupé</span><input id="opt-notif" type="checkbox"></div>
+            <div class="hint" data-i18n="set_voice_notif_hint">Seules les notifications des applis réglées sur « Annoncer » sont lues (jamais un code ni un message de banque), et seulement si le copilote est coupé. Jeux, mises à jour et autres notifications ne sont jamais lues à voix haute.</div>
           </div>
           <label for="follow-up-mode">Écoute après une réponse de <span data-an>Clovis</span></label>
           <select id="follow-up-mode" disabled>
-            <option value="question">Après une question (recommandé)</option>
-            <option value="always">Après chaque réponse</option>
-            <option value="never">Jamais</option>
+            <option value="question" data-i18n="set_followup_question">Après une question (recommandé)</option>
+            <option value="always" data-i18n="set_followup_always">Après chaque réponse</option>
+            <option value="never" data-i18n="set_followup_never">Jamais</option>
           </select>
-          <div class="hint" id="follow-up-hint">Le micro se rouvre tout seul, sans dire « Hey Jarvis », quand il attend ta réponse.</div>
+          <div class="hint" id="follow-up-hint" data-i18n="set_followup_hint">Le micro se rouvre tout seul, sans dire « Hey Jarvis », quand il attend ta réponse.</div>
           <div class="hint field-error" id="err-follow" hidden></div>
         </div>
         <div class="pane native-only" id="native-voice">
-          <label for="voice-engine">Moteur vocal</label>
+          <label for="voice-engine" data-i18n="set_voice_engine">Moteur vocal</label>
           <select id="voice-engine"></select>
           <label for="voice-name" data-i18n="cat_voice">Voix</label>
           <select id="voice-name"></select>
-          <label for="voice-rate">Vitesse</label>
+          <label for="voice-rate" data-i18n="set_voice_rate">Vitesse</label>
           <input id="voice-rate" type="range" min="0.6" max="1.6" step="0.05" value="1">
-          <div class="row"><button class="btn" id="voice-preview">Écouter un essai</button></div>
+          <div class="row"><button class="btn" id="voice-preview" data-i18n="set_voice_preview">Écouter un essai</button></div>
           <div data-fields="voice"></div>
-          <div class="toggle"><span>Dictée haute précision</span><input id="opt-precision" type="checkbox" checked></div>
+          <div class="toggle"><span data-i18n="cap_row_dictation">Dictée haute précision</span><input id="opt-precision" type="checkbox" checked></div>
           <div class="hint" id="dictation-state"></div>
         </div>
       </section>
@@ -687,23 +687,23 @@
         <div class="view-head"><h2 data-i18n="cat_wake">Mot d'éveil</h2></div>
         <div class="pane group" id="grp-wake" hidden><div id="fields-wake"></div></div>
         <div class="pane native-only" id="native-box">
-          <div class="toggle"><span>Écoute du mot d'éveil</span><input id="opt-wake" type="checkbox"></div>
+          <div class="toggle"><span data-i18n="set_wake_listen">Écoute du mot d'éveil</span><input id="opt-wake" type="checkbox"></div>
           <div class="hint" id="wake-state"></div>
-          <div class="hint">Détecteur local et silencieux. Rien n'est envoyé tant que tu n'as pas dit le mot d'éveil.</div>
+          <div class="hint" data-i18n="set_wake_local_hint">Détecteur local et silencieux. Rien n'est envoyé tant que tu n'as pas dit le mot d'éveil.</div>
           <div class="hint" id="vp-state"></div>
-          <div class="row"><button class="btn" id="vp-learn">Apprendre ma voix pour le mot d'éveil</button></div>
-          <label for="vp-sens">Sensibilité : <span id="vp-sens-label"></span></label>
+          <div class="row"><button class="btn" id="vp-learn" data-i18n="set_vp_learn">Apprendre ma voix pour le mot d'éveil</button></div>
+          <label for="vp-sens"><span data-i18n="set_vp_sens">Sensibilité :</span> <span id="vp-sens-label"></span></label>
           <input id="vp-sens" type="range" min="-2" max="2" step="1" value="0">
-          <div class="row"><button class="btn" id="vp-forget">Oublier ma voix</button></div>
+          <div class="row"><button class="btn" id="vp-forget" data-i18n="set_vp_forget">Oublier ma voix</button></div>
           <div class="hint" id="pp-state"></div>
-          <div class="row"><button class="btn" id="pp-learn">Apprendre « parle »</button></div>
+          <div class="row"><button class="btn" id="pp-learn" data-i18n="set_pp_learn">Apprendre « parle »</button></div>
           <div id="speaker-box" hidden>
-            <h3>Vérifier que c'est ta voix</h3>
+            <h3 data-i18n="cap_row_speaker_check">Vérifier que c'est ta voix</h3>
             <div class="hint" id="speaker-state" role="status"></div>
-            <div class="hint">Ne protège ni d'un enregistrement rejoué ni d'une voix clonée. Modèle de voix : WeSpeaker CAM++ (licence CC-BY 4.0). Aucun son n'est gardé.</div>
+            <div class="hint" data-i18n="set_speaker_hint">Ne protège ni d'un enregistrement rejoué ni d'une voix clonée. Modèle de voix : WeSpeaker CAM++ (licence CC-BY 4.0). Aucun son n'est gardé.</div>
             <div id="fields-speaker"></div>
-            <div class="row"><button class="btn" id="speaker-learn" type="button">Apprendre ma voix pour la vérification</button></div>
-            <div class="row"><button class="btn" id="speaker-forget" type="button">Effacer cette empreinte</button></div>
+            <div class="row"><button class="btn" id="speaker-learn" type="button" data-i18n="set_speaker_learn">Apprendre ma voix pour la vérification</button></div>
+            <div class="row"><button class="btn" id="speaker-forget" type="button" data-i18n="set_speaker_forget">Effacer cette empreinte</button></div>
           </div>
         </div>
       </section>
@@ -712,8 +712,8 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_copilot">Copilote</h2></div>
         <div class="pane group" id="grp-copilot">
-          <div class="toggle"><span>Copilote proactif</span><input id="opt-copilot" type="checkbox" disabled></div>
-          <div class="hint" id="copilot-hint">Message privé ou appel manqué : Clovis prépare une réponse, puis te pose sa question de présence. Rien n'est dit à voix haute avant que tu répondes « Hey Jarvis, parle » (ou « parle » si le mot est appris).</div>
+          <div class="toggle"><span data-i18n="set_copilot_on">Copilote proactif</span><input id="opt-copilot" type="checkbox" disabled></div>
+          <div class="hint" id="copilot-hint" data-i18n="set_copilot_hint">Message privé ou appel manqué : Clovis prépare une réponse, puis te pose sa question de présence. Rien n'est dit à voix haute avant que tu répondes « Hey Jarvis, parle » (ou « parle » si le mot est appris).</div>
           <div class="hint field-error" id="err-copilot" hidden></div>
           <div id="fields-copilot"></div>
         </div>
@@ -725,20 +725,20 @@
         <div class="pane group" id="grp-notifs">
           <label for="notif-search">Applications que <span data-an>Clovis</span> gère</label>
           <div class="hint">Décochée : <span data-an>Clovis</span> ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.</div>
-          <input id="notif-search" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Chercher une appli" aria-label="Chercher une appli">
-          <div class="check"><span>Afficher les applis système</span><input id="notif-system" type="checkbox" aria-label="Afficher les applis système"></div>
+          <input id="notif-search" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Chercher une appli" aria-label="Chercher une appli" data-i18n-placeholder="set_notif_search" data-i18n-aria="set_notif_search">
+          <div class="check"><span data-i18n="set_notif_system">Afficher les applis système</span><input id="notif-system" type="checkbox" aria-label="Afficher les applis système" data-i18n-aria="set_notif_system"></div>
           <div class="hint" id="notif-state" role="status"></div>
           <div class="hint field-error" id="notif-error" hidden></div>
           <div id="notif-list"></div>
         </div>
         <div class="pane" id="ledger-box" hidden>
-          <label for="ledger-filter">Notifications reçues</label>
+          <label for="ledger-filter" data-i18n="set_ledger_title">Notifications reçues</label>
           <div class="hint" id="ledger-counts"></div>
           <div class="hint" id="ledger-expired" hidden></div>
-          <select id="ledger-filter" aria-label="Filtrer par état"></select>
+          <select id="ledger-filter" aria-label="Filtrer par état" data-i18n-aria="set_ledger_filter"></select>
           <div class="hint field-error" id="ledger-error" hidden></div>
           <div id="ledger-list"></div>
-          <div class="row"><button class="btn" id="ledger-refresh" type="button">Actualiser</button></div>
+          <div class="row"><button class="btn" id="ledger-refresh" type="button" data-i18n="set_refresh">Actualiser</button></div>
         </div>
       </section>
 
@@ -747,8 +747,8 @@
         <div class="view-head"><h2 data-i18n="cat_listen">Écoute</h2></div>
         <div class="pane group" id="grp-listen" hidden>
           <div id="fields-listen"></div>
-          <div class="hint" id="listen-missing" hidden>Ton app n'a pas encore l'écoute muette : elle arrive avec la prochaine version.</div>
-          <div class="hint" id="listen-notready" hidden>L'écoute n'est pas prête, rouvre la page dans un instant.</div>
+          <div class="hint" id="listen-missing" hidden data-i18n="set_listen_missing">Ton app n'a pas encore l'écoute muette : elle arrive avec la prochaine version.</div>
+          <div class="hint" id="listen-notready" hidden data-i18n="set_listen_notready">L'écoute n'est pas prête, rouvre la page dans un instant.</div>
         </div>
       </section>
 
@@ -758,34 +758,34 @@
         <div class="pane" id="llm-box">
           <div id="llm-choice" hidden>
             <div class="hint" id="llm-warn"></div>
-            <label for="llm-provider">Fournisseur du modèle</label>
+            <label for="llm-provider" data-i18n="set_llm_provider">Fournisseur du modèle</label>
             <select id="llm-provider"></select>
             <div class="hint" id="llm-line"></div>
             <div id="llm-custom" hidden>
-              <label for="llm-base">Adresse du service</label>
-              <input id="llm-base" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… (se termine en général par /v1)">
-              <div class="hint field-error" id="llm-base-err" hidden>L'adresse doit commencer par https://</div>
-              <label for="llm-model">Nom du modèle</label>
+              <label for="llm-base" data-i18n="ob_ep_label">Adresse du service</label>
+              <input id="llm-base" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://… (se termine en général par /v1)" data-i18n-placeholder="ob_ep_placeholder">
+              <div class="hint field-error" id="llm-base-err" hidden data-i18n="ob_ep_error">L'adresse doit commencer par https://</div>
+              <label for="llm-model" data-i18n="ob_model_label">Nom du modèle</label>
               <input id="llm-model" autocomplete="off" autocapitalize="off" spellcheck="false">
             </div>
             <div class="row" id="llm-page-row"><a class="linkbtn" id="llm-page" target="_blank" rel="noopener noreferrer"></a></div>
           </div>
-          <label for="key" id="key-label">Clé API DeepSeek</label>
+          <label for="key" id="key-label" data-i18n="set_key_default">Clé API DeepSeek</label>
           <input id="key" type="password" enterkeyhint="done" placeholder="sk-…" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <div class="hint" id="key-hint">Enregistrée uniquement sur ce téléphone. Laisse vide pour ne pas la changer. Entrée l'enregistre.</div>
+          <div class="hint" id="key-hint" data-i18n="set_key_hint">Enregistrée uniquement sur ce téléphone. Laisse vide pour ne pas la changer. Entrée l'enregistre.</div>
           <div class="hint" data-slot="key-health" aria-live="polite"></div>
           <div id="llm-test" hidden>
-            <div class="row"><button class="btn" id="key-try">Essayer la clé</button><button class="btn yes" id="llm-use" hidden>Utiliser ce fournisseur</button><button class="btn" data-slot="key-forget" hidden>Oublier cette clé</button></div>
+            <div class="row"><button class="btn" id="key-try" data-i18n="ob_try">Essayer la clé</button><button class="btn yes" id="llm-use" hidden data-i18n="set_llm_use">Utiliser ce fournisseur</button><button class="btn" data-slot="key-forget" hidden data-i18n="set_key_forget">Oublier cette clé</button></div>
             <div class="hint" id="key-result" aria-live="polite"></div>
             <div class="hint" id="llm-sent"></div>
             <div data-slot="llm-role-box" hidden>
-              <label>Rôle de ce fournisseur</label>
+              <label data-i18n="set_llm_role">Rôle de ce fournisseur</label>
               <select data-slot="llm-role">
-                <option value="principal">Principal</option>
-                <option value="1">Secours n° 1</option>
-                <option value="2">Secours n° 2</option>
-                <option value="3">Secours n° 3</option>
-                <option value="none">Non utilisé</option>
+                <option value="principal" data-i18n="set_role_main">Principal</option>
+                <option value="1" data-i18n="set_role_b1">Secours n° 1</option>
+                <option value="2" data-i18n="set_role_b2">Secours n° 2</option>
+                <option value="3" data-i18n="set_role_b3">Secours n° 3</option>
+                <option value="none" data-i18n="set_role_none">Non utilisé</option>
               </select>
               <div class="hint" data-slot="backup-help"></div>
             </div>
@@ -797,39 +797,39 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_connections">Connexions</h2></div>
         <div class="pane" id="screen-hint-box" hidden>
-          <label>Écran</label>
+          <label data-i18n="set_screen">Écran</label>
           <div class="hint" id="screen-hint"></div>
         </div>
         <div class="pane" id="google-box" hidden>
-          <label>Compte Google</label>
+          <label data-i18n="set_google_account">Compte Google</label>
           <div class="hint" id="google-state" role="status"></div>
           <div class="hint">Avec ton compte, <span data-an>Clovis</span> range les publicités de ta boîte Gmail et lit ton agenda.</div>
           <div id="google-easy" hidden>
-            <div class="hint">Google te demandera ton accord. Rien ne passe par Google tant que tu ne te connectes pas.</div>
-            <div class="row"><button class="btn yes" id="google-builtin" type="button">Se connecter avec Google</button></div>
-            <button class="linkbtn" id="google-own" type="button">Utiliser mon propre accès</button>
+            <div class="hint" data-i18n="set_google_easy_hint">Google te demandera ton accord. Rien ne passe par Google tant que tu ne te connectes pas.</div>
+            <div class="row"><button class="btn yes" id="google-builtin" type="button" data-i18n="set_google_signin">Se connecter avec Google</button></div>
+            <button class="linkbtn" id="google-own" type="button" data-i18n="set_google_own">Utiliser mon propre accès</button>
           </div>
           <div id="google-form">
-            <div class="hint">Colle l'identifiant et le secret d'un client « Application de bureau » créé dans ta console Google Cloud. Rien ne passe par Google tant que tu ne connectes pas.</div>
-            <label for="google-client-id">Identifiant du client</label>
+            <div class="hint" data-i18n="set_google_form_hint">Colle l'identifiant et le secret d'un client « Application de bureau » créé dans ta console Google Cloud. Rien ne passe par Google tant que tu ne connectes pas.</div>
+            <label for="google-client-id" data-i18n="set_google_client_id">Identifiant du client</label>
             <input id="google-client-id" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456789-abc….apps.googleusercontent.com">
-            <label for="google-client-secret">Secret du client</label>
+            <label for="google-client-secret" data-i18n="set_google_client_secret">Secret du client</label>
             <input id="google-client-secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-            <div class="row"><button class="btn yes" id="google-connect" type="button">Connecter</button></div>
+            <div class="row"><button class="btn yes" id="google-connect" type="button" data-i18n="set_google_connect">Connecter</button></div>
           </div>
-          <div class="row"><button class="btn" id="google-disconnect" type="button" hidden>Déconnecter</button></div>
+          <div class="row"><button class="btn" id="google-disconnect" type="button" hidden data-i18n="set_google_disconnect">Déconnecter</button></div>
           <div class="hint field-error" id="google-error" hidden></div>
           <div id="google-log-box" hidden>
-            <label>Rangement des mails</label>
-            <div class="hint">Seules les publicités sont rangées, jamais à la corbeille. Tu peux annuler chaque rangement.</div>
+            <label data-i18n="set_google_log">Rangement des mails</label>
+            <div class="hint" data-i18n="set_google_log_hint">Seules les publicités sont rangées, jamais à la corbeille. Tu peux annuler chaque rangement.</div>
             <div id="google-log"></div>
           </div>
         </div>
         <div class="pane" id="topo-box" hidden>
-          <label>Topo du matin</label>
+          <label data-i18n="cap_row_topo">Topo du matin</label>
           <div class="hint" id="topo-state" role="status"></div>
-          <div class="row"><button class="btn yes" id="topo-drive" type="button" hidden>Ajouter l'accès au Drive</button></div>
-          <div class="row"><button class="btn yes" id="topo-drivefile" type="button" hidden>Ranger mes topos dans mon Drive</button></div>
+          <div class="row"><button class="btn yes" id="topo-drive" type="button" hidden data-i18n="set_topo_drive">Ajouter l'accès au Drive</button></div>
+          <div class="row"><button class="btn yes" id="topo-drivefile" type="button" hidden data-i18n="set_topo_drivefile">Ranger mes topos dans mon Drive</button></div>
           <div class="hint field-error" id="topo-error" hidden></div>
         </div>
         <div class="pane group" id="grp-topo" hidden><div id="fields-topo"></div></div>
@@ -839,13 +839,13 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_memory">Mémoire et journal</h2></div>
         <div class="pane group" id="grp-memory" hidden><div id="fields-memory"></div></div>
-        <div class="pane group" id="grp-style" hidden><h3>Mon style d'écriture</h3>
-          <div class="hint">Ta façon d'écrire s'apprend seule, à partir de tes SMS envoyés et des messages que tu dictes. Elle sert quand un message est écrit pour toi. Tu n'as rien à remplir.</div>
-          <div class="toggle"><span>Écrire à ma façon</span><input id="style-on" type="checkbox"></div>
-          <div class="hint">Coupé : rien n'est appris et aucun message n'est réécrit.</div>
+        <div class="pane group" id="grp-style" hidden><h3 data-i18n="set_style_title">Mon style d'écriture</h3>
+          <div class="hint" data-i18n="set_style_hint">Ta façon d'écrire s'apprend seule, à partir de tes SMS envoyés et des messages que tu dictes. Elle sert quand un message est écrit pour toi. Tu n'as rien à remplir.</div>
+          <div class="toggle"><span data-i18n="set_style_on">Écrire à ma façon</span><input id="style-on" type="checkbox"></div>
+          <div class="hint" data-i18n="set_style_off_hint">Coupé : rien n'est appris et aucun message n'est réécrit.</div>
           <div id="style-box"></div>
-          <div class="row"><button class="btn" id="style-forget" type="button">Tout oublier</button></div>
-          <div class="hint">Efface tout ce qui a été appris. L'apprentissage reprend avec tes prochains messages.</div>
+          <div class="row"><button class="btn" id="style-forget" type="button" data-i18n="set_style_forget">Tout oublier</button></div>
+          <div class="hint" data-i18n="set_style_forget_hint">Efface tout ce qui a été appris. L'apprentissage reprend avec tes prochains messages.</div>
           <div class="hint field-error" id="style-error" hidden></div>
         </div>
       </section>
@@ -862,11 +862,11 @@
         <div class="pane">
           <label for="confirm-mode" data-i18n="cat_cards">Cartes d'accord</label>
           <select id="confirm-mode" disabled>
-            <option value="never">Aucune</option>
-            <option value="money_system">Argent, installation et réinitialisation seulement</option>
-            <option value="always">Toujours</option>
+            <option value="never" data-i18n="set_confirm_never">Aucune</option>
+            <option value="money_system" data-i18n="set_confirm_money">Argent, installation et réinitialisation seulement</option>
+            <option value="always" data-i18n="set_confirm_always">Toujours</option>
           </select>
-          <div class="hint">Une carte Oui / Non n'apparaît que pour les gestes choisis ici. Les apps protégées restent toujours interdites.</div>
+          <div class="hint" data-i18n="set_confirm_hint">Une carte Oui / Non n'apparaît que pour les gestes choisis ici. Les apps protégées restent toujours interdites.</div>
           <div class="hint" id="confirm-warning" hidden><span data-an>Clovis</span> exécutera aussi les achats et les écrans de sécurité sans te demander.</div>
           <div class="hint field-error" id="err-confirm" hidden></div>
         </div>

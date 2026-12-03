@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.89 (03/12/2026)
+
+- Translated all remaining static Settings sub-screens (Appearance, Voice, Wake word, Copilot, Notifications, Listening, Model and key, Connections, Memory and writing style, Approval cards) into all 10 languages (67 new keys).
+- Updated `README.md` with the translated English labels for Settings and "Report a problem".
+
 ## 1.88 (03/12/2026)
 
 - Added a native "Licenses" screen under Settings > Advanced > About (`LicenseCatalog`, `LicensesDialog`, `ClovisBridge.openLicenses`), reading all bundled third-party license texts from `assets/licences/` offline.

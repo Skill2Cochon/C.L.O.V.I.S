@@ -43,6 +43,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.86** : outil météo en lecture seule `weather` (`clovis/agent_weather.py`, Open-Meteo, 1 à 3 jours, ville demandée ou fuseau horaire, sans carte d'accord, bloqué après lecture Drive).
 - **1.87** : correctifs issus du banc `tools/banc-prompts/` — tâches et négations en anglais (`agent_tasks.py`), refus fixes ne marquant plus le tour « lu » (`agent_loop.FIXED_REFUSALS`), réponse dans la langue du message (`agent_prompt.py`), capacités d'écoute clarifiées (`agent_capacites.py`), limites des rappels orientant vers l'agenda ou une routine (`reminders.py`), consigne et rappel anti-invention sur les résultats Drive (`agent_prompt.py`, `agent_drive.py`).
 - **1.88** : écran natif « Licences » dans Réglages → Avancés → À propos (`LicenseCatalog`, `LicensesDialog`, `ClovisBridge.openLicenses`, lecture hors ligne de `assets/licences/`) ; traduction en 10 langues des écrans « À propos », « Avancés » et « Ce que je sais faire ».
+- **1.89** : traduction en 10 langues de tous les sous-écrans statiques des Réglages (Apparence, Voix, Mot d'éveil, Copilote, Notifications, Écoute, Modèle et clé, Connexions, Style d'écriture, Cartes d'accord ; +67 clés) et mise à jour de `README.md`.
 
 ---
 
