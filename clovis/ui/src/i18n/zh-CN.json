@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ 通讯录",
   "google_extra_drivefile": "+ Docs 与 Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ 所有日历"
+  "google_extra_calendar_list": "+ 所有日历",
+  "p_power_line": "Android 省电模式已开启：{name} 正在降速运行",
+  "p_orb_audio_hint": "是：光球会随麦克风听到的声音和 {name} 的声音律动。否：循环动画。仅保存在本机。",
+  "p_assistant_empty": "此版本的 {name} 没有可用设置。",
+  "p_followup_label": "{name} 回复后继续聆听",
+  "p_notif_apps_label": "{name} 管理的应用",
+  "p_notif_apps_hint": "未勾选：{name} 不会读取、播报、整理或发送该应用的任何内容。勾选后可选：静音会静默整理；播报会在合适时朗读；重要会朗读并等待你说“谢谢”，最多提醒 3 次。发过通知的应用会显示在此处；搜索其他应用即可勾选。",
+  "p_google_hint": "绑定账号后，{name} 可管理你的日历、任务、通讯录、Docs/Sheets、YouTube 以及可选的 Gmail/Drive。",
+  "p_confirm_warning": "{name} 也会在不询问你的情况下执行付款和安全界面操作。"
 }

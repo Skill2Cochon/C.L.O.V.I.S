@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
@@ -139,8 +140,16 @@ final class DeviceLockReporter {
         filter.addAction(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_USER_PRESENT);
         filter.addAction(Intent.ACTION_SCREEN_ON);
-        context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        registered = true;
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                context.registerReceiver(receiver, filter);
+            }
+            registered = true;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "verrou : récepteur refusé (" + e.getClass().getSimpleName() + ")");
+        }
         report(lockedNow(context), LockPulse.SRC_START);
     }
 

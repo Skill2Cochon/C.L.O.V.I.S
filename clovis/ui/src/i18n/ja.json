@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ 連絡先",
   "google_extra_drivefile": "+ Docs & Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ すべてのカレンダー"
+  "google_extra_calendar_list": "+ すべてのカレンダー",
+  "p_power_line": "Android のバッテリーセーバーが有効です：{name} は低速で動作しています",
+  "p_orb_audio_hint": "はい：オーブがマイクの音声と {name} の声に反応します。いいえ：ループアニメーション。この端末に保存されます。",
+  "p_assistant_empty": "このバージョンの {name} で利用できる設定はありません。",
+  "p_followup_label": "{name} の応答後に続けて聞く",
+  "p_notif_apps_label": "{name} が管理するアプリ",
+  "p_notif_apps_hint": "オフ：{name} はこのアプリの内容を読み上げ・整理・送信しません。オンにすると選択可能：サイレントは静かに整理、通知は可能なときに読み上げ、重要は読み上げて「ありがとう」を待ち最大3回リマインドします。通知を送ったアプリがここに表示されます。他のアプリは検索して選択してください。",
+  "p_google_hint": "アカウントを連携すると、{name} はカレンダー、タスク、連絡先、Docs/Sheets、YouTube、および任意の Gmail/Drive を管理します。",
+  "p_confirm_warning": "{name} は購入やセキュリティ画面も確認なしで実行します。"
 }

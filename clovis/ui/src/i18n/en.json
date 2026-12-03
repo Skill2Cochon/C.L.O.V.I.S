@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ Contacts",
   "google_extra_drivefile": "+ Docs & Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ All calendars"
+  "google_extra_calendar_list": "+ All calendars",
+  "p_power_line": "Android battery saver is active: {name} is running slower",
+  "p_orb_audio_hint": "Yes: the orb reacts to the voice heard by the mic and {name}'s voice. No: looping animation. Kept on this phone.",
+  "p_assistant_empty": "No settings available with this version of {name}.",
+  "p_followup_label": "Listening after a reply from {name}",
+  "p_notif_apps_label": "Apps managed by {name}",
+  "p_notif_apps_hint": "Unchecked: {name} does not read, announce, sort, or send anything from this app. Checked, you pick: Silent sorts it quietly. Announce reads it when possible. Important reads it, waits for your \"thanks\", and reminds you up to 3 times. Apps that send you notifications appear here; search for another app to check it.",
+  "p_google_hint": "With your account, {name} manages your Calendar, Tasks, Contacts, Docs/Sheets, YouTube, and optional Gmail/Drive.",
+  "p_confirm_warning": "{name} will also run purchases and security screens without asking you."
 }

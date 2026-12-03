@@ -21,12 +21,20 @@
     const text = (CAT[lang] && CAT[lang][key]) ?? (CAT.en && CAT.en[key]) ?? key;
     return vars ? text.replace(/\{(\w+)\}/g, (m, name) => (name in vars ? String(vars[name]) : m)) : text;
   };
-  // Textes statiques de la page : data-i18n (texte), data-i18n-aria, data-i18n-placeholder, data-i18n-title.
+  // Textes statiques de la page : data-i18n (texte), data-i18n-an (avec {name}), data-i18n-aria, data-i18n-placeholder, data-i18n-title.
+  function applyNamed(root, name) {
+    const h1 = root.querySelector ? root.querySelector("h1[data-an]") : null;
+    const shown = name || (h1 && h1.textContent) || "";
+    root.querySelectorAll("[data-i18n-an]").forEach((el) => {
+      el.textContent = t(el.getAttribute("data-i18n-an"), { name: shown });
+    });
+  }
   function applyStatic(root) {
     for (const [attr, set] of [["data-i18n", (el, v) => { el.textContent = v; }], ["data-i18n-aria", (el, v) => el.setAttribute("aria-label", v)],
       ["data-i18n-placeholder", (el, v) => el.setAttribute("placeholder", v)], ["data-i18n-title", (el, v) => el.setAttribute("title", v)]]) {
       root.querySelectorAll("[" + attr + "]").forEach((el) => set(el, t(el.getAttribute(attr))));
     }
+    applyNamed(root, "");
     document.documentElement.lang = lang;
   }
   // Noms des langues, chacun dans sa propre langue (jamais traduits).
@@ -39,5 +47,5 @@
     try { if (window.ClovisNative && typeof window.ClovisNative.setAppSetting === "function") window.ClovisNative.setAppSetting("ui_lang", code || "auto"); } catch (error) { /* hors appli */ }
     location.reload();
   }
-  window.clovisI18n = Object.freeze({ lang, t, applyStatic, names, reload, catalog: CAT });
+  window.clovisI18n = Object.freeze({ lang, t, applyStatic, applyNamed, names, reload, catalog: CAT });
   applyStatic(document);

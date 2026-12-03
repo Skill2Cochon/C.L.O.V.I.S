@@ -18,6 +18,7 @@
   function applyNames() {
     document.title = assistantName;
     for (const node of document.querySelectorAll("[data-an]")) node.textContent = assistantName;
+    if (window.clovisI18n && window.clovisI18n.applyNamed) window.clovisI18n.applyNamed(document, assistantName);
     orb.setAttribute("aria-label", t("u7_089") + assistantName);
     $("mic").setAttribute("aria-label", t("u7_089") + assistantName);
     input.placeholder = t("u7_090") + assistantName + "…";

@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ Contatos",
   "google_extra_drivefile": "+ Docs e Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ Todas as agendas"
+  "google_extra_calendar_list": "+ Todas as agendas",
+  "p_power_line": "Economia de bateria do Android ativa: {name} está mais lento",
+  "p_orb_audio_hint": "Sim: a esfera acompanha a voz ouvida pelo microfone e a voz de {name}. Não: animação em loop. Mantido neste telefone.",
+  "p_assistant_empty": "Nenhuma configuração disponível nesta versão de {name}.",
+  "p_followup_label": "Escuta após uma resposta de {name}",
+  "p_notif_apps_label": "Apps gerenciados por {name}",
+  "p_notif_apps_hint": "Desmarcado: {name} não lê, anuncia, organiza nem envia nada deste app. Marcado, você escolhe: Sem falar organiza em silêncio. Anunciar lê quando possível. Importante lê, aguarda seu \"obrigado\" e lembra até 3 vezes. Os apps que enviam notificações aparecem aqui; pesquise outro app para marcar.",
+  "p_google_hint": "Com sua conta, {name} gerencia Agenda, Tarefas, Contatos, Docs/Sheets, YouTube e, opcionalmente, Gmail/Drive.",
+  "p_confirm_warning": "{name} também executará compras e telas de segurança sem perguntar."
 }

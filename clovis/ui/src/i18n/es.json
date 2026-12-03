@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ Contactos",
   "google_extra_drivefile": "+ Docs y Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ Todos los calendarios"
+  "google_extra_calendar_list": "+ Todos los calendarios",
+  "p_power_line": "Ahorro de batería de Android activo: {name} funciona más despacio",
+  "p_orb_audio_hint": "Sí: el círculo sigue la voz que escucha el micrófono y la de {name}. No: animación en bucle. Guardado en este teléfono.",
+  "p_assistant_empty": "No hay ajustes disponibles con esta versión de {name}.",
+  "p_followup_label": "Escucha tras una respuesta de {name}",
+  "p_notif_apps_label": "Aplicaciones gestionadas por {name}",
+  "p_notif_apps_hint": "Desmarcada: {name} no lee, anuncia, ordena ni envía nada de esta app. Marcada, eliges: En silencio la guarda sin hablar. Anunciar la lee cuando es posible. Importante la lee, espera tu «gracias» y te avisa hasta 3 veces. Las apps que envían notificaciones aparecen aquí; busca otra app para marcarla.",
+  "p_google_hint": "Con tu cuenta, {name} gestiona tu Calendario, Tareas, Contactos, Docs/Sheets, YouTube y opcionalmente Gmail/Drive.",
+  "p_confirm_warning": "{name} también ejecutará compras y pantallas de seguridad sin preguntarte."
 }

@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ Kontakte",
   "google_extra_drivefile": "+ Docs & Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ Alle Kalender"
+  "google_extra_calendar_list": "+ Alle Kalender",
+  "p_power_line": "Android-Energiesparmodus aktiv: {name} läuft langsamer",
+  "p_orb_audio_hint": "Ja: Der Kreis folgt der Stimme am Mikrofon und der von {name}. Nein: Schleifenanimation. Bleibt auf diesem Gerät.",
+  "p_assistant_empty": "Keine Einstellungen für diese Version von {name} verfügbar.",
+  "p_followup_label": "Zuhören nach einer Antwort von {name}",
+  "p_notif_apps_label": "Apps, die {name} verwaltet",
+  "p_notif_apps_hint": "Deaktiviert: {name} liest, sagt, sortiert und sendet nichts aus dieser App. Aktiviert wählst du: Stumm sortiert still. Ansagen liest bei Gelegenheit vor. Wichtig liest vor, wartet auf dein „Danke“ und erinnert bis zu 3-mal. Apps mit Benachrichtigungen erscheinen hier; suche nach anderen Apps zum Aktivieren.",
+  "p_google_hint": "Mit deinem Konto verwaltet {name} Kalender, Aufgaben, Kontakte, Docs/Sheets, YouTube sowie optional Gmail/Drive.",
+  "p_confirm_warning": "{name} führt auch Käufe und Sicherheitsbildschirme ohne Rückfrage aus."
 }

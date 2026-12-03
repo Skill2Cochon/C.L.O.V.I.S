@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ Kontak",
   "google_extra_drivefile": "+ Docs & Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ Semua kalender"
+  "google_extra_calendar_list": "+ Semua kalender",
+  "p_power_line": "Penghemat baterai Android aktif: {name} berjalan lebih lambat",
+  "p_orb_audio_hint": "Ya: lingkaran mengikuti suara mikrofon dan suara {name}. Tidak: animasi berulang. Disimpan di ponsel ini.",
+  "p_assistant_empty": "Tidak ada setelan yang tersedia pada versi {name} ini.",
+  "p_followup_label": "Mendengarkan setelah balasan dari {name}",
+  "p_notif_apps_label": "Aplikasi yang dikelola {name}",
+  "p_notif_apps_hint": "Tidak dicentang: {name} tidak membaca, mengumumkan, memilah, atau mengirim apa pun dari aplikasi ini. Dicentang, Anda memilih: Senyap memilah diam-diam. Umumkan membacakan saat memungkinkan. Penting membacakan, menunggu \"terima kasih\", dan mengingatkan hingga 3 kali. Aplikasi yang mengirim notifikasi muncul di sini; cari aplikasi lain untuk mencentangnya.",
+  "p_google_hint": "Dengan akun Anda, {name} mengelola Kalender, Tugas, Kontak, Docs/Sheets, YouTube, serta Gmail/Drive opsional.",
+  "p_confirm_warning": "{name} juga akan menjalankan pembelian dan layar keamanan tanpa meminta izin Anda."
 }

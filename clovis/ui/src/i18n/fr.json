@@ -910,5 +910,13 @@
   "google_extra_contacts": "+ Contacts",
   "google_extra_drivefile": "+ Docs et Sheets",
   "google_extra_youtube": "+ YouTube",
-  "google_extra_calendar_list": "+ Tous les agendas"
+  "google_extra_calendar_list": "+ Tous les agendas",
+  "p_power_line": "Économie d'énergie d'Android active : {name} au ralenti",
+  "p_orb_audio_hint": "Oui : le rond suit la voix que le micro entend et celle de {name}. Non : animation en boucle. Gardé sur ce téléphone.",
+  "p_assistant_empty": "Aucun réglage disponible avec cette version de {name}.",
+  "p_followup_label": "Écoute après une réponse de {name}",
+  "p_notif_apps_label": "Applications que {name} gère",
+  "p_notif_apps_hint": "Décochée : {name} ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.",
+  "p_google_hint": "Avec ton compte, {name} gère ton agenda, tes tâches, tes contacts, tes Docs/Sheets, YouTube et (en option) Gmail et Drive.",
+  "p_confirm_warning": "{name} exécutera aussi les achats et les écrans de sécurité sans te demander."
 }

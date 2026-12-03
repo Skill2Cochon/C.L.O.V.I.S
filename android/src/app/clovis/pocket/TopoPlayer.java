@@ -214,8 +214,12 @@ final class TopoPlayer {
 
     private void registerNoisy() {
         if (!noisyRegistered) {
-            context.registerReceiver(noisy, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY),
-                    Context.RECEIVER_NOT_EXPORTED);
+            IntentFilter filter = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                context.registerReceiver(noisy, filter, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                context.registerReceiver(noisy, filter);
+            }
             noisyRegistered = true;
         }
     }

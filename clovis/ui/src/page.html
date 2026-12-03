@@ -476,7 +476,7 @@
 <body class="empty">
 <header>
   <h1 data-an>Clovis</h1>
-  <span id="state-word" aria-live="polite">Prêt</span>
+  <span id="state-word" aria-live="polite" data-i18n="state_ready">Prêt</span>
   <span id="queue-count" hidden></span>
   <span class="head-grow"></span>
   <span id="dot-key" class="dot" title="Clé DeepSeek"></span>
@@ -516,7 +516,7 @@
   <div id="audio-note" role="status" aria-live="polite"></div>
 </div>
 
-<div id="power-line" class="hint" role="status" hidden>Économie d'énergie d'Android active : <span data-an>Clovis</span> au ralenti</div>
+<div id="power-line" class="hint" role="status" data-i18n-an="p_power_line" hidden>Économie d'énergie d'Android active : <span data-an>Clovis</span> au ralenti</div>
 <div id="pending-card" class="card" role="group" aria-label="Dossiers en attente" hidden>
   <span id="pending-text"></span>
   <button class="btn yes" id="pending-read" type="button" data-i18n="pending_read">Lire</button>
@@ -639,7 +639,7 @@
             <label><input type="radio" name="orb-sound" value="on"><span data-i18n="yes">Oui</span></label>
             <label><input type="radio" name="orb-sound" value="off"><span data-i18n="no">Non</span></label>
           </div>
-          <div class="hint">Oui : le rond suit la voix que le micro entend et celle de <span data-an>Clovis</span>. Non : animation en boucle. Gardé sur ce téléphone.</div>
+          <div class="hint" data-i18n-an="p_orb_audio_hint">Oui : le rond suit la voix que le micro entend et celle de <span data-an>Clovis</span>. Non : animation en boucle. Gardé sur ce téléphone.</div>
         </div>
       </section>
 
@@ -647,7 +647,7 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_assistant">Assistant</h2></div>
         <div class="pane group" id="grp-assistant" hidden><div id="fields-assistant"></div></div>
-        <div class="hint" id="assistant-empty">Aucun réglage disponible avec cette version de <span data-an>Clovis</span>.</div>
+        <div class="hint" id="assistant-empty" data-i18n-an="p_assistant_empty">Aucun réglage disponible avec cette version de <span data-an>Clovis</span>.</div>
       </section>
 
       <section class="view" data-view="voix" hidden>
@@ -659,7 +659,7 @@
             <div class="toggle"><span data-i18n="set_voice_notif">Lire les messages quand le copilote est coupé</span><input id="opt-notif" type="checkbox"></div>
             <div class="hint" data-i18n="set_voice_notif_hint">Seules les notifications des applis réglées sur « Annoncer » sont lues (jamais un code ni un message de banque), et seulement si le copilote est coupé. Jeux, mises à jour et autres notifications ne sont jamais lues à voix haute.</div>
           </div>
-          <label for="follow-up-mode">Écoute après une réponse de <span data-an>Clovis</span></label>
+          <label for="follow-up-mode" data-i18n-an="p_followup_label">Écoute après une réponse de <span data-an>Clovis</span></label>
           <select id="follow-up-mode" disabled>
             <option value="question" data-i18n="set_followup_question">Après une question (recommandé)</option>
             <option value="always" data-i18n="set_followup_always">Après chaque réponse</option>
@@ -723,8 +723,8 @@
         <button class="linkbtn back" data-back data-i18n="nav_back">‹ Réglages</button>
         <div class="view-head"><h2 data-i18n="cat_notifs">Notifications</h2></div>
         <div class="pane group" id="grp-notifs">
-          <label for="notif-search">Applications que <span data-an>Clovis</span> gère</label>
-          <div class="hint">Décochée : <span data-an>Clovis</span> ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.</div>
+          <label for="notif-search" data-i18n-an="p_notif_apps_label">Applications que <span data-an>Clovis</span> gère</label>
+          <div class="hint" data-i18n-an="p_notif_apps_hint">Décochée : <span data-an>Clovis</span> ne lit, ne dit, ne range et n'envoie rien de cette appli. Cochée, tu choisis : Sans parler, il la range sans rien dire. Annoncer, il te la dit quand c'est possible. Important, il te la dit, attend ton « merci » et te relance au plus 3 fois. Les applis qui t'envoient une notification apparaissent ici ; cherche une autre appli pour la cocher.</div>
           <input id="notif-search" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Chercher une appli" aria-label="Chercher une appli" data-i18n-placeholder="set_notif_search" data-i18n-aria="set_notif_search">
           <div class="check"><span data-i18n="set_notif_system">Afficher les applis système</span><input id="notif-system" type="checkbox" aria-label="Afficher les applis système" data-i18n-aria="set_notif_system"></div>
           <div class="hint" id="notif-state" role="status"></div>
@@ -804,7 +804,7 @@
           <label data-i18n="set_google_account">Compte Google</label>
           <div class="hint" id="google-state" role="status"></div>
           <div class="hint" id="google-profile" hidden></div>
-          <div class="hint">Avec ton compte, <span data-an>Clovis</span> range les publicités de ta boîte Gmail et lit ton agenda.</div>
+          <div class="hint" data-i18n-an="p_google_hint">Avec ton compte, <span data-an>Clovis</span> range les publicités de ta boîte Gmail et lit ton agenda.</div>
           <div id="google-easy" hidden>
             <div class="hint" data-i18n="set_google_easy_hint">Google te demandera ton accord. Rien ne passe par Google tant que tu ne te connectes pas.</div>
             <div class="row"><button class="btn yes" id="google-builtin" type="button" data-i18n="set_google_signin">Se connecter avec Google</button></div>
@@ -872,7 +872,7 @@
             <option value="always" data-i18n="set_confirm_always">Toujours</option>
           </select>
           <div class="hint" data-i18n="set_confirm_hint">Une carte Oui / Non n'apparaît que pour les gestes choisis ici. Les apps protégées restent toujours interdites.</div>
-          <div class="hint" id="confirm-warning" hidden><span data-an>Clovis</span> exécutera aussi les achats et les écrans de sécurité sans te demander.</div>
+          <div class="hint" id="confirm-warning" data-i18n-an="p_confirm_warning" hidden><span data-an>Clovis</span> exécutera aussi les achats et les écrans de sécurité sans te demander.</div>
           <div class="hint field-error" id="err-confirm" hidden></div>
         </div>
       </section>
