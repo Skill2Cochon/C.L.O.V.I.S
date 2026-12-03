@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Обратно к серверу Termux</string>
     <string name="speech_error_code">Ошибка распознавания речи (%1$d).</string>
     <string name="err_read_failed">Не удается прочитать: %1$s.</string>
+    <string name="licenses_title">Лицензии с открытым исходным кодом</string>
+    <string name="licenses_notices">Уведомления о сторонних компонентах</string>
+    <string name="licenses_empty">Файлы лицензий в этом пакете не найдены.</string>
+    <string name="licenses_read_error">Не удалось прочитать этот файл лицензии.</string>
+    <string name="licenses_truncated">(сокращено; полный текст в репозитории)</string>
+    <string name="licenses_close">Закрыть</string>
 </resources>

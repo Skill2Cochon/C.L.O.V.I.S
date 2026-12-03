@@ -42,6 +42,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.85** : première version publique Clovis (Apache-2.0, serveur intégré par défaut, rapport de problème intégré et relisible avant envoi, 7 bibliothèques inutiles retirées du Python embarqué, licences tierces embarquées dans l'APK, interface traduite en 10 langues, site public dans `site/`).
 - **1.86** : outil météo en lecture seule `weather` (`clovis/agent_weather.py`, Open-Meteo, 1 à 3 jours, ville demandée ou fuseau horaire, sans carte d'accord, bloqué après lecture Drive).
 - **1.87** : correctifs issus du banc `tools/banc-prompts/` — tâches et négations en anglais (`agent_tasks.py`), refus fixes ne marquant plus le tour « lu » (`agent_loop.FIXED_REFUSALS`), réponse dans la langue du message (`agent_prompt.py`), capacités d'écoute clarifiées (`agent_capacites.py`), limites des rappels orientant vers l'agenda ou une routine (`reminders.py`), consigne et rappel anti-invention sur les résultats Drive (`agent_prompt.py`, `agent_drive.py`).
+- **1.88** : écran natif « Licences » dans Réglages → Avancés → À propos (`LicenseCatalog`, `LicensesDialog`, `ClovisBridge.openLicenses`, lecture hors ligne de `assets/licences/`) ; traduction en 10 langues des écrans « À propos », « Avancés » et « Ce que je sais faire ».
 
 ---
 
@@ -56,7 +57,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 7. **Durcissement et dette technique** :
    - Découper les fichiers proches des seuils de taille avant tout nouvel ajout (`WakeService.java`, `topo.py`, `TopoCoordinator.java`).
    - Poursuivre les lots restants de durcissement anti-injection.
-   - Ajouter un écran dédié « Licences » dans l'application (les textes sont déjà embarqués dans `android/assets/licences/`).
+   - Traduire les derniers sous-écrans de Réglages encore partiellement en français.
    - Investiguer le récepteur d'état de verrouillage (`DeviceLockReporter`), qui ne s'appuie actuellement que sur le rattrapage.
 
 ---

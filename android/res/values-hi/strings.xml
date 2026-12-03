@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Termux सर्वर पर वापस जाएँ</string>
     <string name="speech_error_code">वाक् पहचान त्रुटि (%1$d)।</string>
     <string name="err_read_failed">पढ़ने में विफल: %1$s।</string>
+    <string name="licenses_title">ओपन-सोर्स लाइसेंस</string>
+    <string name="licenses_notices">तृतीय-पक्ष सूचनाएँ</string>
+    <string name="licenses_empty">इस पैकेज में कोई लाइसेंस फ़ाइल नहीं मिली।</string>
+    <string name="licenses_read_error">यह लाइसेंस फ़ाइल पढ़ी नहीं जा सकी।</string>
+    <string name="licenses_truncated">(संक्षिप्त; पूरा पाठ रिपॉजिटरी में है)</string>
+    <string name="licenses_close">बंद करें</string>
 </resources>

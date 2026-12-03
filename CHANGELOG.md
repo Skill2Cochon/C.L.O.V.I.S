@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.88 (03/12/2026)
+
+- Added a native "Licenses" screen under Settings > Advanced > About (`LicenseCatalog`, `LicensesDialog`, `ClovisBridge.openLicenses`), reading all bundled third-party license texts from `assets/licences/` offline.
+- Translated the "About", "Advanced", and "What I can do" screens into all 10 supported languages.
+
 ## 1.87 (03/12/2026)
 
 - English task requests and negations are now accepted (`agent_tasks.py`).

@@ -156,24 +156,24 @@
   // 1.67 : seul endroit des autorisations. Les 12 accès de PERMS y sont tous : micro et notifications de l'app dans « M'entendre »,
   // les paramètres restreints sur leur ligne (« Bloquée »), les sous-accès de « Contacts, appels et SMS » nommés quand ils manquent.
   let capDownload = -1;
-  const CAP_STATES = { todo: "À faire", ready: "Prêt", off: "Éteint", dev: "En développement", blocked: "Bloquée" };
+  const CAP_STATES = { todo: t("cap_state_todo"), ready: t("cap_state_ready"), off: t("cap_state_off"), dev: t("cap_state_dev"), blocked: t("cap_state_blocked") };
   const CAP_ROWS = [
-    ["notifications", "Lire et répondre à tes messages"], ["accessibility", "Agir à l'écran"], ["restricted", "Paramètres restreints d'Android"],
-    ["contacts", "Contacts, appels et SMS"], ["hear", "M'entendre"],
-    ["assistant_role", "M'ouvrir par un appui long"], ["battery", "Rester allumé la nuit"], ["voiceprint", "Apprendre ta voix"],
-    ["parle", "Dire « parle » tout seul"], ["speaker_check", "Vérifier que c'est ta voix"], ["voice", "Ma voix"], ["appearance", "Mon apparence"],
-    ["dictation", "Dictée haute précision"], ["google", "Google : courrier, agenda, tâches"], ["drive", "Ton Drive"], ["topo", "Topo du matin"],
-    ["routines", "Routines"], ["mute_listen", "Écoute muette"], ["style", "Écrire comme toi"], ["confirm", "Cartes d'accord"],
-    ["notes", "Notes, listes, rappels"], ["media", "Musique"], ["notif_levels", "Notifications des applis"], ["pc", "Mon PC"],
+    ["notifications", t("cap_row_notifications")], ["accessibility", t("cap_row_accessibility")], ["restricted", t("cap_row_restricted")],
+    ["contacts", t("cap_row_contacts")], ["hear", t("cap_row_hear")],
+    ["assistant_role", t("cap_row_assistant_role")], ["battery", t("cap_row_battery")], ["voiceprint", t("cap_row_voiceprint")],
+    ["parle", t("cap_row_parle")], ["speaker_check", t("cap_row_speaker_check")], ["voice", t("cap_row_voice")], ["appearance", t("cap_row_appearance")],
+    ["dictation", t("cap_row_dictation")], ["google", t("cap_row_google")], ["drive", t("cap_row_drive")], ["topo", t("cap_row_topo")],
+    ["routines", t("cap_row_routines")], ["mute_listen", t("cap_row_mute_listen")], ["style", t("cap_row_style")], ["confirm", t("cap_row_confirm")],
+    ["notes", t("cap_row_notes")], ["media", t("cap_row_media")], ["notif_levels", t("cap_row_notif_levels")], ["pc", t("cap_row_pc")],
   ];
   const CAP_ACCESS = { notifications: ["notifications"], accessibility: ["accessibility"], restricted: ["restricted"],
     contacts: ["contacts", "call_log", "sms_read", "sms_send", "call"], hear: ["mic", "post_notifications"], assistant_role: ["assistant_role"], battery: ["battery"] };
-  const CAP_RESTRICTED_HINT = "Interrupteur grisé : Infos de l'appli → ⋮ → Autoriser les paramètres restreints.";
+  const CAP_RESTRICTED_HINT = t("cap_restricted_hint");
   const CAP_MISSING_SHOWN = ["contacts", "hear"];   // lignes à plusieurs accès : on dit lesquels manquent
   const CAP_ACTIONS = {   // lignes sans carte de présentation : bouton direct
-    accessibility: ["Ouvrir la page", () => ouvrir("accessibility")], contacts: ["Ouvrir la page", () => ouvrir("contacts")],
-    hear: ["Ouvrir la page", () => ouvrir("mic")], restricted: ["Ouvrir la fiche de l'appli", () => nativeCall("openAppDetails")],
-    voice: ["Choisir", () => openSheetOn("voix")],
+    accessibility: [t("cap_btn_open"), () => ouvrir("accessibility")], contacts: [t("cap_btn_open"), () => ouvrir("contacts")],
+    hear: [t("cap_btn_open"), () => ouvrir("mic")], restricted: [t("cap_btn_app_details"), () => nativeCall("openAppDetails")],
+    voice: [t("cap_btn_choose"), () => openSheetOn("voix")],
   };
   function redrawCapabilities() {
     const view = document.querySelector('#sheet .view[data-view="savoir"]');
@@ -224,17 +224,17 @@
       const name = document.createElement("span"); name.className = "cap-name"; name.textContent = row.label + (row.id === "dictation" && capDownload >= 0 ? " : " + capDownload + " %" : "");
       const st = document.createElement("span"); st.className = "cap-state " + (row.state === "blocked" ? "todo" : row.state); st.textContent = CAP_STATES[row.state];
       li.append(name, st);
-      const spec = CARDS[row.id], act = row.missing.length ? ["Ouvrir la page", () => ouvrir(row.missing[0])] : CAP_ACTIONS[row.id] || (spec && introFlat(spec));
-      if (row.state === "off") li.append(mk("Rallumer", async () => { await introDecide(row.id, "reopen"); const back = { topo: ["topo_mode", "on"], routines: ["routines_mode", "on"], style: ["style_mode", "exemples"], notes: ["notes_mode", "on"] }[row.id]; if (back) await reglage(back[0], back[1]); renderCapabilities(); }));
+      const spec = CARDS[row.id], act = row.missing.length ? [t("cap_btn_open"), () => ouvrir(row.missing[0])] : CAP_ACTIONS[row.id] || (spec && introFlat(spec));
+      if (row.state === "off") li.append(mk(t("cap_btn_enable"), async () => { await introDecide(row.id, "reopen"); const back = { topo: ["topo_mode", "on"], routines: ["routines_mode", "on"], style: ["style_mode", "exemples"], notes: ["notes_mode", "on"] }[row.id]; if (back) await reglage(back[0], back[1]); renderCapabilities(); }));
       else if ((row.state === "todo" || row.state === "blocked") && act) li.append(mk(act[0], () => { if (act[1]) act[1](); else introDecide(row.id, "done").then(renderCapabilities); }));
-      if (CAP_ACCESS[row.id] && row.state !== "ready" && row.state !== "off" && ["notifications", "accessibility", "contacts"].includes(row.id)) li.append(mk("Ne plus proposer", async () => { await introDecide(row.id === "contacts" ? "contacts" : row.id, "never"); renderCapabilities(); }));
+      if (CAP_ACCESS[row.id] && row.state !== "ready" && row.state !== "off" && ["notifications", "accessibility", "contacts"].includes(row.id)) li.append(mk(t("cap_btn_dismiss"), async () => { await introDecide(row.id === "contacts" ? "contacts" : row.id, "never"); renderCapabilities(); }));
       if (PHONE_ACCESS_NOTES[row.id] && row.state !== "ready" && row.state !== "off") li.append(el("div", "hint", withName(PHONE_ACCESS_NOTES[row.id])));
       if (row.extra) li.append(el("div", "hint", row.extra));
-      if (row.missing.length && row.state !== "ready") li.append(el("div", "hint", "À accorder : " + row.missing.map((a) => (PHONE_ACCESS[a] ? PHONE_ACCESS[a][0] : a)).join(", ") + "."));
+      if (row.missing.length && row.state !== "ready") li.append(el("div", "hint", t("cap_to_grant") + row.missing.map((a) => (PHONE_ACCESS[a] ? PHONE_ACCESS[a][0] : a)).join(", ") + "."));
       box.append(li);
     }
     if (native && typeof native.openAppDetails === "function") {   // les autres accès : la liste d'Android elle-même
-      const more = el("button", "linkbtn", "Toutes les autorisations dans Android"); more.type = "button"; more.dataset.capLink = "android";
+      const more = el("button", "linkbtn", t("cap_all_perms")); more.type = "button"; more.dataset.capLink = "android";
       more.onclick = () => nativeCall("openAppDetails"); box.append(more);
     }
     box.removeAttribute("aria-busy");

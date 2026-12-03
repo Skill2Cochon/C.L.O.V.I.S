@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.88",
+  "date": "2026-12-03",
+  "items": [
+   "Added an in-app Open-source licenses viewer under Settings > About.",
+   "Translated the About, Advanced, and What I can do screens into all 10 languages."
+  ]
+ },
+ {
   "version": "1.87",
   "date": "2026-12-03",
   "items": [

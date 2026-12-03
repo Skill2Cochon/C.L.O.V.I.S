@@ -477,6 +477,12 @@ final class ClovisBridge {
         activity.runOnUiThread(() -> BugReportDialog.show(activity));
     }
 
+    /** Bouton « Licences » d'À propos : affiche les licences open source embarquées dans `assets/licences/`. */
+    @JavascriptInterface
+    public void openLicenses() {
+        activity.runOnUiThread(() -> LicensesDialog.show(activity));
+    }
+
     /** Version de l'app : {"version":"1.26","code":27}. */
     @JavascriptInterface
     public String getAppVersion() {

@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Zurück zum Termux-Server</string>
     <string name="speech_error_code">Spracherkennungsfehler (%1$d).</string>
     <string name="err_read_failed">Lesen fehlgeschlagen: %1$s.</string>
+    <string name="licenses_title">Open-Source-Lizenzen</string>
+    <string name="licenses_notices">Hinweise zu Drittkomponenten</string>
+    <string name="licenses_empty">Keine Lizenzdatei in diesem Paket gefunden.</string>
+    <string name="licenses_read_error">Diese Lizenzdatei konnte nicht gelesen werden.</string>
+    <string name="licenses_truncated">(gekürzt; vollständiger Text im Repository)</string>
+    <string name="licenses_close">Schließen</string>
 </resources>

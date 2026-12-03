@@ -71,6 +71,11 @@
     $("report-hint").hidden = false;
     $("report-problem").addEventListener("click", () => native.reportProblem());
   })();
+  (function bindLicenses() {
+    if (!native || typeof native.openLicenses !== "function") return;
+    $("open-licenses").hidden = false;
+    $("open-licenses").addEventListener("click", () => native.openLicenses());
+  })();
   // 1.69 (essais, caché) : appui long (~1,5 s) sur le numéro de version = boîte NATIVE du choix du serveur (Termux / intégré).
   // L'élément est dans le HTML statique : le geste marche même si les appels d'API échouent. Aucune entrée visible.
   (function bindServerGesture() {

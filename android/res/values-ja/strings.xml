@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Termuxサーバーに戻る</string>
     <string name="speech_error_code">音声認識エラー（%1$d）。</string>
     <string name="err_read_failed">読み取れません: %1$s。</string>
+    <string name="licenses_title">オープンソースライセンス</string>
+    <string name="licenses_notices">サードパーティに関する通知</string>
+    <string name="licenses_empty">このパッケージにライセンスファイルが見つかりません。</string>
+    <string name="licenses_read_error">このライセンスファイルを読み込めませんでした。</string>
+    <string name="licenses_truncated">（一部省略；全文はリポジトリにあります）</string>
+    <string name="licenses_close">閉じる</string>
 </resources>

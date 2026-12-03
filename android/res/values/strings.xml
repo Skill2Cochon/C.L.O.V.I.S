@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Back to the Termux server</string>
     <string name="speech_error_code">Speech recognition error (%1$d).</string>
     <string name="err_read_failed">Cannot read: %1$s.</string>
+    <string name="licenses_title">Open-source licenses</string>
+    <string name="licenses_notices">Third-party notices</string>
+    <string name="licenses_empty">No license file found in this package.</string>
+    <string name="licenses_read_error">Unable to read this license file.</string>
+    <string name="licenses_truncated">(truncated; full text in the repository)</string>
+    <string name="licenses_close">Close</string>
 </resources>

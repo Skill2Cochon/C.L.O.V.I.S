@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Revenir au serveur Termux</string>
     <string name="speech_error_code">Erreur de reconnaissance vocale (%1$d).</string>
     <string name="err_read_failed">Lecture impossible : %1$s.</string>
+    <string name="licenses_title">Licences open source</string>
+    <string name="licenses_notices">Avis de composants tiers</string>
+    <string name="licenses_empty">Aucun fichier de licence dans cette application.</string>
+    <string name="licenses_read_error">Impossible de lire ce fichier de licence.</string>
+    <string name="licenses_truncated">(tronqué ; texte complet dans le dépôt)</string>
+    <string name="licenses_close">Fermer</string>
 </resources>

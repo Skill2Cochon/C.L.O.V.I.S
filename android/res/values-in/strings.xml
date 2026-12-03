@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">Kembali ke server Termux</string>
     <string name="speech_error_code">Kesalahan pengucapan (%1$d).</string>
     <string name="err_read_failed">Gagal membaca: %1$s.</string>
+    <string name="licenses_title">Lisensi sumber terbuka</string>
+    <string name="licenses_notices">Pemberitahuan pihak ketiga</string>
+    <string name="licenses_empty">Tidak ada file lisensi di dalam paket ini.</string>
+    <string name="licenses_read_error">Tidak dapat membaca file lisensi ini.</string>
+    <string name="licenses_truncated">(dipotong; teks lengkap ada di repositori)</string>
+    <string name="licenses_close">Tutup</string>
 </resources>

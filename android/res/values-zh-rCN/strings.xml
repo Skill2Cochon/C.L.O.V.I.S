@@ -397,4 +397,10 @@
     <string name="termux_return_long_label">返回 Termux 服务端</string>
     <string name="speech_error_code">语音识别错误（%1$d）。</string>
     <string name="err_read_failed">读取失败：%1$s。</string>
+    <string name="licenses_title">开源许可证</string>
+    <string name="licenses_notices">第三方声明</string>
+    <string name="licenses_empty">此安装包中未找到许可证文件。</string>
+    <string name="licenses_read_error">无法读取此许可证文件。</string>
+    <string name="licenses_truncated">（已截断；完整文本见代码仓库）</string>
+    <string name="licenses_close">关闭</string>
 </resources>
