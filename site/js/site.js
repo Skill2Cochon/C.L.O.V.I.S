@@ -19,7 +19,8 @@
   var hero = M && hcv ? M.mount(hcv, { greet: true, onDrag: freeDrag }) : null;
 
   // i18n: English in the page source, other languages from i18n/<lang>.json
-  var LANGS = ['en', 'fr', 'es', 'de', 'pt-BR', 'ru', 'hi', 'id', 'ja', 'zh-CN'], T = {};
+  var LANGS = ['en', 'fr', 'es', 'de', 'pt-BR', 'ru', 'hi', 'id', 'ja', 'zh-CN'], T = {}, currentLang = 'en';
+  var lastData = null, lastSource = null, lastOffline = false;
   function pickLang() {
     try { var s = localStorage.getItem('clovis-lang'); if (LANGS.indexOf(s) >= 0) return s; } catch (e) {}
     var n = (navigator.language || 'en'), full = LANGS.filter(function (l) { return l.toLowerCase() === n.toLowerCase(); })[0];
@@ -29,9 +30,13 @@
     var load = function (l) { return fetch('i18n/' + l + '.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }); };
     return load('en').then(function (en) { return lang === 'en' ? en : load(lang).then(function (x) { return Object.assign({}, en, x); }, function () { return en; }); })
       .then(function (t) {
-        T = t; document.documentElement.lang = lang;
+        currentLang = lang; T = t; document.documentElement.lang = lang;
+        if (t.title) document.title = t.title;
         Array.prototype.forEach.call(document.querySelectorAll('[data-i18n]'), function (n) { var k = n.getAttribute('data-i18n'); if (t[k]) n.textContent = t[k]; });
+        Array.prototype.forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (n) { var k = n.getAttribute('data-i18n-aria'); if (t[k]) n.setAttribute('aria-label', t[k]); });
         $('lang').value = lang;
+        if (lastData) render(lastData, lastSource);
+        else if (lastOffline) $('status').textContent = t.gh_offline || 'GitHub is not answering right now. See the repository directly.';
       });
   }
   applyLang(pickLang());
@@ -113,15 +118,22 @@
   function ago(iso) {
     var s = (Date.now() - new Date(iso).getTime()) / 1000;
     if (!isFinite(s)) return '';
-    if (s < 60) return 'just now';
+    if (s < 60) return T.just_now || 'just now';
     var u = [[31536000, 'year'], [2592000, 'month'], [86400, 'day'], [3600, 'hour'], [60, 'minute']];
-    for (var i = 0; i < u.length; i++) { var n = Math.floor(s / u[i][0]); if (n >= 1) return n + ' ' + u[i][1] + (n > 1 ? 's' : '') + ' ago'; }
+    for (var i = 0; i < u.length; i++) {
+      var n = Math.floor(s / u[i][0]);
+      if (n >= 1) {
+        try { if (typeof Intl !== 'undefined' && Intl.RelativeTimeFormat) return new Intl.RelativeTimeFormat(currentLang, { numeric: 'auto' }).format(-n, u[i][1]); } catch (e) {}
+        return n + ' ' + u[i][1] + (n > 1 ? 's' : '') + ' ago';
+      }
+    }
     return '';
   }
   function dayLabel(iso) {
     var d = new Date(iso), t = new Date(); var y = new Date(); y.setDate(t.getDate() - 1);
-    if (d.toDateString() === t.toDateString()) return 'Today';
-    if (d.toDateString() === y.toDateString()) return 'Yesterday';
+    if (d.toDateString() === t.toDateString()) return T.today || 'Today';
+    if (d.toDateString() === y.toDateString()) return T.yesterday || 'Yesterday';
+    try { return d.toLocaleDateString(currentLang, { weekday: 'long', day: 'numeric', month: 'long' }); } catch (e) {}
     return d.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
   }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -129,6 +141,7 @@
 
   var lastTop = null;
   function render(data, source) {
+    lastData = data; lastSource = source; lastOffline = false;
     var repo = data.repo || {};
     setStat('st-stars', repo.stars); setStat('st-forks', repo.forks); setStat('st-issues', repo.issues);
     var rel = $('st-release');
@@ -141,7 +154,7 @@
 
     var list = $('commits'); list.textContent = '';
     var commits = data.commits || [];
-    if (!commits.length) list.appendChild(el('li', 'empty', 'No commits to show yet.'));
+    if (!commits.length) list.appendChild(el('li', 'empty', T.no_commits || 'No commits to show yet.'));
     var day = '', top = commits.length ? commits[0].sha : null, fresh = lastTop && top !== lastTop;
     commits.forEach(function (c, i) {
       var dl = dayLabel(c.date);
@@ -156,7 +169,7 @@
       meta.appendChild(el('span', '', c.author));
       meta.appendChild(el('span', '', '· ' + ago(c.date)));
       if (c.sha && !c.sample) meta.appendChild(el('span', 'sha', c.sha.slice(0, 7)));
-      if (c.sample) meta.appendChild(el('span', 'sha', 'sample'));
+      if (c.sample) meta.appendChild(el('span', 'sha', T.sample || 'sample'));
       li.appendChild(a); li.appendChild(meta); list.appendChild(li);
     });
 
@@ -168,8 +181,9 @@
       a.appendChild(im); li.appendChild(a); ppl.appendChild(li);
     });
 
+    var srcLabel = source === 'live' ? (T.src_live || 'Live from GitHub') : source === 'cache' ? (T.src_cache || 'From GitHub') : (T.src_snapshot || 'Snapshot');
     var when = data.generatedAt ? ago(data.generatedAt) : '';
-    $('status').textContent = (source === 'live' ? 'Live from GitHub' : source === 'cache' ? 'From GitHub' : 'Snapshot') + (when ? ', updated ' + when : '');
+    $('status').textContent = when ? (T.status_updated || '{src}, updated {when}').replace('{src}', srcLabel).replace('{when}', when) : srcLabel;
     if (fresh && M) { if (mini) M.flash(mini, 'happy', 2); if (hero) M.flash(hero, 'happy', 1.6); }
     lastTop = top;
   }
@@ -183,7 +197,8 @@
       .catch(function () {
         if (c) { render(c.data, 'cache'); return; }
         return fetchFallback().then(function (d) { render(d, 'snapshot'); }).catch(function () {
-          $('status').textContent = 'GitHub is not answering right now. See the repository directly.';
+          lastOffline = true;
+          $('status').textContent = T.gh_offline || 'GitHub is not answering right now. See the repository directly.';
         });
       })
       .then(function () { if (mini) M.mood(mini, 'listen'); });
