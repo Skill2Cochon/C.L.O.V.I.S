@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.93 (03/12/2026)
+
+- Translated all 192 dynamic Settings field labels, options, units, section headings, and help hints (`clovis/ui/src/js/reglages-champs.js`) into all 10 supported languages (`en`, `fr`, `es`, `de`, `pt-BR`, `hi`, `id`, `ja`, `ru`, `zh-CN`), making the entire Settings screen natively multilingual with zero French fallback drift.
+
 ## 1.92 (03/12/2026)
 
 - Enabled end-to-end keyless local loopback LLM endpoints (`http://127.0.0.1:<port>/...` and `localhost`, excluding Clovis ports `8765`/`8766`) across backend (`clovis/providers.py`, `clovis/llm.py`), Settings (`modele-cle.js`), and first-run Onboarding (`ob-ecrans.js`, `ob-tables.js`, all 10 UI i18n catalogs), without relaxing API-key binding for remote `https://` providers.

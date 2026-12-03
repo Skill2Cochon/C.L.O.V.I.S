@@ -1,5 +1,12 @@
 [
  {
+  "version": "1.93",
+  "date": "2026-12-03",
+  "items": [
+   "Translated all 192 dynamic Settings labels, choices, units, headings, and help hints into all 10 supported languages (English, French, Spanish, German, Portuguese, Hindi, Indonesian, Japanese, Russian, Simplified Chinese)."
+  ]
+ },
+ {
   "version": "1.92",
   "date": "2026-12-03",
   "items": [
