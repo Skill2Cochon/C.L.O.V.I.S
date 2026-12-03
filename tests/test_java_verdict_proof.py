@@ -28,7 +28,7 @@ def test_wakeservice_under_2480_lines_and_no_java_over_2500():
 
 
 def test_no_new_permission_in_manifest():
-    assert MANIFEST.read_text(encoding="utf-8").count("<uses-permission") == 18
+    assert MANIFEST.read_text(encoding="utf-8").count("<uses-permission") == 15   # 2.0 Play Store : -3 permissions SMS / journal d'appels
 
 
 def test_no_new_setting_key():

@@ -53,7 +53,8 @@ def method_body(text: str, signature: str) -> str:
 # ---------------------------------------------------------------------------------------------- manifeste (n° 25, 25 bis)
 
 def test_manifest_still_18_permissions():
-    assert len(re.findall(r"<uses-permission\b", MANIFEST.read_text(encoding="utf-8"))) == 18
+    manifest = MANIFEST.read_text(encoding="utf-8")
+    assert len(re.findall(r"<uses-permission\b", manifest)) == 15   # 2.0 Play Store : READ_SMS, SEND_SMS, READ_CALL_LOG retirées
 
 
 def test_manifest_has_data_extraction_rules():

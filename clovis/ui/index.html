@@ -5319,6 +5319,7 @@ window.clovisOnboarding = (() => {
     const items = await api("/api/intro?moment=poll").then((v) => (v && v.items) || []).catch(() => []);
     const ledger = {}; for (const it of items) ledger[it.id] = it.state;
     const access = phoneAccess(), got = (id) => !!(access && access[id] && access[id].granted);
+    const activeAccess = (id) => CAP_ACCESS[id].filter((a) => !access || Object.prototype.hasOwnProperty.call(access, a));
     const notifGranted = access ? got("notifications") : !!(appSettings && appSettings.notification_access === true);   // app sans getPhoneAccess
     const dl = native && typeof native.sttDownloadState === "function" ? nativeJson("sttDownloadState", null) : null;   // téléchargement de la dictée haute précision en cours : pourcentage affiché sur la ligne
     capDownload = dl && dl.state && !["none", "idle", "done", "failed"].includes(dl.state) ? Math.max(0, Math.min(100, Number(dl.pct) || 0)) : -1;
@@ -5328,7 +5329,7 @@ window.clovisOnboarding = (() => {
     const on = (k, d) => (srv[k] === undefined ? d : srv[k] === "on");
     const ready = {
       notifications: notifGranted && srv.copilot !== "off", accessibility: got("accessibility"), restricted: got("restricted"),
-      contacts: CAP_ACCESS.contacts.every(got), hear: CAP_ACCESS.hear.every(got), assistant_role: got("assistant_role"),
+      contacts: activeAccess("contacts").every(got), hear: activeAccess("hear").every(got), assistant_role: got("assistant_role"),
       battery: got("battery") || srv.listen_mode === "on_demand", voiceprint: !!vp && vp.enrolled === true, parle: !!pp && pp.enrolled === true,
       speaker_check: !!sp && (sp.learned === true || sp.model !== "present"), voice: !!vs && !!vs.voice, appearance: ledger.appearance === "done" || !!localStorage.getItem("clovisTheme"),
       dictation: !!wk && /Parakeet/.test(String(wk.dictation || "")), google: connected, drive: driveOn && on("drive_mode", true),
@@ -5342,7 +5343,7 @@ window.clovisOnboarding = (() => {
       if (id === "restricted" && state === "todo" && access.restricted && access.restricted.blocked) state = "blocked";
       if (id === "speaker_check" && sp && sp.model !== "present") return null;   // ligne cachée sans modèle (F-D9)
       if (id === "battery" && srv.listen_mode === "on_demand") return null;
-      const missing = CAP_MISSING_SHOWN.includes(id) ? CAP_ACCESS[id].filter((a) => !got(a)) : [];
+      const missing = CAP_MISSING_SHOWN.includes(id) ? activeAccess(id).filter((a) => !got(a)) : [];
       const extra = id === "notifications" && !access && state === "todo" ? CAP_RESTRICTED_HINT : "";   // app sans getPhoneAccess : la consigne de l'ancien panneau
       return { id, label, state, missing, extra };
     }).filter(Boolean);

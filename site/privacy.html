@@ -71,7 +71,7 @@
         <li><strong>Microphone (<code>RECORD_AUDIO</code>):</strong> Used for on-device wake-word detection, local speech-to-text, and optional speaker voiceprint verification. Raw audio is processed on-device and never uploaded to C.L.O.V.I.S. servers.</li>
         <li><strong>Accessibility Service (<code>BIND_ACCESSIBILITY_SERVICE</code>):</strong> Optional. Enabled only by you in Android Settings so C.L.O.V.I.S. can read the current screen and perform taps/scrolls/typing you explicitly request. C.L.O.V.I.S. never reads password fields, never operates while the screen is locked, and strictly blocks banking, crypto, and authentication apps.</li>
         <li><strong>Notification Access:</strong> Optional. Used only for apps you explicitly check in Settings to announce or summarize incoming notifications.</li>
-        <li><strong>Contacts, SMS &amp; Calls:</strong> Optional. Granted only by you; irreversible actions require explicit Yes/No confirmation cards.</li>
+        <li><strong>Contacts &amp; Calls:</strong> Optional (<code>READ_CONTACTS</code>, <code>CALL_PHONE</code>). Granted only by you; irreversible actions require explicit Yes/No confirmation cards. C.L.O.V.I.S. 2.0 does <strong>not</strong> request restricted <code>READ_SMS</code>, <code>SEND_SMS</code>, or <code>READ_CALL_LOG</code> permissions.</li>
       </ul>
     </div>
 
@@ -119,7 +119,7 @@
         <li><strong>Microphone (<code>RECORD_AUDIO</code>) :</strong> Utilisé localement pour le mot d'éveil, la dictée vocale sur l'appareil et la vérification optionnelle de votre empreinte vocale. Aucun audio brut n'est envoyé à un serveur C.L.O.V.I.S.</li>
         <li><strong>Service d'accessibilité (<code>BIND_ACCESSIBILITY_SERVICE</code>) :</strong> Optionnel. Activé uniquement par vous dans Android pour lire l'écran et exécuter les gestes que vous demandez. C.L.O.V.I.S. ne lit jamais les champs mot de passe, n'agit jamais téléphone verrouillé et bloque strictement les applis bancaires, crypto et d'authentification.</li>
         <li><strong>Accès aux notifications :</strong> Optionnel. Limité aux applications que vous cochez explicitement dans Réglages.</li>
-        <li><strong>Contacts, SMS et Appels :</strong> Optionnels. Toute action définitive est protégée par une carte d'accord Oui/Non explicite.</li>
+        <li><strong>Contacts et Appels :</strong> Optionnels (<code>READ_CONTACTS</code>, <code>CALL_PHONE</code>). Toute action définitive est protégée par une carte d'accord Oui/Non explicite. C.L.O.V.I.S. 2.0 ne demande <strong>aucune</strong> permission restreinte <code>READ_SMS</code>, <code>SEND_SMS</code> ni <code>READ_CALL_LOG</code>.</li>
       </ul>
     </div>
 

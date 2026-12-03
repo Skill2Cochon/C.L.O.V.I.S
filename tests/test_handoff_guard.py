@@ -85,7 +85,10 @@ def test_hooks_come_before_the_authorization():
 
 def test_manifest_still_18_permissions():
     manifest = (ROOT / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")
-    assert len(re.findall(r"<uses-permission\b", manifest)) == 18
+    perms = re.findall(r'<uses-permission\b[^>]*android:name="([^"]+)"', manifest)
+    assert len(perms) == 15   # 2.0 Play Store : READ_SMS, SEND_SMS, READ_CALL_LOG retirées
+    for restricted in ("READ_SMS", "SEND_SMS", "READ_CALL_LOG"):
+        assert f"android.permission.{restricted}" not in perms, restricted
 
 
 def test_new_files_are_lf_and_within_the_size_limits():

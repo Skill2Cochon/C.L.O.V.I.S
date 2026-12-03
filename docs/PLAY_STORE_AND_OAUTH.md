@@ -77,5 +77,5 @@ Le fichier prêt à téléverser est produit dans `apk/clovis-2.0.aab`.
 - **Target SDK** : `targetSdkVersion=35` (Android 15) — déjà configuré en 2.0.
 - **Sécurité des données (Data Safety)** : déclarer « Aucune donnée collectée par le développeur » (serveur 100 % local sur le téléphone, politique sur `https://clovis-app.vercel.app/privacy.html`).
 - **Service d'accessibilité (`BIND_ACCESSIBILITY_SERVICE`)** : fournir une courte vidéo montrant la divulgation visible avant activation et le pilotage d'écran à la voix uniquement sur demande.
-- **Permissions SMS / Journal d'appels** : Google refuse presque toujours `READ_SMS`, `SEND_SMS` et `READ_CALL_LOG` pour les applis qui ne sont pas l'appli SMS/Téléphone par défaut. Si la revue Play Store les refuse, les utilisateurs garderont l'accès complet via le service d'accessibilité ou Google Contacts/Gmail sans ces 3 permissions.
+- **Permissions SMS / Journal d'appels** : **déjà retirées en 2.0** (`READ_SMS`, `SEND_SMS` et `READ_CALL_LOG` supprimées du manifeste — 15 permissions au total, aucune permission SMS/Call Log restreinte). Clovis passe par l'accès aux notifications, le service d'accessibilité et Google Contacts/Gmail.
 - **Test fermé obligatoire (compte personnel)** : 12 testeurs inscrits sur le lien de test fermé pendant 14 jours consécutifs avant le passage en Production publique.

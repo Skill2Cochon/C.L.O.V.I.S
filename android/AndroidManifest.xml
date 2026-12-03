@@ -21,13 +21,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- Lectures du pont (lot 3, L3), dangereuses : accordées par l'utilisateur depuis le panneau
-         « Autorisations du téléphone », jamais par ADB. READ_CALL_LOG et READ_SMS sont des permissions restreintes. -->
+         « Autorisations du téléphone », jamais par ADB.
+         2.0 (Google Play Store) : READ_CALL_LOG, READ_SMS et SEND_SMS retirées (permissions restreintes) ;
+         Clovis passe par l'accès aux notifications, l'accessibilité et Google Contacts/Gmail. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
-    <uses-permission android:name="android.permission.READ_SMS" />
-    <!-- Envoi de SMS par le pont (lot 3, L4), dangereuse et restreinte : accordée par l'utilisateur depuis le même
-         panneau, jamais par ADB. Pas de rôle SMS par défaut. -->
-    <uses-permission android:name="android.permission.SEND_SMS" />
     <!-- Appel par le pont (lot 3, L5), dangereuse : accordée par l'utilisateur depuis le même panneau, jamais par ADB.
          Pas de READ_PHONE_STATE ni de QUERY_ALL_PACKAGES. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />

@@ -9,6 +9,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
@@ -18,7 +19,11 @@ import android.provider.Settings;
 import android.util.Log;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Partie Android des autorisations du téléphone (lot 3, L3 ; lot 4, A1 : les 12 accès) : lit l'état réel et,
@@ -41,12 +46,34 @@ final class PhoneAccess {
     private static final String FRAGMENT_ARG_KEY = ":settings:fragment_args_key";
     private static final String SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args";
 
+    /** Cache immuable des permissions déclarées dans AndroidManifest.xml (2.0 : exclut les permissions retirées pour le Play Store). */
+    private static volatile Set<String> manifestPermissions;
+
     private PhoneAccess() {
     }
 
-    /** État des 12 accès. `activity` (ou null depuis le pont) sert seulement au refus définitif des demandes. */
+    private static Set<String> declaredPermissions(Context context) {
+        Set<String> cached = manifestPermissions;
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(
+                    context.getPackageName(), PackageManager.GET_PERMISSIONS);
+            Set<String> set = info != null && info.requestedPermissions != null
+                    ? new HashSet<>(Arrays.asList(info.requestedPermissions))
+                    : Collections.emptySet();
+            manifestPermissions = Collections.unmodifiableSet(set);
+            return manifestPermissions;
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            return Collections.emptySet();
+        }
+    }
+
+    /** État des accès déclarés dans le manifeste. `activity` (ou null depuis le pont) sert seulement au refus définitif. */
     static List<PhoneAccessState.Item> items(Context context, Activity activity) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Set<String> declared = declaredPermissions(context);
         boolean listener = MessageListener.accessGranted(context);
         boolean a11y = PhoneAccessState.accessibilityGranted(ClovisAccessibilityService.connected());
         SharedPreferences.Editor edit = prefs.edit();
@@ -76,9 +103,14 @@ final class PhoneAccess {
                     out.add(new PhoneAccessState.Item(id, notificationsAllowed(context),
                             runtimeBlocked(context, activity, prefs, edit, id)));
                     break;
-                default:
+                default: {
+                    String perm = PhoneAccessState.permissionOf(id);
+                    if (perm != null && !declared.isEmpty() && !declared.contains(perm)) {
+                        break;   // 2.0 : permission absente du manifeste (ex. SMS / journal d'appels)
+                    }
                     out.add(new PhoneAccessState.Item(id, granted(context, id),
                             runtimeBlocked(context, activity, prefs, edit, id)));
+                }
             }
         }
         if (listener) {
@@ -166,8 +198,11 @@ final class PhoneAccess {
                 item = candidate;
             }
         }
-        PhoneAccessState.Action action = PhoneAccessState.action(id, item != null && item.granted,
-                item != null && item.blocked, foreground);
+        if (item == null) {
+            return null;   // 2.0 : accès inconnu ou absent du manifeste
+        }
+        PhoneAccessState.Action action = PhoneAccessState.action(id, item.granted,
+                item.blocked, foreground);
         Log.i(TAG, "autorisations : demande " + (PhoneAccessState.known(id) ? id : "inconnue") + " -> " + action);
         boolean done;
         switch (action) {

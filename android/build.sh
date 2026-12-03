@@ -140,7 +140,7 @@ grep -q 'lockReporter.addUnlockCallback(topo::onUnlock);' "$POCKET/ClovisCore.ja
 [ "$(grep -c 'startPlayback(' "$POCKET/TopoCoordinator.java")" = 4 ] || topo_guard "startPlayback : une définition et trois appels seulement (décision, accord, commande)"
 if grep -n 'AlarmManager\|AlarmClock\|SET_ALARM' "$POCKET"/Topo*.java; then topo_guard "le topo ne touche jamais à l'alarme"; fi
 # Aucune permission ajoutée : 18.
-[ "$(grep -c '<uses-permission' "$ROOT/AndroidManifest.xml")" = 18 ] || topo_guard "le manifeste doit garder 18 permissions"
+[ "$(grep -c '<uses-permission' "$ROOT/AndroidManifest.xml")" = 15 ] || topo_guard "le manifeste doit garder 15 permissions"
 grep -q "android:versionCode=\"$VERSION_CODE\"" "$ROOT/AndroidManifest.xml" || topo_guard "versionCode du manifeste : $VERSION_CODE (clovis/VERSION)"
 # 1.61 (relecture) : bump() (la page prend la main, STOP de la page, écoute muette) coupe aussi le suivi d'une routine.
 grep -A2 'int bump()' "$POCKET/CoreRuns.java" | grep -q 'signalRuns.decrementAndGet()' || topo_guard "CoreRuns.bump doit couper le suivi de routine (signalRuns)"
