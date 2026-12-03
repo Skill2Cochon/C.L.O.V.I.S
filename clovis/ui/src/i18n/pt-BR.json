@@ -623,5 +623,12 @@
   "mc_22": "Chave não salva: ",
   "mc_23": "Chave não esquecida.",
   "mc_24": "Para torná-lo o provedor principal, toque em “Usar este provedor”.",
-  "mc_25": "Teste a chave primeiro: ela deve funcionar para servir como backup."
+  "mc_25": "Teste a chave primeiro: ela deve funcionar para servir como backup.",
+  "rc_01": "Configuração recusada pelo aplicativo.",
+  "rc_02": " não responde: palavra de ativação não salva.",
+  "rc_03": " não responde: configuração não salva.",
+  "rc_04": "configuração recusada",
+  "rc_05": " deve ser um número inteiro de ",
+  "rc_06": " a ",
+  "rc_07": "Mantenha pelo menos um aplicativo (para desativar tudo, use a chave Copiloto proativo)."
 }

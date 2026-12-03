@@ -49,7 +49,11 @@ public final class ListenPhraseCheck {
                 "hey Jarvis commence l'écoute s'il te plaît", "Jarvis, démarre l’écoute !",
                 // 1.71 : « silence » est une qualité SEULEMENT juste après « en » ; « écoute en silence » date de la 1.36
                 "écoute en silence", "Écoute en silence.", "écoute ma discussion en silence",
-                "écoute la réunion en silence", "Hey Jarvis, écoute en silence", "écoute en silence s'il te plaît"};
+                "écoute la réunion en silence", "Hey Jarvis, écoute en silence", "écoute en silence s'il te plaît",
+                // 1.96 : parité anglaise (réunion, conversation, écoute silencieuse)
+                "listen to the meeting", "Hey Jarvis, listen to our conversation", "listen to this discussion please",
+                "transcribe the meeting", "transcribe our conversation", "start listening", "begin listening",
+                "start transcription", "start silent listening", "listen quietly", "listen silently"};
         for (String s : yes) {
             expect("démarrage accepté : " + s, ListenPhrase.isStart(s));
         }
@@ -69,7 +73,11 @@ public final class ListenPhraseCheck {
                 // 1.71 (relecture C4) : « silence » est un ordre de silence, jamais une qualité d'écoute
                 "écoute, silence", "écoute silence", "silence", "écoute silence s'il te plaît",
                 "Hey Jarvis, écoute, silence", "en silence", "écoute en silence silence", "écoute silence en silence",
-                "écoute la réunion silence"};
+                "écoute la réunion silence",
+                // 1.96 : refus anglais (appel, musique, négation, question, hors vocabulaire)
+                "listen to me", "listen to the music", "listen to the phone call", "don't listen to the meeting",
+                "do not start listening", "listen to the briefing", "can you listen to the meeting",
+                "stop listening to the meeting", "listen to the meeting tomorrow"};
         for (String s : no) {
             expect("démarrage refusé : « " + s + " »", !ListenPhrase.isStart(s));
         }
@@ -83,7 +91,9 @@ public final class ListenPhraseCheck {
 
     private static void stop() {
         String[] yes = {"arrête l'écoute", "Arrête d'écouter", "fin de l'écoute", "stop écoute", "Jarvis, stop",
-                "hey Jarvis stop", "Jarvis arrête l'écoute", "ARRÊTE L'ÉCOUTE."};
+                "hey Jarvis stop", "Jarvis arrête l'écoute", "ARRÊTE L'ÉCOUTE.",
+                "stop listening", "Hey Jarvis, stop listening", "end listening", "stop transcription",
+                "end transcription", "finish listening"};
         for (String s : yes) {
             expect("arrêt accepté : " + s, ListenPhrase.isStop(s));
         }

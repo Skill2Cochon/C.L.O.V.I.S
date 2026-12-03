@@ -19,22 +19,28 @@ final class ListenPhrase {
     /** 1.71 : nombre de mots au plus d'une phrase de démarrage, appel retiré. */
     static final int MAX_START_WORDS = 8;
     private static final Set<String> VERBS = set("ecoute", "ecouter", "lance", "lancer", "commence", "commencer",
-            "demarre", "demarrer");
-    /** 1.71 : verbes de départ ; suivis du mot « écoute », ils suffisent (« lance l'écoute »). */
-    private static final Set<String> STARTERS = set("lance", "lancer", "commence", "commencer", "demarre", "demarrer");
-    private static final String LISTEN_NOUN = "ecoute";
+            "demarre", "demarrer", "listen", "listening", "start", "begin", "transcribe", "transcription");
+    /** 1.71 : verbes de départ ; suivis du mot « écoute » / « listening » / « transcription », ils suffisent. */
+    private static final Set<String> STARTERS = set("lance", "lancer", "commence", "commencer", "demarre", "demarrer",
+            "start", "begin");
+    private static final Set<String> LISTEN_NOUNS = set("ecoute", "listening", "transcription");
     /** 1.71 : « silence » n'est une qualité d'écoute que juste après « en » (« écoute en silence »), refus partout ailleurs. */
     private static final String QUIET = "silence";
     private static final String QUIET_LEAD = "en";
-    private static final Set<String> LINKS = set("la", "l", "une", "cette", "notre", "ma", "mon", "de", "du", "pour", "en");
-    private static final Set<String> LISTEN = set("ecoute", "ecouter");
-    private static final Set<String> OBJECTS = set("reunion", "conversation", "discussion", "silencieuse", "muette");
-    private static final Set<String> POLITE = set("s", "il", "te", "plait");
+    private static final Set<String> LINKS = set("la", "l", "une", "cette", "notre", "ma", "mon", "de", "du", "pour", "en",
+            "the", "a", "this", "our", "my", "to", "in");
+    private static final Set<String> LISTEN = set("ecoute", "ecouter", "listen", "listening", "transcribe");
+    private static final Set<String> OBJECTS = set("reunion", "conversation", "discussion", "silencieuse", "muette",
+            "meeting", "silent", "silently", "quiet", "quietly", "mute");
+    private static final Set<String> POLITE = set("s", "il", "te", "plait", "please");
     private static final Set<String> REFUSED = set("appel", "telephone", "telephonique", "musique", "radio", "podcast",
             "topo", "moi", "me", "pas", "ne", "n", "jamais", "demain", "hier", "quand", "si", "peux", "tu", "est", "quelle",
             "heure", "arrete", "stop", "fin",
+            "call", "phone", "music", "briefing", "not", "don", "dont", "never", "tomorrow", "yesterday", "when", "if",
+            "can", "you", "is", "what", "time", "end",
             "silence");   // 1.71 (relecture C4) : « silence » est un ordre de silence (1.66), jamais une qualité d'écoute
-    private static final Set<String> STOP = set("arrete l ecoute", "arrete d ecouter", "fin de l ecoute", "stop ecoute");
+    private static final Set<String> STOP = set("arrete l ecoute", "arrete d ecouter", "fin de l ecoute", "stop ecoute",
+            "stop listening", "stop transcription", "end listening", "end transcription", "finish listening");
     private static final Set<String> STOP_WITH_NAME = set("jarvis stop", "hey jarvis stop");
     private static final String[] CALLS = {"hey jarvis ", "jarvis "};
 
@@ -106,7 +112,7 @@ final class ListenPhrase {
             object |= quiet;
             listen |= LISTEN.contains(word);
             object |= OBJECTS.contains(word);
-            ordered |= starter && LISTEN_NOUN.equals(word);
+            ordered |= starter && LISTEN_NOUNS.contains(word);
             starter |= STARTERS.contains(word);
         }
         return (listen && object) || ordered;

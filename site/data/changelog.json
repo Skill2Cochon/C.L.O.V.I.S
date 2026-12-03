@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.96",
+  "date": "2026-12-03",
+  "items": [
+   "Added English voice parity to Android on-device silent listening and meeting transcription (listen to the meeting, transcribe our conversation, start/stop listening, end transcription) with strict refusal guards.",
+   "Translated the remaining 7 dynamic Settings validation and error messages across all 10 supported languages (632 synchronized keys per catalog)."
+  ]
+ },
+ {
   "version": "1.95",
   "date": "2026-12-03",
   "items": [

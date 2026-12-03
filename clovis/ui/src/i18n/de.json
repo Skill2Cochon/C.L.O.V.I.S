@@ -623,5 +623,12 @@
   "mc_22": "Schlüssel nicht gespeichert: ",
   "mc_23": "Schlüssel nicht vergessen.",
   "mc_24": "Um ihn zum Hauptanbieter zu machen, tippen Sie auf „Diesen Anbieter verwenden“.",
-  "mc_25": "Testen Sie den Schlüssel zuerst: Er muss funktionieren, um als Backup zu dienen."
+  "mc_25": "Testen Sie den Schlüssel zuerst: Er muss funktionieren, um als Backup zu dienen.",
+  "rc_01": "Einstellung von der App abgelehnt.",
+  "rc_02": " antwortet nicht: Aktivierungswort nicht gespeichert.",
+  "rc_03": " antwortet nicht: Einstellung nicht gespeichert.",
+  "rc_04": "Einstellung abgelehnt",
+  "rc_05": " muss eine ganze Zahl von ",
+  "rc_06": " bis ",
+  "rc_07": "Behalte mindestens eine App (um alles auszuschalten, nutze den Schalter Proaktiver Kopilot)."
 }

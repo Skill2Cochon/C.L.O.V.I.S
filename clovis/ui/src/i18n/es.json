@@ -623,5 +623,12 @@
   "mc_22": "Clave no guardada: ",
   "mc_23": "Clave no olvidada.",
   "mc_24": "Para convertirlo en el proveedor principal, pulsa “Usar este proveedor”.",
-  "mc_25": "Prueba la clave primero: debe funcionar para servir como copia de seguridad."
+  "mc_25": "Prueba la clave primero: debe funcionar para servir como copia de seguridad.",
+  "rc_01": "Ajuste rechazado por la aplicación.",
+  "rc_02": " no responde: palabra de activación no guardada.",
+  "rc_03": " no responde: ajuste no guardado.",
+  "rc_04": "ajuste rechazado",
+  "rc_05": " debe ser un número entero de ",
+  "rc_06": " a ",
+  "rc_07": "Deja al menos una aplicación (para desactivar todo, usa el interruptor Copiloto proactivo)."
 }

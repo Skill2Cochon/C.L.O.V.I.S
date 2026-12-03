@@ -623,5 +623,12 @@
   "mc_22": "Kunci tidak disimpan: ",
   "mc_23": "Kunci tidak dilupakan.",
   "mc_24": "Untuk menjadikannya penyedia utama, ketuk “Gunakan penyedia ini”.",
-  "mc_25": "Uji kunci terlebih dahulu: kunci harus berfungsi untuk bertindak sebagai cadangan."
+  "mc_25": "Uji kunci terlebih dahulu: kunci harus berfungsi untuk bertindak sebagai cadangan.",
+  "rc_01": "Pengaturan ditolak oleh aplikasi.",
+  "rc_02": " tidak merespons: kata pemicu tidak tersimpan.",
+  "rc_03": " tidak merespons: pengaturan tidak tersimpan.",
+  "rc_04": "pengaturan ditolak",
+  "rc_05": " harus berupa bilangan bulat dari ",
+  "rc_06": " sampai ",
+  "rc_07": "Pertahankan setidaknya satu aplikasi (untuk mematikan semua, gunakan sakelar Kopilot proaktif)."
 }

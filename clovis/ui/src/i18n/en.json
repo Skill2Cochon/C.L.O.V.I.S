@@ -623,5 +623,12 @@
   "mc_22": "Key not saved: ",
   "mc_23": "Key not forgotten.",
   "mc_24": "To make it the main provider, tap “Use this provider”.",
-  "mc_25": "Test the key first: it must work to serve as a backup."
+  "mc_25": "Test the key first: it must work to serve as a backup.",
+  "rc_01": "Setting refused by the app.",
+  "rc_02": " is not responding: wake word not saved.",
+  "rc_03": " is not responding: setting not saved.",
+  "rc_04": "setting refused",
+  "rc_05": " must be a whole number from ",
+  "rc_06": " to ",
+  "rc_07": "Keep at least one app (to turn all off, use the Proactive copilot switch)."
 }

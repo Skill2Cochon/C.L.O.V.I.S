@@ -234,7 +234,7 @@
   async function writeSetting(def, value) {
     if (def.where === "app") {
       const before = appSettings ? appSettings[def.key] : undefined;
-      if (nativeCall("setAppSetting", def.key, String(value)) !== true) throw new Error(def.refusal || "Réglage refusé par l'application.");
+      if (nativeCall("setAppSetting", def.key, String(value)) !== true) throw new Error(def.refusal || t("rc_01"));
       appSettings = Object.assign({}, appSettings, { [def.key]: value });
       if (def.key === "wake_phrase") {
         applyWakePhrase(value);
@@ -244,21 +244,21 @@
           if (before !== undefined && nativeCall("setAppSetting", "wake_phrase", String(before)) === true) {
             appSettings = Object.assign({}, appSettings, { wake_phrase: before }); applyWakePhrase(before);
           }
-          throw new Error(error.message === "unpaired" ? unpaired() : assistantName + " ne répond pas : mot d'éveil non enregistré.");
+          throw new Error(error.message === "unpaired" ? unpaired() : assistantName + t("rc_02"));
         }
       }
       return;
     }
     let data;
     try { data = await api("/api/config", { [def.key]: value }); }
-    catch (error) { throw new Error(error.message === "unpaired" ? unpaired() : assistantName + " ne répond pas : réglage non enregistré."); }
+    catch (error) { throw new Error(error.message === "unpaired" ? unpaired() : assistantName + t("rc_03")); }
     if (data.error) throw new Error(String(data.error));
     const saved = data.settings || { [def.key]: data[def.key] !== undefined ? data[def.key] : value };
     serverSettings = Object.assign({}, serverSettings, saved);
     // La forme d'adresse vit aux deux endroits : le serveur (textes) et l'app (question dite à voix haute).
     if (def.key === "address_form" && appBridge() && appSettings && appSettings.address_form !== undefined) {
       const form = saved.address_form !== undefined ? saved.address_form : value;
-      if (nativeCall("setAppSetting", "address_form", String(form)) !== true) throw new Error("Réglage refusé par l'application.");
+      if (nativeCall("setAppSetting", "address_form", String(form)) !== true) throw new Error(t("rc_01"));
       appSettings = Object.assign({}, appSettings, { address_form: form });
     }
     if (def.key === "ui_lang") { const asked = String(saved.ui_lang || value); window.clovisI18n.reload(asked === "auto" ? "" : asked); return; }   // la langue résolue est relue au rechargement
@@ -274,7 +274,7 @@
     const form = WAKE_FORM_OF[phrase];
     if (!form || !serverSchema || !serverSchema.wake_form || (serverSettings && serverSettings.wake_form === form)) return;
     const data = await api("/api/config", { wake_form: form });
-    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : "réglage refusé");
+    if (!data || data.error) throw new Error(data && data.error ? String(data.error) : t("rc_04"));
     serverSettings = Object.assign({}, serverSettings, data.settings || { wake_form: form });
   }
 
@@ -305,7 +305,7 @@
 
   function buildInt(def, box, errorNode) {
     const spec = specOf(def) || {};
-    const bounds = spec.min !== undefined && spec.max !== undefined ? " (" + spec.min + " à " + spec.max + " " + (def.unit || "") + ")" : "";
+    const bounds = spec.min !== undefined && spec.max !== undefined ? " (" + spec.min + t("rc_06") + spec.max + " " + (def.unit || "") + ")" : "";
     const id = "set-" + def.key;
     const label = el("label", "", withName(def.label, nameOf(def)) + bounds); label.htmlFor = id;
     const input = el("input"); input.id = id; input.type = "number"; input.step = "1"; input.inputMode = "numeric";
@@ -317,7 +317,7 @@
       const value = /^-?[0-9]+$/.test(raw) ? Number(raw) : NaN;
       const outside = !Number.isInteger(value) || (spec.min !== undefined && value < spec.min) || (spec.max !== undefined && value > spec.max);
       if (outside) {
-        showError(errorNode, def.key + " doit être un entier de " + spec.min + " à " + spec.max);
+        showError(errorNode, def.key + t("rc_05") + spec.min + t("rc_06") + spec.max);
         input.value = String(currentOf(def));
         return;
       }
@@ -366,7 +366,7 @@
     for (const input of inputs) {
       input.onchange = () => {
         const picked = inputs.filter((other) => other.checked).map((other) => other.value);
-        if (!picked.length && !def.allowEmpty) { showError(errorNode, "Garde au moins une appli (pour tout couper : interrupteur Copilote proactif)."); restore(); return; }
+        if (!picked.length && !def.allowEmpty) { showError(errorNode, t("rc_07")); restore(); return; }
         commit(def, picked, errorNode, restore);
       };
     }

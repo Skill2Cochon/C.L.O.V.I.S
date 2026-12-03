@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.96 (03/12/2026)
+
+- Added English voice parity to Android on-device silent listening / meeting transcription (`ListenPhrase.java` & `ListenPhraseCheck.java`: `listen to the meeting`, `transcribe our conversation`, `start listening`, `listen quietly`, `stop listening`, `end transcription`, while strictly refusing calls, music, briefings, negations, and standalone `silence`).
+- Translated the remaining 7 dynamic Settings validation and error strings (`reglages-champs.js`) across all 10 supported languages (632 synchronized keys per catalog).
+
 ## 1.95 (03/12/2026)
 
 - Added full English zero-LLM fast voice shortcuts across music, volume, and flashlight (`clovis/media_phrases.py`: `pause music`, `resume`, `next`, `skip song`, `previous track`, `volume up/down`, `louder`, `quieter`, `flashlight on/off`, `torch on/off`), morning briefing & greetings (`clovis/topo_rules.py`: `play my briefing`, `stop/pause/resume the briefing`, `good morning`, `hello`, `hi`), copilot speak/call responses (`clovis/agent_pending.py`: `speak`, `talk to me`, `I'm listening`, `go ahead`, `what's up`), and voice routine launching (`clovis/routine_rules.py`: `run/start/launch the <name> routine`).

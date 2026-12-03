@@ -623,5 +623,12 @@
   "mc_22": "Clé non enregistrée : ",
   "mc_23": "Clé non oubliée.",
   "mc_24": "Pour en faire le principal, appuie sur « Utiliser ce fournisseur ».",
-  "mc_25": "Essaie d'abord la clé : elle doit fonctionner pour servir de secours."
+  "mc_25": "Essaie d'abord la clé : elle doit fonctionner pour servir de secours.",
+  "rc_01": "Réglage refusé par l'application.",
+  "rc_02": " ne répond pas : mot d'éveil non enregistré.",
+  "rc_03": " ne répond pas : réglage non enregistré.",
+  "rc_04": "réglage refusé",
+  "rc_05": " doit être un entier de ",
+  "rc_06": " à ",
+  "rc_07": "Garde au moins une appli (pour tout couper : interrupteur Copilote proactif)."
 }
