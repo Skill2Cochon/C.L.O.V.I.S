@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.94",
+  "date": "2026-12-03",
+  "items": [
+   "Added full English voice command parity for Notes/Lists (delete, remove, check off, uncheck, cancel, never mind, don't forget) and Voice Routines (create, edit, enable, turn on/off, disable, delete).",
+   "Translated all 34 dynamic Model & Key screen messages into all 10 supported languages (625 synchronized keys per catalog)."
+  ]
+ },
+ {
   "version": "1.93",
   "date": "2026-12-03",
   "items": [

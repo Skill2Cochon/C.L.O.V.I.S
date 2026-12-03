@@ -67,29 +67,32 @@ REQUEST_MARK = "[demande de note, non journalisée : %d caractères]"
 # Effacer, retirer, cocher, décocher : jamais dans un tour qui a lu un contenu (écran, notification, message,
 # pièce jointe, mémoire, note) ; toujours avec un verbe de l'action, le nom de la liste et les mots de l'élément.
 DESTRUCTIVE_ACTIONS = ("check", "uncheck", "remove_item", "delete")
-_ERASE_STEMS = ("supprim", "effac", "retir", "enlev")
+_ERASE_STEMS = ("supprim", "effac", "retir", "enlev", "delet", "remov", "eras")
 _ERASE_EXACT = frozenset({"vide", "vider", "videz", "ote", "oter", "otez", "raye", "rayer", "rayez", "jette", "jeter",
-                          "jetez"})
+                          "jetez", "clear", "cleared", "empty", "discard", "trash"})
 ACTION_VERBS = {
     "delete": (_ERASE_STEMS, _ERASE_EXACT),
     "remove_item": (_ERASE_STEMS, _ERASE_EXACT),
-    "check": (("coch",), frozenset({"barre", "barrer", "barrez", "achete", "pris", "fait"})),
-    "uncheck": (("decoch",), frozenset()),
+    "check": (("coch",), frozenset({"barre", "barrer", "barrez", "achete", "pris", "fait",
+                                    "check", "checked", "tick", "ticked", "mark", "marked", "bought", "done", "got"})),
+    "uncheck": (("decoch", "uncheck", "untick"), frozenset()),
 }
 # Négations qui, dans les NEGATION_SPAN mots avant un mot de la demande, le nient (« ne surtout pas appeler »).
-NEGATIONS = frozenset({"ne", "n", "pas", "sans", "jamais", "rien", "aucun", "aucune"})
+NEGATIONS = frozenset({"ne", "n", "pas", "sans", "jamais", "rien", "aucun", "aucune",
+                       "not", "dont", "never", "without", "no"})
 NEGATION_SPAN = 3
 _DIGIT_EDGE = re.compile(r"(?<=\d)(?=[a-z])|(?<=[a-z])(?=\d)")
 # Correctif de la 1.31 : une demande du tour qui annule interdit de reprendre le texte d'une demande précédente.
-_CANCEL_EXACT = frozenset({"annule", "annuler", "annulez", "oublie", "oublier", "oubliez"})
+_CANCEL_EXACT = frozenset({"annule", "annuler", "annulez", "oublie", "oublier", "oubliez",
+                           "cancel", "cancelled", "canceled", "forget", "nevermind", "abort"})
 _LET_GO = frozenset({"laisse", "laissez", "laisser"})
-_WRITE_STEMS = ("not", "rappel", "ajout", "ecri", "inscri")
-_WRITE_EXACT = frozenset({"met", "mets", "mettre"})
+_WRITE_STEMS = ("not", "rappel", "ajout", "ecri", "inscri", "remind", "writ", "sav", "record")
+_WRITE_EXACT = frozenset({"met", "mets", "mettre", "add", "added", "adding", "put", "keep", "jot", "remember"})
 # Mots qui commencent comme un verbe d'écriture sans en être un.
-_NOT_WRITE = frozenset({"notre", "notamment", "notable"})
+_NOT_WRITE = frozenset({"notre", "notamment", "notable", "not", "nothing", "notice", "savez", "savons", "savoir"})
 # Après relecture : une demande précédente ne fournit le texte d'une note que si le tour en cours demande d'écrire (verbe
 # d'écriture non nié) ou corrige (« non », « plutôt »).
-_CORRECTIONS = frozenset({"non", "plutot"})
+_CORRECTIONS = frozenset({"non", "plutot", "no", "actually", "instead", "rather"})
 # Garde des répétitions : au plus REFUSAL_TRIES refus d'écriture ou de rappel par demande, puis l'outil n'agit plus.
 REFUSAL_TRIES = 2
 TOO_MANY = ("Refusé : deux refus déjà dans cette demande. N'appelle plus l'outil notes ; réponds à l'utilisateur en "
@@ -190,12 +193,21 @@ def named_in(text: object, request: object) -> bool:
 
 
 def _without_dont_forget(request: list[str]) -> list[str]:
-    """Retire « n'oublie pas » (et ses formes) : ce n'est pas une négation de ce qui suit."""
+    """Retire « n'oublie pas » / « don't forget » (et ses formes) : ce n'est pas une négation de ce qui suit."""
     kept, i = [], 0
     while i < len(request):
         if request[i] in ("n", "ne") and i + 2 < len(request) and request[i + 1].startswith("oubli") \
                 and request[i + 2] == "pas":
             i += 3
+            continue
+        if request[i] == "don" and i + 2 < len(request) and request[i + 1] == "t" and request[i + 2] == "forget":
+            i += 3
+            continue
+        if request[i] == "do" and i + 2 < len(request) and request[i + 1] == "not" and request[i + 2] == "forget":
+            i += 3
+            continue
+        if request[i] == "dont" and i + 1 < len(request) and request[i + 1] == "forget":
+            i += 2
             continue
         kept.append(request[i])
         i += 1
@@ -553,13 +565,15 @@ def is_earlier(agent: "Agent", source: own_requests.OwnRequest | None) -> bool:
 
 
 def cancels(request: object) -> bool:
-    """Vrai si la demande annule : « annule », « laisse tomber », « oublie » (pas « n'oublie pas »), ou un verbe
-    d'écriture nié (« ne me le rappelle pas », « ne note rien »)."""
+    """Vrai si la demande annule : « annule », « laisse tomber », « oublie », « cancel », « never mind » (pas « n'oublie
+    pas » / « don't forget »), ou un verbe d'écriture nié (« ne me le rappelle pas », « ne note rien », « don't save »)."""
     asked = _without_dont_forget(words(request))
     for i, word in enumerate(asked):
         if word in _CANCEL_EXACT or (word in _LET_GO and i + 1 < len(asked) and asked[i + 1] == "tomber"):
             return True
-        if (word in _WRITE_EXACT or word.startswith(_WRITE_STEMS)) and policy._is_negated(asked, i):
+        if word == "never" and i + 1 < len(asked) and asked[i + 1] == "mind":
+            return True
+        if word not in _NOT_WRITE and (word in _WRITE_EXACT or word.startswith(_WRITE_STEMS)) and policy._is_negated(asked, i):
             return True
     return False
 

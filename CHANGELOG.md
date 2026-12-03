@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.94 (03/12/2026)
+
+- Added full English voice command parity for Notes/Lists (`clovis/notes.py`: `delete`, `remove`, `clear`, `check off`, `mark as bought`, `uncheck`, `cancel`, `never mind`, `don't forget`, English negations & write/correction triggers) and Voice Routines (`clovis/routine_voice.py`: `create`, `edit`, `update`, `enable`, `turn on/off`, `switch on/off`, `disable`, `pause`, `delete`, preserving strict preposition safety so `"remove the flashlight from the routine"` never deletes the routine).
+- Translated all 34 dynamic Model & Key Settings messages (`clovis/ui/src/js/modele-cle.js`, +25 new keys, 9 reused keys) into all 10 supported languages (625 synchronized keys per catalog).
+
 ## 1.93 (03/12/2026)
 
 - Translated all 192 dynamic Settings field labels, options, units, section headings, and help hints (`clovis/ui/src/js/reglages-champs.js`) into all 10 supported languages (`en`, `fr`, `es`, `de`, `pt-BR`, `hi`, `id`, `ja`, `ru`, `zh-CN`), making the entire Settings screen natively multilingual with zero French fallback drift.

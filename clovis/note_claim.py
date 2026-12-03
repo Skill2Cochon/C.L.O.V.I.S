@@ -107,7 +107,7 @@ _SAVING_WORDS = frozenset({"note", "notes", "noter", "notez", "noté", "retiens"
                            "schedule", "shopping", "todo", "calendar"})
 _SAVING_PREFIXES = ("list", "rappel", "rappell", "memo", "remind")
 # Mots de correction (« non, plutôt à 16 h ») : même ensemble que `notes._CORRECTIONS` (un test vérifie l'égalité).
-CORRECTION_WORDS = frozenset({"non", "plutot"})
+CORRECTION_WORDS = frozenset({"non", "plutot", "no", "actually", "instead", "rather"})
 
 
 def request_is_about_saving(request: object) -> bool:

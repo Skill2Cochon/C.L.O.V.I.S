@@ -36,9 +36,9 @@
   }
   function backupHelp() {
     const countries = backupList().map((id) => (providerOf(id) || {}).country).filter(Boolean);
-    if (!countries.length) return "Aucun secours choisi : tes demandes ne partent que chez le principal. Pour en choisir un, essaie sa clé puis donne-lui le rôle « Secours ».";
-    return "Si le principal ne répond pas, tes demandes partent chez le secours (pays : " + Array.from(new Set(countries)).join(", ")
-      + "). Choisis-le toi-même ; mets chaque fournisseur sur « Non utilisé » pour ne jamais basculer.";
+    if (!countries.length) return t("mc_01");
+    return t("mc_02") + Array.from(new Set(countries)).join(", ")
+      + t("mc_03");
   }
   const providerOf = (id) => PROVIDERS.find((p) => p.id === id) || null;
   const activeProvider = () => String((serverSettings && serverSettings.llm_provider) || "deepseek");
@@ -47,7 +47,7 @@
   const baseBad = () => { const v = $("llm-base").value.trim().toLowerCase(); return !!v && !validCustomBase(v) && !partialCustomBase(v); };
   function providerOptions(active) {
     return PROVIDERS.map((p) => {
-      const option = el("option", "", p.name + (p.id === active ? " · utilisé" : "") + (hasKeys[p.id] ? " · clé enregistrée" : ""));
+      const option = el("option", "", p.name + (p.id === active ? t("mc_04") : "") + (hasKeys[p.id] ? t("mc_05") : ""));
       option.value = p.id;
       return option;
     });
@@ -56,40 +56,40 @@
     const on = llmSupported();
     $("llm-choice").hidden = !on; $("llm-test").hidden = !on;
     if (!on) return;
-    const p = llmPicked(), active = activeProvider(), custom = p.id === "custom", label = custom ? "ce service" : p.name;
+    const p = llmPicked(), active = activeProvider(), custom = p.id === "custom", label = custom ? t("ob_this_service") : p.name;
     $("llm-provider").replaceChildren(...providerOptions(active));
     $("llm-provider").value = p.id;
-    $("llm-warn").replaceChildren(el("strong", "", "Chaque fournisseur facture à l'usage sur ta propre carte. Fixe une limite de dépense chez lui. "
-      + assistantName + " consomme davantage quand il agit sur l'écran ou que le copilote est actif."));
+    $("llm-warn").replaceChildren(el("strong", "", t("mc_06")
+      + assistantName + t("mc_07")));
     $("llm-line").textContent = p.line;
     $("llm-custom").hidden = !custom;
     $("llm-base-err").hidden = !custom || !baseBad();
     $("llm-page-row").hidden = custom || !p.page;
-    if (!custom && p.page) { $("llm-page").href = p.page; $("llm-page").textContent = "Ouvrir la page des clés de " + p.name; }
-    $("key-label").textContent = "Clé de " + label;
+    if (!custom && p.page) { $("llm-page").href = p.page; $("llm-page").textContent = t("mc_08") + p.name; }
+    $("key-label").textContent = t("mc_09") + label;
     // 1.62 : l'aperçu (préfixe public et 4 derniers caractères) va dans le placeholder, jamais dans la valeur du champ
-    $("key").placeholder = hasKeys[p.id] ? (keyPreviews[p.id] ? "Clé enregistrée : " + keyPreviews[p.id] : "Clé enregistrée")
+    $("key").placeholder = hasKeys[p.id] ? (keyPreviews[p.id] ? t("mc_10") + keyPreviews[p.id] : t("ob_key_placeholder"))
       : (p.id === "deepseek" ? "sk-…" : "");
     slot("key-health").textContent = keyStateLine(p.id);
     slot("key-forget").hidden = !hasKeys[p.id]; slot("key-forget").disabled = llm.busy;
-    slot("key-forget").textContent = forgetArmed === p.id ? "Confirmer : oublier la clé" : "Oublier cette clé";
+    slot("key-forget").textContent = forgetArmed === p.id ? t("mc_11") : t("set_key_forget");
     slot("llm-role-box").hidden = custom || (!hasKeys[p.id] && backupList().indexOf(p.id) < 0);   // un secours sans clé reste retirable
     slot("llm-role").value = roleOf(p.id); slot("llm-role").disabled = llm.busy || p.id === activeProvider();
     slot("backup-help").textContent = backupHelp();
-    $("key-hint").textContent = (hasKeys[p.id] ? "Une clé est déjà enregistrée : « Essayer la clé » l'essaie si le champ reste vide. " : "")
-      + "Enregistrée uniquement sur ce téléphone. Laisse vide pour ne pas la changer. Entrée ou « Essayer la clé » l'enregistre.";
-    $("llm-sent").textContent = "Part chez " + label + " : tes demandes, le texte de l'écran lu, les messages résumés par le copilote. Pays : " + p.country + ".";
+    $("key-hint").textContent = (hasKeys[p.id] ? t("mc_12") : "")
+      + t("mc_13");
+    $("llm-sent").textContent = t("mc_14") + label + t("mc_15") + p.country + ".";
     const code = llm.codes[p.id];
-    $("key-result").textContent = llm.busy ? "J'essaie la clé…" : llm.err || (code ? KEY_RESULTS[code] || "Pas de réseau" : "");
-    $("key-try").disabled = llm.busy; $("key-try").textContent = llm.busy ? "Essai…" : "Essayer la clé";
+    $("key-result").textContent = llm.busy ? t("ob_key_trying") : llm.err || (code ? KEY_RESULTS[code] || t("ob_key_network_label") : "");
+    $("key-try").disabled = llm.busy; $("key-try").textContent = llm.busy ? t("ob_try_busy") : t("ob_try");
     $("llm-use").hidden = !(code === "ok" && p.id !== active); $("llm-use").disabled = llm.busy;
-    $("dot-key").title = "Clé " + (custom && active === "custom" ? "du service" : (providerOf(active) || p).name);
+    $("dot-key").title = t("mc_16") + (custom && active === "custom" ? t("mc_17") : (providerOf(active) || p).name);
   }
   // Pour « Autre » : adresse https (ou locale http://127.0.0.1:<port>/…) et nom de modèle obligatoires ; l'adresse est
   // enregistrée avant la clé (le serveur lie la clé « custom » à cette adresse et l'efface si elle change).
   async function prepareCustom() {
     const base = $("llm-base").value.trim();
-    if (!validCustomBase(base) || !$("llm-model").value.trim()) throw new Error("Pour « Autre », il faut une adresse https (ou locale 127.0.0.1:port) et un nom de modèle.");
+    if (!validCustomBase(base) || !$("llm-model").value.trim()) throw new Error(t("mc_18"));
     if (base.replace(/\/+$/, "") !== String(serverSettings.llm_base_url || "")) await writeSetting({ where: "server", key: "llm_base_url" }, base);
   }
   async function sendKey(p, typed) {
@@ -97,7 +97,7 @@
     const pending = api("/api/llm/key", body);
     body.key = "";
     const answer = await pending;
-    if (!answer || answer.error) throw new Error(answer && answer.error ? String(answer.error) : "Clé refusée par le moteur.");
+    if (!answer || answer.error) throw new Error(answer && answer.error ? String(answer.error) : t("ob_err_key_refused"));
     hasKeys = Object.assign({}, hasKeys, { [p.id]: answer.has_key === true });
     await refreshKeyInfo();
   }
@@ -112,18 +112,18 @@
   }
   // Lit le champ et le vide aussitôt : la clé ne reste jamais affichée ni dans le DOM pendant l'envoi.
   function takeKey() { const field = $("key"), typed = field.value.trim(); field.value = ""; return typed; }
-  function llmError(error) { return error.message === "unpaired" ? unpaired() : String(error.message || "Essai impossible."); }
+  function llmError(error) { return error.message === "unpaired" ? unpaired() : String(error.message || t("ob_err_try")); }
   async function tryKey() {
     if (!llmSupported() || llm.busy) return;
     const p = llmPicked(), custom = p.id === "custom", local = custom && isLocalBase($("llm-base").value.trim());
     let typed = takeKey();
-    if (!typed && !hasKeys[p.id] && !local) { llm = Object.assign({}, llm, { err: "Colle d'abord la clé." }); renderLlm(); return; }
+    if (!typed && !hasKeys[p.id] && !local) { llm = Object.assign({}, llm, { err: t("mc_19") }); renderLlm(); return; }
     llm = Object.assign({}, llm, { busy: true, err: "", codes: Object.assign({}, llm.codes, { [p.id]: undefined }) }); renderLlm();
     try {
       if (custom) await prepareCustom();
       if (typed) { const sending = sendKey(p, typed); typed = ""; await sending; }
       const test = await api("/api/llm/test", custom ? { provider: p.id, model: $("llm-model").value.trim() } : { provider: p.id });
-      if (!test || test.error) throw new Error(test && test.error ? String(test.error) : "Essai impossible.");
+      if (!test || test.error) throw new Error(test && test.error ? String(test.error) : t("ob_err_try"));
       const code = test.ok === true ? "ok" : String(test.code || "network");
       keyHealth = Object.assign({}, keyHealth, { [p.id]: { state: code, at: Math.floor(Date.now() / 1000) } });   // sans recharger la page
       llm = Object.assign({}, llm, { busy: false, codes: Object.assign({}, llm.codes, { [p.id]: code }) });
@@ -140,7 +140,7 @@
     llm = Object.assign({}, llm, { busy: true, err: "" }); renderLlm();
     try {
       const data = await api("/api/config", patch);
-      if (!data || data.error) throw new Error(data && data.error ? String(data.error) : "Réglage non enregistré.");
+      if (!data || data.error) throw new Error(data && data.error ? String(data.error) : t("mc_20"));
       serverSettings = Object.assign({}, serverSettings, data.settings || patch);
       llm = Object.assign({}, llm, { busy: false, picked: null });
     } catch (error) { llm = Object.assign({}, llm, { busy: false, err: llmError(error) }); }
@@ -150,12 +150,12 @@
   async function saveKey() {
     let typed = takeKey();
     if (!typed) return;
-    if (!llmSupported()) { await api("/api/config", { deepseek_key: typed }).catch(() => add("msg error", "Clé non enregistrée.")); typed = ""; return; }
+    if (!llmSupported()) { await api("/api/config", { deepseek_key: typed }).catch(() => add("msg error", t("mc_21"))); typed = ""; return; }
     const p = llmPicked();
     try {
       if (p.id === "custom") await prepareCustom();
       const sending = sendKey(p, typed); typed = ""; await sending;
-    } catch (error) { typed = ""; add("msg error", "Clé non enregistrée : " + llmError(error)); }
+    } catch (error) { typed = ""; add("msg error", t("mc_22") + llmError(error)); }
   }
   // « Oublier cette clé » : seul moyen d'effacer une clé (un envoi vide n'efface rien) ; deux appuis, sans boîte du navigateur.
   async function forgetKey() {
@@ -171,7 +171,7 @@
     llm = Object.assign({}, llm, { busy: true, err: "" }); renderLlm();
     try {
       const answer = await api("/api/llm/key", { provider: p.id, forget: true });
-      if (!answer || answer.error) throw new Error(answer && answer.error ? String(answer.error) : "Clé non oubliée.");
+      if (!answer || answer.error) throw new Error(answer && answer.error ? String(answer.error) : t("mc_23"));
       hasKeys = Object.assign({}, hasKeys, { [p.id]: answer.has_key === true });
       await refreshKeyInfo();
       llm = Object.assign({}, llm, { busy: false, codes: Object.assign({}, llm.codes, { [p.id]: undefined }) });
@@ -183,18 +183,18 @@
   async function setRole(value) {
     const p = llmPicked();
     if (value === "principal" && !llm.busy && p.id !== activeProvider()) {
-      llm = Object.assign({}, llm, { err: "Pour en faire le principal, appuie sur « Utiliser ce fournisseur »." }); renderLlm(); return;
+      llm = Object.assign({}, llm, { err: t("mc_24") }); renderLlm(); return;
     }
     if (llm.busy || p.id === activeProvider() || value === "principal") { renderLlm(); return; }
     const rest = backupList().filter((id) => id !== p.id);
     if (value !== "none") {
-      if (keyState(p.id) !== "ok") { llm = Object.assign({}, llm, { err: "Essaie d'abord la clé : elle doit fonctionner pour servir de secours." }); renderLlm(); return; }
+      if (keyState(p.id) !== "ok") { llm = Object.assign({}, llm, { err: t("mc_25") }); renderLlm(); return; }
       rest.splice(Math.min(Number(value) - 1, rest.length), 0, p.id);
     }
     llm = Object.assign({}, llm, { busy: true, err: "" }); renderLlm();
     try {
       const data = await api("/api/config", { llm_backup: rest });
-      if (!data || data.error) throw new Error(data && data.error ? String(data.error) : "Réglage non enregistré.");
+      if (!data || data.error) throw new Error(data && data.error ? String(data.error) : t("mc_20"));
       serverSettings = Object.assign({}, serverSettings, data.settings || { llm_backup: rest });
       llm = Object.assign({}, llm, { busy: false });
     } catch (error) { llm = Object.assign({}, llm, { busy: false, err: llmError(error) }); }

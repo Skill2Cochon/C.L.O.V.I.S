@@ -48,6 +48,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.91** : rappels et déclencheurs de notes bilingues anglais (`reminders.py`, `note_claim.py`) ; support des serveurs LLM locaux loopback (`http://127.0.0.1:<port>` hors ports `8765`/`8766`, `providers.py`) pour préparer les modèles locaux sur TPU/NPU ; durcissement tour 2 sur `agent_calendar` et `agent_tasks` (titres ancrés dans la demande en contexte tiers).
 - **1.92** : support complet de bout en bout des serveurs LLM locaux loopback sans clé API (serveur `providers.py`/`llm.py`, Réglages `modele-cle.js`, accueil `ob-ecrans.js`/`ob-tables.js` et 10 catalogues i18n) ; durcissement anti-injection sur le 2e appel `web_search` (requête ancrée sur la demande utilisateur) et blocage des mutations de routines après lecture d'une page navigateur (`_browser_read`).
 - **1.93** : traduction en 10 langues des 192 libellés, choix, unités, titres et textes d'aide dynamiques des Réglages (`clovis/ui/src/js/reglages-champs.js`, `clovis/ui/src/i18n/*.json`).
+- **1.94** : parité vocale anglaise complète pour les notes/listes (`notes.py`) et les routines vocales (`routine_voice.py`, avec garde de préposition pour ne jamais supprimer une routine lors d'une modification) ; traduction en 10 langues des 34 messages dynamiques de l'écran « Modèle et clé » (`modele-cle.js`, 625 clés par catalogue).
 
 ---
 

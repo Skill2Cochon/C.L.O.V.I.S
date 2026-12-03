@@ -21,13 +21,20 @@ MARKER = "routine"
 # Verbes (mots normalisés sans accents) : (racines, mots exacts). Une racine couvre toutes ses formes.
 VERBS = {
     "create": ((), frozenset({"cree", "creer", "creez", "crees", "ajoute", "ajouter", "ajoutez", "programme", "programmer",
-                              "programmez", "fais", "faire", "faites", "enregistre", "enregistrer", "nouvelle", "nouveau"})),
-    "update": (("modifi", "chang", "remplac", "ajout", "retir", "enlev", "corrig"), frozenset({"met", "mets", "mettre"})),
-    "enable": (("activ", "reactiv"), frozenset({"allume", "allumer", "allumez", "rallume", "remets", "remet"})),
-    "disable": (("desactiv", "coup", "suspend"), frozenset({"eteins", "eteindre", "eteignez", "eteint", "arrete", "arreter"})),
+                              "programmez", "fais", "faire", "faites", "enregistre", "enregistrer", "nouvelle", "nouveau",
+                              "create", "created", "add", "added", "make", "made", "set", "setup", "schedule", "save",
+                              "new", "build"})),
+    "update": (("modifi", "chang", "remplac", "ajout", "retir", "enlev", "corrig", "updat", "edit", "replac", "remov"),
+               frozenset({"met", "mets", "mettre", "add", "set", "put"})),
+    "enable": (("activ", "reactiv", "enabl"), frozenset({"allume", "allumer", "allumez", "rallume", "remets", "remet",
+                                                         "start", "resume"})),
+    "disable": (("desactiv", "coup", "suspend", "disabl", "deactivat", "paus"),
+                frozenset({"eteins", "eteindre", "eteignez", "eteint", "arrete", "arreter", "stop", "mute"})),
     "delete": (notes._ERASE_STEMS, notes._ERASE_EXACT),
 }
-_NEEDS_TARGET = ("enable", "disable", "delete")   # le mot « routine » doit suivre le verbe (2 mots au plus)
+_SWITCH_VERBS = frozenset({"turn", "switch"})
+_TARGET_BREAKS = frozenset({"de", "du", "des", "dans", "pour", "qui", "from", "in", "of", "to", "that", "which"})
+_NEEDS_TARGET = ("enable", "disable", "delete")   # le mot « routine » doit suivre le verbe (sans préposition de provenance)
 _STREAMS = {"music": "musique", "ring": "sonnerie", "alarm": "alarme"}
 _CARD_VERB = {"create": "Créer", "update": "Modifier"}
 _DONE_WORD = {"create": "créée", "update": "modifiée", "enable": "allumée", "disable": "éteinte", "delete": "supprimée"}
@@ -46,16 +53,32 @@ def asked_verb(action: str, request: object) -> bool:
     stems, exact = VERBS[action]
     asked = notes._without_dont_forget(notes.words(request))
     for index, word in enumerate(asked):
-        if (word in exact or any(word.startswith(stem) for stem in stems)) and not policy._is_negated(asked, index):
-            if action in _NEEDS_TARGET and not _targets_routine(asked, index):
+        matched = word in exact or any(word.startswith(stem) for stem in stems)
+        target_from = index
+        if not matched and action in ("enable", "disable") and word in _SWITCH_VERBS:
+            particle = "on" if action == "enable" else "off"
+            if index + 1 < len(asked) and asked[index + 1] == particle:
+                matched, target_from = True, index + 1
+            elif index + 2 < len(asked) and asked[index + 2] == particle and asked[index + 1] != "routine":
+                matched, target_from = True, index + 2
+        if matched and not policy._is_negated(asked, index):
+            if action in _NEEDS_TARGET and not _targets_routine(asked, target_from):
                 continue   # « retire la lampe de la routine » modifie ; « crée une routine qui allume la lampe » ne l'allume pas
             return True
     return False
 
 
 def _targets_routine(asked: list, index: int) -> bool:
-    """Le mot « routine… » est l'un des 2 mots qui suivent le verbe (« supprime la routine », « efface ma routine »)."""
-    return any(w.startswith(MARKER) for w in asked[index + 1:index + 3])
+    """Le mot « routine… » suit le verbe dans les 2 mots suivants (« supprime la routine »), ou jusqu'à 5 mots en
+    anglais (« enable the good night routine ») sans préposition d'appartenance/provenance entre les deux."""
+    if any(w.startswith(MARKER) for w in asked[index + 1:index + 3]):
+        return True
+    for w in asked[index + 1:index + 6]:
+        if w in _TARGET_BREAKS:
+            return False
+        if w.startswith(MARKER):
+            return True
+    return False
 
 
 def said_in(text: object, request: object) -> bool:
