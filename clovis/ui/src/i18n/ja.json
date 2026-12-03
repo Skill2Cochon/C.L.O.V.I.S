@@ -394,5 +394,17 @@
   "set_confirm_never": "なし",
   "set_confirm_money": "決済・インストール・初期化のみ",
   "set_confirm_always": "常に",
-  "set_confirm_hint": "はい / いいえの確認カードはここで選んだ操作にのみ表示されます。保護対象アプリは常にブロックされます。"
+  "set_confirm_hint": "はい / いいえの確認カードはここで選んだ操作にのみ表示されます。保護対象アプリは常にブロックされます。",
+  "set_topo_news_h": "朝のニュース（無料フィード）",
+  "set_topo_news_hint": "APIキーやアカウント不要の公開RSSフィード：朝のブリーフィングに含めたい分野を選んでください。",
+  "ob_news_say": "朝のニュースで興味のある分野は？",
+  "ob_news_hint": "任意：朝のブリーフィング用の無料トピックを選択（設定でいつでも変更可能）。",
+  "topo_news_monde": "世界のニュース",
+  "topo_news_tech": "テクノロジー・AI",
+  "topo_news_sante": "医療・健康",
+  "topo_news_auto": "自動車",
+  "topo_news_moto": "バイク",
+  "topo_news_economie": "経済",
+  "topo_news_sport": "スポーツ",
+  "topo_news_culture": "カルチャー"
 }

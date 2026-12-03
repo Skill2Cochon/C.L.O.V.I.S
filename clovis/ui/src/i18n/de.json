@@ -394,5 +394,17 @@
   "set_confirm_never": "Keine",
   "set_confirm_money": "Nur Geld, Installation und Zurücksetzen",
   "set_confirm_always": "Immer",
-  "set_confirm_hint": "Eine Ja/Nein-Karte erscheint nur für die hier gewählten Aktionen. Geschützte Apps bleiben immer gesperrt."
+  "set_confirm_hint": "Eine Ja/Nein-Karte erscheint nur für die hier gewählten Aktionen. Geschützte Apps bleiben immer gesperrt.",
+  "set_topo_news_h": "Morgennachrichten (kostenlose Feeds)",
+  "set_topo_news_hint": "Öffentliche RSS-Feeds ohne Schlüssel oder Konto: Wähle die Themen für dein Morgen-Briefing.",
+  "ob_news_say": "Welche Morgennachrichten interessieren dich?",
+  "ob_news_hint": "Optional: Wähle kostenlose Themen für dein Morgen-Briefing (jederzeit in den Einstellungen änderbar).",
+  "topo_news_monde": "Welt & Nachrichten",
+  "topo_news_tech": "Technik & KI",
+  "topo_news_sante": "Medizin & Gesundheit",
+  "topo_news_auto": "Autos",
+  "topo_news_moto": "Motorräder",
+  "topo_news_economie": "Wirtschaft",
+  "topo_news_sport": "Sport",
+  "topo_news_culture": "Kultur"
 }

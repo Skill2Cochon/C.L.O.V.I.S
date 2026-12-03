@@ -394,5 +394,17 @@
   "set_confirm_never": "None",
   "set_confirm_money": "Money, app installs and reset only",
   "set_confirm_always": "Always",
-  "set_confirm_hint": "A Yes / No card appears only for the actions selected here. Protected apps always remain blocked."
+  "set_confirm_hint": "A Yes / No card appears only for the actions selected here. Protected apps always remain blocked.",
+  "set_topo_news_h": "Morning news (free feeds)",
+  "set_topo_news_hint": "Public RSS feeds with no API key or account: check the topics you want in your morning briefing.",
+  "ob_news_say": "Which morning news topics interest you?",
+  "ob_news_hint": "Optional: pick free open-source topics for your morning briefing (editable anytime in Settings).",
+  "topo_news_monde": "World news",
+  "topo_news_tech": "Technology & AI",
+  "topo_news_sante": "Medicine & health",
+  "topo_news_auto": "Cars",
+  "topo_news_moto": "Motorcycles",
+  "topo_news_economie": "Economy",
+  "topo_news_sport": "Sports",
+  "topo_news_culture": "Culture"
 }

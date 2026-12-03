@@ -94,13 +94,23 @@
     return main + `<div class="ob-opts" role="radiogroup" aria-label="${esc(t("ob_lang_other"))}">${others.map((c) => opt("lang", c, esc(names[c]), "", S.langSel === c)).join("")}</div>`;
   }
   function accessGate() { return !S.access || accessOk(S.access); }
+  const NEWS_LABELS = {
+    monde: t("topo_news_monde"), tech: t("topo_news_tech"), sante: t("topo_news_sante"),
+    auto: t("topo_news_auto"), moto: t("topo_news_moto"), economie: t("topo_news_economie"),
+    sport: t("topo_news_sport"), culture: t("topo_news_culture"),
+  };
+  function newsBlock() {
+    if (S.reduced) return "";
+    const chips = Object.entries(NEWS_LABELS).map(([id, label]) => chip("news-topic", id, esc(label), (S.newsTopics || []).includes(id))).join("");
+    return `<p class="ob-say">${t("ob_news_say")}</p><p class="ob-muted">${t("ob_news_hint")}</p><div class="ob-chips" role="group" aria-label="${esc(t("ob_news_say"))}">${chips}</div>`;
+  }
   function listenBlock() {
     const list = `<div class="ob-opts" role="radiogroup" aria-label="${t("ob_listen_aria")}">${LISTEN.map((l) => opt("listen", l.id, l.name, "", S.listen === l.id)).join("")}</div>`;
     const lead = `<p class="ob-muted">${t("ob_listen_lead", { wake: esc(wakeText()) })}</p>`;
     const text = `<p class="ob-muted">${t("ob_listen_android")}</p>`;
     const rows = S.access ? `<div class="ob-perms">${accessRow("mic", t("ob_perm_mic_title"), S.access.mic)}${accessRow("post_notifications", t("ob_perm_post_notifications_title"), S.access.post_notifications)}</div>`
       : `<p class="ob-muted">${t("ob_listen_unknown")}</p>`;
-    return lead + list + text + rows;
+    return lead + list + text + rows + newsBlock();
   }
 
   // ---------- Mon cerveau : la clé ne vit que dans le champ, le temps de l'envoyer ----------

@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 1.87)
+## 3. Jalons livrés (1.65 → 1.90)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -44,6 +44,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.87** : correctifs issus du banc `tools/banc-prompts/` — tâches et négations en anglais (`agent_tasks.py`), refus fixes ne marquant plus le tour « lu » (`agent_loop.FIXED_REFUSALS`), réponse dans la langue du message (`agent_prompt.py`), capacités d'écoute clarifiées (`agent_capacites.py`), limites des rappels orientant vers l'agenda ou une routine (`reminders.py`), consigne et rappel anti-invention sur les résultats Drive (`agent_prompt.py`, `agent_drive.py`).
 - **1.88** : écran natif « Licences » dans Réglages → Avancés → À propos (`LicenseCatalog`, `LicensesDialog`, `ClovisBridge.openLicenses`, lecture hors ligne de `assets/licences/`) ; traduction en 10 langues des écrans « À propos », « Avancés » et « Ce que je sais faire ».
 - **1.89** : traduction en 10 langues de tous les sous-écrans statiques des Réglages (Apparence, Voix, Mot d'éveil, Copilote, Notifications, Écoute, Modèle et clé, Connexions, Style d'écriture, Cartes d'accord ; +67 clés) et mise à jour de `README.md`.
+- **1.90** : outil `web_search` en lecture seule sans clé (`agent_web.py`, DuckDuckGo Lite + Wikipédia, anti-exfiltration et bornes anti-injection) ; durcissement anti-injection (pages navigateur bloquant notes/rappels, boutons destructeurs bloqués derrière carte en contexte tiers, suite adversariale) ; actualités OSINT gratuites du topo matinal (`topo_news.py`, 8 thèmes RSS/Atom + cases à cocher dans Réglages et accueil en 10 langues) ; parité bilingue FR/EN (`policy.py`, `VoiceCatalog.java`) ; refonte du changelog (80 versions complètes 1.11–1.90) et optimisation SEO/GEO du site public.
 
 ---
 

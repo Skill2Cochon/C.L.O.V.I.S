@@ -108,7 +108,8 @@ REFERENCE = {
 # 1.86 : l'outil `weather` (partie « outil_meteo », 415 car.) est offert à CHAQUE appel : +415 sur chaque total ;
 # `before_1_71` le retire, les égalités historiques restent exactes.
 WEATHER_TOOL_SIZE = 415
-TOTAL_REFERENCE = {"simple": 19867, "plein": 26295, "notes_off": 18646}   # 1.87 : mesurés (consignes +198, ligne d'écoute éteinte +58) (1.86 : 19611, 26039, 18390) (1.76 : 19196, 25624, 17975) (1.71 : 19167, 25506, 17946 ; 1.70 : 18555, 24894, 17334)
+WEB_TOOL_SIZE = 361
+TOTAL_REFERENCE = {"simple": 20228, "plein": 26656, "notes_off": 19007}   # 1.90 : +361 (`web_search`) ; 1.87 : 19867, 26295, 18646 ; 1.86 : 19611, 26039, 18390
 TOTAL_1_70 = {"simple": 18555, "plein": 24894, "notes_off": 17334}   # avant le bloc « ce que tu sais faire »
 TOTAL_BEFORE_NOTIFS = {"simple": 16882, "plein": 23221, "notes_off": 15661}
 TOTAL_BEFORE_MEDIA = {"simple": 17498, "plein": 23837, "notes_off": 16277}   # 1.51 : le prompt d'avant la 1.52
@@ -142,6 +143,7 @@ KNOWN_TOOLS = frozenset({
     "tasks",     # 1.62 : offert seulement avec un compte Google relié et la portée `tasks` (cas « agenda_relie »)
     "listen_kept",   # 1.72 : offert seulement avec un lecteur ET un mot de sujet et un mot de relecture (cas « ecoute_relue »)
     "weather",   # 1.86 : météo en lecture seule, offerte à chaque appel (partie « outil_meteo »)
+    "web_search",   # 1.90 : recherche web en lecture seule, offerte à chaque appel (partie « outil_web »)
     "topo"})     # 1.58 : offert seulement quand le topo est actif : réglage allumé et Drive relié (cas « topo_actif »)
 
 
@@ -156,6 +158,7 @@ def before_1_71(call):
     fences = call.text_of("historique").count("<<<ECRAN-")
     return (total_without_absent(call) - call.sizes()["capacites"] - GAP_1_76 - fences * SCREEN_FENCE_SIZE
             - call.sizes()["outil_meteo"]   # 1.86 : l'outil météo, offert à chaque appel
+            - call.sizes()["outil_web"]     # 1.90 : l'outil recherche web, offert à chaque appel
             - GAP_1_87)   # 1.87 : deux consignes fixes
 
 
@@ -424,7 +427,7 @@ def test_routine_tool_costs_zero_when_off_or_not_asked(runs):
         if name != "routine_demandee":
             assert all("routine" not in call.tool_names and call.sizes()["outil_routine"] == 0 for call in run.calls), name
     assert {name: runs[name].calls[-1].total() for name in TOTAL_REFERENCE} == TOTAL_REFERENCE
-    assert runs["drive_relie"].calls[-1].total() == 20045 + GAP_1_87 + CAPACITES_GROWTH_1_87   # 1.87 : 20 301 ; 1.76 : 19 601 en 1.71 ; 1.70 : 18 999 (1.71 : +506, et 96 car. d'absents)
+    assert runs["drive_relie"].calls[-1].total() == 20045 + GAP_1_87 + CAPACITES_GROWTH_1_87 + WEB_TOOL_SIZE   # 1.90 : +361 (`web_search`)
 
 
 TOPO_SECTION_SIZE = 88   # 1.58 : la ligne de consigne du topo, séparateur compris
@@ -455,8 +458,8 @@ def test_an_inactive_topo_costs_zero_characters_everywhere(runs):
             assert all("topo" not in call.tool_names and call.sizes()["outil_topo"] == 0 and call.sizes()["topo"] == 0
                        for call in run.calls), name
     assert {name: runs[name].calls[-1].total() for name in TOTAL_REFERENCE} == TOTAL_REFERENCE
-    assert (runs["drive_relie"].calls[-1].total() == 20045 + GAP_1_87 + CAPACITES_GROWTH_1_87
-            and runs["routine_demandee"].calls[-1].total() == 20502 + GAP_1_87 + CAPACITES_GROWTH_1_87)
+    assert (runs["drive_relie"].calls[-1].total() == 20045 + GAP_1_87 + CAPACITES_GROWTH_1_87 + WEB_TOOL_SIZE
+            and runs["routine_demandee"].calls[-1].total() == 20502 + GAP_1_87 + CAPACITES_GROWTH_1_87 + WEB_TOOL_SIZE)
 
 
 def test_the_topo_line_comes_after_the_style_line_and_before_the_memory(runs):
@@ -545,15 +548,15 @@ def test_the_1_71_block_stays_within_ten_percent_of_the_1_70_totals(runs):
         total = runs[name].calls[-1].total()
         assert before < total <= before * GROWTH, (name, total)
         assert before_1_71(runs[name].calls[-1]) == before
-    assert runs["simple"].calls[-1].total() - WEATHER_TOOL_SIZE - TOTAL_1_70["simple"] - GAP_1_87 == CAPACITES_SIZE + CAPACITES_ABSENT_SIZE + GAP_1_76 == 641 + CAPACITES_GROWTH_1_87
+    assert runs["simple"].calls[-1].total() - WEATHER_TOOL_SIZE - WEB_TOOL_SIZE - TOTAL_1_70["simple"] - GAP_1_87 == CAPACITES_SIZE + CAPACITES_ABSENT_SIZE + GAP_1_76 == 641 + CAPACITES_GROWTH_1_87
 
 
 # 1.72 (D2) : relire ce qu'une écoute a gardé. Deux cas neufs ; tous les autres gardent EXACTEMENT leurs chiffres (écoute éteinte,
 # pas de lecteur : ni la ligne `LISTEN_KEPT`, ni l'outil `listen_kept`). Parties mesurées à la livraison (CHANGEMENTS.md).
 KEPT_LINE_SIZE = 137      # " " + LISTEN_KEPT, par tour d'écoute allumée (bouton ou voix) : R14
 KEPT_TOOL_SIZE = 341      # déclaration de l'outil `listen_kept`, séparateur compris (mesuré)
-TOTAL_ECOUTE_ALLUMEE = 19963  # 1.87 : 19 766 + 198 (consignes) - 1 (ligne bouton : 156 -> 155) ; 1.86 : 19 351 + 415 (outil météo) ; cas « ecoute_allumee » : bouton seul, sans le mot de relecture (mesuré : « simple » + 154 = 17 de ligne bouton - éteinte + 137)
-TOTAL_ECOUTE_RELUE = 20314    # 1.87 : 20 117 + 198 - 1 ; 1.86 : 19 702 + 415 (outil météo) ; cas « ecoute_relue » : « relis le résumé de la réunion », lecteur présent (mesuré : 19 322 + 341 + 10)
+TOTAL_ECOUTE_ALLUMEE = 20324  # 1.90 : 19 963 + 361 (`web_search`) ; 1.87 : 19 963
+TOTAL_ECOUTE_RELUE = 20675    # 1.90 : 20 314 + 361 (`web_search`) ; 1.87 : 20 314
 KEPT_REQUEST = "relis le résumé de la réunion"
 
 
@@ -597,3 +600,10 @@ def test_the_weather_tool_is_offered_at_every_call_in_its_own_part(runs):
     for name, run in runs.items():
         for call in run.calls:
             assert call.tool_names.count("weather") == 1 and call.sizes()["outil_meteo"] == WEATHER_TOOL_SIZE, name
+
+
+def test_the_web_search_tool_is_offered_at_every_call_in_its_own_part(runs):
+    """1.90 : `web_search` à chaque appel de chaque cas, mesuré dans « outil_web »."""
+    for name, run in runs.items():
+        for call in run.calls:
+            assert call.tool_names.count("web_search") == 1 and call.sizes()["outil_web"] == WEB_TOOL_SIZE, name

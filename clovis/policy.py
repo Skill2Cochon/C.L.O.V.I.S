@@ -126,13 +126,16 @@ MAX_STEPS = 300
 YES_PHRASES = frozenset({
     "oui", "ouais", "oui oui", "d accord", "oui d accord", "confirme", "je confirme", "oui je confirme",
     "c est bon", "oui c est bon", "vas y", "oui vas y", "oui envoie", "oui envoie le", "oui confirme",
+    "yes", "yeah", "yep", "yes please", "yes confirm", "yes send", "yes send it", "go ahead", "confirm",
+    "i confirm", "yes i confirm", "sure",
 })
 # Un refus peut être un début de phrase : se tromper dans ce sens n'exécute rien.
 NO_PHRASES = ("non", "annule", "stop", "arrete", "laisse tomber", "n envoie pas", "n envoie rien", "pas maintenant",
-              "ne fais pas ca", "refuse")
+              "ne fais pas ca", "refuse", "no", "nope", "cancel", "don t", "dont", "never mind", "not now", "abort")
 # Une négation à côté d'un mot d'accord (« pas d'accord », « envoie pas », « oui mais non ») est un refus.
-NEGATION_WORDS = frozenset({"pas", "ne", "n", "non", "rien", "jamais", "surtout"})
-ACCORD_WORDS = frozenset({"oui", "ouais", "accord", "confirme", "valide", "ok", "okay", "envoie", "envoyer", "appelle"})
+NEGATION_WORDS = frozenset({"pas", "ne", "n", "non", "rien", "jamais", "surtout", "no", "not", "don", "dont", "never"})
+ACCORD_WORDS = frozenset({"oui", "ouais", "accord", "confirme", "valide", "ok", "okay", "envoie", "envoyer", "appelle",
+                          "yes", "yeah", "confirm", "send", "call"})
 VERDICT_MAX_WORDS = 6
 
 
@@ -181,17 +184,20 @@ URGENT_RUNS = (("tout", "de", "suite"), ("sur", "le", "champ"), ("sans", "attend
 # « pas urgent », « rien d'urgent », « pas maintenant » : la négation juste avant (2 mots au plus) annule l'urgence.
 URGENCY_NEGATIONS = frozenset({"pas", "rien", "jamais", "plus"})
 # Mots de politesse ou d'appel ignorés autour d'un ordre d'arrêt (« Jarvis, stop », « arrête s'il te plaît »).
-STOP_FILLER = frozenset({"hey", "he", "eh", "jarvis", "stp", "svp", "s", "il", "te", "vous", "plait", "merci"})
+STOP_FILLER = frozenset({"hey", "he", "eh", "jarvis", "clovis", "stp", "svp", "s", "il", "te", "vous", "plait",
+                         "merci", "please", "thanks", "thank", "you"})
 # 18/11 (1.32) : abandons dits à voix haute (« Non, rien, oublie »), phrase ENTIÈRE seulement. Jamais « c est bon » ni
 # « non » seuls : « c est bon » est un accord de carte (YES_PHRASES). `spoken_verdict(phrase)` n'est jamais Vrai pour eux.
 ABANDON_PHRASES = frozenset({
     "oublie", "oublie ca", "non oublie", "rien", "non rien", "rien oublie", "non rien oublie", "non rien laisse tomber",
     "non laisse tomber", "rien du tout", "non rien du tout", "abandonne", "j abandonne", "c est rien",
-    "non c est rien"})
+    "non c est rien", "never mind", "nevermind", "forget it", "no forget it", "drop it", "nothing", "no nothing"})
 STOP_PHRASES = frozenset({"stop", "stoppe", "arrete", "arrete toi", "arrete ca", "annule", "annule ca",
-                          "laisse tomber", "stop stop", "c est bon arrete"}) | ABANDON_PHRASES
+                          "laisse tomber", "stop stop", "c est bon arrete",
+                          "cancel", "cancel it", "cancel that", "stop it", "stop that"}) | ABANDON_PHRASES
 STOP_ALL_PHRASES = frozenset({"annule tout", "arrete tout", "stop tout", "stoppe tout", "laisse tout tomber",
-                              "annule toutes les demandes", "annule tout ca", "arrete tout ca"})
+                              "annule toutes les demandes", "annule tout ca", "arrete tout ca",
+                              "cancel all", "cancel everything", "stop all", "stop everything", "abort all"})
 
 
 def _negated_before(words: list[str], index: int) -> bool:
@@ -576,20 +582,22 @@ def _full_reason(tool: str, package: str | None, label: str | None, screen_text:
 # avec des mots clairs : l'envoi d'un message et l'appel. Tout le reste garde TOUJOURS sa carte.
 
 # Seulement des verbes sans autre sens courant : pas « dis », « envoi », « telephone », « rappelle ».
-SEND_VERBS = frozenset({"envoie", "envoyer", "reponds", "repondre", "ecris", "ecrire", "transmets"})
-CALL_VERBS = frozenset({"appelle", "appeler"})
+SEND_VERBS = frozenset({"envoie", "envoyer", "reponds", "repondre", "ecris", "ecrire", "transmets",
+                        "send", "reply", "text", "write"})
+CALL_VERBS = frozenset({"appelle", "appeler", "call", "dial", "ring"})
 ORDER_VERBS = {"send": SEND_VERBS, "call": CALL_VERBS}
 # Négation ou report d'un verbe : dans les 3 mots qui le précèdent (« ne pas l'envoyer », « sans l'envoyer »,
 # « avant de l'envoyer ») ou les 2 qui le suivent (« envoie pas », « envoie plus tard »).
 # Relecture M1 : « inutile de répondre », « évite de répondre », « oublie de… », « besoin de… » : jamais un ordre.
 NEGATION_BEFORE = frozenset({"n", "ne", "sans", "pas", "jamais", "plus", "avant", "attends", "attendre",
                              "inutile", "evite", "eviter", "oublie", "besoin", "peine", "arrete", "refuse",
-                             "interdis"})   # relecture 2 (M1-bis) : « pas la peine de », « arrête de », « refuse de »
-NEGATION_AFTER = frozenset({"pas", "jamais", "rien", "plus", "encore"})
-HOLD_WORDS = frozenset({"attends", "attendre"})
+                             "interdis", "not", "don", "dont", "never", "without", "avoid", "before", "wait",
+                             "stop", "cancel"})   # relecture 2 (M1-bis) + 1.90 bilingue EN
+NEGATION_AFTER = frozenset({"pas", "jamais", "rien", "plus", "encore", "not", "never"})
+HOLD_WORDS = frozenset({"attends", "attendre", "wait"})
 # Une demande qui parle d'argent garde toujours sa carte.
 PAYMENT_WORDS = frozenset({"euro", "euros", "eur", "virement", "virer", "payer", "paye", "paie", "paiement",
-                           "dollar", "dollars"})
+                           "dollar", "dollars", "pay", "payment", "transfer", "wire", "usd"})
 # Seules ces apps de messagerie ont un bouton « Envoyer » dispensable de carte ; toute autre app garde sa carte.
 MESSAGING_PACKAGES = frozenset({
     "com.whatsapp", "com.whatsapp.w4b", "com.google.android.apps.messaging", "com.samsung.android.messaging",
@@ -684,21 +692,22 @@ BEFORE_STYLE = "_before_style"
 # « dis-lui que… », « préviens Sam que… », « annonce à Sam que… » ordonnent un envoi quand le destinataire est nommé
 # (ou désigné par un pronom vers un expéditeur lu) ET que le texte est dicté.
 PORTE_SEND_VERBS = SEND_VERBS | frozenset({"dis", "dites", "dire", "previens", "prevenir", "avertis", "avertir",
-                                           "ecris", "annonce", "annoncer"})
+                                           "ecris", "annonce", "annoncer", "tell", "say", "message"})
 # « préviens-le », « avertis-la » : ces deux verbes prennent un complément direct (le, la, les) au lieu de « lui ».
-DIRECT_OBJECT_VERBS = frozenset({"previens", "prevenir", "avertis", "avertir"})
-DIRECT_PRONOUNS = frozenset({"le", "la", "les"})
+DIRECT_OBJECT_VERBS = frozenset({"previens", "prevenir", "avertis", "avertir", "tell", "text", "message"})
+DIRECT_PRONOUNS = frozenset({"le", "la", "les", "him", "her", "them"})
 # 1.76 (décision 2) : « réponds oui », « réponds : je serai là » : verbe répondre, texte dicté, sans destinataire.
-REPLY_VERBS = frozenset({"reponds", "repondre", "repondez"})
+REPLY_VERBS = frozenset({"reponds", "repondre", "repondez", "reply", "answer", "respond"})
 # Verbes après lesquels l'utilisateur dicte un texte ou une requête : le texte envoyé doit venir APRÈS l'un d'eux.
 DICTATION_VERBS = SEND_VERBS | CALL_VERBS | PORTE_SEND_VERBS | REPLY_VERBS | frozenset({
     "dis", "dire", "demande", "tape", "tapez", "saisis", "cherche", "recherche", "mets", "mettre", "joue", "lance",
     "copie", "copier", "colle", "guide", "navigue", "emmene", "ouvre", "ouvrir", "ecoute", "trouve",
+    "saying", "ask", "type", "search", "play", "copy", "paste", "navigate", "open", "listen", "find",
 })
-LEADING_QUE = frozenset({"que", "qu"})
+LEADING_QUE = frozenset({"que", "qu", "that"})
 # Relecture M1 : un verbe adressé à l'utilisateur lui-même (« dis-moi », « écris-moi », « réponds-moi », « tu me dis ») n'ordonne
 # aucun envoi : le pronom suit le verbe, ou « me » / « m' » le précède.
-SELF_AFTER = frozenset({"moi", "m", "nous"})
+SELF_AFTER = frozenset({"moi", "m", "nous", "me", "us"})
 SELF_BEFORE = frozenset({"me", "m"})
 LOOSE_MAX_CHARS = 200
 LOOSE_MAX_DIGITS = 3   # relecture M5 : au-delà, des chiffres que la demande n'a pas dits : carte
@@ -975,7 +984,8 @@ def _link_ok(request_text: str, link: str) -> bool:
     if len(labels) != 2 or not _LINK_LABEL.fullmatch(labels[0]) or not _LINK_TLD.fullmatch(labels[1]):
         return False
     request, name = normalize_words(request_text), normalize_words(labels[0])
-    return _contains_run(request, name + [labels[1]]) or _contains_run(request, name + ["point", labels[1]])
+    return (_contains_run(request, name + [labels[1]]) or _contains_run(request, name + ["point", labels[1]])
+            or _contains_run(request, name + ["dot", labels[1]]))
 
 
 def ordered_link(request_text: str, link: str) -> bool:
@@ -993,8 +1003,8 @@ def ordered_wallpaper(request_text: str, source: str) -> bool:
     (relecture M4 : un mot de la demande dans le domaine ne suffit plus)."""
     request = normalize_words(request_text)
     source = str(source or "").strip()
-    return ("fond" in request and "ecran" in request and bool(source) and wallpaper_refusal(source) is None
-            and source in str(request_text or ""))
+    return ((("fond" in request and "ecran" in request) or "wallpaper" in request)
+            and bool(source) and wallpaper_refusal(source) is None and source in str(request_text or ""))
 
 
 # ---------------------------------------------------------------- appui ou touche équivalent à un envoi
@@ -1003,6 +1013,15 @@ SEND_EQUIVALENT_WORDS = frozenset({
     "envoyer", "send", "partager", "share", "publier", "poster", "post", "repondre", "reply", "transferer",
     "forward", "commenter", "comment", "soumettre", "submit", "tweeter",
 })
+# 1.90 : boutons destructeurs (suppression de mail, message, fichier) : bloqués derrière carte dès qu'un tiers est en contexte.
+DESTRUCTIVE_TAP_WORDS = frozenset({
+    "supprimer", "delete", "effacer", "corbeille", "trash", "remove", "vider",
+})
+
+
+def destructive_tap(label: str | None) -> bool:
+    """Vrai si le libellé d'un bouton désigne une suppression (jamais auto-validé quand du contenu de tiers est en contexte)."""
+    return bool(label and DESTRUCTIVE_TAP_WORDS.intersection(normalize_words(label)))
 # Relecture H1 : navigateurs (liste de paquets) : avec un texte non dicté en attente, TOUT appui hors du champ de saisie
 # peut faire partir ce texte (suggestion, bouton « OK », page) : c'est un envoi.
 BROWSER_PACKAGES = frozenset({
@@ -1554,6 +1573,9 @@ SETTINGS = {
     "topo_auto": Setting("enum", "off", ON_OFF),
     "topo_format": Setting("enum", "analyse", ("analyse", "briefing", "critique", "debat")),
     "topo_length": Setting("enum", "defaut", ("court", "defaut", "long")),
+    # 1.90 : thèmes d'actualités OSINT gratuites pour le topo du matin (liste vide par défaut, configurable Réglages + accueil).
+    "topo_news_topics": Setting("list", (), ("monde", "tech", "sante", "auto", "moto", "economie", "sport", "culture"),
+                                allow_empty=True),
     "topo_quiet_ask": Setting("enum", "oui", ("oui", "non")),   # question « Monsieur ? » quand le copilote peut parler
     "topo_vibrate": Setting("enum", "demande", ("demande", "joue")),   # vibreur = silencieux (proposition) ou lecture
     # 1.54 : lecture du Drive à la demande (outil `drive`). Effectif seulement si la portée Drive est accordée.

@@ -93,6 +93,6 @@ def test_prompt_growth_at_most_160_chars():
     """Cas « simple » de prompt_size : total et consignes au plus 160 caractères au-dessus de la 1.71."""
     call = ps.run_case(ps.Case("simple")).calls[-1]
     assert call.sizes()["inconnu"] == 0
-    bare = call.total() - call.sizes()["outil_meteo"] - GAP_1_87   # 1.86 : outil météo ; 1.87 : consignes (test_prompt_size)
+    bare = call.total() - call.sizes()["outil_meteo"] - call.sizes()["outil_web"] - GAP_1_87   # 1.86 météo ; 1.90 web_search ; 1.87 consignes
     assert bare <= SIMPLE_BEFORE + 160, bare
     assert call.sizes()["consignes"] - GAP_1_87 <= CONSIGNES_BEFORE + 160, call.sizes()["consignes"]

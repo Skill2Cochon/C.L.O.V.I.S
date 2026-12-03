@@ -93,7 +93,7 @@ def refusal(agent: "Agent", text: str) -> str:
         return "systeme"
     if agent._briefing_alive():
         return "copilote"
-    if agent._third_party:
+    if agent._third_party or getattr(agent, "_browser_read", False):
         return "tiers"
     # Correctif de la 1.31 : le texte peut venir d'une demande de l'utilisateur des 3 dernières minutes, jugée seule
     # (« non, rappelle-le-moi dans trente secondes ») ; l'heure, elle, se lit toujours dans la demande du tour.

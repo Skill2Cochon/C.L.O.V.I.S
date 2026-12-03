@@ -394,5 +394,17 @@
   "set_confirm_never": "无",
   "set_confirm_money": "仅资金、安装和重置",
   "set_confirm_always": "始终",
-  "set_confirm_hint": "仅在此处选中的操作上弹出确认卡片。受保护的应用始终禁止操作。"
+  "set_confirm_hint": "仅在此处选中的操作上弹出确认卡片。受保护的应用始终禁止操作。",
+  "set_topo_news_h": "晨间新闻（免费订阅源）",
+  "set_topo_news_hint": "无需密钥或账号的公开 RSS 源：勾选你感兴趣的主题以丰富晨间简报。",
+  "ob_news_say": "你早上想听哪些新闻主题？",
+  "ob_news_hint": "可选：为晨间简报挑选免费开源新闻主题（随时可在设置中修改）。",
+  "topo_news_monde": "国际新闻",
+  "topo_news_tech": "科技与 AI",
+  "topo_news_sante": "医疗与健康",
+  "topo_news_auto": "汽车",
+  "topo_news_moto": "摩托车",
+  "topo_news_economie": "经济",
+  "topo_news_sport": "体育",
+  "topo_news_culture": "文化"
 }

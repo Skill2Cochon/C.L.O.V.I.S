@@ -28,7 +28,7 @@ final class VoiceCatalog {
     /** Applique langue, voix, vitesse et hauteur. L'appelant garantit que le moteur est initialisé. */
     static void apply(TextToSpeech tts, VoiceSettings settings) {
         Voice chosen = findVoice(tts, settings.voice());
-        if (chosen != null) {
+        if (chosen != null && isFrench(chosen)) {
             tts.setVoice(chosen);
         } else {
             tts.setLanguage(Locale.forLanguageTag(AppLocale.ttsTag()));

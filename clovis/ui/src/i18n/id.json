@@ -394,5 +394,17 @@
   "set_confirm_never": "Tidak ada",
   "set_confirm_money": "Hanya uang, instalasi, dan reset",
   "set_confirm_always": "Selalu",
-  "set_confirm_hint": "Kartu Ya / Tidak hanya muncul untuk tindakan yang dipilih di sini. Aplikasi yang dilindungi tetap selalu diblokir."
+  "set_confirm_hint": "Kartu Ya / Tidak hanya muncul untuk tindakan yang dipilih di sini. Aplikasi yang dilindungi tetap selalu diblokir.",
+  "set_topo_news_h": "Berita pagi (umpan gratis)",
+  "set_topo_news_hint": "Umpan RSS publik tanpa kunci API atau akun: centang topik yang Anda inginkan di ringkasan pagi.",
+  "ob_news_say": "Topik berita pagi apa yang Anda minati?",
+  "ob_news_hint": "Opsional: pilih topik gratis untuk ringkasan pagi Anda (dapat diubah di Pengaturan).",
+  "topo_news_monde": "Berita dunia",
+  "topo_news_tech": "Teknologi & AI",
+  "topo_news_sante": "Kesehatan & medis",
+  "topo_news_auto": "Mobil",
+  "topo_news_moto": "Sepeda motor",
+  "topo_news_economie": "Ekonomi",
+  "topo_news_sport": "Olahraga",
+  "topo_news_culture": "Budaya"
 }

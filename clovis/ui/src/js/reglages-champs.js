@@ -9,6 +9,11 @@
     "com.google.android.dialer": "Téléphone (Google)", "com.whatsapp": "WhatsApp", "com.whatsapp.w4b": "WhatsApp Business",
     "com.discord": "Discord", "org.telegram.messenger": "Telegram", "org.thoughtcrime.securesms": "Signal", "com.facebook.orca": "Messenger",
   };
+  const TOPO_NEWS_LABELS = {
+    monde: t("topo_news_monde"), tech: t("topo_news_tech"), sante: t("topo_news_sante"),
+    auto: t("topo_news_auto"), moto: t("topo_news_moto"), economie: t("topo_news_economie"),
+    sport: t("topo_news_sport"), culture: t("topo_news_culture"),
+  };
   const ON_OFF = { on: "Activée", off: "Coupée" };
   const FIELDS = [
     { group: "wake", where: "app", key: "wake_phrase", kind: "enum", label: "Mot d'éveil",
@@ -41,6 +46,10 @@
     { group: "topo", where: "server", key: "topo_length", kind: "enum", label: "Durée du topo",
       choices: { court: "Court", defaut: "Normal", long: "Long" },
       showIf: (v) => v.topo_mode === "on" && v.topo_auto === "on" },
+    { group: "topo", where: "server", key: "topo_news_topics", kind: "list", allowEmpty: true,
+      label: t("set_topo_news_h"), names: TOPO_NEWS_LABELS,
+      hint: t("set_topo_news_hint"),
+      showIf: (v) => v.topo_mode === "on" },
     { group: "topo", where: "server", key: "drive_mode", kind: "bool", label: "Lire mon Google Drive",
       hint: "Clovis cherche et lit un document de ton Drive quand tu le demandes. Accès à ajouter dans Connexions." },
     { group: "topo", where: "server", key: "topo_quiet_ask", kind: "enum", label: "Téléphone en silencieux ou Ne pas déranger",

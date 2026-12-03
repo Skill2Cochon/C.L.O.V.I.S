@@ -233,6 +233,11 @@ def _kind(agent: "Agent", tool: str, package: str | None, label: str | None, arg
     if tool == "call":
         return "call"
     if tool in ("tap", "press"):
+        if tool == "tap" and policy.destructive_tap(label) and (
+                getattr(agent, "_third_party", False) or getattr(agent, "_browser_read", False)
+                or agent_briefing.visible(agent) or any(m.get(TIERS) for m in agent._history)
+                or getattr(agent, "_memory_tiers", False)):
+            return "destructive"
         return "screen" if sends(agent, tool, package, label, args) else None
     if tool == "open_link":
         return "link"
@@ -256,6 +261,8 @@ def _ordered(agent: "Agent", kind: str, context: frozenset[str], tool: str, pack
         return _call_ordered(agent, request, args)
     if kind == "screen":
         return _screen_ordered(agent, context, request, tool, package, label)
+    if kind == "destructive":
+        return False   # 1.90 : jamais de suppression sans carte quand du contenu de tiers est en contexte
     if kind == "link":
         return policy.ordered_link(request, str(args.get("link") or ""))
     if kind == "wallpaper":

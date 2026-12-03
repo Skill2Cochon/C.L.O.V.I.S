@@ -104,6 +104,7 @@ class Agent:
         self._on_briefing_reply: Callable[[str], None] | None = None
         self._sent_in: str | None = None  # paquet d'un appui sur « Envoyer » pendant l'action en cours
         self._third_party = False  # ce tour a lu des messages de tiers (voir THIRD_PARTY_PACKAGES)
+        self._browser_read = False  # 1.90 : ce tour a lu une page web dans un navigateur
         # 1.76 : porte de provenance (agent_provenance) : posés par le CODE, remis à zéro à chaque tour (`_begin_turn`).
         self._screen_read, self._attachment_read, self._recalled = False, False, False  # écran (tout paquet), pièce jointe, mémoire relue
         self._read_senders: frozenset[str] = frozenset()  # titres (noms simples) des notifications rendues ce tour
@@ -294,6 +295,7 @@ class Agent:
         self._source = source if source in SOURCES else "page"
         self._asked, self._gestures, self._records, self._said, self._asks = text, (), (), "", False
         self._third_party, self._carried, self._notes_read = False, False, False
+        self._browser_read = False   # 1.90 : page web lue
         self._screen_read, self._attachment_read, self._recalled = False, False, False   # 1.76 : porte de provenance
         self._read_senders, self._typed_in, self._memory_tiers = frozenset(), "", False
         self._read_data, self._notes_wrote, self._note_outcome = False, False, ""

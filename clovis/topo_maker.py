@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 from datetime import date as Date, datetime
 from typing import Callable
 
-from . import llm, topo_facts, topo_mail, topo_quota, topo_weather
+from . import llm, policy, topo_facts, topo_mail, topo_news, topo_quota, topo_weather
 from .i18n import lang_of
 from .google_auth import GoogleError
 from .topo_extract import WRITE_BUDGET_S, Brief, CallBudget, Chat, extract_one
@@ -74,6 +74,7 @@ class Collected:
     plan: MailPlan
     counts: Counts
     breves: tuple[Brief, ...] | None = None
+    news: tuple[Brief, ...] = ()
 
 
 def in_window(now_local: datetime) -> bool:
@@ -97,12 +98,13 @@ class TopoMaker:
                  weather: topo_weather.Transport | None = None, known_sender: Callable[[str], bool] | None = None,
                  contacts_ok: "bool | Callable[[], bool]" = False, has_key: Callable[[dict], bool] | None = None,
                  clock: Callable[[], float] = time.time, mono: Callable[[], float] = time.monotonic,
-                 quota: "topo_quota.DayQuota | None" = None) -> None:
+                 quota: "topo_quota.DayQuota | None" = None,
+                 news: topo_news.Transport | None = None) -> None:
         """`contacts_ok` : le carnet est-il lisible ? Une FONCTION est évaluée à chaque collecte (et à chaque lettre candidate) ;
         un booléen reste fixe (bancs). `quota` : le compteur du jour du serveur (défaut : en mémoire, propre à ce fabricant)."""
         self._auth, self._get_config = auth, get_config
         self._chat = chat or llm.chat_json_config
-        self._weather, self._known = weather, known_sender or (lambda _sender: False)
+        self._weather, self._news, self._known = weather, news, known_sender or (lambda _sender: False)
         self._contacts_ok = contacts_ok
         self._quota = quota or topo_quota.DayQuota(None, clock)
         self._has_key = has_key or llm.has_key
@@ -231,7 +233,7 @@ class TopoMaker:
             return self._fail(key, "google", counts=collected.counts)   # chaque source lue a échoué : pas de faux topo
         self._set(key, state="writing", counts=collected.counts)
         if collected.breves is None:
-            collected = replace(collected, breves=self._briefs(collected.plan, config, budget))
+            collected = replace(collected, breves=(*self._briefs(collected.plan, config, budget), *collected.news))
             self._collected[key] = collected
         counts = replace(collected.counts, breves=len(collected.breves or ()))
         log.info("topo auto : collecte (agenda %d, mails %d, sensibles %d, breves %d, meteo %s)", counts.agenda,
@@ -273,9 +275,11 @@ class TopoMaker:
             ko += 1 if batch.error else 0
             plan = topo_facts.split_mails(batch if not batch.error else MailBatch(), excluded)
         meteo = topo_weather.forecast(city, self._weather, lang_of(config)) if city else None
+        topics = tuple(policy.setting(config, "topo_news_topics"))
+        news_briefs = topo_news.collect(topics, lang=lang_of(config), excluded=excluded, transport=self._news) if topics else ()
         counts = Counts(agenda=len(agenda), mails=len(plan.lines), sensibles=plan.sensibles,
                         sources=sum((allowed.calendar, allowed.tasks, allowed.gmail)), sources_ko=ko, meteo=meteo is not None)
-        return Collected(meteo, agenda, tasks, plan, counts)
+        return Collected(meteo, agenda, tasks, plan, counts, news=news_briefs)
 
     def _briefs(self, plan: MailPlan, config: dict, budget: CallBudget) -> tuple[Brief, ...]:
         """Une extraction isolée par newsletter, une par expéditeur, les plus récentes d'abord ; 3 brèves au plus."""

@@ -394,5 +394,17 @@
   "set_confirm_never": "Aucune",
   "set_confirm_money": "Argent, installation et réinitialisation seulement",
   "set_confirm_always": "Toujours",
-  "set_confirm_hint": "Une carte Oui / Non n'apparaît que pour les gestes choisis ici. Les apps protégées restent toujours interdites."
+  "set_confirm_hint": "Une carte Oui / Non n'apparaît que pour les gestes choisis ici. Les apps protégées restent toujours interdites.",
+  "set_topo_news_h": "Actualités du matin (flux gratuits)",
+  "set_topo_news_hint": "Flux RSS publics sans clé ni compte : coche les thèmes qui t'intéressent pour enrichir le topo matinal.",
+  "ob_news_say": "Quelles actualités voulez-vous le matin ?",
+  "ob_news_hint": "Facultatif : choisissez les thèmes gratuits pour votre topo matinal (modifiable dans les Réglages).",
+  "topo_news_monde": "Monde & actualités",
+  "topo_news_tech": "Technologie & IA",
+  "topo_news_sante": "Médecine & santé",
+  "topo_news_auto": "Voitures",
+  "topo_news_moto": "Motos",
+  "topo_news_economie": "Économie",
+  "topo_news_sport": "Sport",
+  "topo_news_culture": "Culture"
 }

@@ -1035,7 +1035,7 @@ def test_confirm_mode_defaults_to_money_system(value):
 
 # 1.76 (porte de provenance) : appui équivalent à un envoi (« Publier ») après la lecture d'écran que fait tout appui,
 # sans ordre d'envoi dans la demande : carte dans les trois modes, `never` compris.
-PORTE_CARDS = frozenset({"publier", "envoyer"})   # relecture C3 : « Envoyer » sans texte tapé = carte
+PORTE_CARDS = frozenset({"publier", "envoyer", "supprimer"})   # relecture C3 + 1.90 : suppression en contexte tiers = carte dans les trois modes
 
 
 def _run_gesture(monkeypatch, mode, tool, package, label):

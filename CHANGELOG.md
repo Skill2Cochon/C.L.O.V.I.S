@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.90 (03/12/2026)
+
+- Added zero-key read-only `web_search` tool (`clovis/agent_web.py`, DuckDuckGo Lite + Wikipedia fallback) with anti-exfiltration guards (blocked after private/third-party reads, rejects emails/URLs/codes/long numbers, requires request grounding across tainted turns) and prompt-injection fencing.
+- Hardened prompt-injection defenses across webpages, emails, and messages (`_browser_read` blocks notes/reminders after reading browser screens; destructive UI taps like Delete/Supprimer/Effacer/Trash require a confirmation card whenever third-party content is in context; added adversarial suite `tests/test_prompt_injection_hardening.py`).
+- Added free open-source OSINT morning news (`clovis/topo_news.py`, 8 curated RSS/Atom topics in French and English) with checkboxes in Settings > Connections and interactive chips in first-run Onboarding across all 10 languages.
+- Improved French/English bilingual parity across spoken Yes/No verdicts, stop/cancel orders, explicit send/call/reply/link/wallpaper provenance rules (`clovis/policy.py`), and Android TTS voice locale matching (`VoiceCatalog.java`).
+- Redesigned the website changelog with compact era tabs and instant search, backfilled all 79 releases (1.11–1.89), and added SEO/GEO metadata (`robots.txt`, `sitemap.xml`, `llms.txt`, JSON-LD `SoftwareApplication` + `FAQPage`, and 10-language FAQ).
+
 ## 1.89 (03/12/2026)
 
 - Translated all remaining static Settings sub-screens (Appearance, Voice, Wake word, Copilot, Notifications, Listening, Model and key, Connections, Memory and writing style, Approval cards) into all 10 languages (67 new keys).

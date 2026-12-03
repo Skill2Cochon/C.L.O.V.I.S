@@ -78,6 +78,11 @@
       case "fix": { set({ keyCode: null }); render(false); const f = $("#ob-key"); if (f) f.focus(); return; }
       case "later-key": return closeFlow();
       case "listen": set({ listen: val }); break;
+      case "news-topic": {
+        const cur = Array.isArray(S.newsTopics) ? S.newsTopics : [];
+        set({ newsTopics: cur.includes(val) ? cur.filter((x) => x !== val) : cur.concat(val) });
+        break;
+      }
       case "perm": nativeCall("requestPhoneAccess", val); return;
       case "app-details": nativeCall("openAppDetails"); return;
       case "retry-server": nativeCall("retryServer"); return;   // l'application relance le serveur intégré, puis recharge la page
@@ -96,7 +101,7 @@
     if (id === "lang") return validate({ ui_lang: S.langSel }, () => { if (S.langSel !== window.clovisI18n.lang) window.clovisI18n.reload(S.langSel); else after(); });
     if (id === "a1") return validate(Object.assign({ welcome_read: "on", onboarding_step: 1 }, S.fresh ? { phone_backend: "app" } : {}), after);
     if (id === "a2") return KEY_PASS.includes(S.keyCode) && prov() ? validate(Object.assign(providerPatch(), { onboarding_step: 2 }), after) : undefined;
-    if (id === "a3") return accessGate() ? validate({ listen_mode: S.listen, onboarding_step: 3 }, after) : undefined;
+    if (id === "a3") return accessGate() ? validate(Object.assign({ listen_mode: S.listen, onboarding_step: 3 }, S.reduced ? {} : { topo_news_topics: S.newsTopics || [] }), after) : undefined;
     if (id === "enroll" && S.enroll.phase === "done") return leaveEnroll();
     return undefined;
   }
@@ -192,7 +197,9 @@
       name: String(settings.assistant_name || "Jarvis") || "Jarvis", wakeForm: settings.wake_form === "name" ? "nom" : "hey", names: readNames(), nameTyped: "", nameErr: "",
       enroll: freshEnroll(), back: "a1", host: readHost(), provider: id, langSel: window.clovisI18n.lang, langMore: false, recommended: id,
       keyCode: hasKeys[id] === true ? probe.code : null,
-      testing: false, endpoint: String(settings.llm_base_url || ""), model: "", listen: String(settings.listen_mode || "continuous"), access, trial: { heard: false, over: false, noprint: false },
+      testing: false, endpoint: String(settings.llm_base_url || ""), model: "", listen: String(settings.listen_mode || "continuous"),
+      newsTopics: Array.isArray(settings.topo_news_topics) ? settings.topo_news_topics.slice() : [],
+      access, trial: { heard: false, over: false, noprint: false },
       replaying: verdict.show, fresh, lockOn: false, sound: d.sound === "off" ? "off" : "on" };
     root.hidden = false;
     document.body.classList.add("ob-on");

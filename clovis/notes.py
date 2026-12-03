@@ -496,6 +496,8 @@ def write_refusal(agent: "Agent", action: str, name: str, text: str, store: Note
         return "tiers"
     if action in DESTRUCTIVE_ACTIONS:
         return _destructive_refusal(agent, action, name, text, request)
+    if getattr(agent, "_browser_read", False):
+        return "tiers"
     source = text_source(agent, text) if text else None
     if text and not usable_source(agent, source):
         return "hors_demande"
