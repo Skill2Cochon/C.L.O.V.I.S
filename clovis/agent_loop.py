@@ -10,8 +10,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from . import (access_claim, agent_access, agent_briefing, agent_budget, agent_calendar, agent_capacites, agent_connector,
-               agent_drive, agent_kept, agent_media, agent_notifs, agent_provenance,
-               agent_pending, agent_reminders, agent_routines, agent_style, agent_tasks, agent_tools, agent_topo, agent_weather, agent_web, fragment_guard, journal, llm, llm_failover, note_claim, note_tally, notes, policy, trace)
+               agent_contacts, agent_drive, agent_gmail, agent_kept, agent_media, agent_notifs, agent_provenance,
+               agent_pending, agent_reminders, agent_routines, agent_style, agent_tasks, agent_tools, agent_topo,
+               agent_weather, agent_web, agent_workspace, agent_youtube, fragment_guard, journal, llm, llm_failover,
+               note_claim, note_tally, notes, policy, trace)
 from .memory import (Gesture, _flatten_tool_history, _since_last_user, merge_same_roles, notes_in_context, reduce_turn,
                      repair_history, strip_private)
 from .agent_prompt import HISTORY_LIMIT, RECALL_TOOL, TOOLS, agent_lang, current_context, system_prompt
@@ -36,7 +38,8 @@ CONTINUATION_S = 600  # un « oui » relance la demande arrêtée au plafond pen
 # tour « lu » (sinon le refus suivant dit « ce tour a lu un contenu » à tort). Égalité EXACTE avec un texte du serveur :
 # un contenu de tiers ne peut pas s'y faire passer (un résultat lu porte toujours un en-tête et des délimiteurs).
 FIXED_REFUSALS = frozenset({*agent_calendar.REFUSALS.values(), *agent_tasks.REFUSALS.values(),
-                            *agent_drive.REFUSALS.values(), *agent_web.REFUSALS.values()})
+                            *agent_drive.REFUSALS.values(), *agent_web.REFUSALS.values(),
+                            *agent_gmail.REFUSALS.values(), *agent_workspace.REFUSALS.values()})
 
 
 @dataclass(frozen=True)
@@ -130,6 +133,10 @@ def tools(agent: "Agent") -> list[dict]:
              *agent_notifs.tools(agent), *agent_calendar.tools(agent),   # 1.48 : registre ; agenda (Google relié)
              *agent_tasks.tools(agent),   # 1.62 : Google Tasks (portée `tasks` accordée)
              *agent_drive.tools(agent),   # 1.54 : Drive en lecture (drive_mode on et portée accordée)
+             *agent_contacts.tools(agent),   # 2.0 : Google Contacts (portée `contacts`)
+             *agent_gmail.tools(agent),   # 2.0 : Gmail recherche/lecture/brouillon (portée `gmail`)
+             *agent_workspace.tools(agent),   # 2.0 : Google Docs & Sheets (portée `drivefile`, non sensible)
+             *agent_youtube.tools(agent),   # 2.0 : YouTube lecture seule (portée `youtube`)
              *agent_media.tools(agent),   # 1.52 : musique et guidage, seulement si le hello de l'app les annonce
              *agent_routines.tools(agent),   # 1.58 : routines à la voix (routines_voice on, mot « routine » dans la demande)
              *agent_topo.tools(agent),   # 1.58 : topo du matin (réglage allumé et Drive relié), 0 sinon
@@ -381,6 +388,10 @@ def record(agent: "Agent", call: dict, result: str) -> None:
     shown = agent_kept.public_args(args) if name == agent_kept.TOOL_NAME else shown   # 1.72 : rien de la demande
     shown = agent_weather.public_args(args) if name == agent_weather.TOOL_NAME else shown   # 1.86 : jamais la ville
     shown = agent_web.public_args(args) if name == agent_web.TOOL_NAME else shown   # 1.90 : jamais la requête web
+    shown = agent_contacts.public_args(args) if name == agent_contacts.TOOL_NAME else shown   # 2.0 : jamais un nom
+    shown = agent_gmail.public_args(args) if name == agent_gmail.TOOL_NAME else shown   # 2.0 : jamais un objet/dest
+    shown = agent_workspace.public_args(args) if name == agent_workspace.TOOL_NAME else shown   # 2.0 : jamais un titre
+    shown = agent_youtube.public_args(args) if name == agent_youtube.TOOL_NAME else shown   # 2.0 : l'action seulement
     shown = agent_media.disk_args(name, args) if name in agent_media.PRIVATE_ARG_TOOLS else shown   # 1.52 : ni titre ni lieu
     agent._gestures = (*agent._gestures, Gesture(name, _args_text(shown, name), status))
     agent._records = (*agent._records, policy.ActionRecord(policy.action_key(name, args), fingerprint(agent),
@@ -400,7 +411,11 @@ def record(agent: "Agent", call: dict, result: str) -> None:
             else agent_topo.public_args(args) if name == agent_topo.TOOL_NAME
             else agent_kept.public_args(args) if name == agent_kept.TOOL_NAME
             else agent_weather.public_args(args) if name == agent_weather.TOOL_NAME
-            else agent_web.public_args(args) if name == agent_web.TOOL_NAME else agent._args_for_disk(name, args))
+            else agent_web.public_args(args) if name == agent_web.TOOL_NAME
+            else agent_contacts.public_args(args) if name == agent_contacts.TOOL_NAME
+            else agent_gmail.public_args(args) if name == agent_gmail.TOOL_NAME
+            else agent_workspace.public_args(args) if name == agent_workspace.TOOL_NAME
+            else agent_youtube.public_args(args) if name == agent_youtube.TOOL_NAME else agent._args_for_disk(name, args))
     agent._log("geste", tool=name, args=disk, result=status)
     agent_briefing.signal_reply(agent, name, args, result)
 

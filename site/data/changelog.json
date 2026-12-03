@@ -1,5 +1,13 @@
 [
  {
+  "version": "2.0",
+  "date": "2026-12-03",
+  "items": [
+   "Expanded Google OAuth 2.0 connectors: Google Profile, Google Contacts (search, birthdays & email recognition), Calendar v2 (edit/reschedule, multi-calendar, free/busy, location & Meet links), Tasks v2 (multiple lists, notes & edit), Gmail tool (search, read with prompt-injection barrier, safe drafts without sending), Google Docs & Sheets via non-sensitive drive.file, and read-only YouTube / YouTube Music playlists & subscriptions.",
+   "Play Store & Google OAuth Verification readiness: targetSdkVersion 35 (Android 15), zero-CASA verified scope bundle (VERIFIED_SERVICES), build-time CLOVIS_GOOGLE_CLIENT_ID injection, no-Gradle .aab App Bundle script, and bilingual Privacy Policy & Terms with Google Limited Use disclosure."
+  ]
+ },
+ {
   "version": "1.99",
   "date": "2026-12-03",
   "items": [

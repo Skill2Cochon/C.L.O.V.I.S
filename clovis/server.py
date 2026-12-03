@@ -610,6 +610,13 @@ class ClovisHandler(BaseHTTPRequestHandler):
         if path == "/api/google/status":
             self._json(200, self.google.status() if self.google is not None else google_wiring.GoogleHub.offline_status())
             return
+        if path == "/api/google/profile":
+            if self.google is None:
+                self._json(200, {"connected": False, "profile": {}})
+            else:
+                st, pl = self.google.profile_status()
+                self._json(st, pl)
+            return
         if path == "/api/google/mail/log":
             self._google_mail_log(query)
             return
@@ -1008,6 +1015,9 @@ class ClovisHandler(BaseHTTPRequestHandler):
             status, payload = hub.callback(body)
         elif path in ("/api/google/drive/connect", "/api/google/drivefile/connect"):
             status, payload = hub.connect_drive(body, path.split("/")[3])   # 1.51 : Drive en lecture seule ; 19.5 : topos rangés (drive.file)
+        elif path == "/api/google/extra/connect":
+            service = str(body.get("service") or "") if isinstance(body, dict) else ""
+            status, payload = hub.connect_drive(body, service)   # 2.0 : consentement supplémentaire générique (contacts, youtube, profile, calendar_list, drive, drivefile, gmail)
         else:
             status, payload = hub.mail_undo(body.get("id"))
         self._json(status, payload)
@@ -1700,7 +1710,7 @@ class ClovisHandler(BaseHTTPRequestHandler):
         elif path == "/api/device/power":
             self._device_power(body)
         elif path in ("/api/google/connect", "/api/google/disconnect", "/api/google/mail/undo", "/api/google/callback",
-                      "/api/google/drive/connect", "/api/google/drivefile/connect"):
+                      "/api/google/drive/connect", "/api/google/drivefile/connect", "/api/google/extra/connect"):
             self._google_post(path, body)
         elif path == "/api/access/changed":
             self._access_changed(body)

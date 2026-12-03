@@ -36,21 +36,42 @@ from . import privacy
 log = logging.getLogger("clovis.google")
 
 FILE_NAME = "google.json"
-# 1.51 : portées par service. La première connexion ne demande que les services de base ; le Drive (lecture seule, topo
-# du matin) s'ajoute par un consentement supplémentaire lancé depuis la page (`begin_extra`).
+# 1.51 / 2.0 : portées par service et classification Google OAuth (Non sensible / Sensible / Restreint).
+# `VERIFIED_SERVICES` regroupe les portées Non sensibles + Sensibles (validation Google gratuite, sans audit CASA)
+# permettant de supprimer l'écran « Application non vérifiée / À vos risques et périls ».
 SCOPES_BY_SERVICE: dict[str, tuple[str, ...]] = {
     "gmail": ("https://www.googleapis.com/auth/gmail.modify",),
     "calendar": ("https://www.googleapis.com/auth/calendar.events",),
     "tasks": ("https://www.googleapis.com/auth/tasks",),
     "drive": ("https://www.googleapis.com/auth/drive.readonly",),
-    "drivefile": ("https://www.googleapis.com/auth/drive.file",),   # 19.5 : rangement des topos de Clovis (ses fichiers seulement)
+    "drivefile": ("https://www.googleapis.com/auth/drive.file",),   # 19.5 / 2.0 : topos, Docs & Sheets de Clovis (Non sensible)
+    "profile": ("openid", "https://www.googleapis.com/auth/userinfo.email", "https://www.googleapis.com/auth/userinfo.profile"),
+    "contacts": ("https://www.googleapis.com/auth/contacts.readonly",),
+    "youtube": ("https://www.googleapis.com/auth/youtube.readonly",),
+    "calendar_list": ("https://www.googleapis.com/auth/calendar.readonly",),
+}
+SCOPE_TIERS: dict[str, str] = {
+    "profile": "non_sensitive",
+    "drivefile": "non_sensitive",
+    "calendar": "sensitive",
+    "calendar_list": "sensitive",
+    "tasks": "sensitive",
+    "contacts": "sensitive",
+    "youtube": "sensitive",
+    "gmail": "restricted",
+    "drive": "restricted",
 }
 BASE_SERVICES: tuple[str, ...] = ("gmail", "calendar", "tasks")
-EXTRA_SERVICES: tuple[str, ...] = ("drive", "drivefile")
+VERIFIED_SERVICES: tuple[str, ...] = ("profile", "calendar", "calendar_list", "tasks", "drivefile", "contacts", "youtube")
+EXTRA_SERVICES: tuple[str, ...] = ("drive", "drivefile", "profile", "contacts", "youtube", "calendar_list")
 SCOPES: tuple[str, ...] = tuple(scope for service in BASE_SERVICES for scope in SCOPES_BY_SERVICE[service])   # INCHANGÉ
+VERIFIED_SCOPES: tuple[str, ...] = tuple(scope for service in VERIFIED_SERVICES for scope in SCOPES_BY_SERVICE[service])
 KNOWN_SCOPES: tuple[str, ...] = tuple(scope for scopes in SCOPES_BY_SERVICE.values() for scope in scopes)
-ALLOWED_HOSTS = frozenset({"accounts.google.com", "oauth2.googleapis.com", "gmail.googleapis.com", "www.googleapis.com",
-                          "tasks.googleapis.com"})   # 1.62 : Google Tasks (liste par défaut)
+ALLOWED_HOSTS = frozenset({
+    "accounts.google.com", "oauth2.googleapis.com", "openidconnect.googleapis.com",
+    "gmail.googleapis.com", "www.googleapis.com", "tasks.googleapis.com",
+    "people.googleapis.com", "docs.googleapis.com", "sheets.googleapis.com", "youtube.googleapis.com",
+})   # 1.62 : Tasks ; 2.0 : OpenID userinfo, People/Contacts, Docs, Sheets, YouTube
 AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 REVOKE_URL = "https://oauth2.googleapis.com/revoke"
@@ -285,9 +306,11 @@ class GoogleAuth:
             return ""
         return str(data.get("client_secret") or "")
 
-    def begin(self, client_id: str, client_secret: str, builtin: bool = False, redirect: str | None = None) -> dict:
+    def begin(self, client_id: str, client_secret: str, builtin: bool = False, redirect: str | None = None,
+              services: tuple[str, ...] | None = None) -> dict:
         """Démarre une connexion. `redirect` (URI à schéma personnalisé, client intégré Android) : aucun écouteur loopback
-        n'est ouvert, aucun secret n'est gardé ni envoyé ; le retour arrive par `callback`. Sans `redirect` : loopback (1.49)."""
+        n'est ouvert, aucun secret n'est gardé ni envoyé ; le retour arrive par `callback`. Sans `redirect` : loopback (1.49).
+        `services` (2.0) : permet de ne demander que des services précis (ex. `VERIFIED_SERVICES` sans audit CASA)."""
         if not isinstance(client_id, str) or not CLIENT_ID_RE.match(client_id):
             raise GoogleError("bad_client")
         if not isinstance(client_secret, str) or not CLIENT_SECRET_RE.match(client_secret):
@@ -295,6 +318,12 @@ class GoogleAuth:
         scheme = redirect is not None
         if scheme and not isinstance(redirect, str):
             raise GoogleError("bad_client")
+        if services is not None:
+            if not services or any(s not in SCOPES_BY_SERVICE for s in services):
+                raise GoogleError("bad_client")
+            wanted_scopes = tuple(scope for s in services for scope in SCOPES_BY_SERVICE[s])
+        else:
+            wanted_scopes = SCOPES
         with self._lock:
             if self.connected() and not self.needs_relink():
                 raise GoogleError("deja")
@@ -321,7 +350,7 @@ class GoogleAuth:
             self._save(data)
             self._error = ""
             query = urllib.parse.urlencode({
-                "client_id": client_id, "redirect_uri": redirect, "response_type": "code", "scope": " ".join(SCOPES),
+                "client_id": client_id, "redirect_uri": redirect, "response_type": "code", "scope": " ".join(wanted_scopes),
                 "state": state, "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
                 "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
             })

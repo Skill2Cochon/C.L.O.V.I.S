@@ -13,6 +13,8 @@ Le journal du rangement (`sorted` dans google.json) ne garde ni objet, ni expéd
 """
 from __future__ import annotations
 
+import base64
+import html as _html
 import logging
 import re
 import time
@@ -273,3 +275,115 @@ def undo(auth: GoogleAuth, entry_id: str) -> int:
         return 502
     log.info("gmail : annulation (%s)", entry_id)
     return 200
+
+
+# ---------------------------------------------------------------- 2.0 : recherche, lecture & brouillon (jamais d'envoi)
+_MSG_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+_EMAIL_RE = re.compile(r"^[^@\s<>]{1,80}@[^@\s<>]{1,120}\.[^@\s<>]{2,24}$")
+_TAG_RE = re.compile(r"<[^>]+>")
+BODY_TEXT_MAX = 4000
+
+
+def _extract_plain(payload: dict) -> str:
+    if not isinstance(payload, dict):
+        return ""
+    mime = str(payload.get("mimeType") or "").lower()
+    body = payload.get("body") if isinstance(payload.get("body"), dict) else {}
+    data = body.get("data")
+    if isinstance(data, str) and data and mime in ("text/plain", "text/html"):
+        pad = "=" * (-len(data) % 4)
+        try:
+            text = base64.urlsafe_b64decode(data + pad).decode("utf-8", "replace")
+        except Exception:  # noqa: BLE001
+            text = ""
+        if mime == "text/html":
+            text = _html.unescape(_TAG_RE.sub(" ", text))
+        return " ".join(text.split())[:BODY_TEXT_MAX]
+    plain_parts, html_parts = [], []
+    for part in payload.get("parts") or []:
+        if not isinstance(part, dict):
+            continue
+        pm = str(part.get("mimeType") or "").lower()
+        txt = _extract_plain(part)
+        if not txt:
+            continue
+        if pm == "text/plain" or pm.startswith("multipart/"):
+            plain_parts.append(txt)
+        elif pm == "text/html":
+            html_parts.append(txt)
+    joined = "\n".join(plain_parts or html_parts)
+    return joined[:BODY_TEXT_MAX]
+
+
+def search_messages(auth: GoogleAuth, query: str, limit: int = 8) -> list[dict]:
+    """2.0 : recherche bornée dans Gmail (hors spam et corbeille). Lecture seule."""
+    clean = " ".join(str(query or "").split())[:140]
+    if not clean:
+        raise GoogleError("http_400")
+    size = max(1, min(int(limit), 10))
+    params = urllib.parse.urlencode({"q": f"{clean} -in:spam -in:trash", "maxResults": str(size)})
+    _, listing = api_json(auth, "GET", f"{BASE}/messages?{params}")
+    meta_q = urllib.parse.urlencode([("format", "metadata"), ("metadataHeaders", "From"),
+                                     ("metadataHeaders", "Subject"), ("metadataHeaders", "Date")])
+    rows: list[dict] = []
+    for ref in (listing.get("messages") or [])[:size]:
+        mid = str(ref.get("id", "")) if isinstance(ref, dict) else ""
+        if not _MSG_ID_RE.fullmatch(mid):
+            continue
+        status, msg = api_json(auth, "GET", f"{BASE}/messages/{mid}?{meta_q}", allow=(404,))
+        if status == 404 or not isinstance(msg, dict):
+            continue
+        head = headers(msg)
+        rows.append({
+            "id": mid,
+            "sender": _decode(head.get("from", ""))[:SENDER_MAX],
+            "subject": _decode(head.get("subject", ""))[:SUBJECT_MAX],
+            "date": str(head.get("date", ""))[:40],
+            "snippet": str(msg.get("snippet", ""))[:SNIPPET_MAX],
+        })
+    log.info("gmail : %d messages trouvés", len(rows))
+    return rows
+
+
+def read_message(auth: GoogleAuth, message_id: str) -> dict:
+    """2.0 : lit un message Gmail complet en texte brut borné (4 000 car. max). Lecture seule."""
+    if not isinstance(message_id, str) or not _MSG_ID_RE.fullmatch(message_id):
+        raise GoogleError("http_400")
+    status, msg = api_json(auth, "GET", f"{BASE}/messages/{message_id}?format=full", allow=(404,))
+    if status == 404 or not isinstance(msg, dict):
+        raise GoogleError("http_404")
+    head = headers(msg)
+    body = _extract_plain(msg.get("payload") or {}) or str(msg.get("snippet", ""))[:SNIPPET_MAX]
+    log.info("gmail : message lu (%d car.)", len(body))
+    return {
+        "id": message_id,
+        "sender": _decode(head.get("from", ""))[:SENDER_MAX],
+        "subject": _decode(head.get("subject", ""))[:SUBJECT_MAX],
+        "date": str(head.get("date", ""))[:40],
+        "body": body[:BODY_TEXT_MAX],
+    }
+
+
+def create_draft(auth: GoogleAuth, to: str, subject: str, body: str) -> dict:
+    """2.0 : crée un brouillon Gmail (POST /drafts). N'ENVOIE JAMAIS de mail : l'utilisateur relit et envoie dans Gmail."""
+    dest = str(to or "").strip()
+    subj = " ".join(str(subject or "").split())[:SUBJECT_MAX]
+    text = str(body or "").strip()[:BODY_TEXT_MAX]
+    if not _EMAIL_RE.fullmatch(dest) or not subj or not text:
+        raise GoogleError("http_400")
+    subj_b64 = base64.b64encode(subj.encode("utf-8")).decode("ascii")
+    mime_msg = (
+        f"To: {dest}\r\n"
+        f"Subject: =?utf-8?B?{subj_b64}?=\r\n"
+        "MIME-Version: 1.0\r\n"
+        "Content-Type: text/plain; charset=utf-8\r\n"
+        "\r\n"
+        f"{text}\r\n"
+    ).encode("utf-8")
+    raw = base64.urlsafe_b64encode(mime_msg).decode("ascii")
+    _, created = api_json(auth, "POST", f"{BASE}/drafts", {"message": {"raw": raw}})
+    did = str(created.get("id", "")) if isinstance(created, dict) else ""
+    if not did:
+        raise GoogleError("http_502")
+    log.info("gmail : brouillon créé")
+    return {"id": did[:64]}

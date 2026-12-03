@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0 (03/12/2026)
+
+- Expanded Google OAuth 2.0 connectors across 6 Google Workspace & media services (pure Python stdlib, zero PII logs, full prompt-injection fencing and provenance guards):
+  - **Google Profile (`gprofile.py`)**: OpenID Connect `userinfo` (`openid`, `userinfo.email`, `userinfo.profile`) + `GET /api/google/profile`.
+  - **Google Contacts / People API (`gcontacts.py`, `agent_contacts.py`)**: read-only `google_contacts` tool (`search`, `birthdays`) and contact email collection for Gmail/briefing sender recognition.
+  - **Google Calendar v2 (`gcal.py`, `agent_calendar.py`)**: `update` (`PATCH` with listed-in-turn & grounding guards), `calendars` (multi-calendar list), `freebusy` availability lookup, plus optional `location`, `description`, and Meet links.
+  - **Google Tasks v2 (`gtasks.py`, `agent_tasks.py`)**: multi-list support (`lists`, `create_list`, `list_id`), task `notes`, and guarded `update` (`PATCH`).
+  - **Gmail Tool (`gmail.py`, `agent_gmail.py`)**: `search`, `read` (protected by Drive-grade prompt-injection barrier), and safe `draft` creation (never sends emails directly).
+  - **Google Docs & Sheets via `drive.file` (`gdocs_sheets.py`, `agent_workspace.py`)**: non-sensitive zero-CASA `google_docs` tool (`list`, `create_doc` in `Clovis/Notes`, `create_sheet` & `append_row` in `Clovis/Feuilles`).
+  - **YouTube / YouTube Music (`gyoutube.py`, `agent_youtube.py`)**: read-only `youtube` tool (`playlists`, `items`, `subscriptions`, `liked`).
+- Added Google OAuth Verification & Play Store readiness:
+  - Classified OAuth scopes into Non-sensitive / Sensitive / Restricted (`SCOPE_TIERS`, `VERIFIED_SERVICES` excluding CASA-restricted scopes) with `POST /api/google/extra/connect` generic incremental consent and `CLOVIS_GOOGLE_CLIENT_ID` build-time injection in `android/build.sh` (keeping the public repo free of client IDs).
+  - Upgraded `targetSdkVersion` to **35** (Android 15) across `AndroidManifest.xml` and `android/build.sh`, added no-Gradle Android App Bundle builder (`android/build_aab.sh`), bilingual Privacy Policy & Terms pages with mandatory Google Limited Use disclosure (`site/privacy.html`, `site/terms.html`), and Play Store / OAuth verification guide (`docs/PLAY_STORE_AND_OAUTH.md`).
+
 ## 1.99 (03/12/2026)
 
 - Completed 100% 10-language translation of all remaining dynamic UI screens across 8 JS modules (`intro-capacites.js` discovery & update cards, `topo-google.js` Google account & Drive connections, `ecoute.js` silent meeting listening & proposal cards, `notifs.js` per-app notification levels & undo controls, `acces.js` version status, `fil.js` queue & speech status, `parole-envoi.js` approval card buttons & auto-action steps, and `poll.js` screen access indicator — +147 new keys, 904 synchronized keys per catalog across `en`, `fr`, `es`, `de`, `pt-BR`, `hi`, `id`, `ja`, `ru`, `zh-CN`).

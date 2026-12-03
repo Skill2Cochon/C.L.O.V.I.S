@@ -68,10 +68,15 @@ def test_registry_keeps_the_first_connection_scopes_unchanged():
     assert google_auth.SCOPES == tuple(BASE)
     assert google_auth.BASE_SERVICES == ("gmail", "calendar", "tasks")
     assert google_auth.SCOPES_BY_SERVICE["drive"] == (DRIVE,)
-    assert set(google_auth.SCOPES_BY_SERVICE) == {"gmail", "calendar", "tasks", "drive", "drivefile"}
+    assert set(google_auth.SCOPES_BY_SERVICE) == {
+        "gmail", "calendar", "tasks", "drive", "drivefile", "profile", "contacts", "youtube", "calendar_list",
+    }
     assert google_auth.SCOPES_BY_SERVICE["drivefile"] == (DRIVEFILE,)
-    assert google_auth.EXTRA_SERVICES == ("drive", "drivefile")
-    assert google_auth.KNOWN_SCOPES == (*BASE, DRIVE, DRIVEFILE)
+    assert {"drive", "drivefile", "profile", "contacts", "youtube", "calendar_list"} == set(google_auth.EXTRA_SERVICES)
+    # 2.0 : les portées vérifiables gratuitement sans audit CASA n'incluent jamais gmail ni drive.readonly
+    assert all(google_auth.SCOPE_TIERS[s] != "restricted" for s in google_auth.VERIFIED_SERVICES)
+    assert "gmail" not in google_auth.VERIFIED_SERVICES and "drive" not in google_auth.VERIFIED_SERVICES
+    assert set(google_auth.KNOWN_SCOPES) >= {*BASE, DRIVE, DRIVEFILE}
 
 
 def test_the_first_connection_never_asks_for_the_drive(tmp_path):
@@ -86,7 +91,10 @@ def test_the_first_connection_never_asks_for_the_drive(tmp_path):
 def test_status_lists_services(linked):
     auth, *_ = linked
     status = auth.status()
-    assert status["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False, "drivefile": False}
+    assert status["services"] == {
+        "gmail": True, "calendar": True, "tasks": True, "drive": False, "drivefile": False,
+        "profile": False, "contacts": False, "youtube": False, "calendar_list": False,
+    }
     assert status["extra_pending"] == "" and status["extra_error"] == "" and status["pending"] is False
     assert auth.has_scope("gmail") and not auth.has_scope("drive") and not auth.has_scope("inconnu")
 
@@ -169,7 +177,8 @@ def test_drop_scope_forgets_only_the_drive_and_keeps_the_account(linked):
     auth.drop_scope("drive")
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["scopes"] == list(BASE) and data["refresh_token"] == "rt-1"
-    assert auth.status()["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False, "drivefile": False}
+    assert auth.status()["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False, "drivefile": False,
+                                         "profile": False, "contacts": False, "youtube": False, "calendar_list": False}
     auth.drop_scope("drive")   # sans effet la seconde fois
     assert auth.has_scope("gmail") and not auth.has_scope("drive")
 
@@ -300,11 +309,13 @@ def _link(h, monkeypatch):
 
 def test_status_route_adds_services_and_extra_fields(h, monkeypatch):
     status, body = h.call("/api/google/status")
-    assert status == 200 and body["services"] == {"gmail": False, "calendar": False, "tasks": False, "drive": False, "drivefile": False}
+    assert status == 200 and body["services"] == {"gmail": False, "calendar": False, "tasks": False, "drive": False, "drivefile": False,
+                                                  "profile": False, "contacts": False, "youtube": False, "calendar_list": False}
     assert body["extra_pending"] == "" and body["extra_error"] == ""
     _link(h, monkeypatch)
     body = h.call("/api/google/status")[1]
-    assert body["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False, "drivefile": False}
+    assert body["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False, "drivefile": False,
+                                "profile": False, "contacts": False, "youtube": False, "calendar_list": False}
 
 
 def test_drive_connect_route_full_cycle(h, monkeypatch):
@@ -336,7 +347,8 @@ def test_drivefile_connect_route_full_cycle(h, monkeypatch):
     assert h.call("/api/google/drive/connect", {})[0] == 200   # le Drive en lecture reste une autre demande
     server.ClovisHandler.google.drop_scope("drivefile")   # le hub retire ce droit seul
     assert h.call("/api/google/status")[1]["services"] == {"gmail": True, "calendar": True, "tasks": True, "drive": False,
-                                                           "drivefile": False}
+                                                           "drivefile": False, "profile": False, "contacts": False,
+                                                           "youtube": False, "calendar_list": False}
 
 
 def test_drivefile_connect_route_errors_and_key(h, monkeypatch):

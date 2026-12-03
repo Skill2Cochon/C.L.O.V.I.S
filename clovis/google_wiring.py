@@ -45,7 +45,12 @@ class GoogleHub:
         self._auth_mod, self._mail_mod, self._cal_mod = _load("google_auth"), _load("gmail"), _load("gcal")
         self._drive_mod = _load("google_drive")   # 1.54 : lecture du Drive (outil `drive`)
         self._tasks_mod = _load("gtasks")   # 1.62 : Google Tasks (outil `tasks`)
+        self._profile_mod = _load("gprofile")   # 2.0 : profil OpenID Connect
+        self._contacts_mod = _load("gcontacts")   # 2.0 : Google Contacts (People API)
+        self._workspace_mod = _load("gdocs_sheets")   # 2.0 : Google Docs & Sheets (drive.file)
+        self._youtube_mod = _load("gyoutube")   # 2.0 : YouTube / YouTube Music (lecture seule)
         self._client_mod = _load("google_client")   # 1.49 : client intégré (connexion en un bouton)
+        self._contacts_cache: tuple[float, frozenset[str]] | None = None
         self.auth = None
         if self._auth_mod is not None:
             try:
@@ -73,7 +78,8 @@ class GoogleHub:
     def offline_status() -> dict:
         return {"connected": False, "client_set": False, "pending": False, "scopes": [], "since": 0,
                 "error": "not_connected", "builtin": False,
-                "services": {"gmail": False, "calendar": False, "tasks": False, "drive": False, "drivefile": False},
+                "services": {"gmail": False, "calendar": False, "tasks": False, "drive": False, "drivefile": False,
+                             "profile": False, "contacts": False, "youtube": False, "calendar_list": False},
                 "extra_pending": "", "extra_error": ""}
 
     def has_scope(self, service: str) -> bool:
@@ -133,14 +139,26 @@ class GoogleHub:
         if self.connected():
             return 409, {"error": "deja"}
         log.info("google : connexion avec %s", source)
+        verified_only = bool(body.get("verified")) if isinstance(body, dict) else False
+        services = self._auth_mod.VERIFIED_SERVICES if verified_only else None
         try:
             if source == "le client intégré":   # le fichier ne garde pas le secret intégré (relu dans le code)
                 if self._redirect_mode() == "scheme":   # 1.50 : client Android, retour par schéma, ni écouteur ni secret
-                    return 200, self.auth.begin(client_id, "", builtin=True, redirect=self._client_mod.redirect_uri(client_id))
-                return 200, self.auth.begin(client_id, secret, builtin=True)
-            return 200, self.auth.begin(client_id, secret)
+                    return 200, self.auth.begin(client_id, "", builtin=True,
+                                                redirect=self._client_mod.redirect_uri(client_id), services=services)
+                return 200, self.auth.begin(client_id, secret, builtin=True, services=services)
+            return 200, self.auth.begin(client_id, secret, services=services)
         except self._auth_mod.GoogleError as error:
             return (400, {"error": "client_id invalide"}) if error.code == "bad_client" else (502, {"error": "google"})
+
+    def profile_status(self) -> tuple[int, dict]:
+        """2.0 : profil OpenID Connect du compte relié (nom/email, jamais journalisé)."""
+        if self.auth is None or not self.connected() or not self.has_scope("profile"):
+            return 200, {"connected": False, "profile": {}}
+        try:
+            return 200, {"connected": True, "profile": self.profile()}
+        except Exception as error:  # noqa: BLE001
+            return 200, {"connected": True, "profile": {}, "error": self.error_code(error)}
 
     def connect_drive(self, body: dict, service: str = "drive") -> tuple[int, dict]:
         """1.51 : consentement supplémentaire pour le Drive (« drive » : lecture seule ; « drivefile » : ses propres
@@ -224,21 +242,120 @@ class GoogleHub:
     def create_event_until(self, title: str, start: str, end: str) -> dict:
         return self._cal_mod.create_event(self.auth, title, start, end)
 
-    def list_events(self, start: str, days: int = 1, limit: int = 20) -> list[dict]:
+    def create_event_rich(self, title: str, start: str, end: str | None = None, minutes: int = 60,
+                          location: str | None = None, description: str | None = None) -> dict:
+        return self._cal_mod.create_event(self.auth, title, start, end, minutes, location=location, description=description)
+
+    def list_events(self, start: str, days: int = 1, limit: int = 20, calendar_id: str = "primary") -> list[dict]:
+        if calendar_id and calendar_id != "primary":
+            return self._cal_mod.list_events(self.auth, start, days, limit, calendar_id=calendar_id)
         return self._cal_mod.list_events(self.auth, start, days, limit)
+
+    def update_event(self, event_id: str, title: str | None = None, start: str | None = None,
+                     end: str | None = None, minutes: int | None = None, location: str | None = None,
+                     description: str | None = None) -> dict:
+        return self._cal_mod.update_event(self.auth, event_id, title=title, start=start, end=end,
+                                          minutes=minutes, location=location, description=description)
+
+    def list_calendars(self, limit: int = 20) -> list[dict]:
+        return self._cal_mod.list_calendars(self.auth, limit)
+
+    def free_busy(self, start: str, days: int = 1) -> list[dict]:
+        return self._cal_mod.free_busy(self.auth, start, days)
 
     def delete_event(self, event_id: str) -> bool:
         return bool(self._cal_mod.delete_event(self.auth, event_id))
 
-    # ------------------------------------------------------------ tâches (outil `tasks`, 1.62)
-    def tasks_list(self, limit: int = 20) -> list[dict]:
+    # ------------------------------------------------------------ tâches (outil `tasks`, 1.62 / 2.0)
+    def tasks_list(self, limit: int = 20, tasklist_id: str = "@default") -> list[dict]:
+        if tasklist_id and tasklist_id != "@default":
+            return self._tasks_mod.list_tasks(self.auth, limit, tasklist_id=tasklist_id)
         return self._tasks_mod.list_tasks(self.auth, limit)
 
-    def tasks_add(self, title: str, due: str | None = None) -> dict:
+    def tasks_add(self, title: str, due: str | None = None, notes: str | None = None,
+                  tasklist_id: str = "@default") -> dict:
+        if notes is not None or (tasklist_id and tasklist_id != "@default"):
+            return self._tasks_mod.add_task(self.auth, title, due, notes=notes, tasklist_id=tasklist_id)
         return self._tasks_mod.add_task(self.auth, title, due)
 
-    def tasks_done(self, task_id: str) -> bool:
+    def tasks_done(self, task_id: str, tasklist_id: str = "@default") -> bool:
+        if tasklist_id and tasklist_id != "@default":
+            return bool(self._tasks_mod.complete_task(self.auth, task_id, tasklist_id=tasklist_id))
         return bool(self._tasks_mod.complete_task(self.auth, task_id))
+
+    def tasks_lists(self, limit: int = 20) -> list[dict]:
+        return self._tasks_mod.list_tasklists(self.auth, limit)
+
+    def tasks_create_list(self, title: str) -> dict:
+        return self._tasks_mod.create_tasklist(self.auth, title)
+
+    def tasks_update(self, task_id: str, title: str | None = None, due: str | None = None,
+                     notes: str | None = None, tasklist_id: str = "@default") -> bool:
+        return bool(self._tasks_mod.update_task(self.auth, task_id, title=title, due=due,
+                                                notes=notes, tasklist_id=tasklist_id))
+
+    # ------------------------------------------------------------ 2.0 : Profil, Contacts, Gmail outil, Docs/Sheets, YouTube
+    def profile(self) -> dict[str, str]:
+        if self._profile_mod is None or self.auth is None:
+            raise self._auth_mod.GoogleError("network")
+        return self._profile_mod.get_profile(self.auth)
+
+    def contacts_search(self, query: str, limit: int = 10) -> list[dict]:
+        if self._contacts_mod is None or self.auth is None:
+            raise self._auth_mod.GoogleError("network")
+        return self._contacts_mod.search_contacts(self.auth, query, limit)
+
+    def contacts_birthdays(self, limit: int = 20) -> list[dict]:
+        if self._contacts_mod is None or self.auth is None:
+            raise self._auth_mod.GoogleError("network")
+        return self._contacts_mod.list_birthdays(self.auth, limit)
+
+    def contacts_emails(self, limit: int = 500) -> frozenset[str]:
+        if self._contacts_mod is None or self.auth is None or not self.has_scope("contacts"):
+            return frozenset()
+        import time as _t
+        now = _t.monotonic()
+        if self._contacts_cache is not None and now - self._contacts_cache[0] < 900:
+            return self._contacts_cache[1]
+        try:
+            found = self._contacts_mod.list_emails(self.auth, limit)
+            self._contacts_cache = (now, found)
+            return found
+        except Exception:  # noqa: BLE001
+            return frozenset()
+
+    def gmail_search(self, query: str, limit: int = 8) -> list[dict]:
+        return self._mail_mod.search_messages(self.auth, query, limit)
+
+    def gmail_read(self, message_id: str) -> dict:
+        return self._mail_mod.read_message(self.auth, message_id)
+
+    def gmail_draft(self, to: str, subject: str, body: str) -> dict:
+        return self._mail_mod.create_draft(self.auth, to, subject, body)
+
+    def workspace_list(self, kind: str = "", limit: int = 15) -> list[dict]:
+        return self._workspace_mod.list_app_files(self.auth, kind, limit)
+
+    def workspace_create_doc(self, title: str, body: str) -> dict:
+        return self._workspace_mod.create_doc(self.auth, title, body)
+
+    def workspace_create_sheet(self, title: str, headers: list[str] | None = None) -> dict:
+        return self._workspace_mod.create_sheet(self.auth, title, headers)
+
+    def workspace_append_row(self, spreadsheet_id: str, values: list[str], sheet_range: str = "A1") -> dict:
+        return self._workspace_mod.append_sheet_row(self.auth, spreadsheet_id, values, sheet_range)
+
+    def youtube_playlists(self, limit: int = 20) -> list[dict]:
+        return self._youtube_mod.list_playlists(self.auth, limit)
+
+    def youtube_playlist_items(self, playlist_id: str, limit: int = 20) -> list[dict]:
+        return self._youtube_mod.list_playlist_items(self.auth, playlist_id, limit)
+
+    def youtube_subscriptions(self, limit: int = 25) -> list[dict]:
+        return self._youtube_mod.list_subscriptions(self.auth, limit)
+
+    def youtube_liked(self, limit: int = 15) -> list[dict]:
+        return self._youtube_mod.list_liked(self.auth, limit)
 
     # ------------------------------------------------------------ Drive en lecture (outil `drive`, 1.54)
     def drive_search(self, query: str) -> list[dict]:
@@ -289,8 +406,10 @@ class GoogleHub:
 
     def _known_sender(self, sender: str) -> bool:
         """Au carnet = ADRESSE connue. Le nom affiché est choisi par l'expéditeur : il ne prouve rien (un mail
-        « Maman <x@evil> » va au doute, jamais directement en `perso`). Sans carnet d'adresses : toujours faux."""
+        « Maman <x@evil> » va au doute, jamais directement en `perso`). Utilise les adresses locales ou Google Contacts."""
         addresses = self._addresses() if self._addresses else None
+        if not addresses and self.has_scope("contacts"):
+            addresses = self.contacts_emails()
         if not addresses:
             return False
         match = re.search(r"<([^<>@\s]+@[^<>\s]+)>\s*$", sender.strip())

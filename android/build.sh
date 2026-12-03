@@ -53,10 +53,19 @@ fi
 echo "==> aapt2 compile"
 "$BT/aapt2.exe" compile --dir "$(win "$ROOT/res")" -o "$(win "$BUILD/res.zip")"
 
+MANIFEST_IN="$ROOT/AndroidManifest.xml"
+if [ -n "${CLOVIS_GOOGLE_CLIENT_ID:-}" ]; then
+  [[ "$CLOVIS_GOOGLE_CLIENT_ID" =~ ^[0-9]{6,20}-[a-z0-9]{8,64}\.apps\.googleusercontent\.com$ ]] || { echo "ERREUR : CLOVIS_GOOGLE_CLIENT_ID mal formé" >&2; exit 1; }
+  OAUTH_SCHEME="com.googleusercontent.apps.${CLOVIS_GOOGLE_CLIENT_ID%.apps.googleusercontent.com}"
+  MANIFEST_IN="$BUILD/AndroidManifest.xml"
+  sed "s/com\.googleusercontent\.apps\.123456789012-exempleexempleexempleexempleexem/$OAUTH_SCHEME/g" "$ROOT/AndroidManifest.xml" > "$MANIFEST_IN"
+  echo "==> OAuth Android client ID injecté dans le build (hors git)"
+fi
+
 echo "==> aapt2 link"
 "$BT/aapt2.exe" link -o "$(win "$BUILD/base.apk")" -I "$(win "$ANDROID_JAR")" \
-  --manifest "$(win "$ROOT/AndroidManifest.xml")" --java "$(win "$BUILD/gen")" \
-  --min-sdk-version 30 --target-sdk-version 34 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
+  --manifest "$(win "$MANIFEST_IN")" --java "$(win "$BUILD/gen")" \
+  --min-sdk-version 30 --target-sdk-version 35 --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" \
   "$(win "$BUILD/res.zip")"
 
 echo "==> garde vie privée de la mesure (aucun nom ni adresse de périphérique)"
@@ -377,7 +386,14 @@ PROJECT_PY="$ROOT/../.venv/Scripts/python.exe"
 [ -x "$PROJECT_PY" ] || { echo "ERREUR : Python du projet introuvable ($PROJECT_PY) : il faut .venv pour découper le Python embarqué" >&2; exit 1; }
 [ -f "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz" ] && [ -d "$PYPKG/extrait/prefix" ] || { echo "ERREUR : paquet Python Android absent ($PYPKG)" >&2; exit 1; }
 PYOUT="$BUILD/python169"
-"$PROJECT_PY" -I "$(win "$PYEMB/decoupe_stdlib.py")" "$(win "$PYPKG/extrait/prefix")" "$(win "$ROOT/../clovis")" "$(win "$PYOUT")" "$(win "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz")"
+CLOVIS_PY_SRC="$ROOT/../clovis"
+if [ -n "${CLOVIS_GOOGLE_CLIENT_ID:-}" ]; then
+  CLOVIS_PY_SRC="$BUILD/clovis_src"
+  rm -rf "$CLOVIS_PY_SRC"
+  cp -r "$ROOT/../clovis" "$CLOVIS_PY_SRC"
+  sed -i -E "s|^CLIENT_ID = \"\"|CLIENT_ID = \"$CLOVIS_GOOGLE_CLIENT_ID\"|" "$CLOVIS_PY_SRC/google_client.py"
+fi
+"$PROJECT_PY" -I "$(win "$PYEMB/decoupe_stdlib.py")" "$(win "$PYPKG/extrait/prefix")" "$(win "$CLOVIS_PY_SRC")" "$(win "$PYOUT")" "$(win "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz")"
 # Alignement 16 Ko et architecture : chaque .so ajouté (bibliothèques natives, puis extensions de lib-dynload relues dans l'archive)
 PYSO=()
 for f in "$PYOUT/lib/arm64-v8a/"*.so; do PYSO+=("$(win "$f")"); done

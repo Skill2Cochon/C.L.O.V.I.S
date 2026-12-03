@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms of Service — C.L.O.V.I.S.</title>
+<meta name="description" content="Terms of Service for C.L.O.V.I.S. (app.clovis.pocket), open-source Apache 2.0 local-first Android voice assistant.">
+<link rel="canonical" href="https://clovis-app.vercel.app/terms.html">
+<style>
+  :root { color-scheme: light dark; --bg:#0d1016; --card:#151a24; --fg:#e8edf5; --muted:#9aa5b8; --accent:#5aa9ff; --border:#242c3c; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f7f8fb; --card:#ffffff; --fg:#141923; --muted:#566074; --accent:#0b63ce; --border:#dde2ec; } }
+  body { margin:0; font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  .wrap { max-width:820px; margin:0 auto; padding:32px 20px 64px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:28px; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .lang-btn { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 24px; margin:18px 0; }
+  h1 { margin:0 0 8px; font-size:28px; }
+  h2 { margin:24px 0 10px; font-size:20px; }
+  .muted { color:var(--muted); font-size:14px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div><a href="/">← C.L.O.V.I.S.</a></div>
+    <div>
+      <button class="lang-btn" type="button" onclick="setLang('en')">English</button>
+      <button class="lang-btn" type="button" onclick="setLang('fr')">Français</button>
+    </div>
+  </header>
+
+  <article id="lang-en">
+    <h1>Terms of Service — C.L.O.V.I.S.</h1>
+    <p class="muted">Package: <code>app.clovis.pocket</code> · License: Apache 2.0 · Last updated: December 3, 2026</p>
+    <div class="card">
+      <h2>1. Open-Source Software</h2>
+      <p>C.L.O.V.I.S. is free, open-source software distributed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache License 2.0</a>. You may inspect, run, modify, and distribute it in accordance with that license.</p>
+      <h2>2. User Responsibility &amp; Third-Party Services</h2>
+      <p>You choose and configure your own AI model provider (cloud API key or local on-device LLM) and any optional Google OAuth connections. You are responsible for reviewing confirmation cards before approving messages, calls, or changes, and for complying with the terms of the third-party providers you connect.</p>
+      <h2>3. No Warranty</h2>
+      <p>As specified by the Apache 2.0 license, C.L.O.V.I.S. is provided "AS IS", without warranties or conditions of any kind. See also our <a href="/privacy.html">Privacy Policy</a>.</p>
+    </div>
+  </article>
+
+  <article id="lang-fr" class="hidden">
+    <h1>Conditions d'utilisation — C.L.O.V.I.S.</h1>
+    <p class="muted">Paquet : <code>app.clovis.pocket</code> · Licence : Apache 2.0 · Dernière mise à jour : 3 décembre 2026</p>
+    <div class="card">
+      <h2>1. Logiciel libre</h2>
+      <p>C.L.O.V.I.S. est un logiciel libre et gratuit distribué sous licence <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="noopener">Apache 2.0</a>. Vous pouvez auditer, utiliser, modifier et redistribuer le code selon cette licence.</p>
+      <h2>2. Responsabilité et services tiers</h2>
+      <p>Vous choisissez et configurez vous-même votre fournisseur de modèle d'IA (clé API ou modèle local) ainsi que vos connexions optionnelles (Google OAuth). Vous restez responsable de relire les cartes d'accord avant de valider un envoi, un appel ou une modification, et de respecter les conditions des services tiers que vous reliez.</p>
+      <h2>3. Absence de garantie</h2>
+      <p>Conformément à la licence Apache 2.0, C.L.O.V.I.S. est fourni « en l'état », sans garantie d'aucune sorte. Consultez aussi notre <a href="/privacy.html">Politique de confidentialité</a>.</p>
+    </div>
+  </article>
+</main>
+<script>
+function setLang(l){
+  document.getElementById('lang-en').classList.toggle('hidden', l !== 'en');
+  document.getElementById('lang-fr').classList.toggle('hidden', l !== 'fr');
+  document.documentElement.lang = l;
+}
+if ((navigator.language || '').toLowerCase().startsWith('fr')) setLang('fr');
+</script>
+</body>
+</html>

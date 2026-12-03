@@ -89,8 +89,8 @@ REFUSALS = {
 # ajouté demain) est refusé.
 READ_ONLY_TOOLS = frozenset({TOOL_NAME, "read_screen", "list_notifications", "find_contact", "recall", "wait",
                              policy.ESTIMATE_TOOL, "notes", "calendar", "notifications",
-                             "listen_kept"})   # 1.72 : relire ce que l'écoute a gardé (agent_kept), lecture seule
-READ_ONLY_ACTIONS = {"device": "battery", "media": "now"}
+                             "listen_kept", "google_contacts", "youtube"})   # 1.72 : listen_kept ; 2.0 : google_contacts, youtube (lecture seule)
+READ_ONLY_ACTIONS = {"device": "battery", "media": "now", "gmail": ("search", "read"), "google_docs": "list"}
 
 
 def _hub(agent: "Agent"):
@@ -144,8 +144,10 @@ def read_turn_refusal(agent: "Agent", name: str, args: object) -> str | None:
     if name in READ_ONLY_TOOLS:
         return None
     wanted = READ_ONLY_ACTIONS.get(name)
-    if wanted is not None and isinstance(args, dict) and args.get("action") == wanted:
-        return None
+    if wanted is not None and isinstance(args, dict):
+        act = args.get("action")
+        if (isinstance(wanted, tuple) and act in wanted) or act == wanted:
+            return None
     sources = read_sources(agent)
     drive = not sources or "drive" in sources   # le texte Drive prime ; une lecture marquée sans source reste « Drive »
     log.info("%s : refus (outil à effet après lecture)", "drive" if drive else "ecoute")
