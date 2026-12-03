@@ -149,7 +149,7 @@ def test_turn_limit_two_searches_max():
     ag = _agent()
     t = lambda u, to, mb: (200, SAMPLE_DDG)
     assert "<<<WEB-" in agent_web.run(ag, {"query": "Clovis"}, transport=t)
-    assert "<<<WEB-" in agent_web.run(ag, {"query": "Clovis Android"}, transport=t)
+    assert "<<<WEB-" in agent_web.run(ag, {"query": "nouvelles Clovis"}, transport=t)
     assert agent_web.run(ag, {"query": "Clovis 3"}, transport=t) == agent_web.REFUSALS["limite"]
 
 

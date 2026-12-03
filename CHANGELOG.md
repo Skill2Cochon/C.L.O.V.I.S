@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.92 (03/12/2026)
+
+- Enabled end-to-end keyless local loopback LLM endpoints (`http://127.0.0.1:<port>/...` and `localhost`, excluding Clovis ports `8765`/`8766`) across backend (`clovis/providers.py`, `clovis/llm.py`), Settings (`modele-cle.js`), and first-run Onboarding (`ob-ecrans.js`, `ob-tables.js`, all 10 UI i18n catalogs), without relaxing API-key binding for remote `https://` providers.
+- Hardened prompt-injection defenses: a second `web_search` call within the same turn must remain grounded in the user's request words (`clovis/agent_web.py`), and reading a browser webpage (`_browser_read`) blocks voice routine mutations (`clovis/agent_routines.py`).
+
 ## 1.91 (03/12/2026)
 
 - Added full English natural time parsing for reminders (`clovis/reminders.py`: `in 10 minutes`, `in half an hour`, `at 6:30 pm`, `noon`, `midnight`, `tomorrow`, `every day`, weekday/month limits) and English saving/reminder triggers (`clovis/note_claim.py`).

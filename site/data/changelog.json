@@ -1,5 +1,13 @@
 [
  {
+  "version": "1.92",
+  "date": "2026-12-03",
+  "items": [
+   "Enabled end-to-end keyless local loopback LLM endpoints (http://127.0.0.1:<port>/v1) across server, Settings, and first-run Onboarding in all 10 languages, ready for on-device NPU/TPU models.",
+   "Hardened prompt-injection defenses: second-call web searches stay grounded in the user's request words, and browser reads block voice routine mutations."
+  ]
+ },
+ {
   "version": "1.91",
   "date": "2026-12-03",
   "items": [

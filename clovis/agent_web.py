@@ -282,10 +282,9 @@ def run(agent: "Agent", args: object, transport: Transport | None = None) -> str
     query = valid_query(data.get("query"))
     if not query:
         return REFUSALS["requete"]
-    # Si un tour précédent ou la mémoire contenait des données de tiers, la requête doit venir de la demande actuelle.
+    # Si un tour précédent, la mémoire ou une 1re recherche web contient des données de tiers, la requête doit venir de la demande.
     ctx = agent_provenance.in_context(agent)
-    if (ctx - ({agent_provenance.CONTEXT_TOUR} if already_web else set())) and not _grounded(
-            query, str(getattr(agent, "_request_text", "") or "")):
+    if ctx and not _grounded(query, str(getattr(agent, "_request_text", "") or "")):
         return REFUSALS["hors_demande"]
     lang = i18n.lang_of(agent._get_config()) if hasattr(agent, "_get_config") else "fr"
     hits = search(query, lang=lang, transport=transport)

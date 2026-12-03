@@ -116,7 +116,8 @@ def usable_requests(agent: "Agent") -> tuple[str, ...]:
     current = str(agent._request_text or "")
     if notes.cancels(current):
         return ()
-    earlier = () if agent._read_data or agent._third_party else tuple(request.text for request in notes._earlier(agent) if not request.tainted)
+    earlier = () if (agent._read_data or agent._third_party or getattr(agent, "_browser_read", False)) else tuple(
+        request.text for request in notes._earlier(agent) if not request.tainted)
     return ((current,) if current.strip() else ()) + earlier
 
 
@@ -146,7 +147,7 @@ def _general_refusal(agent: "Agent") -> str:
         return "copilote"
     if getattr(getattr(agent, "desk", None), "lock", None) is not None and agent.desk.lock.locked is True:
         return "verrouille"   # état connu seulement : un état inconnu n'invente pas de verrou
-    if agent._read_data or agent._third_party or agent_drive.marked(agent):
+    if agent._read_data or agent._third_party or getattr(agent, "_browser_read", False) or agent_drive.marked(agent):
         return "lu"
     writes, refused = _turn_state(agent)
     if writes >= WRITES_PER_TURN:

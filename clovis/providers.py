@@ -165,7 +165,10 @@ def headers(provider: Provider, key: str) -> dict:
     if provider.fmt == FORMAT_ANTHROPIC:
         return {"Content-Type": "application/json", "User-Agent": USER_AGENT, "x-api-key": key,
                 "anthropic-version": ANTHROPIC_VERSION}
-    return {"Content-Type": "application/json", "User-Agent": USER_AGENT, "Authorization": "Bearer " + key}
+    head = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
+    if key:
+        head["Authorization"] = "Bearer " + key
+    return head
 
 
 def thinking_fields(provider: Provider, model: str) -> dict:
@@ -205,9 +208,14 @@ def key_for(config: dict, provider_id: str, llm_base_url: str = "") -> str:
 
 
 def custom_base(config: dict) -> str:
-    """URL liée à la clé `custom` (celle qui reçoit la clé), "" si aucune."""
-    bound = config.get("custom_key_url") if isinstance(config, dict) else None
-    return clean_base_url(bound) or ""
+    """URL liée à la clé `custom` (celle qui reçoit la clé), ou URL loopback locale sans clé, "" si aucune."""
+    if not isinstance(config, dict):
+        return ""
+    bound = clean_base_url(config.get("custom_key_url")) or ""
+    if bound:
+        return bound
+    local = clean_base_url(config.get("llm_base_url")) or ""
+    return local if is_loopback_base(local) else ""
 
 
 def with_key(config: dict, provider_id: str, key: str, base_url: str = "") -> dict:
@@ -366,10 +374,10 @@ def check_key(provider_id: str, key: str, model: str, base: str, fetch: Fetch = 
     """Essai en deux temps : 1) validité (liste des modèles, ou /key chez OpenRouter), sans jeton consommé, et
     existence du modèle ; 2) crédit par un appel minuscule (réponse vide = succès). Rend un code du §3.4."""
     provider = get(provider_id)
-    if not key:
-        return NO_KEY
     root = base_of(provider, base)
     if not root:
+        return NO_KEY
+    if not key and not (provider.id == CUSTOM and is_loopback_base(root)):
         return NO_KEY
     head = headers(provider, key)
     validity = _guarded(fetch, provider, base, "GET", root + (provider.key_path or provider.models_path), head, None)

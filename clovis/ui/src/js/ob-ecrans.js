@@ -137,16 +137,16 @@
     const fix = S.keyCode && !KEY_PASS.includes(S.keyCode) && S.keyCode !== "no_key" ? btn("fix", t("ob_fix"), { cls: "ob-btn" }) : "";
     return `${help}${warn}${list}${ep}${key}${keyText()}${fix}${page}${saved}${sent}`;
   }
-  const epBad = () => { const v = S.endpoint.trim().toLowerCase(); return !!v && !HTTPS_RE.test(v) && !"https://".startsWith(v); };
+  const epBad = () => { const v = S.endpoint.trim().toLowerCase(); return !!v && !validCustomBase(v) && !partialCustomBase(v); };
   async function tryKey() {
     const p = prov(), field = $("#ob-key");
     if (!p || S.testing) return;
     // Une clé tapée pour un autre fournisseur n'est jamais envoyée à celui-ci (spec §3.1) : elle est jetée.
     let key = field && field.dataset.p === p.id ? field.value.trim() : "";
     if (field) field.value = "";   // la clé ne reste jamais dans la page après l'envoi
-    const custom = p.id === "custom", base = S.endpoint.trim();
-    if (custom && (!HTTPS_RE.test(base) || !S.model.trim())) { key = ""; set({ err: t("ob_err_other") }); render(false); return; }
-    if (!key && !S.hasKeys[p.id]) { set({ keyCode: "no_key", err: "" }); render(false); return; }
+    const custom = p.id === "custom", base = S.endpoint.trim(), local = custom && isLocalBase(base);
+    if (custom && (!validCustomBase(base) || !S.model.trim())) { key = ""; set({ err: t("ob_err_other") }); render(false); return; }
+    if (!key && !S.hasKeys[p.id] && !local) { set({ keyCode: "no_key", err: "" }); render(false); return; }
     set({ testing: true, keyCode: null, err: "" }); render(false);
     try {
       if (custom && base.replace(/\/+$/, "") !== String(S.settings.llm_base_url || "")) await save({ llm_base_url: base });

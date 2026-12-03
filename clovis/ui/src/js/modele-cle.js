@@ -4,6 +4,10 @@
   const PROVIDERS = (catalog && catalog.providers) || [];
   const KEY_RESULTS = (catalog && catalog.results) || {};
   const HTTPS_RE = /^https:\/\/[^\s/]+/i;
+  const LOCAL_BASE_RE = /^http:\/\/(?:127\.0\.0\.1|localhost):([1-9]\d{0,4})(?:\/[^\s?#]*)?$/i;
+  const isLocalBase = (v) => { const m = LOCAL_BASE_RE.exec(v); if (!m) return false; const p = Number(m[1]); return p >= 1 && p <= 65535 && p !== 8765 && p !== 8766; };
+  const validCustomBase = (v) => HTTPS_RE.test(v) || isLocalBase(v);
+  const partialCustomBase = (v) => "https://".startsWith(v) || "http://127.0.0.1:".startsWith(v) || "http://localhost:".startsWith(v);
   const freshLlm = () => ({ picked: null, codes: {}, busy: false, err: "" });
   let llm = freshLlm(), hasKeys = {};
   const slot = (name) => document.querySelector('[data-slot="' + name + '"]');   // 1.62 : champs ajoutés sans nouvel identifiant
@@ -40,7 +44,7 @@
   const activeProvider = () => String((serverSettings && serverSettings.llm_provider) || "deepseek");
   const llmSupported = () => PROVIDERS.length > 0 && !!serverSettings && !!serverSchema && !!serverSchema.llm_provider;
   const llmPicked = () => providerOf(llm.picked || activeProvider()) || providerOf("deepseek") || PROVIDERS[0];
-  const baseBad = () => { const v = $("llm-base").value.trim().toLowerCase(); return !!v && !HTTPS_RE.test(v) && !"https://".startsWith(v); };
+  const baseBad = () => { const v = $("llm-base").value.trim().toLowerCase(); return !!v && !validCustomBase(v) && !partialCustomBase(v); };
   function providerOptions(active) {
     return PROVIDERS.map((p) => {
       const option = el("option", "", p.name + (p.id === active ? " · utilisé" : "") + (hasKeys[p.id] ? " · clé enregistrée" : ""));
@@ -81,11 +85,11 @@
     $("llm-use").hidden = !(code === "ok" && p.id !== active); $("llm-use").disabled = llm.busy;
     $("dot-key").title = "Clé " + (custom && active === "custom" ? "du service" : (providerOf(active) || p).name);
   }
-  // Pour « Autre » : adresse https et nom de modèle obligatoires ; l'adresse est enregistrée avant la clé (le serveur lie
-  // la clé « custom » à cette adresse et l'efface si elle change).
+  // Pour « Autre » : adresse https (ou locale http://127.0.0.1:<port>/…) et nom de modèle obligatoires ; l'adresse est
+  // enregistrée avant la clé (le serveur lie la clé « custom » à cette adresse et l'efface si elle change).
   async function prepareCustom() {
     const base = $("llm-base").value.trim();
-    if (!HTTPS_RE.test(base) || !$("llm-model").value.trim()) throw new Error("Pour « Autre », il faut une adresse https et un nom de modèle.");
+    if (!validCustomBase(base) || !$("llm-model").value.trim()) throw new Error("Pour « Autre », il faut une adresse https (ou locale 127.0.0.1:port) et un nom de modèle.");
     if (base.replace(/\/+$/, "") !== String(serverSettings.llm_base_url || "")) await writeSetting({ where: "server", key: "llm_base_url" }, base);
   }
   async function sendKey(p, typed) {
@@ -111,9 +115,9 @@
   function llmError(error) { return error.message === "unpaired" ? unpaired() : String(error.message || "Essai impossible."); }
   async function tryKey() {
     if (!llmSupported() || llm.busy) return;
-    const p = llmPicked(), custom = p.id === "custom";
+    const p = llmPicked(), custom = p.id === "custom", local = custom && isLocalBase($("llm-base").value.trim());
     let typed = takeKey();
-    if (!typed && !hasKeys[p.id]) { llm = Object.assign({}, llm, { err: "Colle d'abord la clé." }); renderLlm(); return; }
+    if (!typed && !hasKeys[p.id] && !local) { llm = Object.assign({}, llm, { err: "Colle d'abord la clé." }); renderLlm(); return; }
     llm = Object.assign({}, llm, { busy: true, err: "", codes: Object.assign({}, llm.codes, { [p.id]: undefined }) }); renderLlm();
     try {
       if (custom) await prepareCustom();

@@ -69,8 +69,13 @@ def key_of(config: dict) -> str:
     return providers.key_for(config, provider, policy.setting(config, "llm_base_url"))
 
 
+def _key_optional(route: Route) -> bool:
+    """Vrai pour un serveur LLM loopback local (`custom` sur `http://127.0.0.1:<port>` ou `localhost`) sans clé."""
+    return route.provider == providers.CUSTOM and providers.is_loopback_base(route.base_url)
+
+
 def has_key(config: dict) -> bool:
-    return bool(key_of(config))
+    return bool(key_of(config)) or _key_optional(route_of(config))
 
 
 def model_of(config: dict) -> str:
@@ -216,7 +221,7 @@ def chat(api_key: str, messages: list[dict], tools: list[dict], model: str = DEF
     Le dict est renvoyé tel quel (avec un éventuel `reasoning_content`) : DeepSeek exige
     qu'il soit repassé inchangé pendant une boucle d'appels d'outils.
     """
-    if not api_key:
+    if not api_key and not _key_optional(route):
         raise _absent(route)
     if route.spec.fmt == providers.FORMAT_ANTHROPIC:
         return _chat_anthropic(api_key, messages, tools, model, route)
@@ -250,7 +255,7 @@ def chat_json(api_key: str, messages: list[dict], model: str = DEFAULT_MODEL, ma
     Sur un 400, on retire d'abord `thinking`, puis `response_format`. Les messages d'erreur ne recopient jamais
     la réponse du modèle (elle peut contenir des données privées) : seulement le code HTTP.
     """
-    if not api_key:
+    if not api_key and not _key_optional(route):
         raise _absent(route)
     if route.spec.fmt == providers.FORMAT_ANTHROPIC:
         return _json_anthropic(api_key, messages, model, max_tokens, route)

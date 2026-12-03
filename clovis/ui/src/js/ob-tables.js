@@ -5,6 +5,10 @@
   // dans « Ce que je sais faire » et dans les cartes du second accueil. Tous les textes vouvoient.
   const WORDS = 8, ALONE = 3, READING_S = 20, TRIAL_MS = 20000, WAKE_CHECK_MS = 3000, LOCK_MS = 50000, DROP_MS = 5000, TEST_WAIT_MS = 16000;
   const NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ]{2,20}$/, HTTPS_RE = /^https:\/\/[^\s/]+/i, REPLAY_MARK = "clovisObReplay";
+  const LOCAL_BASE_RE = /^http:\/\/(?:127\.0\.0\.1|localhost):([1-9]\d{0,4})(?:\/[^\s?#]*)?$/i;
+  const isLocalBase = (v) => { const m = LOCAL_BASE_RE.exec(v); if (!m) return false; const p = Number(m[1]); return p >= 1 && p <= 65535 && p !== 8765 && p !== 8766; };
+  const validCustomBase = (v) => HTTPS_RE.test(v) || isLocalBase(v);
+  const partialCustomBase = (v) => "https://".startsWith(v) || "http://127.0.0.1:".startsWith(v) || "http://localhost:".startsWith(v);
   // Ordre d'affichage = providers.DISPLAY_ORDER ; phrases = etudes-v2/fournisseurs.md §5 ; pages et modèles = providers.py.
   const PROVIDERS = [
     { id: "mistral", name: "Mistral", line: t("ob_prov_mistral_line"), country: t("ob_country_fr"), page: "https://console.mistral.ai/api-keys", model: "mistral-small-latest" },
