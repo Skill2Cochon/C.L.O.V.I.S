@@ -17,6 +17,7 @@ from clovis.google_auth import GoogleAuth, GoogleError
 class FakeNet:
     def __init__(self) -> None:
         self.calls: list[tuple[str, str, bytes | None]] = []
+        self.headers: list[dict[str, str]] = []
         self.queue: list[tuple[int, dict]] = []
         self.default: tuple[int, dict] = (200, {})
 
@@ -25,6 +26,7 @@ class FakeNet:
 
     def __call__(self, method, url, headers, body, timeout):
         self.calls.append((method, url, body))
+        self.headers.append(dict(headers))
         st, reply = self.queue.pop(0) if self.queue else self.default
         return st, json.dumps(reply).encode("utf-8")
 
@@ -159,8 +161,60 @@ def test_verified_services_never_include_restricted_casa_scopes(tmp_path):
         assert "https://www.googleapis.com/auth/drive.readonly" not in scopes
         assert "https://www.googleapis.com/auth/drive.file" in scopes
         assert "https://www.googleapis.com/auth/contacts.readonly" in scopes
-        assert "https://www.googleapis.com/auth/youtube.readonly" in scopes
+        # Google interdit de combiner drive.file et youtube.readonly dans la même requête OAuth
+        assert "https://www.googleapis.com/auth/youtube.readonly" not in scopes
         assert "openid" in scopes
+    finally:
+        auth.close()
+
+
+def test_youtube_extra_uses_isolated_token_without_merging_or_overwriting_primary(tmp_path):
+    net = FakeNet()
+    clock = [1000.0]
+    auth = GoogleAuth(tmp_path / "g.json", net, clock=lambda: clock[0])
+    cid = "123456789012-abc12345678.apps.googleusercontent.com"
+    redir = "com.googleusercontent.apps.123456789012-abc12345678:/oauth2redirect"
+    try:
+        # 1. Connexion principale (VERIFIED_SERVICES, avec drive.file mais sans YouTube)
+        start = auth.begin(cid, "", builtin=True, redirect=redir, services=google_auth.VERIFIED_SERVICES)
+        q1 = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(start["auth_url"]).query))
+        net.push(200, {
+            "access_token": "tok-primary", "refresh_token": "ref-primary", "expires_in": 3600,
+            "scope": q1["scope"],
+        })
+        assert auth.callback({"code": "c1", "state": q1["state"]}) == ""
+        assert auth.has_scope("drivefile") and not auth.has_scope("youtube")
+
+        # 2. Ajout séparé de YouTube : jamais include_granted_scopes (évite le refus Google drive.file + youtube.readonly)
+        yt_start = auth.begin_extra("youtube", cid, redir)
+        q2 = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(yt_start["auth_url"]).query))
+        assert "include_granted_scopes" not in q2
+        assert q2["scope"] == "https://www.googleapis.com/auth/youtube.readonly"
+        net.push(200, {
+            "access_token": "tok-yt-1", "refresh_token": "ref-yt", "expires_in": 3600,
+            "scope": "https://www.googleapis.com/auth/youtube.readonly",
+        })
+        assert auth.callback({"code": "c2", "state": q2["state"]}) == ""
+        assert auth.has_scope("youtube") and auth.has_scope("drivefile")
+        assert auth.access_token() == "tok-primary"
+
+        # 3. Les appels YouTube utilisent le jeton isolé et le rafraîchissent séparément en cas de 401
+        net.push(401, {"error": {"message": "expired"}})
+        net.push(200, {"access_token": "tok-yt-2", "expires_in": 3600})
+        net.push(200, {"items": [{"id": "PL1", "snippet": {"title": "Mix"}, "contentDetails": {"itemCount": 3}}]})
+        rows = gyoutube.list_playlists(auth)
+        assert rows == [{"id": "PL1", "title": "Mix", "count": 3}]
+        assert net.headers[-3]["Authorization"] == "Bearer tok-yt-1"
+        assert "refresh_token=ref-yt" in net.calls[-2][2].decode("ascii")
+        assert net.headers[-1]["Authorization"] == "Bearer tok-yt-2"
+        assert auth.access_token() == "tok-primary"
+
+        # 4. Déconnexion révoque le jeton principal ET le jeton YouTube isolé
+        net.push(200, {})
+        net.push(200, {})
+        assert auth.disconnect() is True
+        revoked = [c[2].decode("ascii") for c in net.calls[-2:]]
+        assert "token=ref-primary" in revoked and "token=ref-yt" in revoked
     finally:
         auth.close()
 

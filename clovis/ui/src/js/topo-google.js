@@ -223,8 +223,8 @@
     if (data.connected) { if (!data.extra_pending) google.until = 0; googleLoadLog(); googleFetchProfile(); if (typeof topoLoad === "function") topoLoad(); }
     else if (data.pending !== true && data.error) google.until = 0;   // refus lu : la raison s'affiche, plus de relecture
     if ((!data.connected || data.relink === true) && (data.pending === true || googleWatching()) && googleViewVisible()) google.timer = setTimeout(googleLoad, 3000);
-    else if (data.connected && (!driveDone || data.extra_pending === "drivefile") && (data.extra_pending === "drive" || data.extra_pending === "drivefile" || googleWatching()) && googleViewVisible()) {
-      google.timer = setTimeout(googleLoad, 3000);   // 1.51 : consentement du Drive en cours, le retour passe par l'app
+    else if (data.connected && (Boolean(data.extra_pending) || (!driveDone && googleWatching())) && googleViewVisible()) {
+      google.timer = setTimeout(googleLoad, 3000);   // 1.51 / 2.0 : consentement supplémentaire (Drive, YouTube...) en cours
     }
   }
   function buildGoogleLogRow(entry, failure) {

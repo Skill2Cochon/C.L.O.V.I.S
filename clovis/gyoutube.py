@@ -24,12 +24,17 @@ def _clean(value: object, limit: int = TITLE_MAX) -> str:
     return " ".join(value.split())[:limit]
 
 
+def _yt_auth(auth: GoogleAuth):
+    scoped = getattr(auth, "scoped_auth", None)
+    return scoped("youtube") if callable(scoped) else auth
+
+
 def list_playlists(auth: GoogleAuth, limit: int = 20) -> list[dict]:
     """Playlists YouTube / YouTube Music de l'utilisateur."""
     size = max(1, min(int(limit), 25))
     params = urllib.parse.urlencode({"part": "snippet,contentDetails", "mine": "true", "maxResults": str(size)})
     try:
-        _, payload = api_json(auth, "GET", f"{BASE}/playlists?{params}")
+        _, payload = api_json(_yt_auth(auth), "GET", f"{BASE}/playlists?{params}")
     except GoogleError as error:
         log.warning("youtube playlists : refus (%s)", error.code)
         raise
@@ -55,7 +60,7 @@ def list_playlist_items(auth: GoogleAuth, playlist_id: str, limit: int = 20) -> 
     size = max(1, min(int(limit), 25))
     params = urllib.parse.urlencode({"part": "snippet", "playlistId": playlist_id, "maxResults": str(size)})
     try:
-        _, payload = api_json(auth, "GET", f"{BASE}/playlistItems?{params}")
+        _, payload = api_json(_yt_auth(auth), "GET", f"{BASE}/playlistItems?{params}")
     except GoogleError as error:
         log.warning("youtube items : refus (%s)", error.code)
         raise
@@ -76,7 +81,7 @@ def list_subscriptions(auth: GoogleAuth, limit: int = 25) -> list[dict]:
     size = max(1, min(int(limit), 25))
     params = urllib.parse.urlencode({"part": "snippet", "mine": "true", "maxResults": str(size), "order": "alphabetical"})
     try:
-        _, payload = api_json(auth, "GET", f"{BASE}/subscriptions?{params}")
+        _, payload = api_json(_yt_auth(auth), "GET", f"{BASE}/subscriptions?{params}")
     except GoogleError as error:
         log.warning("youtube subs : refus (%s)", error.code)
         raise
@@ -97,7 +102,7 @@ def list_liked(auth: GoogleAuth, limit: int = 15) -> list[dict]:
     size = max(1, min(int(limit), 25))
     params = urllib.parse.urlencode({"part": "snippet", "myRating": "like", "maxResults": str(size)})
     try:
-        _, payload = api_json(auth, "GET", f"{BASE}/videos?{params}")
+        _, payload = api_json(_yt_auth(auth), "GET", f"{BASE}/videos?{params}")
     except GoogleError as error:
         log.warning("youtube likes : refus (%s)", error.code)
         raise

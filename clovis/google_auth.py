@@ -62,7 +62,10 @@ SCOPE_TIERS: dict[str, str] = {
     "drive": "restricted",
 }
 BASE_SERVICES: tuple[str, ...] = ("gmail", "calendar", "tasks")
-VERIFIED_SERVICES: tuple[str, ...] = ("profile", "calendar", "calendar_list", "tasks", "drivefile", "contacts", "youtube")
+# Google interdit de demander `drive.file` et `youtube.readonly` dans une même requête OAuth
+# (« scopes that cannot be requested together ») : YouTube s'ajoute séparément avec un jeton isolé.
+VERIFIED_SERVICES: tuple[str, ...] = ("profile", "calendar", "calendar_list", "tasks", "drivefile", "contacts")
+ISOLATED_EXTRA_SERVICES: frozenset[str] = frozenset({"youtube"})
 EXTRA_SERVICES: tuple[str, ...] = ("drive", "drivefile", "profile", "contacts", "youtube", "calendar_list")
 SCOPES: tuple[str, ...] = tuple(scope for service in BASE_SERVICES for scope in SCOPES_BY_SERVICE[service])   # INCHANGÉ
 VERIFIED_SCOPES: tuple[str, ...] = tuple(scope for service in VERIFIED_SERVICES for scope in SCOPES_BY_SERVICE[service])
@@ -234,7 +237,9 @@ class GoogleAuth:
             data = self._load()
             scopes = data.get("scopes") if isinstance(data.get("scopes"), list) else []
             left = [s for s in scopes if s not in SCOPES_BY_SERVICE.get(service, ())]
-            if left != scopes:
+            extra_tokens = data.get("extra_tokens")
+            dropped_token = isinstance(extra_tokens, dict) and extra_tokens.pop(service, None) is not None
+            if left != scopes or dropped_token:
                 data["scopes"] = left
                 self._save(data)
                 log.warning("google : accès %s retiré chez Google", service)
@@ -383,13 +388,15 @@ class GoogleAuth:
                 "extra": service,
             }
             self._extra_error = ""
-            query = urllib.parse.urlencode({
+            params = {
                 "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
                 "scope": " ".join(SCOPES_BY_SERVICE[service]), "state": state,
                 "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
                 "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
-                "include_granted_scopes": "true",
-            })
+            }
+            if service not in ISOLATED_EXTRA_SERVICES:
+                params["include_granted_scopes"] = "true"
+            query = urllib.parse.urlencode(params)
             log.info("google : accès supplémentaire commencé (%s)", service)
             return {"auth_url": f"{AUTH_URL}?{query}", "expires_s": PENDING_S}
 
@@ -527,11 +534,15 @@ class GoogleAuth:
     def _finish_extra(self, pending: dict, query: dict[str, str]) -> str:
         """Retour d'un consentement supplémentaire. En cas de refus ou d'échec RIEN n'est effacé : seul `extra_error` change."""
         service = str(pending["extra"])
+        isolated = service in ISOLATED_EXTRA_SERVICES
         if query.get("error") or not query.get("code"):
             self._close_listener()
             return self._refuse_extra(service, "denied")
+        prior = self._load()
+        prior_extra = (prior.get("extra_tokens") or {}).get(service) if isinstance(prior.get("extra_tokens"), dict) else None
+        need_refresh = isolated and not (isinstance(prior_extra, dict) and prior_extra.get("refresh_token"))
         try:
-            tokens = self._exchange(pending, query["code"], need_refresh=False)
+            tokens = self._exchange(pending, query["code"], need_refresh=need_refresh)
         except GoogleError as error:
             self._close_listener()
             return self._refuse_extra(service, "exchange" if error.code in ("exchange", "bad_client") else error.code,
@@ -545,10 +556,22 @@ class GoogleAuth:
         if not all(scope in granted or scope in old for scope in SCOPES_BY_SERVICE[service]):
             return self._refuse_extra(service, "denied")   # case décochée chez Google : l'accès n'a pas été donné
         data["scopes"] = [s for s in KNOWN_SCOPES if s in granted or s in old]
-        data["access_token"] = tokens["access_token"]
-        data["access_expires"] = int(self.clock()) + _lifetime(tokens.get("expires_in"))
-        if tokens.get("refresh_token"):
-            data["refresh_token"] = tokens["refresh_token"]
+        expires = int(self.clock()) + _lifetime(tokens.get("expires_in"))
+        if isolated:
+            # Service isolé (ex. YouTube) : jeton propre sans jamais écraser le jeton principal (Agenda/Drive/Tâches).
+            extra_tokens = data.get("extra_tokens") if isinstance(data.get("extra_tokens"), dict) else {}
+            entry = dict(extra_tokens.get(service)) if isinstance(extra_tokens.get(service), dict) else {}
+            entry["access_token"] = tokens["access_token"]
+            entry["access_expires"] = expires
+            if tokens.get("refresh_token"):
+                entry["refresh_token"] = tokens["refresh_token"]
+            extra_tokens[service] = entry
+            data["extra_tokens"] = extra_tokens
+        else:
+            data["access_token"] = tokens["access_token"]
+            data["access_expires"] = expires
+            if tokens.get("refresh_token"):
+                data["refresh_token"] = tokens["refresh_token"]
         self._save(data)
         self._extra_error = ""
         log.info("google : accès %s accordé", service)
@@ -677,6 +700,62 @@ class GoogleAuth:
             log.info("google : jeton rafraîchi")
             return str(reply["access_token"])
 
+    def scoped_auth(self, service: str) -> "_ScopedAuth":
+        """Vue d'authentification pour un service à jeton isolé (ex. YouTube), avec repli transparent sur le jeton principal."""
+        return _ScopedAuth(self, service)
+
+    def _extra_access_token(self, service: str, force: bool = False) -> str:
+        with self._lock:
+            data = self._load()
+            extra = (data.get("extra_tokens") or {}).get(service) if isinstance(data.get("extra_tokens"), dict) else None
+            if not isinstance(extra, dict) or not extra.get("refresh_token"):
+                has_isolated = False
+            else:
+                has_isolated = True
+                token, expires = extra.get("access_token"), extra.get("access_expires")
+                if not force and token and isinstance(expires, (int, float)) and expires - self.clock() > REFRESH_MARGIN_S:
+                    return str(token)
+        if not has_isolated:
+            return self.force_refresh() if force else self.access_token()
+        return self._refresh_extra_unlocked(service, fresh_ok=not force)
+
+    def _refresh_extra_unlocked(self, service: str, fresh_ok: bool) -> str:
+        with self._refresh_lock:
+            with self._lock:
+                data = self._load()
+                extra = (data.get("extra_tokens") or {}).get(service) if isinstance(data.get("extra_tokens"), dict) else None
+                if not isinstance(extra, dict) or not extra.get("refresh_token"):
+                    raise GoogleError("not_connected")
+                token, expires = extra.get("access_token"), extra.get("access_expires")
+                if fresh_ok and token and isinstance(expires, (int, float)) and expires - self.clock() > REFRESH_MARGIN_S:
+                    return str(token)
+                used = str(extra["refresh_token"])
+                form = {"client_id": data.get("client_id", ""), "refresh_token": used, "grant_type": "refresh_token"}
+                secret = self._refresh_secret(data)
+                if secret:
+                    form["client_secret"] = secret
+            status, body = self._token_call(form)
+            reply = _json(body)
+            if status != 200 or not reply.get("access_token"):
+                code = "revoked" if reply.get("error") == "invalid_grant" else (
+                    "bad_client" if reply.get("error") == "invalid_client" else _error_code(status, body))
+                log.warning("google : appel %s en échec (%s)", service, code)
+                raise GoogleError(code)
+            lifetime = _lifetime(reply.get("expires_in"))
+            with self._lock:
+                latest = self._load()
+                latest_extras = latest.get("extra_tokens") if isinstance(latest.get("extra_tokens"), dict) else {}
+                latest_entry = latest_extras.get(service) if isinstance(latest_extras.get(service), dict) else None
+                if latest_entry is None or latest_entry.get("refresh_token") != used:
+                    raise GoogleError("not_connected")
+                latest_entry["access_token"] = reply["access_token"]
+                latest_entry["access_expires"] = int(self.clock()) + lifetime
+                latest_extras[service] = latest_entry
+                latest["extra_tokens"] = latest_extras
+                self._save(latest)
+            log.info("google : jeton %s rafraîchi", service)
+            return str(reply["access_token"])
+
     # ------------------------------------------------------------------ fin
     def disconnect(self) -> bool:
         """Révoque (si possible) puis efface le fichier. Vrai si Google a confirmé la révocation."""
@@ -695,6 +774,17 @@ class GoogleAuth:
                     revoked = status == 200
                 except Exception:  # noqa: BLE001
                     revoked = False
+            extra_tokens = data.get("extra_tokens")
+            if isinstance(extra_tokens, dict):
+                for entry in extra_tokens.values():
+                    extra_tok = entry.get("refresh_token") or entry.get("access_token") if isinstance(entry, dict) else None
+                    if extra_tok and extra_tok != token:
+                        try:
+                            self.fetch(
+                                "POST", REVOKE_URL, {"Content-Type": "application/x-www-form-urlencoded"},
+                                urllib.parse.urlencode({"token": extra_tok}).encode("ascii"), HTTP_TIMEOUT_S)
+                        except Exception:  # noqa: BLE001
+                            pass
             try:
                 self.path.unlink()
             except OSError:
@@ -707,6 +797,24 @@ class GoogleAuth:
         with self._lock:
             self._pending = None
             self._close_listener()
+
+
+class _ScopedAuth:
+    """Adaptateur léger exposant l'interface attendue par `api_json` pour un service à jeton isolé."""
+
+    def __init__(self, parent: GoogleAuth, service: str) -> None:
+        self._parent = parent
+        self._service = service
+
+    @property
+    def fetch(self) -> Fetch:
+        return self._parent.fetch
+
+    def access_token(self) -> str:
+        return self._parent._extra_access_token(self._service, force=False)
+
+    def force_refresh(self) -> str:
+        return self._parent._extra_access_token(self._service, force=True)
 
 
 def api_json(auth: GoogleAuth, method: str, url: str, payload: dict | None = None, allow: tuple[int, ...] = ()) -> tuple[int, dict]:
