@@ -406,4 +406,11 @@
     <string name="licenses_read_error">无法读取此许可证文件。</string>
     <string name="licenses_truncated">（已截断；完整文本见代码仓库）</string>
     <string name="licenses_close">关闭</string>
+    <string name="widget_talk_label">和 C.L.O.V.I.S. 说话</string>
+    <string name="widget_talk_desc">1×1 直达按钮：点击 C.L.O.V.I.S. 立即开始对话。</string>
+    <string name="widget_companion_label">C.L.O.V.I.S. 随身伙伴</string>
+    <string name="widget_companion_desc">带说话、打开和静音快捷按钮的随身伙伴小组件。</string>
+    <string name="widget_companion_prompt">点我就能说话！</string>
+    <string name="widget_btn_talk">说话</string>
+    <string name="widget_btn_open">打开</string>
 </resources>

@@ -129,12 +129,13 @@
       : t("u7_106") + wakeCall() + t("u7_107");
   }
 
-  // --- séance guidée d'apprentissage (plein écran)
+  // --- séance guidée d'apprentissage (plein écran : avertissement calme + mesure ambiante + séance unifiée éveil + « parle »)
   const ENROLL_WORDS = 8, ENROLL_SPEECH_MS = 20000, ENROLL_WORD_MS = 2500, ENROLL_PHRASE_MS = 3000;
   const ENROLL_TEXT = t("u7_108");
   const ENROLL_ADVICE = t("u7_109");
-  const ENROLL_ALONE = 3;
-  const en = { phase: "closed", count: 0, alone: 0, aloneOn: false, timer: null, target: "wake", word: "Jarvis" };
+  const ENROLL_ALONE = 3, ENROLL_PRESENCE = 5;
+  const en = { phase: "closed", count: 0, alone: 0, presence: 0, aloneOn: false, unified: false, timer: null, target: "wake", word: "Jarvis", ambient: null, raf: 0, t: 0, last: 0 };
+  const canCheckAmbient = () => !!native && typeof native.checkAmbientNoise === "function";
   // Étape « nom seul » : forme « Hey <nom> » seulement, et si l'app la connaît (enroll_alone_call). Sinon la séance est celle d'avant.
   function enAloneAvailable() {
     if (en.target !== "wake" || wakePhrase !== "hey" || !appBridge()) return false;
@@ -149,6 +150,12 @@
   }
   function enWordMs() { return en.target === "wake" && appLearnsPhrase() ? ENROLL_PHRASE_MS : ENROLL_WORD_MS; }
   function enAloneCounter() { return t("u7_110") + Math.min(en.alone + 1, ENROLL_ALONE) + "/" + ENROLL_ALONE; }
+  function enPresenceCounter() { return "« parle » " + Math.min(en.presence + 1, ENROLL_PRESENCE) + "/" + ENROLL_PRESENCE; }
+  function enPresencePrompt(msg) {
+    en.phase = "presence-prompt"; enProgress(0);
+    enView({ title: "« parle »", text: t("ob_enroll_presence_step", { n: Math.min(en.presence + 1, ENROLL_PRESENCE), total: ENROLL_PRESENCE }),
+      count: enPresenceCounter(), msg, action: "Enregistrer" });
+  }
   function enAlonePrompt(msg) {
     en.phase = "alone-prompt"; enProgress(0);
     enView({ title: t("u7_111") + wakeName + t("u7_112"), text: t("u7_113") + wakeName + t("u7_114") + ENROLL_ALONE + t("u7_115"),
@@ -159,13 +166,77 @@
     enView({ title: t("u7_053"), text: t("u7_054"), count: ENROLL_WORDS + "/" + ENROLL_WORDS });
     nativeCall("enrollFinish");
   }
+  function enEnsureChrome() {
+    const box = $("enroll");
+    if (!box.querySelector(".en-stage")) {
+      const stage = document.createElement("div");
+      stage.className = "en-stage";
+      const cv = document.createElement("canvas");
+      cv.className = "en-mascot-cv";
+      cv.dataset.size = "108";
+      cv.setAttribute("aria-hidden", "true");
+      stage.appendChild(cv);
+      box.prepend(stage);
+    }
+    let calmBtn = box.querySelector(".en-calm-btn");
+    if (!calmBtn) {
+      calmBtn = document.createElement("button");
+      calmBtn.type = "button";
+      calmBtn.className = "btn en-calm-btn";
+      calmBtn.hidden = true;
+      calmBtn.onclick = () => {
+        en.ambient = { checking: true, state: "", db: 0 };
+        calmBtn.disabled = true;
+        calmBtn.textContent = t("ob_calm_checking");
+        $("en-msg").textContent = t("ob_calm_checking");
+        nativeCall("checkAmbientNoise");
+      };
+      $("en-msg").after(calmBtn);
+    }
+    return calmBtn;
+  }
+  function enMascotMood() {
+    if (en.phase === "speech-rec" || en.phase === "word-rec" || en.phase === "alone-rec" || en.phase === "presence-rec") return "listen";
+    if (en.phase === "finishing") return "think";
+    if (en.phase === "result-ok") return "happy";
+    if (en.phase === "result-fail") return "interro";
+    if (en.ambient && en.ambient.checking) return "listen";
+    if (en.ambient && en.ambient.state === "loud") return "interro";
+    return "notify";
+  }
+  function enPaintMascot(now) {
+    en.raf = 0;
+    if (en.phase === "closed" || document.hidden) return;
+    const cv = $("enroll").querySelector(".en-mascot-cv");
+    if (!cv || !window.clovisMascot) return;
+    const dt = en.last ? Math.min(0.08, Math.max(0.01, (now - en.last) / 1000)) : 0.016;
+    en.last = now; en.t += dt;
+    const still = !!motionQuery && motionQuery.matches;
+    window.clovisMascot.paintCanvas(cv, { mood: enMascotMood(), t: en.t, level: en.phase.endsWith("-rec") ? 0.5 : 0, still, shadow: true });
+    if (!still) en.raf = requestAnimationFrame(enPaintMascot);
+  }
+  function enStopMascot() { if (en.raf) { cancelAnimationFrame(en.raf); en.raf = 0; } }
+  function onEnAmbientNoise(info) {
+    if (en.phase !== "calm-intro") return;
+    const d = info || {};
+    const state = d.ok ? String(d.state || "calm") : "noisy";
+    const db = Number(d.db) || 0;
+    en.ambient = { checking: false, state, db };
+    const calmBtn = enEnsureChrome();
+    calmBtn.disabled = false;
+    calmBtn.textContent = t("ob_calm_check");
+    $("en-msg").textContent = state === "calm" ? t("ob_calm_ok", { db }) : state === "loud" ? t("ob_calm_loud", { db }) : t("ob_calm_noisy", { db });
+  }
 
   function enView(view) {
+    const calmBtn = enEnsureChrome();
     $("en-title").textContent = view.title || "";
     $("en-text").textContent = view.text || "";
     $("en-count").textContent = view.count || "";
     $("en-msg").textContent = view.msg || "";
     $("en-cancel").textContent = view.cancel || "Annuler";
+    calmBtn.hidden = !view.calmCheck;
+    if (view.calmCheck) { calmBtn.disabled = false; calmBtn.textContent = t("ob_calm_check"); }
     const action = $("en-action");
     action.textContent = view.action || "";
     action.hidden = !view.action;
@@ -183,6 +254,17 @@
     }, 100);
   }
   function enCounter() { return Math.min(en.count + 1, ENROLL_WORDS) + "/" + ENROLL_WORDS; }
+  function enCalmIntro() {
+    en.phase = "calm-intro"; en.ambient = null; enProgress(0);
+    enView({
+      title: t("ob_calm_title"),
+      text: t("ob_calm_hint") + (en.unified ? " " + t("ob_enroll_unified_note") : ""),
+      count: "",
+      msg: "",
+      calmCheck: canCheckAmbient(),
+      action: t("ob_begin"),
+    });
+  }
   function enSpeechIntro(msg) {
     en.phase = "speech-intro"; enProgress(0);
     enView({ title: t("u7_116"), text: ENROLL_TEXT, msg, action: "Commencer" });
@@ -194,23 +276,31 @@
   }
   function enOpen(target) {
     en.target = target === "presence" ? "presence" : "wake";
+    en.unified = en.target === "wake" && canCheckAmbient();
     en.word = en.target === "presence" ? "parle" : (appLearnsPhrase() ? wakeCall() : wakeName);
+    en.count = 0; en.alone = 0; en.presence = 0; en.aloneOn = enAloneAvailable();
+    $("enroll").classList.add("open");
+    en.last = 0; en.raf = requestAnimationFrame(enPaintMascot);
+    if (canCheckAmbient()) { enCalmIntro(); return; }
     nativeCall("setEnrollTarget", en.target);
     nativeCall("enrollStart");
-    en.count = 0; en.alone = 0; en.aloneOn = enAloneAvailable();
-    $("enroll").classList.add("open");
     enSpeechIntro("");
   }
   function enClose() {
     enProgress(0);
-    if (en.phase !== "result-ok" && en.phase !== "result-fail" && en.phase !== "closed") nativeCall("enrollCancel");
+    enStopMascot();
+    if (en.phase !== "result-ok" && en.phase !== "result-fail" && en.phase !== "closed" && en.phase !== "calm-intro") nativeCall("enrollCancel");
     en.phase = "closed";
     $("enroll").classList.remove("open");
     orbView.wake();
     renderVoiceprint(); renderPresence(); renderSummaries();
   }
   function enAction() {
-    if (en.phase === "speech-intro") {
+    if (en.phase === "calm-intro") {
+      nativeCall("setEnrollTarget", en.target);
+      nativeCall("enrollStart");
+      enSpeechIntro("");
+    } else if (en.phase === "speech-intro") {
       en.phase = "speech-rec";
       enView({ title: t("u7_119"), text: ENROLL_TEXT, msg: t("u7_120"), busy: true, action: "Commencer" });
       enProgress(ENROLL_SPEECH_MS);
@@ -225,8 +315,14 @@
       enView({ title: t("u7_111") + wakeName + t("u7_112"), text: t("u7_051"), count: enAloneCounter(), busy: true, action: "Enregistrer" });
       enProgress(ENROLL_WORD_MS);
       nativeCall("enrollRecord", "alone");
+    } else if (en.phase === "presence-prompt") {
+      en.phase = "presence-rec";
+      enView({ title: "« parle »", text: t("u7_051"), count: enPresenceCounter(), busy: true, action: "Enregistrer" });
+      enProgress(ENROLL_WORD_MS);
+      nativeCall("enrollRecord", "presence");
     } else if (en.phase === "result-fail") {
-      nativeCall("setEnrollTarget", en.target); nativeCall("enrollStart"); en.count = 0; en.alone = 0; en.aloneOn = enAloneAvailable(); enSpeechIntro("");
+      en.count = 0; en.alone = 0; en.presence = 0; en.aloneOn = enAloneAvailable();
+      if (canCheckAmbient()) { enCalmIntro(); } else { nativeCall("setEnrollTarget", en.target); nativeCall("enrollStart"); enSpeechIntro(""); }
     } else if (en.phase === "result-ok") {
       enClose();
     }
@@ -239,16 +335,25 @@
       if (!info.ok) { enWordPrompt(message); return; }
       en.count = Number(info.count) || en.count + 1;
       if (en.count >= ENROLL_WORDS) {
-        if (en.aloneOn) enAlonePrompt(""); else enFinish();
+        if (en.aloneOn) enAlonePrompt("");
+        else if (en.unified) enPresencePrompt("");
+        else enFinish();
       } else enWordPrompt("");
     } else if (en.phase === "alone-rec") {
       if (!info.ok) {
         // Refus de l'étape par l'app (forme « nom », rien enregistré) : la séance se termine comme avant, sans erreur visible.
-        if (en.alone === 0 && /rien n'a été enregistré/.test(message)) { en.aloneOn = false; enFinish(); } else enAlonePrompt(message);
+        if (en.alone === 0 && /rien n'a été enregistré/.test(message)) { en.aloneOn = false; if (en.unified) enPresencePrompt(""); else enFinish(); } else enAlonePrompt(message);
         return;
       }
       en.alone = Math.min(ENROLL_ALONE, Number(info.count) || en.alone + 1);
-      if (en.alone >= ENROLL_ALONE) enFinish(); else enAlonePrompt("");
+      if (en.alone >= ENROLL_ALONE) { if (en.unified) enPresencePrompt(""); else enFinish(); } else enAlonePrompt("");
+    } else if (en.phase === "presence-rec") {
+      if (!info.ok) {
+        if (en.presence === 0 && /rien n'a été enregistré/.test(message)) { en.unified = false; enFinish(); } else enPresencePrompt(message);
+        return;
+      }
+      en.presence = Math.min(ENROLL_PRESENCE, Number(info.count) || en.presence + 1);
+      if (en.presence >= ENROLL_PRESENCE) enFinish(); else enPresencePrompt("");
     }
   }
   function enrollDone(info) {
@@ -257,8 +362,9 @@
     if (info.ok) {
       en.phase = "result-ok";
       const weak = en.target === "wake" && wakePhrase === "hey" && separationWeak(info);
+      const both = info.presenceOk === true ? t("ob_enroll_presence_ok") : "";
       enView({ title: en.target === "presence" ? t("u7_121") : t("u7_055"), text: t("u7_122") + String(info.quality || "") + " (" + Number(info.samples || 0) + t("u7_123"),
-        msg: weak ? weakText() : "", action: "Terminer", cancel: "Fermer" });
+        msg: [both, weak ? weakText() : ""].filter(Boolean).join(" "), action: "Terminer", cancel: "Fermer" });
     } else {
       en.phase = "result-fail";
       enView({ title: t("u7_057"), text: String(info.message || ""), msg: ENROLL_ADVICE, action: "Recommencer", cancel: "Fermer" });
@@ -280,6 +386,7 @@
     $("opt-wake").onchange = (event) => { nativeCall("setWakeWord", event.target.checked); renderSummaries(); };
     $("opt-precision").onchange = (event) => nativeCall("setHighPrecision", event.target.checked);
     renderVoiceprint(); renderPresence();
+    if (canCheckAmbient()) $("vp-learn").textContent = t("en_unified_btn");
     $("vp-learn").onclick = () => enOpen("wake");
     $("pp-learn").onclick = () => enOpen("presence");
     $("en-action").onclick = () => { if (sp.phase !== "closed") speakerAction(); else enAction(); };

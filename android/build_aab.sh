@@ -6,13 +6,15 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 BUILD="$ROOT/build"
-SDK="${ANDROID_HOME:-/c/Users/fadi_/AppData/Local/Android/Sdk}"
+SDK="$(cd "${ANDROID_SDK:-${ANDROID_HOME:-$ROOT/../tools/android-sdk}}" && pwd)"
 BT="$SDK/build-tools/35.0.0"
 ANDROID_JAR="$SDK/platforms/android-35/android.jar"
-JBIN="/c/Program Files/Android/Android Studio/jbr/bin"
+JBIN="${CLOVIS_JDK_BIN:-/c/Program Files/Eclipse Adoptium/jdk-17.0.15.6-hotspot/bin}"
+[ -x "$JBIN/java" ] || JBIN="/c/Program Files/Android/Android Studio/jbr/bin"
 BUNDLETOOL="${CLOVIS_BUNDLETOOL_JAR:-$ROOT/libs/bundletool.jar}"
 KS_DIR="${CLOVIS_KEYSTORE_DIR:-$HOME/.clovis-signature}"
-KS="$KS_DIR/clovis-release.jks"
+KS="$KS_DIR/clovis.jks"
+[ -f "$KS" ] || KS="$KS_DIR/clovis-release.jks"
 PASS_FILE="$KS_DIR/pass.txt"
 ALIAS="clovis"
 

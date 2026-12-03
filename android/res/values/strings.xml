@@ -406,4 +406,11 @@
     <string name="licenses_read_error">Unable to read this license file.</string>
     <string name="licenses_truncated">(truncated; full text in the repository)</string>
     <string name="licenses_close">Close</string>
+    <string name="widget_talk_label">Talk to C.L.O.V.I.S.</string>
+    <string name="widget_talk_desc">Direct 1x1 button: tap C.L.O.V.I.S. to speak right away.</string>
+    <string name="widget_companion_label">C.L.O.V.I.S. Companion</string>
+    <string name="widget_companion_desc">Pocket companion widget with quick Talk, Open, and Silence buttons.</string>
+    <string name="widget_companion_prompt">Tap me to talk!</string>
+    <string name="widget_btn_talk">Talk</string>
+    <string name="widget_btn_open">Open</string>
 </resources>

@@ -145,6 +145,7 @@
   function setConfirmPending(id, nonce) { confirmId = id; nativeCall("setConfirmPending", id, nonce || ""); }
   function confirmCard(data) {
     const card = add("card confirm", data.summary, t("approval_required") + data.reason);
+    if (orbView && orbView.flashMood) orbView.flashMood("interro", 3200);
     setConfirmPending(String(data.id), String(data.voice_nonce || ""));
     const row = document.createElement("div"); row.className = "row";
     const no = document.createElement("button"); no.className = "btn"; no.textContent = t("u8_142");
@@ -152,6 +153,7 @@
     const answer = (accepted) => {
       no.disabled = yes.disabled = true;
       if (confirmId === String(data.id)) setConfirmPending("");
+      if (accepted && orbView && orbView.flashMood) orbView.flashMood("happy", 1400);
       api("/api/confirm", { id: data.id, accepted }).catch(() => {});
     };
     no.onclick = () => answer(false); yes.onclick = () => answer(true);
@@ -194,6 +196,7 @@
         add(d.own === true ? "msg clovis own" : "msg clovis", d.text);   // 1.69 : « own » = Clovis a agi de lui-même
         if (d.quiet === true) break;   // 1.66 : réveil accidentel, écrite dans le fil seulement : ni lue ni écoute de suite
         if (live) {
+          if (orbView && orbView.flashMood) orbView.flashMood(d.expects_answer === true ? "ask" : "notify", 2000);
           // Une seule écoute de suite par réponse : seule la voix qui a vraiment pris la lecture la demande.
           // Page muette : elle ne réclame rien, le service (exécution sans interface) lit et demande la suite.
           if (speak(d.text, event.id) && d.expects_answer === true) followUpAfterSpeech(true);
@@ -205,6 +208,7 @@
       case "confirm": if (live) confirmCard(d); else { replayedCard = d; setTimeout(showReplayedCard, 0); } break;
       case "notification":
         add("card note", (d.title ? d.title + " — " : "") + d.text, t("notification_dot") + d.app);
+        if (live && orbView && orbView.flashMood) orbView.flashMood("notify", 1800);
         if (live && readsNotificationAloud(d, prefs.notif, copilotMode)) speak(t("u8_145") + d.title + ". " + d.text, event.id);
         break;
       case "audio": break;   // 1.60 : réveil seulement, le champ `audio` de la réponse suffit

@@ -40,6 +40,8 @@ final class VoiceEnroller {
      * page), la séance se termine comme avant, séparation « inconnue ».
      */
     static final String KIND_ALONE = "alone";
+    /** 2.0 (séance unifiée) : mot « parle » enregistré dans la même séance que le mot d'éveil (partage la lecture). */
+    static final String KIND_PRESENCE = "presence";
 
     private static final String TAG = "ClovisWake";
     private static final int SAMPLE_RATE = 16000;
@@ -107,6 +109,8 @@ final class VoiceEnroller {
     private final List<VoiceprintMatcher.Clip> speech = new ArrayList<>();
     /** Clips « nom seul » (négatifs, forme formule) : embeddings seulement, aucun audio gardé, vidés en fin de séance. */
     private final List<VoiceprintMatcher.Clip> alone = new ArrayList<>();
+    /** 2.0 (séance unifiée) : clips « parle » calibrés à la fin avec la même lecture de référence. */
+    private final List<VoiceprintMatcher.Clip> presenceWords = new ArrayList<>();
     /** Audio brut des répétitions et de la lecture, seulement pour l'auto-test d'un nom libre ; jamais sur disque. */
     private final List<short[]> wordAudio = new ArrayList<>();
     private final List<short[]> speechAudio = new ArrayList<>();
@@ -217,10 +221,59 @@ final class VoiceEnroller {
         }
     }
 
+    /** 2.0 : mesure le bruit ambiant pendant ~1,2 s avant la séance (aucun audio gardé) ; rappel {@code onAmbientNoise}. */
+    void checkAmbientNoise() {
+        if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            reportAmbient(false, "no_mic", 0, 0);
+            return;
+        }
+        final int gen = generation.get();
+        final boolean pauseWake = !active;
+        if (pauseWake) {
+            WakeBus.setActivityMic(true);
+        }
+        worker.execute(() -> {
+            short[] pcm = null;
+            try {
+                pcm = capture(gen, 1.2f);
+                if (pcm == null) {
+                    reportAmbient(false, "busy", 0, 0);
+                    return;
+                }
+                AmbientNoiseCheck.Verdict v = AmbientNoiseCheck.judge(pcm, HotwordDetector.CHUNK);
+                Log.i(TAG, "bruit ambiant : " + v.state.code + " (" + v.db + " dB, rms=" + v.rms + ")");
+                reportAmbient(true, v.state.code, v.db, v.rms);
+            } catch (RuntimeException e) {
+                reportAmbient(false, "error", 0, 0);
+            } finally {
+                if (pcm != null) {
+                    Arrays.fill(pcm, (short) 0);
+                }
+                if (pauseWake) {
+                    main.post(() -> {
+                        if (!active) {
+                            WakeBus.setActivityMic(false);
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private void reportAmbient(boolean ok, String state, int db, int rms) {
+        try {
+            callbacks.callWithJson("onAmbientNoise", new JSONObject()
+                    .put("ok", ok).put("state", state).put("db", db).put("rms", rms));
+        } catch (JSONException ignored) {
+            // clés constantes
+        }
+    }
+
     private void clearSession() {
         words.clear();
         speech.clear();
         alone.clear();
+        presenceWords.clear();
         eraseAudio();
         if (detector != null) {
             detector.close();
@@ -231,6 +284,7 @@ final class VoiceEnroller {
     private void recordTask(int gen, String kind) {
         boolean isWord = KIND_WORD.equals(kind);
         boolean isAlone = KIND_ALONE.equals(kind);
+        boolean isPresence = KIND_PRESENCE.equals(kind);
         short[] pcm = null;
         boolean kept = false;
         try {
@@ -239,14 +293,18 @@ final class VoiceEnroller {
                 return;
             }
             float seconds = isWord ? (isPhrase() ? PHRASE_SECONDS : WORD_SECONDS)
-                    : isAlone ? WORD_SECONDS : SPEECH_SECONDS;
-            pcm = capture(gen, seconds);
+                    : (isAlone || isPresence) ? WORD_SECONDS : SPEECH_SECONDS;
+            pcm = (isWord || isAlone || isPresence)
+                    ? captureWord(gen, seconds, isWord && isPhrase())
+                    : capture(gen, seconds);
             if (pcm == null) {
                 if (generation.get() == gen) {
                     reportStep(kind, false, countFor(kind), 0, MSG_MIC_BUSY);
                 }
                 return;
             }
+            // 2.0 : passe-haut doux (~100 Hz) sur les prises pour couper les ronflements de ventilateur PC
+            AmbientNoiseCheck.highPass100Hz(pcm, pcm.length);
             VoiceprintMatcher.Clip clip = VoiceprintMatcher.buildClip(pcm, embedder());
             if (generation.get() != gen) {
                 return;
@@ -263,9 +321,15 @@ final class VoiceEnroller {
         }
     }
 
-    /** Compteur rendu à la page : clips « nom seul » pour l'étape alone, répétitions du mot sinon (comme avant). */
+    /** Compteur rendu à la page : clips « nom seul », clips « parle » unifiés, ou répétitions du mot. */
     private int countFor(String kind) {
-        return KIND_ALONE.equals(kind) ? alone.size() : words.size();
+        if (KIND_ALONE.equals(kind)) {
+            return alone.size();
+        }
+        if (KIND_PRESENCE.equals(kind)) {
+            return presenceWords.size();
+        }
+        return words.size();
     }
 
     /** Vrai seulement si {@code pcm} a été gardé pour l'auto-test (sinon l'appelant le met à zéro). */
@@ -273,10 +337,12 @@ final class VoiceEnroller {
         float maxRms = maxRms(clip);
         int level = Math.min(100, Math.round(maxRms * 100f / LEVEL_FULL_RMS));
         boolean isAlone = KIND_ALONE.equals(kind);
+        boolean isPresence = KIND_PRESENCE.equals(kind);
         // 1.49 : la lecture est jugée sur un niveau de référence robuste (SpeechShare), plus sur le maximum.
-        SpeechShare.Verdict share = KIND_WORD.equals(kind) || isAlone ? null
+        SpeechShare.Verdict share = (KIND_WORD.equals(kind) || isAlone || isPresence) ? null
                 : SpeechShare.judgeClip(clip);
-        String problem = KIND_WORD.equals(kind) ? checkWord(clip, sessionWord(), isPhrase())
+        String problem = isPresence ? checkWord(clip, EnrollTarget.PRESENCE.word, false)
+                : KIND_WORD.equals(kind) ? checkWord(clip, sessionWord(), isPhrase())
                 : isAlone ? checkAlone(clip, sessionName.display) : checkSpeech(share);
         if (problem != null) {
             traceRefusal(kind, clip, maxRms, share, problem);
@@ -289,6 +355,13 @@ final class VoiceEnroller {
             alone.add(clip);
             Arrays.fill(pcm, (short) 0);
             reportStep(kind, true, alone.size(), level, "");
+            return false;
+        }
+        if (isPresence) {
+            // 2.0 (séance unifiée) : embeddings « parle » seulement, audio immédiatement effacé.
+            presenceWords.add(clip);
+            Arrays.fill(pcm, (short) 0);
+            reportStep(kind, true, presenceWords.size(), level, "");
             return false;
         }
         if (KIND_WORD.equals(kind)) {
@@ -495,7 +568,18 @@ final class VoiceEnroller {
             if (session == EnrollTarget.WAKE) {
                 AppSettings.markLearned(activity, name);
             }
-            reportDone(gen, true, "", print.quality().label, print.clips, separation.label);
+            boolean presenceSaved = false;
+            if (session == EnrollTarget.WAKE && presenceWords.size() >= MIN_WORDS) {
+                VoiceprintMatcher.Voiceprint pPrint = sweepPresence(System.currentTimeMillis());
+                if (pPrint != null) {
+                    VoiceprintStore.save(activity, EnrollTarget.PRESENCE.file, pPrint);
+                    presenceSaved = true;
+                    Log.i(TAG, "apprentissage unifié : « parle » enregistré (" + pPrint.quality().label + ")");
+                } else {
+                    Log.i(TAG, "apprentissage unifié : « parle » non retenu (qualité insuffisante)");
+                }
+            }
+            reportDone(gen, true, "", print.quality().label, print.clips, separation.label, presenceSaved);
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "apprentissage : " + e.getClass().getSimpleName());
             eraseAudio();
@@ -533,6 +617,16 @@ final class VoiceEnroller {
                 + (chosen == null ? "aucun" + (sweepTooLong ? " (formule plus longue que les gabarits)" : "")
                 : chosen.span + ", séparation " + chosen.separation(VoiceprintStore.sensitivity(activity)).label));
         return chosen;
+    }
+
+    /** 2.0 (séance unifiée) : calibre l'empreinte « parle » à partir de {@link #presenceWords} et de la même lecture {@link #speech}. */
+    private VoiceprintMatcher.Voiceprint sweepPresence(long nowMs) {
+        List<VoiceprintMatcher.Voiceprint> candidates = new ArrayList<>();
+        List<VoiceprintMatcher.Clip> emptyNeg = new ArrayList<>();
+        for (int span : VoiceprintMatcher.SWEEP_SPANS) {
+            candidates.add(VoiceprintMatcher.calibrate(presenceWords, speech, emptyNeg, span, nowMs));
+        }
+        return VoiceprintMatcher.choose(candidates, VoiceprintMatcher.FORM_NAME);
     }
 
     private EnrollSelfTest.Result selfTest(WakeName name, boolean phrase) {
@@ -615,6 +709,39 @@ final class VoiceEnroller {
         }
     }
 
+    /** 2.0 : capture mot / formule avec arrêt anticipé VAD (~1,0–1,3 s dès la fin du mot au lieu d'attendre tout le délai). */
+    private short[] captureWord(int gen, float maxSeconds, boolean phrase) {
+        int maxChunks = Math.max(12, Math.round(maxSeconds * SAMPLE_RATE / HotwordDetector.CHUNK));
+        int total = maxChunks * HotwordDetector.CHUNK;
+        short[] pcm = new short[total];
+        AudioRecord record = openRecord();
+        if (record == null) {
+            return null;
+        }
+        AmbientNoiseCheck.WordVad vad = new AmbientNoiseCheck.WordVad(phrase);
+        try {
+            int got = 0;
+            while (got < total && generation.get() == gen) {
+                int want = Math.min(HotwordDetector.CHUNK, total - got);
+                int n = record.read(pcm, got, want);
+                if (n <= 0) {
+                    return null;
+                }
+                int chunkStart = got;
+                got += n;
+                if (n == HotwordDetector.CHUNK) {
+                    float rms = AmbientNoiseCheck.rmsOf(pcm, chunkStart, n);
+                    if (vad.feed(rms)) {
+                        return Arrays.copyOf(pcm, got);
+                    }
+                }
+            }
+            return got == total ? pcm : null;
+        } finally {
+            releaseRecord(record);
+        }
+    }
+
     /** Enregistre {@code seconds} secondes ; null si le micro est inutilisable ou la séance annulée. */
     private short[] capture(int gen, float seconds) {
         int total = Math.round(seconds * SAMPLE_RATE / HotwordDetector.CHUNK) * HotwordDetector.CHUNK;
@@ -684,11 +811,17 @@ final class VoiceEnroller {
         }
     }
 
-    /** {@code separation} : « bonne », « moyenne », « faible », « inconnue », ou vide en cas d'échec. */
     private void reportDone(int gen, boolean ok, String message, String quality, int samples, String separation) {
+        reportDone(gen, ok, message, quality, samples, separation, false);
+    }
+
+    /** {@code separation} : « bonne », « moyenne », « faible », « inconnue », ou vide en cas d'échec. */
+    private void reportDone(int gen, boolean ok, String message, String quality, int samples, String separation,
+                            boolean presenceOk) {
         try {
             callbacks.callWithJson("onEnrollDone", new JSONObject().put("ok", ok).put("message", message)
-                    .put("quality", quality).put("samples", samples).put("separation", separation));
+                    .put("quality", quality).put("samples", samples).put("separation", separation)
+                    .put("presenceOk", presenceOk));
         } catch (JSONException ignored) {
             // les clés sont constantes : ne peut pas arriver
         }

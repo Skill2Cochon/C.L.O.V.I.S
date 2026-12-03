@@ -1,0 +1,50 @@
+package app.clovis.pocket;
+
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.Context;
+import android.content.Intent;
+import android.widget.RemoteViews;
+
+/**
+ * Widget 4x2 « Compagnon C.L.O.V.I.S. » (2.0) : mascotte rubis translucide, bulle BD fixe (aucune donnée privée) et
+ * trois boutons tactiles : Parler (écoute directe), Ouvrir l'app et Silence immédiat.
+ */
+public final class CompanionWidget extends AppWidgetProvider {
+    private static final int REQUEST_OPEN = 31;
+    private static final int REQUEST_SILENCE = 32;
+
+    @Override
+    public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+        for (int id : appWidgetIds) {
+            manager.updateAppWidget(id, views(context));
+        }
+    }
+
+    private static RemoteViews views(Context context) {
+        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_companion);
+        PendingIntent talk = TalkWidget.talkIntent(context);
+        views.setOnClickPendingIntent(R.id.widget_comp_mascot, talk);
+        views.setOnClickPendingIntent(R.id.widget_comp_talk, talk);
+        views.setOnClickPendingIntent(R.id.widget_comp_open, openIntent(context));
+        views.setOnClickPendingIntent(R.id.widget_comp_bubble, openIntent(context));
+        views.setOnClickPendingIntent(R.id.widget_comp_silence, silenceIntent(context));
+        return views;
+    }
+
+    private static PendingIntent openIntent(Context context) {
+        Intent intent = new Intent(Intent.ACTION_MAIN)
+                .setClass(context, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(context, REQUEST_OPEN, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent silenceIntent(Context context) {
+        Intent intent = new Intent(context, WidgetActionReceiver.class)
+                .setAction(WidgetDecision.ACTION_SILENCE);
+        return PendingIntent.getBroadcast(context, REQUEST_SILENCE, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+}

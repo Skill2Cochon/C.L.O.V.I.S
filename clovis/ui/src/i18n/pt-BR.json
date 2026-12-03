@@ -918,5 +918,21 @@
   "p_notif_apps_label": "Apps gerenciados por {name}",
   "p_notif_apps_hint": "Desmarcado: {name} não lê, anuncia, organiza nem envia nada deste app. Marcado, você escolhe: Sem falar organiza em silêncio. Anunciar lê quando possível. Importante lê, aguarda seu \"obrigado\" e lembra até 3 vezes. Os apps que enviam notificações aparecem aqui; pesquise outro app para marcar.",
   "p_google_hint": "Com sua conta, {name} gerencia Agenda, Tarefas, Contatos, Docs/Sheets, YouTube e, opcionalmente, Gmail/Drive.",
-  "p_confirm_warning": "{name} também executará compras e telas de segurança sem perguntar."
+  "p_confirm_warning": "{name} também executará compras e telas de segurança sem perguntar.",
+  "ob_calm_title": "Ambiente silencioso recomendado",
+  "ob_calm_hint": "Um ventilador de PC, TV ou ar-condicionado pode atrapalhar a impressão vocal (especialmente em palavras curtas como “parle”).",
+  "ob_calm_check": "Testar silêncio",
+  "ob_calm_checking": "Medindo ruído ambiente…",
+  "ob_calm_ok": "Silencioso ({db} dB) — ótimo para começar!",
+  "ob_calm_noisy": "Ruído de fundo detectado ({db} dB, ventoinha?) — afaste-se se puder.",
+  "ob_calm_loud": "Muito barulhento ({db} dB) — vá para um cômodo mais calmo.",
+  "ob_enroll_unified_note": "1 única sessão curta: palavra de ativação + “parle” + leitura (parada automática após cada palavra).",
+  "ob_enroll_presence_step": "Diga apenas “parle” ({n}/{total}) — para automaticamente ao terminar.",
+  "ob_enroll_presence_ok": "Palavra de ativação e “parle” aprendidas em uma única sessão!",
+  "en_unified_btn": "Sessão vocal unificada (ativação + “parle”)",
+  "comp_mood_ready": "Animado",
+  "comp_mood_listen": "Ouvindo",
+  "comp_mood_think": "Pensando…",
+  "comp_mood_sleep": "Cochilando",
+  "comp_pet_react": "Feliz!"
 }

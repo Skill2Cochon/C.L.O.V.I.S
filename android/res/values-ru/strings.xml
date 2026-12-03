@@ -406,4 +406,11 @@
     <string name="licenses_read_error">Не удалось прочитать этот файл лицензии.</string>
     <string name="licenses_truncated">(сокращено; полный текст в репозитории)</string>
     <string name="licenses_close">Закрыть</string>
+    <string name="widget_talk_label">Сказать C.L.O.V.I.S.</string>
+    <string name="widget_talk_desc">Прямая кнопка 1×1: нажмите на C.L.O.V.I.S., чтобы сразу заговорить.</string>
+    <string name="widget_companion_label">Компаньон C.L.O.V.I.S.</string>
+    <string name="widget_companion_desc">Карманный виджет-компаньон с кнопками Говорить, Открыть и Тишина.</string>
+    <string name="widget_companion_prompt">Нажми, чтобы поговорить!</string>
+    <string name="widget_btn_talk">Говорить</string>
+    <string name="widget_btn_open">Открыть</string>
 </resources>

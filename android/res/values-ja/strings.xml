@@ -406,4 +406,11 @@
     <string name="licenses_read_error">このライセンスファイルを読み込めませんでした。</string>
     <string name="licenses_truncated">（一部省略；全文はリポジトリにあります）</string>
     <string name="licenses_close">閉じる</string>
+    <string name="widget_talk_label">C.L.O.V.I.S.に話す</string>
+    <string name="widget_talk_desc">1×1ダイレクトボタン：C.L.O.V.I.S.をタップしてすぐに話しかけます。</string>
+    <string name="widget_companion_label">C.L.O.V.I.S. コンパニオン</string>
+    <string name="widget_companion_desc">話す・開く・消音のクイックボタン付きポケットコンパニオンウィジェット。</string>
+    <string name="widget_companion_prompt">タップして話しかけて！</string>
+    <string name="widget_btn_talk">話す</string>
+    <string name="widget_btn_open">開く</string>
 </resources>

@@ -220,8 +220,8 @@
             </intent-filter>
         </service>
 
-        <!-- Widget d'accueil (1.32) : fournisseur et récepteur des appuis, tous deux NON exportés. Le système (uid 1000)
-             atteint quand même le fournisseur ; les boutons passent par des PendingIntent immuables vers le récepteur. -->
+        <!-- Widgets d'accueil (1.32 + 2.0) : Duo 2x1, Bouton direct 1x1 et Compagnon 4x2, tous NON exportés.
+             Le système (uid 1000) atteint quand même les fournisseurs ; aucune permission ajoutée. -->
         <receiver
             android:name=".ClovisWidget"
             android:exported="false"
@@ -232,6 +232,30 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".TalkWidget"
+            android:exported="false"
+            android:label="@string/widget_talk_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_talk_info" />
+        </receiver>
+
+        <receiver
+            android:name=".CompanionWidget"
+            android:exported="false"
+            android:label="@string/widget_companion_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_companion_info" />
         </receiver>
 
         <receiver

@@ -20,6 +20,54 @@
     nextScreen();
   }
 
+  // ---------- mascotte vivante dans l'accueil (bulle BD + formes 3D morphables) ----------
+  let obRaf = 0, obT = 0, obLast = 0, obLevel = 0, obFlash = { mood: "", until: 0 };
+  const obReduced = () => !!window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function obMood() {
+    if (obFlash.mood && performance.now() < obFlash.until) return obFlash.mood;
+    if (!S) return "rest";
+    if (S.screen === "a1") return "happy";
+    if (S.screen === "a2") return S.testing ? "think" : S.keyCode === "ok" ? "happy" : S.keyCode && !KEY_PASS.includes(S.keyCode) ? "interro" : "ask";
+    if (S.screen === "a3") return accessGate() ? "happy" : "listen";
+    if (S.screen === "trial") return S.trial && S.trial.heard ? "happy" : "listen";
+    if (S.screen === "ready") return "notify";
+    if (S.screen === "status") return "interro";
+    if (S.screen === "name" || S.screen === "wake" || S.screen === "lang") return "ask";
+    if (S.screen === "enroll") {
+      const ph = S.enroll ? S.enroll.phase : "idle";
+      if (ph === "word" || ph === "alone" || ph === "presence" || ph === "reading") return "listen";
+      if (ph === "finishing") return "think";
+      if (ph === "done") return "happy";
+      if (ph === "fail" || ph === "paused") return "interro";
+      if (S.ambient && S.ambient.checking) return "listen";
+      if (S.ambient && S.ambient.state === "loud") return "interro";
+      return "notify";
+    }
+    return "rest";
+  }
+  function paintObMascot(now) {
+    obRaf = 0;
+    if (!S || !S.open || document.hidden) return;
+    const cv = $(".ob-mascot-cv");
+    if (!cv || !window.clovisMascot) return;
+    const dt = obLast ? Math.min(0.08, Math.max(0.01, (now - obLast) / 1000)) : 0.016;
+    obLast = now;
+    obT += dt;
+    const mood = obMood();
+    const cyc = obT % 4.3;
+    const blink = !obReduced() && mood !== "happy" && mood !== "love" && cyc > 4.12 ? Math.sin(((cyc - 4.12) / 0.18) * Math.PI) : 0;
+    window.clovisMascot.paintCanvas(cv, { mood, t: obT, level: obLevel, blink, still: obReduced(), shadow: true });
+    if (!obReduced()) obRaf = requestAnimationFrame(paintObMascot);
+  }
+  function startObMascot() {
+    if (obRaf) { cancelAnimationFrame(obRaf); obRaf = 0; }
+    obLast = 0;
+    obRaf = requestAnimationFrame(paintObMascot);
+  }
+  function stopObMascot() {
+    if (obRaf) { cancelAnimationFrame(obRaf); obRaf = 0; }
+  }
+
   // ---------- rendu et parcours ----------
   const mainAfter = (id) => { const i = S.route.indexOf(id); return i >= 0 && i + 1 < S.route.length ? S.route[i + 1] : "trial"; };
   function show(screen) {
@@ -38,13 +86,16 @@
     $("#ob-count").textContent = COUNTS[S.screen] || "";
     $("#ob-cancel").hidden = !canCancel(); $("#ob-cancel").disabled = !!S.busy;
     $("#ob-dots").innerHTML = DOT_SCREENS.includes(S.screen) ? DOT_SCREENS.map((id) => `<i class="${id === S.screen ? "cur" : DOT_SCREENS.indexOf(id) < DOT_SCREENS.indexOf(S.screen) ? "done" : ""}"></i>`).join("") : "";
-    $("#ob-feed").innerHTML = `<section class="ob-turn${entered ? " enter" : ""}" id="ob-now" aria-label="${esc(sc.say()[0].replace(/<[^>]+>/g, ""))}">${sayLines(sc.say())}<div class="ob-block">${sc.block()}</div></section>`;
+    const stage = `<div class="ob-stage"><button type="button" class="ob-mascot-btn" data-act="ob-pet" aria-label="${esc(shownName())}"><canvas class="ob-mascot-cv" data-size="112" aria-hidden="true"></canvas></button></div>`;
+    const bubble = `<div class="ob-bubble">${sayLines(sc.say())}</div>`;
+    $("#ob-feed").innerHTML = `<section class="ob-turn${entered ? " enter" : ""}" id="ob-now" aria-label="${esc(sc.say()[0].replace(/<[^>]+>/g, ""))}">${stage}${bubble}<div class="ob-block">${sc.block()}</div></section>`;
     $("#ob-dock").innerHTML = (S.err ? `<p class="ob-err" role="alert">${esc(S.err)}</p>` : "") + sc.dock();
     const fresh = $("#ob-key"); if (fresh && typedKey) fresh.value = typedKey;
     const live = $("#ob-now [data-live]"), text = live ? (live.dataset.live || live.textContent.trim()) : "";
     if (text !== lastLive) { lastLive = text; $("#ob-live").textContent = text; }
     if (keep) { const el = root.querySelector(`[data-k="${CSS.escape(keep)}"]`); if (el && !el.disabled) el.focus({ preventScroll: true }); }
     if (entered) $("#ob-feed").scrollTop = 0;
+    startObMascot();
   }
 
   // ---------- événements ----------
@@ -62,9 +113,11 @@
       case "name-next": if (S.name) show("wake"); return;
       case "name-back": set({ name: S.prevName || S.name, wakeForm: S.prevForm || S.wakeForm }); show("a1"); return;
       case "wake": set({ wakeForm: val }); break;
-      case "wake-next": if (isDefaultName()) { applyName(); show("a1"); } else openEnroll("a1"); if (!isDefaultName()) enrollStart(); return;
+      case "wake-next": if (isDefaultName()) { applyName(); show("a1"); } else openEnroll("a1"); return;
       case "keep-clovis": cancelEnroll(); set({ name: "Jarvis", enroll: freshEnroll() }); applyName(); show("a1"); return;
       case "enroll-voice": nativeCall("setEnrollTarget", "wake"); openEnroll("trial"); return;
+      case "check-ambient": set({ ambient: { checking: true, state: "", db: 0 } }); render(false); nativeCall("checkAmbientNoise"); return;
+      case "ob-pet": obFlash = { mood: "love", until: performance.now() + 1400 }; startObMascot(); return;
       case "enroll-start": cancelEnroll(); enrollStart(); return;
       case "enroll-back": leaveEnroll(); return;
       case "enroll-resume": { const back = S.enroll.resume || "word"; set({ enroll: Object.assign({}, S.enroll, { phase: back, msg: "", left: READING_S }) }); render(false); later(recordNext, 400); return; }
@@ -119,7 +172,7 @@
     return validate(patch, () => closeFlow(true));
   }
   async function closeFlow(ready) {
-    clearTimers(); cancelEnroll(); leaveTrial();
+    stopObMascot(); clearTimers(); cancelEnroll(); leaveTrial();
     await setLock(false);
     writeLocal(REPLAY_MARK, "");
     const wake = S ? wakeText() : "Hey Jarvis";
@@ -199,7 +252,7 @@
       keyCode: hasKeys[id] === true ? probe.code : null,
       testing: false, endpoint: String(settings.llm_base_url || ""), model: "", listen: String(settings.listen_mode || "continuous"),
       newsTopics: Array.isArray(settings.topo_news_topics) ? settings.topo_news_topics.slice() : [],
-      access, trial: { heard: false, over: false, noprint: false },
+      access, trial: { heard: false, over: false, noprint: false }, ambient: { checking: false, state: "", db: 0 },
       replaying: verdict.show, fresh, lockOn: false, sound: d.sound === "off" ? "off" : "on" };
     root.hidden = false;
     document.body.classList.add("ob-on");
@@ -248,6 +301,13 @@
   }
   function notify(name, args) {
     if (!S || !S.open) return;
+    if (name === "onAudioLevel") { obLevel = Math.min(1, Math.max(0, Number(args[0]) || 0)); return; }
+    if (name === "onAmbientNoise") {
+      const d = args[0] || {};
+      set({ ambient: { checking: false, state: d.ok ? String(d.state || "calm") : "noisy", db: Number(d.db) || 0 } });
+      if (S.screen === "enroll") render(false);
+      return;
+    }
     if (name === "onPhoneAccess") onAccess();
     else if (name === "onEnrollStep" && S.screen === "enroll") onEnrollStep(args[0] || {});
     else if (name === "onEnrollDone" && S.screen === "enroll") onEnrollDone(args[0] || {});
@@ -259,7 +319,7 @@
     root.addEventListener("click", onClick);
     root.addEventListener("input", onInput);
     root.addEventListener("keydown", onKey);
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) onAccess(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopObMascot(); else { onAccess(); if (S && S.open) startObMascot(); } });
     const api = { check, replay, notify, swallowSpeech, isOpen: () => !!(S && S.open), refreshColors: () => {} };
     window.clovisObApi = api;
     return api;

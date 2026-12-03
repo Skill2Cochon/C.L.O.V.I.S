@@ -22,7 +22,7 @@
     const dark = display.theme === "dark" || (display.theme === "auto" && !!darkQuery && darkQuery.matches);
     document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#1F1D1A" : "#F4EFE6");
+    if (meta) meta.setAttribute("content", dark ? "#161E1B" : "#E8F0EA");
   }
   applyTheme();
 
@@ -108,21 +108,35 @@
       }
       x.globalAlpha = 1;
     }
-    function drawD(x, s, l) { /* Couronne */
+    let mascotFlash = { mood: "", until: 0 };
+    function flashMood(mood, ms) {
+      mascotFlash = { mood: mood || "", until: performance.now() + (ms || 1400) };
+      wake();
+    }
+    function drawD(x, s, l) { /* Mascotte C.L.O.V.I.S. 2.0 (sphère rubis Fresnel + nœuds dorés internes) */
+      if (window.clovisMascot) {
+        const m = s.m || { repos: 1, ecoute: 0, reflexion: 0, parole: 0 };
+        const activeFlash = mascotFlash.mood && performance.now() < mascotFlash.until ? mascotFlash.mood : "";
+        const hour = new Date().getHours();
+        const mood = activeFlash
+          || (m.ecoute > 0.4 ? "listen" : m.reflexion > 0.4 ? "think" : m.parole > 0.4 ? "speak"
+            : (hour >= 23 || hour < 6) && m.repos > 0.9 ? "sleep" : "rest");
+        const blinkCycle = (s.t || 0) % 4.4;
+        const blink = !reduced() && mood === "rest" && blinkCycle > 4.22 ? Math.sin(((blinkCycle - 4.22) / 0.18) * Math.PI) : 0;
+        window.clovisMascot.paint(x, s.w, {
+          mood, t: s.t || 0, yaw: 0.62 + (s.phase || 0) * 0.42, level: l || 0,
+          blink, still: reduced(), shadow: s.w >= 72,
+        });
+        return;
+      }
       const w = s.w, c = w / 2, R0 = w * 0.24, m = s.m, t = s.t, N = 90, head = s.phase * 0.8;
       x.lineCap = "round"; x.lineWidth = Math.max(1.4, w * 0.009);
       for (let i = 0; i < N; i++) {
         const a = i / N * TAU - Math.PI / 2;
-        const rep = 0.04 + 0.02 * Math.sin(i * 0.5 + t * 1.2);
-        const n = 0.5 + 0.5 * Math.sin(i * 1.31 + t * 7) * Math.sin(i * 0.47 - t * 3.1);
-        const ec = 0.05 + l * 0.35 * n;
-        const da = ((a - head) % TAU + TAU * 1.5) % TAU - Math.PI; const re = 0.04 + 0.32 * Math.exp(-da * da * 6);
-        const sym = Math.abs(Math.sin(a)); const pa = 0.06 + l * (0.25 + 0.35 * (0.5 + 0.5 * Math.sin(i * 0.9 + t * 9))) * (0.4 + 0.6 * sym);
-        const v = W(m, rep, ec, re, pa), r2 = R0 + v * w * 0.36;
-        x.strokeStyle = C.accent; x.globalAlpha = 0.35 + Math.min(1, v * 2.2) * 0.65;
-        x.beginPath(); x.moveTo(c + Math.cos(a) * R0, c + Math.sin(a) * R0); x.lineTo(c + Math.cos(a) * r2, c + Math.sin(a) * r2); x.stroke();
+        const v = W(m, 0.04, 0.05 + l * 0.3, 0.12, 0.08 + l * 0.3);
+        const r2 = R0 + v * w * 0.36;
+        x.strokeStyle = C.accent; x.beginPath(); x.moveTo(c + Math.cos(a) * R0, c + Math.sin(a) * R0); x.lineTo(c + Math.cos(a) * r2, c + Math.sin(a) * r2); x.stroke();
       }
-      x.globalAlpha = 0.5; x.strokeStyle = C.muted; x.lineWidth = 1; ring(x, c, c, R0 - w * 0.03); x.stroke(); x.globalAlpha = 1;
     }
     function drawE(x, s, l) { /* Trait */
       const w = s.w, c = w / 2, R = w * 0.3, m = s.m, t = s.t;
@@ -257,7 +271,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) halt(); else wake(); });
     if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener("change", wake);
     resize(); wake();
-    return { setMode, setConcept, refreshColors, thumb, wake, setAudioLevel, paintWith };
+    return { setMode, setConcept, refreshColors, thumb, wake, setAudioLevel, paintWith, flashMood };
   })();
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", () => { if (display.theme === "auto") { applyTheme(); orbView.refreshColors(); drawThumbs(); } });
 

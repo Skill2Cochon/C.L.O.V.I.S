@@ -107,6 +107,7 @@
     orb.className = mode || "";
     orbView.setMode(mode || "");
     stateLine.textContent = label || t("state_tap");
+    if (typeof updateCompanionMood === "function") updateCompanionMood(mode || "");
     renderAction();
   }
 
@@ -148,6 +149,7 @@
     onAudioLevel: (level, source) => orbView.setAudioLevel(level, source),
     onEnrollStep: (info) => enrollStep(info || {}),
     onEnrollDone: (info) => enrollDone(info || {}),
+    onAmbientNoise: (info) => onEnAmbientNoise(info || {}),
     onVoicesChanged: () => loadVoices(),
     // L'état des autorisations a pu changer (retour au premier plan, réponse à la demande Android).
     onPhoneAccess: () => { redrawCapabilities(); },

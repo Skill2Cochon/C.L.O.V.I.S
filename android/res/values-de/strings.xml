@@ -406,4 +406,11 @@
     <string name="licenses_read_error">Diese Lizenzdatei konnte nicht gelesen werden.</string>
     <string name="licenses_truncated">(gekürzt; vollständiger Text im Repository)</string>
     <string name="licenses_close">Schließen</string>
+    <string name="widget_talk_label">Mit C.L.O.V.I.S. sprechen</string>
+    <string name="widget_talk_desc">Direkte 1×1-Taste: tippe auf C.L.O.V.I.S., um sofort zu sprechen.</string>
+    <string name="widget_companion_label">C.L.O.V.I.S. Begleiter</string>
+    <string name="widget_companion_desc">Taschenbegleiter-Widget mit Schnellzugriff für Sprechen, Öffnen und Stumm.</string>
+    <string name="widget_companion_prompt">Tippe mich zum Sprechen an!</string>
+    <string name="widget_btn_talk">Sprechen</string>
+    <string name="widget_btn_open">Öffnen</string>
 </resources>

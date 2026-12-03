@@ -522,6 +522,15 @@ final class ClovisBridge {
         activity.runOnUiThread(enroller::cancel);
     }
 
+    /** 2.0 : mesure rapide (~1,2 s) du bruit ambiant avant entraînement vocal ; résultat via {@code onAmbientNoise}. */
+    @JavascriptInterface
+    public void checkAmbientNoise() {
+        if (WakeBus.listening) {
+            return;
+        }
+        activity.runOnUiThread(enroller::checkAmbientNoise);
+    }
+
     @JavascriptInterface
     public String getVoiceprint() {
         return VoiceprintStore.summaryJson(activity);

@@ -406,4 +406,11 @@
     <string name="licenses_read_error">Não foi possível ler este arquivo de licença.</string>
     <string name="licenses_truncated">(truncado; texto completo no repositório)</string>
     <string name="licenses_close">Fechar</string>
+    <string name="widget_talk_label">Falar com C.L.O.V.I.S.</string>
+    <string name="widget_talk_desc">Botão direto 1×1: toque em C.L.O.V.I.S. para falar na hora.</string>
+    <string name="widget_companion_label">Companheiro C.L.O.V.I.S.</string>
+    <string name="widget_companion_desc">Widget companheiro de bolso com atalhos Falar, Abrir e Silêncio.</string>
+    <string name="widget_companion_prompt">Toque em mim para falar!</string>
+    <string name="widget_btn_talk">Falar</string>
+    <string name="widget_btn_open">Abrir</string>
 </resources>

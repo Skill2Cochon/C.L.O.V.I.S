@@ -406,4 +406,11 @@
     <string name="licenses_read_error">Tidak dapat membaca file lisensi ini.</string>
     <string name="licenses_truncated">(dipotong; teks lengkap ada di repositori)</string>
     <string name="licenses_close">Tutup</string>
+    <string name="widget_talk_label">Bicara dengan C.L.O.V.I.S.</string>
+    <string name="widget_talk_desc">Tombol langsung 1×1: ketuk C.L.O.V.I.S. untuk langsung berbicara.</string>
+    <string name="widget_companion_label">Pendamping C.L.O.V.I.S.</string>
+    <string name="widget_companion_desc">Widget pendamping saku dengan tombol cepat Bicara, Buka, dan Hening.</string>
+    <string name="widget_companion_prompt">Ketuk aku untuk bicara!</string>
+    <string name="widget_btn_talk">Bicara</string>
+    <string name="widget_btn_open">Buka</string>
 </resources>

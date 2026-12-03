@@ -33,6 +33,10 @@
       const base = window.clovisNative[name];
       window.clovisNative[name] = (...args) => { base(...args); onboarding.notify(name, args); };
     }
+    if (window.clovisNative.onAmbientNoise) {
+      const baseAmbient = window.clovisNative.onAmbientNoise;
+      window.clovisNative.onAmbientNoise = (...args) => { baseAmbient(...args); onboarding.notify("onAmbientNoise", args); };
+    }
     $("replay-row").hidden = false; $("replay-hint").hidden = false;
     $("replay-onboarding").onclick = async () => {
       $("replay-onboarding").disabled = true;

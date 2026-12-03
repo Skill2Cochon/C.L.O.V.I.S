@@ -29,34 +29,58 @@
   function swallowSpeech() { return !!(S && S.open && S.screen === "trial") || Date.now() < swallowUntil; }
 
   // ---------- apprentissage de la voix (startEnroll / enrollRecord / enrollFinish / enrollResult) ----------
-  const freshEnroll = () => ({ phase: "idle", clips: 0, alone: 0, left: READING_S, msg: "", line: "", weak: false });
+  const PRESENCE_WORDS = 5;
+  const freshEnroll = () => ({ phase: "idle", clips: 0, alone: 0, presence: 0, presenceOk: false, left: READING_S, msg: "", line: "", weak: false });
   function aloneSupported() {
     if (S.wakeForm !== "hey" || !has("enrollRecord") || !has("getAppSettings")) return false;
     const app = nativeJson("getAppSettings", null);
     return !!app && typeof app.enroll_alone_call === "string" && app.enroll_alone_call !== "";
+  }
+  function unifiedPresenceOn() {
+    return isDefaultName() && has("checkAmbientNoise") && has("enrollRecord");
+  }
+  function ambientCard() {
+    const a = S.ambient || { checking: false, state: "", db: 0 };
+    const status = a.checking
+      ? `<p class="ob-muted" data-live>${t("ob_calm_checking")}</p>`
+      : a.state === "calm"
+        ? `<p class="ob-ok" data-live>${t("ob_calm_ok", { db: a.db })}</p>`
+        : a.state === "noisy"
+          ? `<p class="ob-muted" data-live>${t("ob_calm_noisy", { db: a.db })}</p>`
+          : a.state === "loud"
+            ? `<p class="ob-bad" data-live>${t("ob_calm_loud", { db: a.db })}</p>`
+            : "";
+    const pct = a.state ? Math.min(100, Math.max(8, Math.round(((a.db - 22) / 56) * 100))) : 0;
+    const meter = a.state ? `<div class="ob-calm-meter"><i class="ob-calm-fill ${esc(a.state)}" style="width:${pct}%"></i></div>` : "";
+    const checkBtn = has("checkAmbientNoise") ? `<div class="ob-row">${btn("check-ambient", a.checking ? t("ob_calm_checking") : t("ob_calm_check"), { dis: a.checking })}</div>` : "";
+    const unified = unifiedPresenceOn() ? `<p class="ob-muted">${t("ob_enroll_unified_note")}</p>` : "";
+    return `<div class="ob-calm"><p class="ob-calm-t">${t("ob_calm_title")}</p><p class="ob-muted">${t("ob_calm_hint")}</p>${unified}${meter}${status}${checkBtn}</div>`;
   }
   function enrollSay() {
     return [t("ob_enroll_say", { wake: esc(wakeText()) }), t("ob_enroll_then")];
   }
   function enrollBlock() {
     const e = S.enroll;
-    const ticks = `<div class="ob-ticks" aria-hidden="true">${Array.from({ length: WORDS }, (_, i) => `<i class="${i < e.clips ? "on" : ""}"></i>`).join("")}</div>`;
+    const total = e.phase === "presence" ? PRESENCE_WORDS : WORDS;
+    const doneCount = e.phase === "presence" ? e.presence : e.clips;
+    const ticks = `<div class="ob-ticks" aria-hidden="true">${Array.from({ length: total }, (_, i) => `<i class="${i < doneCount ? "on" : ""}"></i>`).join("")}</div>`;
     const msg = e.msg ? `<p class="ob-bad">${esc(e.msg)}</p>` : "";
     if (e.phase === "word") return `${ticks}<p class="ob-muted" data-live="${S.wakeForm === "hey" ? t("ob_enroll_full8") : t("ob_enroll_name8")}">${t("ob_enroll_say_n", { wake: esc(wakeText()), n: e.clips, total: WORDS })}</p>${msg}`;
-    if (e.phase === "alone") return `${ticks}<p class="ob-muted" data-live="t("ob_enroll_alone_live")">${t("ob_enroll_alone", { name: esc(S.name), n: ALONE })}</p><p class="ob-muted">${t("ob_enroll_alone_count", { i: Math.min(ALONE, e.alone + 1), n: ALONE })}</p>${msg}`;
-    if (e.phase === "reading") return `${ticks}<p class="ob-passage">${PASSAGE}</p><p class="ob-muted" data-live="t("ob_enroll_read_live")">${t("ob_enroll_read", { s: e.left })}</p>`;
+    if (e.phase === "alone") return `${ticks}<p class="ob-muted" data-live="${t("ob_enroll_alone_live")}">${t("ob_enroll_alone", { name: esc(S.name), n: ALONE })}</p><p class="ob-muted">${t("ob_enroll_alone_count", { i: Math.min(ALONE, e.alone + 1), n: ALONE })}</p>${msg}`;
+    if (e.phase === "presence") return `${ticks}<p class="ob-muted" data-live>${t("ob_enroll_presence_step", { n: Math.min(PRESENCE_WORDS, e.presence + 1), total: PRESENCE_WORDS })}</p>${msg}`;
+    if (e.phase === "reading") return `${ticks}<p class="ob-passage">${PASSAGE}</p><p class="ob-muted" data-live="${t("ob_enroll_read_live")}">${t("ob_enroll_read", { s: e.left })}</p>`;
     if (e.phase === "finishing") return `${ticks}<p class="ob-muted" data-live>${t("ob_enroll_checking")}</p>`;
-    if (e.phase === "done") return `${ticks}<p class="ob-ok" data-live>${esc(e.line)}</p>${e.weak ? `<p class="ob-muted">${t("ob_enroll_weak", { name: esc(S.name) })}</p>` : ""}`;
-    if (e.phase === "fail") return `${ticks}<p class="ob-bad" data-live>${S.back === "a1" && !isDefaultName() ? t("ob_enroll_fail") : esc(e.line)}</p>${S.back === "a1" && !isDefaultName() ? `<p class="ob-muted">${esc(e.line)}</p>` : ""}`;
+    if (e.phase === "done") return `${ticks}<p class="ob-ok" data-live>${esc(e.line)}</p>${e.presenceOk ? `<p class="ob-ok">${t("ob_enroll_presence_ok")}</p>` : ""}${e.weak ? `<p class="ob-muted">${t("ob_enroll_weak", { name: esc(S.name) })}</p>` : ""}`;
+    if (e.phase === "fail") return `${ticks}<p class="ob-bad" data-live>${S.back === "a1" && !isDefaultName() ? t("ob_enroll_fail") : esc(e.line)}</p>${S.back === "a1" && !isDefaultName() ? `<p class="ob-muted">${esc(e.line)}</p>` : ""}${ambientCard()}`;
     if (e.phase === "paused") return `${ticks}${msg}`;
-    return ticks + (!has("startEnroll") && !has("enrollStart") ? `<p class="ob-muted">${t("ob_enroll_old_app")}</p>` : "");
+    return ambientCard() + (!has("startEnroll") && !has("enrollStart") ? `<p class="ob-muted">${t("ob_enroll_old_app")}</p>` : "");
   }
   function enrollDock() {
     const ph = S.enroll.phase, naming = S.back === "a1" && !isDefaultName();
     if (ph === "done") return goBtn();
     if (ph === "fail") return `<div class="ob-row">${btn("enroll-start", t("ob_restart"))}${naming ? btn("keep-clovis", t("ob_keep_clovis"), { cls: "ob-btn yes" }) : btn("enroll-back", t("ob_later"), { cls: "ob-btn yes" })}</div>`;
     if (ph === "paused") return `<div class="ob-row">${btn("enroll-start", t("ob_restart"))}${btn("enroll-resume", t("ob_resume"), { cls: "ob-btn yes" })}</div>`;
-    if (["word", "alone", "reading", "finishing"].includes(ph)) return btn("enroll-back", t("ob_stop"), { cls: "ob-link" });
+    if (["word", "alone", "presence", "reading", "finishing"].includes(ph)) return btn("enroll-back", t("ob_stop"), { cls: "ob-link" });
     const can = has("startEnroll") || (isDefaultName() && has("enrollStart"));
     return `<div class="ob-row">${btn("enroll-back", t("ob_later"))}${can ? btn("enroll-start", t("ob_begin"), { cls: "ob-btn yes" }) : ""}</div>`;
   }
@@ -74,6 +98,7 @@
     const e = S.enroll;
     if (e.phase === "word") nativeCall("enrollRecord", "word");
     else if (e.phase === "alone") nativeCall("enrollRecord", "alone");
+    else if (e.phase === "presence") nativeCall("enrollRecord", "presence");
     else if (e.phase === "reading") {
       nativeCall("enrollRecord", "speech");
       const tick = setInterval(() => {
@@ -85,22 +110,35 @@
   }
   function onEnrollStep(info) {
     const e = S.enroll;
-    if (!info || (e.phase !== "word" && e.phase !== "alone" && e.phase !== "reading")) return;
+    if (!info || (e.phase !== "word" && e.phase !== "alone" && e.phase !== "presence" && e.phase !== "reading")) return;
     if (!info.ok && e.phase === "alone" && e.alone === 0 && /rien n'a été enregistré/.test(String(info.message || ""))) {
+      set({ enroll: Object.assign({}, e, { phase: unifiedPresenceOn() ? "presence" : "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 400); return;
+    }
+    if (!info.ok && e.phase === "presence" && e.presence === 0 && /rien n'a été enregistré/.test(String(info.message || ""))) {
       set({ enroll: Object.assign({}, e, { phase: "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 400); return;
     }
     if (!info.ok) { clearTimers(); set({ enroll: Object.assign({}, e, { phase: "paused", resume: e.phase, msg: String(info.message || t("ob_enroll_refused")) }) }); render(false); return; }
     if (e.phase === "word") {
       const clips = Math.min(WORDS, Number(info.count) || e.clips + 1);
-      if (clips >= WORDS) { set({ enroll: Object.assign({}, e, { clips, phase: aloneSupported() ? "alone" : "reading", left: READING_S, msg: "" }) }); render(false); later(recordNext, 700); }
+      if (clips >= WORDS) {
+        const next = aloneSupported() ? "alone" : unifiedPresenceOn() ? "presence" : "reading";
+        set({ enroll: Object.assign({}, e, { clips, phase: next, left: READING_S, msg: "" }) }); render(false); later(recordNext, 700);
+      }
       else { set({ enroll: Object.assign({}, e, { clips, msg: "" }) }); render(false); later(recordNext, 500); }
       return;
     }
     if (e.phase === "alone") {
       const alone = Math.min(ALONE, Number(info.count) || e.alone + 1);
-      if (alone >= ALONE) set({ enroll: Object.assign({}, e, { alone, phase: "reading", left: READING_S, msg: "" }) });
+      if (alone >= ALONE) set({ enroll: Object.assign({}, e, { alone, phase: unifiedPresenceOn() ? "presence" : "reading", left: READING_S, msg: "" }) });
       else set({ enroll: Object.assign({}, e, { alone, msg: "" }) });
       render(false); later(recordNext, alone >= ALONE ? 700 : 500);
+      return;
+    }
+    if (e.phase === "presence") {
+      const presence = Math.min(PRESENCE_WORDS, Number(info.count) || e.presence + 1);
+      if (presence >= PRESENCE_WORDS) set({ enroll: Object.assign({}, e, { presence, phase: "reading", left: READING_S, msg: "" }) });
+      else set({ enroll: Object.assign({}, e, { presence, msg: "" }) });
+      render(false); later(recordNext, presence >= PRESENCE_WORDS ? 700 : 450);
       return;
     }
     clearTimers();
@@ -122,7 +160,7 @@
     const r = has("enrollResult") ? nativeJson("enrollResult", null) : null;
     if (info.ok && selfTestPassed(r)) {
       const line = testLine(r, true) || (info.quality ? t("ob_voice_learned_q", { q: String(info.quality) }) : t("ob_voice_learned"));
-      set({ enroll: Object.assign({}, S.enroll, { phase: "done", line, weak: S.wakeForm === "hey" && separationWeak(info, () => (has("getAppSettings") ? nativeJson("getAppSettings", null) : null)) }) });
+      set({ enroll: Object.assign({}, S.enroll, { phase: "done", line, presenceOk: info.presenceOk === true, weak: S.wakeForm === "hey" && separationWeak(info, () => (has("getAppSettings") ? nativeJson("getAppSettings", null) : null)) }) });
       if (!isDefaultName()) saveQuiet({ assistant_name: S.name });
     } else {
       const line = testLine(r, false) || String((!info.ok && info.message) || (r && r.reason) || (info.ok ? t("ob_selftest_fail") : t("ob_learn_refused")));
@@ -131,13 +169,12 @@
     render(false);
   }
   function cancelEnroll() {
-    if (["word", "alone", "reading", "finishing", "paused"].includes(S.enroll.phase)) { nativeCall("enrollCancel"); set({ enroll: freshEnroll() }); }
+    if (["word", "alone", "presence", "reading", "finishing", "paused"].includes(S.enroll.phase)) { nativeCall("enrollCancel"); set({ enroll: freshEnroll() }); }
   }
   function openEnroll(back) {
     clearTimers(); leaveTrial();
-    set({ screen: "enroll", back, err: "", enroll: freshEnroll() });
+    set({ screen: "enroll", back, err: "", enroll: freshEnroll(), ambient: { checking: false, state: "", db: 0 } });
     render(true);
-    if (back === "trial") enrollStart();
   }
   function leaveEnroll() {
     clearTimers(); cancelEnroll();

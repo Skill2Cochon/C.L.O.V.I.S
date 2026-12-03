@@ -918,5 +918,21 @@
   "p_notif_apps_label": "{name} 管理的应用",
   "p_notif_apps_hint": "未勾选：{name} 不会读取、播报、整理或发送该应用的任何内容。勾选后可选：静音会静默整理；播报会在合适时朗读；重要会朗读并等待你说“谢谢”，最多提醒 3 次。发过通知的应用会显示在此处；搜索其他应用即可勾选。",
   "p_google_hint": "绑定账号后，{name} 可管理你的日历、任务、通讯录、Docs/Sheets、YouTube 以及可选的 Gmail/Drive。",
-  "p_confirm_warning": "{name} 也会在不询问你的情况下执行付款和安全界面操作。"
+  "p_confirm_warning": "{name} 也会在不询问你的情况下执行付款和安全界面操作。",
+  "ob_calm_title": "建议在安静环境中进行",
+  "ob_calm_hint": "电脑风扇、电视或空调声可能干扰声纹采集（尤其是“parle”这类短词）。",
+  "ob_calm_check": "检测环境噪音",
+  "ob_calm_checking": "正在检测环境噪音…",
+  "ob_calm_ok": "很安静（{db} dB）— 非常适合开始！",
+  "ob_calm_noisy": "检测到背景噪音（{db} dB，风扇声？）— 建议稍微远离。",
+  "ob_calm_loud": "环境太吵（{db} dB）— 请换到更安静的房间以免失败。",
+  "ob_enroll_unified_note": "1 次简短合并训练：唤醒词 + “parle” + 朗读（说完自动停止）。",
+  "ob_enroll_presence_step": "请直接说“parle”（{n}/{total}）— 说完即自动结束。",
+  "ob_enroll_presence_ok": "已在一次训练中同时学会唤醒词和“parle”！",
+  "en_unified_btn": "合并语音训练（唤醒词 + “parle”）",
+  "comp_mood_ready": "状态很好",
+  "comp_mood_listen": "正在聆听",
+  "comp_mood_think": "思考中…",
+  "comp_mood_sleep": "小憩中",
+  "comp_pet_react": "开心！"
 }
