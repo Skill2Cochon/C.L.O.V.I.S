@@ -26,15 +26,16 @@ Vote pour la suite dans **#roadmap**, propose tes idées dans **#ideas-and-votes
 - **Il entend sur place.** Le mot d'éveil et la vérification de la voix tournent sur le téléphone, et la dictée aussi avec les moteurs de l'application. S'ils manquent, elle se replie sur la reconnaissance d'Android (ou du navigateur), qui peut envoyer l'audio à son fournisseur.
 - **Il agit dans tes applications.** Il lit l'écran, appuie, écrit, ouvre, appelle, envoie des messages, lance la musique et les minuteurs.
 - **Il demande d'abord.** Dès qu'il a lu le message d'un tiers, tout envoi que tu n'as pas dicté attend ton accord, avec le texte entier. Quelques gestes y échappent : recherche de musique, cartes et presse-papiers.
-- **Ta clé, ton modèle.** DeepSeek par défaut, ou Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, ou ton propre serveur.
+- **Ta clé, ton modèle — ou un modèle local sur le téléphone.** DeepSeek par défaut, ou Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, ou un serveur local sans clé sur `http://127.0.0.1:<port>/v1`.
+- **10 langues intégrées.** Français, anglais, espagnol, allemand, portugais (Brésil), hindi, indonésien, japonais, russe et chinois simplifié.
 - **Il sait se taire.** Dis « silence » : il s'arrête, ne répond rien et ferme le micro.
 
 ## Bien commencer
 
-L'application est en français. Les noms de boutons ci-dessous sont ceux que tu verras.
+L'application suit la langue de ton téléphone (10 langues incluses). Les noms de boutons ci-dessous correspondent à la version française.
 
 1. **Télécharge** l'APK depuis la [dernière version](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 ou plus, arm64.
-2. **Vérifie-le.** La page de la version donne le SHA-256 de l'APK. Compare avec le tien : `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) ou `certutil -hashfile clovis-1.85.apk SHA256` (Windows). S'ils diffèrent, supprime le fichier.
+2. **Vérifie-le.** La page de la version donne le SHA-256 de l'APK. Compare avec le tien : `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) ou `certutil -hashfile clovis-2.0.apk SHA256` (Windows). S'ils diffèrent, supprime le fichier.
 3. **Autorise l'installation.** Android demande de laisser l'application que tu as utilisée (navigateur, Fichiers) installer des applis inconnues. Autorise, reviens en arrière, puis installe.
 4. **Ouvre Clovis.** Un écran d'accueil (*Bonjour*) dit ce qui reste sur le téléphone et ce qui en sort. Touche *Continuer*.
 5. **Entre ta clé d'API** (écran *Mon cerveau*). DeepSeek est choisi par défaut. Touche *Où trouver ma clé* ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), crée une clé, colle-la dans *Clé de DeepSeek*, touche *Essayer la clé*, attends *Clé valide*, puis *Continuer*. Le fournisseur facture ta propre carte : fixe-y une limite de dépense. DeepSeek traite tes demandes en Chine ; choisis un autre fournisseur dans la même liste si tu préfères. Tu pourras le changer dans *Réglages > Modèle et clé*.
@@ -47,7 +48,7 @@ L'application est en français. Les noms de boutons ci-dessous sont ceux que tu 
 ## Ce qui sort du téléphone
 
 - **Vers le fournisseur de modèle choisi :** le texte de ta demande, et ce que les outils ont lu pour elle (écran, notifications, contacts, pièces jointes).
-- **Vers Google, seulement si tu le relies :** Gmail, Agenda, Tâches et Drive, avec les droits accordés.
+- **Vers Google, seulement si tu le relies :** Agenda, Tâches, Contacts, Profil, YouTube, Docs/Sheets (`drive.file`), et Gmail/Drive optionnels, avec les droits accordés. Voir la [Politique de confidentialité](https://clovis-app.vercel.app/privacy.html) et le [guide Play Store & OAuth](docs/PLAY_STORE_AND_OAUTH.md).
 - **Pour le topo du matin, éteint par défaut :** ta ville, saisie ou devinée du fuseau horaire, va à Open-Meteo, et le texte du topo à Gemini si tu ajoutes une clé pour ses voix.
 - **Pour un fond d'écran :** l'image est téléchargée du site nommé par toi ou par le modèle.
 
@@ -66,7 +67,7 @@ Après un plantage, l'application propose le rapport d'elle-même. **Elle n'envo
 - **Le mot d'éveil est toujours « Hey Jarvis »**, même si l'assistant s'appelle Clovis : le modèle « Hey Clovis » n'existe pas encore.
 - **Son modèle, `hey_jarvis_v0.1.onnx`, est sous CC BY-NC-SA 4.0** (usage non commercial). Il n'est pas dans ce dépôt.
 - **Une installation neuve n'est pas encore prouvée.** Le serveur tourne maintenant dans l'application par défaut, sans Termux, mais il n'a été prouvé que sur un téléphone venant d'une version plus ancienne.
-- **Un seul téléphone.** Android 11 ou plus, arm64. Les autres marques ne sont pas essayées ; l'interface est en français.
+- **Un seul téléphone.** Android 11 ou plus, arm64 (cible Android 15 / `targetSdk 35`). Les autres marques ne sont pas encore essayées.
 - **Ce qui risque de casser sur les autres marques** (signale-le) : l'écoute coupée par l'économiseur de batterie du fabricant (Samsung, Xiaomi, Huawei, Oppo, OnePlus), l'écoute pendant un appel (écrite pour l'application Téléphone de Google), la voix française sans le moteur de Google, la pastille mal placée, trop peu de mémoire pour le grand modèle de dictée.
 - **Aucun client Google fourni.** Il faut créer le sien.
 - **La construction ne marche que sous Windows avec Git Bash.**

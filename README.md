@@ -26,7 +26,8 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 - **Hears you locally.** The wake word and the speaker check run on the phone, and so does dictation with the engines inside the app. If those are unavailable, it falls back to Android's own speech service (or the browser's), which may send audio to its provider.
 - **Acts in your apps.** It reads the screen, taps, types, opens apps, calls, sends messages, plays music and sets timers.
 - **Asks first.** Once it has read someone else's message, sending something you did not dictate needs your approval, with the full text shown. A few gestures are exempt: music search, maps and clipboard.
-- **Uses your key, your model.** DeepSeek by default, or Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or your own server.
+- **Uses your key, your model — or a local on-device LLM.** DeepSeek by default, or Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or a keyless local server on `http://127.0.0.1:<port>/v1`.
+- **10 languages built in.** English, French, Spanish, German, Brazilian Portuguese, Hindi, Indonesian, Japanese, Russian, and Simplified Chinese.
 - **Knows when to be quiet.** Say “silence” and it stops, answers nothing and closes the microphone.
 
 ## Get started
@@ -34,7 +35,7 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 The app follows your phone's language (10 languages included). Names in quotes below are the English texts of the app.
 
 1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 or later, arm64.
-2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-1.89.apk SHA256` (Windows). If they differ, delete the file.
+2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-2.0.apk SHA256` (Windows). If they differ, delete the file.
 3. **Allow the install.** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
 4. **Open Clovis.** A welcome screen (“Hello, I'm Clovis.”, step 1 of 3) tells you what stays on the phone and what goes elsewhere. Tap “Continue”.
 5. **Enter your API key** (step 2 of 3, “To think, I need a service.”). DeepSeek is selected by default. Tap “Where to find my key” ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), create a key, paste it in “DeepSeek key”, tap “Try the key”, wait for “Key valid”, then tap “Continue”. The provider bills your own card: set a spending limit there. DeepSeek processes your requests in China; pick another provider in the same list if you prefer. You can change it later in “Settings” > “Model and key”.
@@ -47,7 +48,7 @@ The app follows your phone's language (10 languages included). Names in quotes b
 ## What leaves the phone
 
 - **To the model provider you chose:** the text of your request, and what the tools read for it (screen text, notifications, contacts, attachments).
-- **To Google, only if you connect it:** Gmail, Calendar, Tasks and Drive calls, with the rights you granted.
+- **To Google, only if you connect it:** Calendar, Tasks, Contacts, Profile, YouTube, Docs/Sheets (`drive.file`), and optional Gmail/Drive calls, with the rights you granted. See our [Privacy Policy](https://clovis-app.vercel.app/privacy.html) (Google API Limited Use disclosure) and [Play Store & OAuth guide](docs/PLAY_STORE_AND_OAUTH.md).
 - **For the morning briefing, off by default:** your city, entered or guessed from the time zone, goes to Open-Meteo, and the briefing text goes to Gemini if you add a key for its voices.
 - **For a wallpaper:** the image is downloaded from the site you or the model named.
 
@@ -66,7 +67,7 @@ After a crash, the app offers the report by itself. **It never sends anything al
 - **The wake phrase is still “Hey Jarvis”**, even though the assistant is called Clovis: a “Hey Clovis” wake word model does not exist yet. It will come later, with no date promised.
 - **The model behind it, `hey_jarvis_v0.1.onnx`, is licensed CC BY-NC-SA 4.0** (non-commercial). It is not in this repository.
 - **A fresh install is not proven yet.** The server now runs inside the app by default and no longer needs Termux, but it has only been proven on a phone that came from an older version.
-- **One phone only.** Android 11 or later, arm64. Other brands are untested, and some Settings screens are still French only.
+- **One phone only.** Android 11 or later, arm64 (targets Android 15 / `targetSdk 35`). Other brands are untested.
 - **Where other brands are likely to break** (please report): background listening killed by the maker's battery saver (Samsung, Xiaomi, Huawei, Oppo, OnePlus), listening during a call (written for Google's phone app), French voice without Google's voice engine, the on-screen dot misplaced, not enough memory for the larger dictation model.
 - **No Google client is included.** Create your own OAuth client to use Google.
 - **The build script runs on Windows with Git Bash only.**
