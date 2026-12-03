@@ -22,7 +22,7 @@ def test_version_file_is_one_well_formed_line():
     raw = VERSION_FILE.read_bytes()
     assert raw.endswith(b"\n") and b"\r" not in raw and raw.count(b"\n") == 1
     assert re.fullmatch(r"[0-9]+\.[0-9]+", raw.decode().strip())
-    assert version.VERSION == raw.decode().strip() == "1.94"
+    assert version.VERSION == raw.decode().strip() == "1.95"
 
 
 def test_version_code_formula_and_growth():

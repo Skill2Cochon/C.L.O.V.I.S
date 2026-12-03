@@ -1,5 +1,12 @@
 [
  {
+  "version": "1.95",
+  "date": "2026-12-03",
+  "items": [
+   "Added full English zero-LLM voice shortcuts for music, volume, and flashlight (pause music, resume, next, skip, volume up/down, flashlight on/off), morning briefing & greetings (play/stop/resume my briefing, good morning, hello), copilot responses (speak, talk to me, I'm listening), and routine launching (run/start/launch my <name> routine)."
+  ]
+ },
+ {
   "version": "1.94",
   "date": "2026-12-03",
   "items": [

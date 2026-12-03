@@ -37,7 +37,8 @@ ALLOWED_ACTIONS = ("saluer", "dire", "topo", "agenda_jour", "musique", "volume",
 FORBIDDEN_ACTIONS = ("sms", "send_sms", "appel", "call", "reponse", "reply_message", "capture", "screenshot", "tap",
                      "geste", "saisie", "type_text", "lien", "link", "ouvrir_app", "open_app", "paiement", "pay",
                      "routine", "outil", "tool", "messages_attente", "ne_pas_deranger", "recherche")
-RESERVED_WORDS = frozenset({"oui", "non", "stop", "arrete", "annule", "parle", "ok", "d accord"})
+RESERVED_WORDS = frozenset({"oui", "non", "stop", "arrete", "annule", "parle", "ok", "d accord",
+                            "yes", "no", "cancel", "speak"})
 _LEAD = ("hey",)
 
 
@@ -59,11 +60,23 @@ def phrase_key(text: object, name: object = "jarvis") -> tuple[str, ...]:
     return tuple(words)
 
 
+_LAUNCH_HEADS = (("lance", "la", "routine"), ("run", "the", "routine"), ("start", "the", "routine"),
+                 ("launch", "the", "routine"), ("run", "routine"), ("start", "routine"), ("launch", "routine"))
+_LAUNCH_VERBS = frozenset({"run", "start", "launch"})
+_LAUNCH_ARTICLES = frozenset({"the", "my"})
+
+
 def launch_key(text: object, name: object = "jarvis") -> tuple[str, ...] | None:
-    """« lance la routine <nom> » -> mots du nom de routine ; None sinon."""
+    """« lance la routine <nom> » ou « run the <nom> routine » / « run routine <nom> » -> mots du nom ; None sinon."""
     key = phrase_key(text, name)
-    head = ("lance", "la", "routine")
-    return key[len(head):] if len(key) > len(head) and key[:len(head)] == head else None
+    for head in _LAUNCH_HEADS:
+        if len(key) > len(head) and key[:len(head)] == head:
+            return key[len(head):]
+    if len(key) >= 3 and key[0] in _LAUNCH_VERBS and key[-1] == "routine":
+        inner = key[2:-1] if key[1] in _LAUNCH_ARTICLES else key[1:-1]
+        if inner:
+            return inner
+    return None
 
 
 def is_reserved(text: str) -> bool:

@@ -10,14 +10,24 @@ from __future__ import annotations
 from . import policy
 
 PHRASES: dict[str, tuple[tuple[str, ...], ...]] = {
-    "pause": (("pause",), ("mets", "en", "pause"), ("coupe", "la", "musique")),
-    "play": (("reprends",), ("remets", "la", "musique")),
-    "next": (("suivant",), ("chanson", "suivante"), ("passe",)),
-    "previous": (("precedent",), ("chanson", "precedente")),
-    "volume_up": (("monte", "le", "son"), ("plus", "fort")),
-    "volume_down": (("baisse", "le", "son"), ("moins", "fort")),
-    "torch_on": (("allume", "la", "lampe"),),
-    "torch_off": (("eteins", "la", "lampe"),),
+    "pause": (("pause",), ("mets", "en", "pause"), ("coupe", "la", "musique"),
+              ("pause", "music"), ("pause", "the", "music")),
+    "play": (("reprends",), ("remets", "la", "musique"),
+             ("resume",), ("resume", "music"), ("resume", "the", "music"), ("play", "music"), ("play", "the", "music")),
+    "next": (("suivant",), ("chanson", "suivante"), ("passe",),
+             ("next",), ("next", "song"), ("next", "track"), ("skip",), ("skip", "song"), ("skip", "track")),
+    "previous": (("precedent",), ("chanson", "precedente"),
+                 ("previous",), ("previous", "song"), ("previous", "track")),
+    "volume_up": (("monte", "le", "son"), ("plus", "fort"),
+                  ("volume", "up"), ("turn", "up", "the", "volume"), ("louder",)),
+    "volume_down": (("baisse", "le", "son"), ("moins", "fort"),
+                    ("volume", "down"), ("turn", "down", "the", "volume"), ("quieter",), ("softer",)),
+    "torch_on": (("allume", "la", "lampe"),
+                 ("flashlight", "on"), ("turn", "on", "the", "flashlight"), ("turn", "on", "flashlight"),
+                 ("torch", "on"), ("turn", "on", "the", "torch")),
+    "torch_off": (("eteins", "la", "lampe"),
+                  ("flashlight", "off"), ("turn", "off", "the", "flashlight"), ("turn", "off", "flashlight"),
+                  ("torch", "off"), ("turn", "off", "the", "torch")),
 }
 LAMP_ACTIONS = frozenset({"torch_on", "torch_off"})
 MUSIC_ACTIONS = frozenset(PHRASES) - LAMP_ACTIONS

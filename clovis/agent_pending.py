@@ -24,7 +24,9 @@ if TYPE_CHECKING:
 LINE_MAX = 200
 LINE_START = "Dossiers du copilote prêts, pas encore présentés : "
 # Phrases entières qui valent « parle » (mots normalisés), après « hey » ou le nom de l'assistant en tête.
-PARLE_PHRASES = frozenset({("parle",), ("parle", "moi"), ("vas", "y", "parle"), ("oui", "parle"), ("je", "t", "ecoute")})
+PARLE_PHRASES = frozenset({("parle",), ("parle", "moi"), ("vas", "y", "parle"), ("oui", "parle"), ("je", "t", "ecoute"),
+                           ("speak",), ("talk", "to", "me"), ("go", "ahead", "speak"), ("yes", "speak"),
+                           ("i", "m", "listening"), ("im", "listening")})
 _LEAD = frozenset({"hey", "jarvis"})
 
 CALL_RECENT_S = 600   # l'appel du copilote compte comme « récent » pendant 10 min
@@ -41,8 +43,10 @@ CALL_PHRASES = PARLE_PHRASES | frozenset({
     ("vas", "y"), ("vas", "y", "je", "t", "ecoute"), ("je", "t", "ecoute"), ("je", "vous", "ecoute"),
     ("qu", "est", "ce", "qu", "il", "y", "a"), ("qu", "est", "ce", "qui", "se", "passe"), ("qu", "y", "a", "t", "il"),
     ("pourquoi", "tu", "m", "as", "appele"), ("pourquoi", "tu", "m", "as", "appelee"), ("tu", "m", "as", "appele"),
-    ("tu", "m", "as", "appelee"), ("pourquoi", "tu", "m", "appelles"), ("tu", "m", "appelles")})
-_CALL_LEAD = frozenset({"hey", "jarvis", "oui", "ben", "bah", "alors", "euh", "eh"})
+    ("tu", "m", "as", "appelee"), ("pourquoi", "tu", "m", "appelles"), ("tu", "m", "appelles"),
+    ("go", "ahead"), ("what", "is", "it"), ("whats", "up"), ("what", "s", "up"), ("what", "happened"),
+    ("why", "did", "you", "call", "me"), ("did", "you", "call", "me")})
+_CALL_LEAD = frozenset({"hey", "jarvis", "oui", "ben", "bah", "alors", "euh", "eh", "yes", "yeah", "well"})
 # Formes passées seulement (« m'as appelé », « m'appelais ») : « tu m'appelles quand… » est une vraie demande.
 _CALLED = (("m", "as", "appele"), ("m", "as", "appelee"), ("m", "appelais"))
 CALLED_MAX_WORDS = 12
@@ -58,8 +62,9 @@ def is_parle(text: object) -> bool:
 
 # 18/11 (1.32) : variantes proches de « parle », acceptées par le serveur pour livrer un dossier prêt ou dire « rien en
 # attente ». `PARLE_PHRASES` (is_parle) reste fermée : elle sert au journal et à la livraison côté app.
-_PARLE_VERBS = frozenset({"parle", "parles", "parlez", "parler"})
-_PARLE_TAILS = frozenset({(), ("moi",), ("vite",), ("maintenant",), ("s", "il", "te", "plait"), ("s", "il", "vous", "plait")})
+_PARLE_VERBS = frozenset({"parle", "parles", "parlez", "parler", "speak"})
+_PARLE_TAILS = frozenset({(), ("moi",), ("vite",), ("maintenant",), ("s", "il", "te", "plait"), ("s", "il", "vous", "plait"),
+                          ("please",), ("now",), ("to", "me")})
 NOTHING_PENDING = "Rien en attente"
 
 

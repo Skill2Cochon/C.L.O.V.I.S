@@ -203,30 +203,36 @@ def _by_facts(facts: dict, settings: dict) -> tuple[str, str]:
 
 
 PLAY_PHRASES = frozenset({("mon", "topo"), ("lis", "mon", "topo"), ("joue", "mon", "topo"), ("mets", "mon", "topo"),
-                          ("reprends", "mon", "topo"), ("le", "topo")})
-STOP_PHRASES = frozenset({("stop",), ("arrete",), ("arrete", "le", "topo"), ("stop", "le", "topo"), ("pause",)})
+                          ("reprends", "mon", "topo"), ("le", "topo"),
+                          ("my", "briefing"), ("play", "my", "briefing"), ("read", "my", "briefing"),
+                          ("resume", "my", "briefing"), ("morning", "briefing"), ("my", "morning", "briefing"),
+                          ("play", "the", "briefing"), ("the", "briefing")})
+STOP_PHRASES = frozenset({("stop",), ("arrete",), ("arrete", "le", "topo"), ("stop", "le", "topo"), ("pause",),
+                          ("stop", "the", "briefing"), ("stop", "my", "briefing"), ("pause", "the", "briefing")})
 _LEAD = frozenset({"hey", "jarvis"})
 
 # 29/11/2026 : phrases tolérantes. La dictée déforme « topo » : une phrase COURTE qui le contient, ou l'une de ses
 # déformations, vaut « lire le topo ». Un mot d'arrêt l'emporte (arrêt si un topo est actif, sinon la phrase part au modèle).
 SHORT_MAX_WORDS = 6
-TOPO_WORDS = frozenset({"topo", "topos", "topot", "topau", "topeau"})
+TOPO_WORDS = frozenset({"topo", "topos", "topot", "topau", "topeau", "briefing", "briefings"})
 SPLIT_TOPO = ("to", "po")   # « to po » dicté en deux mots
 LOOSE_TOP = frozenset({("mon", "top"), ("le", "top")})   # « top » : seulement quand c'est TOUTE la phrase
 STOP_WORDS = frozenset({"stop", "stoppe", "stoppes", "stoppez", "arrete", "arretes", "arretez", "pause", "coupe", "coupes",
-                        "coupez", "eteins", "eteignez", "ferme", "fermes", "fermez"})   # 1.61 : éteins / ferme = arrêt
+                        "coupez", "eteins", "eteignez", "ferme", "fermes", "fermez", "mute", "cancel"})   # 1.61 : éteins / ferme = arrêt
 # 1.61 : un verbe de reprise l'emporte sur le seul mot « pause » (« reprends le topo après la pause » n'est pas un arrêt)
 RESUME_WORDS = frozenset({"reprends", "reprenez", "relance", "relances", "relancez", "remets", "remettez", "enleve", "enleves",
-                          "enlevez"})
+                          "enlevez", "resume", "unpause", "continue"})
 PAUSE_ONLY = frozenset({"pause"})
-QUESTION = frozenset({("quoi", "un"), ("quoi", "le")})   # « c'est quoi un topo » : une question ; « c'est quoi mon topo » reste une lecture
+QUESTION = frozenset({("quoi", "un"), ("quoi", "le"), ("is", "a")})   # « c'est quoi un topo » / « what is a briefing » : une question
 # 1.61 : verbes d'une AUTRE demande (message, note, recherche, question) : « envoie le topo à Paul » ne lance pas la lecture
 OTHER_REQUEST = frozenset({"envoie", "envoies", "envoyer", "envoyez", "reponds", "repondre", "repondez", "ecris", "ecrire",
                            "ecrivez", "ajoute", "ajoutes", "ajouter", "ajoutez", "cherche", "cherches", "chercher", "cherchez",
                            "note", "notes", "noter", "notez", "partage", "partages", "transmets", "transfere",
-                           "supprime", "supprimes", "efface", "efface", "appelle", "rappelle"})
+                           "supprime", "supprimes", "efface", "efface", "appelle", "rappelle",
+                           "send", "reply", "write", "add", "search", "share", "forward", "delete", "remove", "call", "remind"})
 NOT_A_REQUEST = frozenset({"pas", "jamais", "sans", "ne", "n",                       # « je ne veux pas mon topo »
-                           "demain", "hier", "semaine", "dernier", "derniere", "precedent", "precedente"})   # pas celui du jour
+                           "demain", "hier", "semaine", "dernier", "derniere", "precedent", "precedente",
+                           "not", "don", "dont", "never", "without", "tomorrow", "yesterday", "last", "previous", "week"})
 
 
 def _strip_lead(words: list[str], name: object) -> list[str]:
@@ -287,7 +293,7 @@ def left_reason(text: object, active: bool = False, name: object = "jarvis") -> 
     return "arret_inactif" if any(word in STOP_WORDS for word in key) else None
 
 
-GREETING_PHRASES = frozenset({("bonjour",), ("salut",)})
+GREETING_PHRASES = frozenset({("bonjour",), ("salut",), ("good", "morning"), ("morning",), ("hello",), ("hi",)})
 
 
 def stop_phrase(text: object, name: object = "jarvis") -> bool:

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.95 (03/12/2026)
+
+- Added full English zero-LLM fast voice shortcuts across music, volume, and flashlight (`clovis/media_phrases.py`: `pause music`, `resume`, `next`, `skip song`, `previous track`, `volume up/down`, `louder`, `quieter`, `flashlight on/off`, `torch on/off`), morning briefing & greetings (`clovis/topo_rules.py`: `play my briefing`, `stop/pause/resume the briefing`, `good morning`, `hello`, `hi`), copilot speak/call responses (`clovis/agent_pending.py`: `speak`, `talk to me`, `I'm listening`, `go ahead`, `what's up`), and voice routine launching (`clovis/routine_rules.py`: `run/start/launch the <name> routine`).
+
 ## 1.94 (03/12/2026)
 
 - Added full English voice command parity for Notes/Lists (`clovis/notes.py`: `delete`, `remove`, `clear`, `check off`, `mark as bought`, `uncheck`, `cancel`, `never mind`, `don't forget`, English negations & write/correction triggers) and Voice Routines (`clovis/routine_voice.py`: `create`, `edit`, `update`, `enable`, `turn on/off`, `switch on/off`, `disable`, `pause`, `delete`, preserving strict preposition safety so `"remove the flashlight from the routine"` never deletes the routine).
