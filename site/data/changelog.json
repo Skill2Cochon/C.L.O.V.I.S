@@ -1,5 +1,22 @@
 [
  {
+  "version": "1.87",
+  "date": "2026-12-03",
+  "items": [
+   "English task requests and negations are accepted.",
+   "Fixed tool refusals no longer mark the turn as having read third-party data.",
+   "Replies follow the language of the user's message (French by default) and never quote unread files.",
+   "Silent listening capability lines clarify how to enable or start it; reminder limits point to Calendar or Routines."
+  ]
+ },
+ {
+  "version": "1.86",
+  "date": "2026-12-03",
+  "items": [
+   "Added read-only weather tool (Open-Meteo, 1 to 3 days) offered on every turn without approval cards."
+  ]
+ },
+ {
   "version": "1.85",
   "date": "2026-12-01",
   "items": [
