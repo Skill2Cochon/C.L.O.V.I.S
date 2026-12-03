@@ -392,6 +392,7 @@ if [ -n "${CLOVIS_GOOGLE_CLIENT_ID:-}" ]; then
   rm -rf "$CLOVIS_PY_SRC"
   cp -r "$ROOT/../clovis" "$CLOVIS_PY_SRC"
   sed -i -E "s|^CLIENT_ID = \"\"|CLIENT_ID = \"$CLOVIS_GOOGLE_CLIENT_ID\"|" "$CLOVIS_PY_SRC/google_client.py"
+  sed -i -E "s|^VERIFIED_ONLY = False|VERIFIED_ONLY = True|" "$CLOVIS_PY_SRC/google_client.py"
 fi
 "$PROJECT_PY" -I "$(win "$PYEMB/decoupe_stdlib.py")" "$(win "$PYPKG/extrait/prefix")" "$(win "$CLOVIS_PY_SRC")" "$(win "$PYOUT")" "$(win "$PYPKG/python-3.14.10-aarch64-linux-android.tar.gz")"
 # Alignement 16 Ko et architecture : chaque .so ajouté (bibliothèques natives, puis extensions de lib-dynload relues dans l'archive)

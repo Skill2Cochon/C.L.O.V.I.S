@@ -34,6 +34,7 @@ log = logging.getLogger("clovis.google")
 # reçu par l'app (OAuthRedirectActivity) et transmis au serveur par POST /api/google/callback. Aucun écouteur loopback.
 CLIENT_ID = ""       # forme : « <chiffres>-<lettres et chiffres>.apps.googleusercontent.com »
 CLIENT_SECRET = ""   # un client Android n'a pas de secret ; jamais envoyé en mode « scheme »
+VERIFIED_ONLY = False   # 2.0 : activé au build avec CLOVIS_GOOGLE_CLIENT_ID (portées VERIFIED_SERVICES, zéro audit CASA)
 REDIRECT_MODE = "scheme"   # mode de retour du client intégré : "scheme" (URI personnalisée) ; un client collé reste en "loopback"
 SCHEME_PREFIX = "com.googleusercontent.apps."
 SCHEME_PATH = ":/oauth2redirect"

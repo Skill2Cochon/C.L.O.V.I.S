@@ -139,7 +139,9 @@ class GoogleHub:
         if self.connected():
             return 409, {"error": "deja"}
         log.info("google : connexion avec %s", source)
-        verified_only = bool(body.get("verified")) if isinstance(body, dict) else False
+        verified_only = (bool(body.get("verified")) if isinstance(body, dict) else False) or (
+            source == "le client intégré" and bool(getattr(self._client_mod, "VERIFIED_ONLY", False))
+        )
         services = self._auth_mod.VERIFIED_SERVICES if verified_only else None
         kw = {"services": services} if services is not None else {}
         try:
