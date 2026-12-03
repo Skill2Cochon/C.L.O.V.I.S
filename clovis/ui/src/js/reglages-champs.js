@@ -284,6 +284,7 @@
     try { await writeSetting(def, value); }
     catch (error) { showError(errorNode, error.message); revert(); return; }
     renderSettings();
+    if (typeof uxToast === "function") { uxToast(t("ux_saved")); uxBuzz(8); }
   }
 
   function buildEnum(def, box, errorNode) {

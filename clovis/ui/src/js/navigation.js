@@ -9,7 +9,11 @@
     if (name === "modele") renderLlm();
     if (name === "connexions") googleOpened(); else googleStopPolling();
   }
-  function closeSheet() { $("sheet").classList.remove("open"); orbView.wake(); listenPull(); }
+  function closeSheet() {
+    $("sheet").classList.remove("open");
+    if (typeof uxResetSettingsSearch === "function") uxResetSettingsSearch();
+    orbView.wake(); listenPull();
+  }
   // Catégorie masquée quand elle n'a rien à montrer (ancien serveur, page hors de l'app).
   function renderCategories() {
     const row = (name) => document.querySelector('#sheet .cat[data-cat="' + name + '"]');

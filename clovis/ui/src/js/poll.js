@@ -28,6 +28,7 @@
       $("screen-hint-box").hidden = !screenHint;
       link.screen = data.phone_backend === "app";
       link.key = !!data.has_key; link.portal = !!data.has_portal;
+      if (typeof uxRefreshSmartBanner === "function") uxRefreshSmartBanner();
       setTimeout(poll, 150);
     } catch (error) {
       if (error.message === "unpaired") { add("msg error", unpaired()); return; }

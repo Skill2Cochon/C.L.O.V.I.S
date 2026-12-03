@@ -16,6 +16,7 @@
       pill.type = "button";
       pill.className = "comp-pill";
       pill.onclick = () => {
+        if (typeof uxBuzz === "function") uxBuzz(10);
         if (orbView && orbView.flashMood) orbView.flashMood("love", 1800);
         pill.classList.add("pet");
         pill.textContent = t("comp_pet_react");
@@ -45,14 +46,20 @@
     $("greeting").textContent = (hour >= 18 || hour < 5 ? t("greeting_evening") : t("greeting_day"));
     const box = $("suggestions");
     box.replaceChildren();
-    for (const text of SUGGESTIONS) {
-      const button = el("button", "sugg", text);
+    const items = typeof uxPredictiveSuggestions === "function"
+      ? uxPredictiveSuggestions()
+      : SUGGESTIONS.map((text) => ({ text, habit: false }));
+    for (const item of items) {
+      const text = item.text;
+      const button = el("button", item.habit ? "sugg habit" : "sugg", item.habit ? "★ " + text : text);
       button.onclick = () => {
+        if (typeof uxBuzz === "function") uxBuzz(8);
         if (!text.endsWith("…")) { send(text, { fromUser: true }); return; }
         input.value = text.slice(0, -1); autoGrow(); renderAction(); input.focus();
       };
       box.appendChild(button);
     }
+    if (typeof uxRefreshSmartBanner === "function") uxRefreshSmartBanner();
   }
 
   // listen:begin

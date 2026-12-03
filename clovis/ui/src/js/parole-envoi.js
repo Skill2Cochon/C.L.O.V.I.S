@@ -70,6 +70,10 @@
     // Seul un vrai geste (Envoyer, Entrée) relance la chaîne ; la parole captée par une écoute de suite ne la remet pas à zéro.
     if (opts && opts.fromUser) nativeCall("followUpUserStarted");
     const ids = pending.map((item) => item.id);
+    if (typeof uxTrackHabit === "function") uxTrackHabit(text);
+    if (typeof uxClearFollowUps === "function") uxClearFollowUps();
+    if (typeof uxBuzz === "function") uxBuzz(8);
+    try { sessionStorage.removeItem("clovisDraft"); } catch (error) { /* rien */ }
     input.value = ""; autoGrow(); renderAction();
     if (ids.length === 0 && listenTypedStart(text)) {
       add("msg user", text);   // la ligne s'affiche comme un envoi ; la feuille « J'ai prévenu, écouter » suit, rien n'est envoyé
@@ -152,6 +156,7 @@
     const yes = document.createElement("button"); yes.className = "btn yes"; yes.textContent = t("u8_143");
     const answer = (accepted) => {
       no.disabled = yes.disabled = true;
+      if (typeof uxBuzz === "function") uxBuzz(14);
       if (confirmId === String(data.id)) setConfirmPending("");
       if (accepted && orbView && orbView.flashMood) orbView.flashMood("happy", 1400);
       api("/api/confirm", { id: data.id, accepted }).catch(() => {});
@@ -193,9 +198,11 @@
       case "queued": markQueued(d); break;
       case "dropped": markDropped(d); break;
       case "reply":
+        if (typeof uxSetThinking === "function") uxSetThinking(false);
         add(d.own === true ? "msg clovis own" : "msg clovis", d.text);   // 1.69 : « own » = Clovis a agi de lui-même
         if (d.quiet === true) break;   // 1.66 : réveil accidentel, écrite dans le fil seulement : ni lue ni écoute de suite
         if (live) {
+          if (d.own !== true && typeof uxShowFollowUps === "function") uxShowFollowUps(d.text, d.expects_answer === true);
           if (orbView && orbView.flashMood) orbView.flashMood(d.expects_answer === true ? "ask" : "notify", 2000);
           // Une seule écoute de suite par réponse : seule la voix qui a vraiment pris la lecture la demande.
           // Page muette : elle ne réclame rien, le service (exécution sans interface) lit et demande la suite.
@@ -204,7 +211,7 @@
         break;
       case "auto": addStep(t("u8_144") + (d.summary || "")); break;
       case "llm_failover": addStep(t("failover", { name: String((providerOf(d.to) || {}).name || d.to || t("backup")) })); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
-      case "error": add("msg error", d.text); if (live) setState("", ""); break;
+      case "error": if (typeof uxSetThinking === "function") uxSetThinking(false); add("msg error", d.text); if (live) setState("", ""); break;
       case "confirm": if (live) confirmCard(d); else { replayedCard = d; setTimeout(showReplayedCard, 0); } break;
       case "notification":
         add("card note", (d.title ? d.title + " — " : "") + d.text, t("notification_dot") + d.app);
@@ -212,7 +219,7 @@
         if (live && readsNotificationAloud(d, prefs.notif, copilotMode)) speak(t("u8_145") + d.title + ". " + d.text, event.id);
         break;
       case "audio": break;   // 1.60 : réveil seulement, le champ `audio` de la réponse suffit
-      case "idle": if (confirmId) setConfirmPending(""); if (live && orb.className === "thinking") setState("", ""); break;
+      case "idle": if (typeof uxSetThinking === "function") uxSetThinking(false); if (confirmId) setConfirmPending(""); if (live && orb.className === "thinking") setState("", ""); break;
     }
   }
 

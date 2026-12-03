@@ -95,6 +95,9 @@
   $("stop").onclick = () => {
     stopSpeech(); api("/api/stop", {}).catch(() => {});
     if (listening) { if (native) native.stopListening(); else if (recognition) recognition.stop(); }
+    if (typeof uxSetThinking === "function") uxSetThinking(false);
+    if (typeof uxSetVoiceLive === "function") uxSetVoiceLive("");
+    if (typeof uxToast === "function") { uxBuzz(12); uxToast(t("ux_stopped")); }
   };
   // « + » : un menu quand l'écoute est disponible (bloc écoute plus haut), sinon directement le sélecteur de fichiers.
   $("attach").onclick = () => listenAttachClick();
@@ -118,18 +121,24 @@
     if (cat) showView(cat.dataset.cat);
   };
   async function newConversation() {
+    if (typeof uxBuzz === "function") uxBuzz(10);
     await api("/api/reset", {}).catch(() => {});
-    feed.replaceChildren(); refreshEmpty(); closeSheet();
+    feed.replaceChildren();
+    if (typeof uxClearFollowUps === "function") uxClearFollowUps();
+    if (typeof uxSetThinking === "function") uxSetThinking(false);
+    renderWelcome(); refreshEmpty(); closeSheet();
   }
   $("new-chat").onclick = newConversation;
   // Interrupteurs locaux : enregistrés dès qu'ils changent.
   $("opt-voice").onchange = () => {
     prefs.voice = $("opt-voice").checked;
     localStorage.setItem("clovisVoice", prefs.voice ? "1" : "0");
+    if (typeof uxToast === "function") { uxToast(t("ux_saved")); uxBuzz(8); }
   };
   $("opt-notif").onchange = () => {
     prefs.notif = $("opt-notif").checked;
     localStorage.setItem("clovisNotif", prefs.notif ? "1" : "0");
+    if (typeof uxToast === "function") { uxToast(t("ux_saved")); uxBuzz(8); }
   };
   // Plus de bouton « Enregistrer » (1.67) : la clé s'enregistre par « Essayer la clé » ou Entrée ; tous les autres réglages à la modification.
 

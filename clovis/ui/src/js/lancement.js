@@ -4,6 +4,7 @@
   renderCategories();
   renderSummaries();
   renderAction();
+  if (typeof uxWireInteractions === "function") uxWireInteractions();
   setNames({ app: readAppName() });
   if (!pairKey) add("msg error", unpaired()); else { poll(); loadName(); }
 

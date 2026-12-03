@@ -20,6 +20,7 @@
     node.className = className;
     if (small) { const s = document.createElement("small"); s.textContent = small; node.appendChild(s); }
     node.appendChild(document.createTextNode(text));
+    if (typeof uxEnhanceBubble === "function") uxEnhanceBubble(node, className, text);
     feed.appendChild(node);
     refreshEmpty();
     scrollFeed();
@@ -108,6 +109,8 @@
     orbView.setMode(mode || "");
     stateLine.textContent = label || t("state_tap");
     if (typeof updateCompanionMood === "function") updateCompanionMood(mode || "");
+    if (typeof uxSetThinking === "function") uxSetThinking(mode === "thinking");
+    if (mode !== "listening" && typeof uxSetVoiceLive === "function") uxSetVoiceLive("");
     renderAction();
   }
 
@@ -128,7 +131,7 @@
     if (native) native.stopSpeaking(); else if ("speechSynthesis" in window) speechSynthesis.cancel();
   }
   window.clovisNative = {
-    onSpeechPartial: (text) => { stateLine.textContent = String(text || ""); },
+    onSpeechPartial: (text) => { stateLine.textContent = String(text || ""); if (typeof uxSetVoiceLive === "function") uxSetVoiceLive(text); },
     onSpeechResult: (text) => { if (window.clovisObApi && window.clovisObApi.swallowSpeech()) return; send(String(text || ""), { voice: true }); },
     onSpeechError: (message) => { if (window.clovisObApi && window.clovisObApi.swallowSpeech()) { listening = false; return; } listening = false; add("msg error", String(message || t("u8_141"))); setState("", ""); },
     onSpeechState: (value) => {
