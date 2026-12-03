@@ -42,7 +42,7 @@
     const line = document.createElement("div"); line.className = "step"; line.textContent = text;
     list.appendChild(line);
     const count = list.childElementCount;
-    group.querySelector("summary b").textContent = count + (count > 1 ? " gestes" : " geste");
+    group.querySelector("summary b").textContent = count + (count > 1 ? t("u8_136") : t("u8_137"));
     group.querySelector("summary .last").textContent = text;
     scrollFeed();
     return line;
@@ -66,12 +66,12 @@
     const position = Number.isInteger(d.position) && d.position >= 1 ? d.position : null;
     const bubble = findUserBubble(d.text);
     if (!bubble) { // demande introuvable dans le fil : pastille seule, avec le début du texte
-      add("queue-pill", (position ? "En file (position " + position + ")" : "En file") + (d.text ? " : " + String(d.text).slice(0, QUEUE_TEXT_MAX) : ""));
+      add("queue-pill", (position ? t("u8_138") + position + ")" : t("u8_139")) + (d.text ? " : " + String(d.text).slice(0, QUEUE_TEXT_MAX) : ""));
       return;
     }
     const pill = pillOf(bubble) || document.createElement("div");
     pill.className = "queue-pill";
-    pill.textContent = position ? "En file (position " + position + ")" : "En file";
+    pill.textContent = position ? t("u8_138") + position + ")" : t("u8_139");
     if (!pill.parentNode) bubble.after(pill);
     scrollFeed();
   }
@@ -86,7 +86,7 @@
     const box = $("queue-count");
     if (!Number.isInteger(count)) { box.hidden = true; return; } // ancien serveur : pas de compteur
     box.hidden = count <= 0;
-    box.textContent = count + " en file";
+    box.textContent = count + t("u8_140");
     if (count === 0) for (const pill of feed.querySelectorAll(".queue-pill")) pill.remove();
   }
 
@@ -129,7 +129,7 @@
   window.clovisNative = {
     onSpeechPartial: (text) => { stateLine.textContent = String(text || ""); },
     onSpeechResult: (text) => { if (window.clovisObApi && window.clovisObApi.swallowSpeech()) return; send(String(text || ""), { voice: true }); },
-    onSpeechError: (message) => { if (window.clovisObApi && window.clovisObApi.swallowSpeech()) { listening = false; return; } listening = false; add("msg error", String(message || "Erreur de reconnaissance vocale.")); setState("", ""); },
+    onSpeechError: (message) => { if (window.clovisObApi && window.clovisObApi.swallowSpeech()) { listening = false; return; } listening = false; add("msg error", String(message || t("u8_141"))); setState("", ""); },
     onSpeechState: (value) => {
       listening = value === "listening";
       if (listening) setState("listening", t("state_hearing")); else if (orb.className === "listening") setState("", "");

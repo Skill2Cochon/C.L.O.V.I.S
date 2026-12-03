@@ -74,7 +74,7 @@
   }
   // topo-pure:end
   const topo = { state: null, ticket: 0, error: "" };
-  const TOPO_CONNECT_ERRORS = { non_relie: "Relie d'abord ton compte Google.", deja: "L'accès au Drive est déjà accordé." };
+  const TOPO_CONNECT_ERRORS = { non_relie: t("u8_066"), deja: t("u8_067") };
   function renderTopo() {
     const view = topoView(google.status, topo.state, serverSettings ? serverSettings.topo_mode : null);
     $("topo-box").hidden = !view.visible;
@@ -108,11 +108,11 @@
     if (!data || data.error) {
       const code = data && typeof data.error === "string" ? data.error : "";
       topo.error = code === "unpaired" ? unpaired() : own148(TOPO_CONNECT_ERRORS, code) ? TOPO_CONNECT_ERRORS[code]
-        : "L'autorisation n'a pas pu commencer. Réessaie.";
+        : t("u8_068");
       googleLoad();
       return;
     }
-    if (!googleAuthUrlOk(data.auth_url)) { topo.error = "Adresse de connexion refusée."; renderTopo(); return; }
+    if (!googleAuthUrlOk(data.auth_url)) { topo.error = t("u8_069"); renderTopo(); return; }
     google.status = Object.assign({}, google.status, { extra_pending: service, extra_error: "" });
     renderGoogle();
     googleWatchStart();
@@ -142,14 +142,14 @@
     $("google-easy").hidden = !view.easy; $("google-own").hidden = !view.ownLink;
     $("google-form").hidden = !view.form;
     $("google-disconnect").hidden = !connected; $("google-disconnect").parentElement.hidden = !connected;
-    $("google-connect").textContent = pending ? "Reconnecter" : "Connecter";
-    $("google-builtin").textContent = pending ? "Recommencer la connexion" : "Se connecter avec Google";
+    $("google-connect").textContent = pending ? t("u8_070") : t("u8_071");
+    $("google-builtin").textContent = pending ? t("u8_072") : t("u8_073");
     let line;
     if (connected) {
       const apps = googleScopesText(st.scopes);
-      const since = Number.isInteger(st.since) && st.since > 0 ? " depuis le " + new Date(st.since * 1000).toLocaleDateString("fr-BE") : "";
-      line = "Compte relié" + since + (apps ? " : " + apps + "." : ".");
-    } else line = pending ? "Connexion en cours : termine dans le navigateur, puis reviens ici." : "Aucun compte relié.";
+      const since = Number.isInteger(st.since) && st.since > 0 ? t("u8_074") + new Date(st.since * 1000).toLocaleDateString("fr-BE") : "";
+      line = t("u8_075") + since + (apps ? " : " + apps + "." : ".");
+    } else line = pending ? t("u8_076") : t("u8_077");
     $("google-state").textContent = line + (google.notice ? " " + google.notice : "");
     const relink = connected && (st.error === "revoked" || st.error === "bad_client");   // jeton refusé : compte « relié » mais muet
     showError($("google-error"), google.error || ((!connected && !pending) || relink ? googleErrorText(st.error) : ""));
@@ -178,15 +178,15 @@
       ? new Date(entry.at * 1000).toLocaleString("fr-BE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
     top.append(el("span", "perm-name", googleLogLabel(entry.action)), el("span", "perm-state", when));
     box.appendChild(top);
-    if (entry.undone === true) { box.appendChild(el("div", "hint", "Annulé.")); return box; }
-    const button = el("button", "btn", "Annuler"); button.type = "button";
+    if (entry.undone === true) { box.appendChild(el("div", "hint", t("u8_078"))); return box; }
+    const button = el("button", "btn", t("u8_079")); button.type = "button";
     button.onclick = async () => {
       button.disabled = true; showError(failure, "");
       let answer = null;
       try { answer = await api("/api/google/mail/undo", { id: entry.id }); } catch (error) { answer = null; }
       if (answer && answer.ok === true) { googleLoadLog(); return; }
-      showError(failure, answer && answer.error === "google" ? "Google n'a pas répondu : réessaie dans un instant."
-        : "Ce rangement ne peut plus être annulé.");
+      showError(failure, answer && answer.error === "google" ? t("u8_080")
+        : t("u8_081"));
       googleLoadLog();
     };
     box.appendChild(button);
@@ -200,13 +200,13 @@
     box.hidden = false;
     const failure = el("div", "hint field-error"); failure.hidden = true;
     const rows = data.entries.filter((entry) => entry && googleLogIdOk(entry.id)).map((entry) => buildGoogleLogRow(entry, failure));
-    $("google-log").replaceChildren(...(rows.length ? rows : [el("div", "hint", "Aucun rangement pour l'instant.")]), failure);
+    $("google-log").replaceChildren(...(rows.length ? rows : [el("div", "hint", t("u8_082"))]), failure);
   }
   $("google-connect").onclick = async () => {
     const id = $("google-client-id").value.trim(), secret = $("google-client-secret").value;
     google.error = ""; google.notice = "";
-    if (!googleIdOk(id)) { google.error = "Identifiant de client invalide : il finit par .apps.googleusercontent.com."; renderGoogle(); return; }
-    if (!googleSecretOk(secret)) { google.error = "Le secret fait 100 caractères au plus."; renderGoogle(); return; }
+    if (!googleIdOk(id)) { google.error = t("u8_083"); renderGoogle(); return; }
+    if (!googleSecretOk(secret)) { google.error = t("u8_084"); renderGoogle(); return; }
     $("google-client-secret").value = "";   // vidé avant l'envoi : jamais gardé ni relu
     const button = $("google-connect");
     button.disabled = true;
@@ -216,12 +216,12 @@
     button.disabled = false;
     if (!data || data.error) {
       const code = data && typeof data.error === "string" ? data.error : "";
-      google.error = code === "unpaired" ? unpaired() : code === "deja" ? "Un compte est déjà relié."
-        : code === "client_id invalide" ? "Identifiant de client invalide." : "La connexion n'a pas pu commencer. Réessaie.";
+      google.error = code === "unpaired" ? unpaired() : code === "deja" ? t("u8_085")
+        : code === "client_id invalide" ? t("u8_086") : t("u8_087");
       if (code === "deja") googleLoad(); else renderGoogle();
       return;
     }
-    if (!googleAuthUrlOk(data.auth_url)) { google.error = "Adresse de connexion refusée."; renderGoogle(); return; }
+    if (!googleAuthUrlOk(data.auth_url)) { google.error = t("u8_069"); renderGoogle(); return; }
     google.status = Object.assign({}, google.status, { connected: false, pending: true, error: "" });
     renderGoogle();
     googleWatchStart();
@@ -234,9 +234,9 @@
     let data = null;
     try { data = await api("/api/google/disconnect", {}); } catch (error) { data = null; }
     button.disabled = false;
-    if (!data || data.ok !== true) { google.error = "La déconnexion n'a pas abouti. Réessaie."; renderGoogle(); return; }
-    google.notice = data.revoked === true ? "L'accès a aussi été retiré chez Google."
-      : "Je n'ai pas pu retirer l'accès chez Google : fais-le dans ton compte Google.";
+    if (!data || data.ok !== true) { google.error = t("u8_088"); renderGoogle(); return; }
+    google.notice = data.revoked === true ? t("u8_089")
+      : t("u8_090");
     googleLoad();
   };
   const googleReturned = () => { if (googleWatching() && googleViewVisible()) googleLoad(); };   // retour au premier plan
@@ -253,12 +253,12 @@
     button.disabled = false;
     if (!data || data.error) {
       const code = data && typeof data.error === "string" ? data.error : "";
-      google.error = code === "unpaired" ? unpaired() : code === "deja" ? "Un compte est déjà relié."
-        : "La connexion n'a pas pu commencer. Réessaie.";
+      google.error = code === "unpaired" ? unpaired() : code === "deja" ? t("u8_085")
+        : t("u8_087");
       googleLoad();
       return;
     }
-    if (!googleAuthUrlOk(data.auth_url)) { google.error = "Adresse de connexion refusée."; renderGoogle(); return; }
+    if (!googleAuthUrlOk(data.auth_url)) { google.error = t("u8_069"); renderGoogle(); return; }
     google.status = Object.assign({}, google.status, { connected: false, pending: true, error: "" });
     renderGoogle();
     googleWatchStart();

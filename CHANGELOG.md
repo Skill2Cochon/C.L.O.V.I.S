@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.99 (03/12/2026)
+
+- Completed 100% 10-language translation of all remaining dynamic UI screens across 8 JS modules (`intro-capacites.js` discovery & update cards, `topo-google.js` Google account & Drive connections, `ecoute.js` silent meeting listening & proposal cards, `notifs.js` per-app notification levels & undo controls, `acces.js` version status, `fil.js` queue & speech status, `parole-envoi.js` approval card buttons & auto-action steps, and `poll.js` screen access indicator — +147 new keys, 904 synchronized keys per catalog across `en`, `fr`, `es`, `de`, `pt-BR`, `hi`, `id`, `ja`, `ru`, `zh-CN`).
+
 ## 1.98 (03/12/2026)
 
 - Added automatic dead-microphone self-healing (`DeadMicGuard.java` + `WakeService.java`): when Android detaches the audio input device after a phone call and delivers continuous all-zero PCM (`peak == 0`) for 8 seconds without throwing an error, Clovis automatically closes and reopens the `AudioRecord` stream with exponential backoff (`15s -> 30s -> 60s -> 120s`, instant reset on the first non-zero audio block).

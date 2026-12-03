@@ -102,7 +102,7 @@
     $("listen-clear").hidden = state === "ARMING";
     let sub = "";
     const message = typeof info.message === "string" ? info.message : "";
-    if (state === "ROOM") sub = "Transcription seulement, aucun son gardé.";
+    if (state === "ROOM") sub = t("u8_091");
     else if (state === "CALL") {
       const action = listenSubAction(message, listen.subShown, listen.folded);
       if (action !== "none") sub = message;
@@ -131,13 +131,13 @@
   }
   function listenResetClear() {
     clearTimeout(listen.clearTimer); listen.clearArmed = false;
-    setText($("listen-clear"), "Tout effacer");
+    setText($("listen-clear"), t("u8_092"));
   }
   // « Tout effacer » demande une seconde touche dans les 3 secondes.
   function listenClearPress() {
     if (listen.clearArmed) { listenResetClear(); listen.clearedHere = true; listenAct("cancelListen"); return; }
     listen.clearArmed = true;
-    setText($("listen-clear"), "Touche encore pour tout effacer");
+    setText($("listen-clear"), t("u8_093"));
     listen.clearTimer = setTimeout(listenResetClear, 3000);
   }
   $("listen-clear").onclick = listenClearPress;
@@ -180,7 +180,7 @@
     let clearedLine = false;
     if (listenClearedLine(listen.clearedHere, previous, state)) {
       clearedLine = true; listen.clearedHere = false;
-      add("msg dropped", "Écoute effacée. Rien n'a été gardé.");
+      add("msg dropped", t("u8_094"));
     }
     const message = typeof info.message === "string" ? info.message : "";
     // Un message vu pendant l'écoute est déjà montré dans le bandeau : il ne revient pas dans le fil à la fin.
@@ -216,7 +216,7 @@
   function listenAddCard() {
     const card = el("div", "card listen");
     card.setAttribute("role", "group");
-    card.setAttribute("aria-label", "Écoute terminée");
+    card.setAttribute("aria-label", t("u8_095"));
     card.tabIndex = -1;
     card.appendChild(el("span", "ltext"));
     card.dataset.kind = listenKindNow();
@@ -235,7 +235,7 @@
     setText(card.querySelector(".ltext"), listenCardLine(card.dataset.kind, seconds, Number(card.dataset.count), Number(card.dataset.accepted)));
     const old = card.querySelector(".lrev");
     if (old) old.remove();
-    const button = el("button", "linkbtn lrev", "Revoir"); button.type = "button";
+    const button = el("button", "linkbtn lrev", t("u8_096")); button.type = "button";
     // « gone » ne sert qu'à choisir la voie : l'app tient encore le résultat (feuille des propositions) ou non (ce qui est gardé).
     button.onclick = () => {
       listen.returnTo = button;
@@ -284,27 +284,27 @@
     listen.keptTicket = (listen.keptTicket || 0) + 1;                // une relecture en attente ne recouvrira pas cette feuille
     if (listen.mode === "confirm" || $("sheet").classList.contains("open")) return;
     listen.mode = "confirm";
-    setText($("listen-sheet-title"), "As-tu prévenu les personnes présentes ?");
+    setText($("listen-sheet-title"), t("u8_097"));
     $("listen-close").hidden = true;
     const row = el("div", "row");
-    const no = el("button", "btn", "Annuler"); no.type = "button";
-    const yes = el("button", "btn yes", "J'ai prévenu, écouter"); yes.type = "button";
+    const no = el("button", "btn", t("u8_079")); no.type = "button";
+    const yes = el("button", "btn yes", t("u8_098")); yes.type = "button";
     no.onclick = listenDismiss;
     yes.onclick = () => { listenAct("confirmListen", true); listenSheetClose(); };
     row.append(no, yes);
-    $("listen-sheet-body").replaceChildren(el("p", "", "Clovis transcrit sans parler et ne garde aucun son."), row);
+    $("listen-sheet-body").replaceChildren(el("p", "", t("u8_099")), row);
     listenSheetOpen();
   }
 
   function listenTimeText(time) {
     if (!time || typeof time !== "object") return "";
-    if (typeof time.in_minutes === "number") return "Dans " + time.in_minutes + " min";
-    return typeof time.at === "string" ? "À " + time.at : "";
+    if (typeof time.in_minutes === "number") return t("u8_100") + time.in_minutes + t("u8_101");
+    return typeof time.at === "string" ? t("u8_102") + time.at : "";
   }
   function listenProposalNode(session, proposal, index, decided) {
     const node = el("div", "card lprop");
-    const kinds = { note: "Note", liste: "Liste", rappel: "Rappel", agenda: "Agenda", mail: "Mail" };
-    node.appendChild(el("small", "", kinds[proposal.kind] || "Proposition"));
+    const kinds = { note: t("u8_103"), liste: t("u8_104"), rappel: t("u8_105"), agenda: t("u8_106"), mail: t("u8_107") };
+    node.appendChild(el("small", "", kinds[proposal.kind] || t("u8_108")));
     node.appendChild(el("b", "", String(proposal.title || "")));
     if (Array.isArray(proposal.items) && proposal.items.length) {
       const list = el("ul");
@@ -319,19 +319,19 @@
     node.appendChild(row);
     if (decided) {
       // L'app ne dit pas si c'était un oui ou un non : pour un rappel ou un mail, l'action reste proposée (sans accord, l'app refuse).
-      row.replaceWith(el("div", "hint", proposal.auto === true ? "Fait d'office." : "Déjà traitée."));
+      row.replaceWith(el("div", "hint", proposal.auto === true ? t("u8_109") : t("u8_110")));
       if (proposal.auto === true) listenAutoUndoButton(node, session, index, proposal);
       if (proposal.kind === "rappel" || proposal.kind === "mail") {
-        const again = el("button", "btn", "Relancer l'action"); again.type = "button";
+        const again = el("button", "btn", t("u8_111")); again.type = "button";
         again.onclick = () => {
           again.disabled = true;
-          if (listenCall("runListenAction", session, index) !== true) { again.disabled = false; again.after(el("div", "hint", "Android n'a rien lancé.")); }
+          if (listenCall("runListenAction", session, index) !== true) { again.disabled = false; again.after(el("div", "hint", t("u8_112"))); }
         };
         node.appendChild(again);
       }
       return node;
     }
-    const refuse = el("button", "btn", "Refuser"), accept = el("button", "btn yes", "Accepter");
+    const refuse = el("button", "btn", t("u8_113")), accept = el("button", "btn yes", t("u8_114"));
     refuse.type = "button"; accept.type = "button";
     const choose = (accepted) => {
       refuse.disabled = true; accept.disabled = true;
@@ -367,7 +367,7 @@
   // Ce qui est gardé d'une séance dont l'app n'a plus le résultat : feuille en lecture seule, instantané pris à l'ouverture.
   function listenKeptNode(entry) {
     const node = el("div", "card lprop");
-    node.appendChild(el("small", "", entry.kind === "liste" ? "Liste" : "Note"));
+    node.appendChild(el("small", "", entry.kind === "liste" ? t("u8_104") : t("u8_103")));
     node.appendChild(el("b", "", entry.title));
     if (entry.items.length) {
       const list = el("ul");
@@ -405,23 +405,23 @@
       for (const button of node.querySelectorAll("button")) button.disabled = false;
       let failure = node.querySelector(".field-error");
       if (!failure) { failure = el("div", "hint field-error"); node.appendChild(failure); }
-      failure.textContent = typeof info.error === "string" && info.error ? info.error : "Ça n'a pas marché. Réessaie.";
+      failure.textContent = typeof info.error === "string" && info.error ? info.error : t("u8_115");
       return;
     }
     const accepted = listen.pending[info.index] === true;
     delete listen.nodes[info.index];
     if (!row) return;
-    if (!accepted) { row.replaceWith(el("div", "hint", "Refusée.")); return; }
+    if (!accepted) { row.replaceWith(el("div", "hint", t("u8_116"))); return; }
     listen.accepted += 1;
     if (listen.card) { listen.card.dataset.accepted = String(listen.accepted); listenPaintCard(listen.card); }
     const label = listenActionLabel(info.action);
-    if (!label) { row.replaceWith(el("div", "hint", "Gardé.")); return; }
+    if (!label) { row.replaceWith(el("div", "hint", t("u8_117"))); return; }
     const run = el("button", "btn yes", label); run.type = "button";
     const session = listen.session, index = info.index;
     run.onclick = () => {
       run.disabled = true;
-      if (listenCall("runListenAction", session, index) !== true) { run.disabled = false; row.after(el("div", "hint", "Android n'a rien lancé.")); }
-      else row.replaceWith(el("div", "hint", "Lancé."));
+      if (listenCall("runListenAction", session, index) !== true) { run.disabled = false; row.after(el("div", "hint", t("u8_112"))); }
+      else row.replaceWith(el("div", "hint", t("u8_118")));
     };
     row.replaceChildren(run);
   }

@@ -23,7 +23,7 @@
       $("dot-key").className = "dot " + (data.has_key ? "on" : "off");
       $("dot-portal").className = "dot " + (data.has_portal ? "on" : "off");
       const screenHint = typeof data.screen_hint === "string" ? data.screen_hint.slice(0, 300) : "";
-      $("dot-portal").title = (data.phone_backend === "app" ? "Écran" : "Accès aux apps") + (screenHint ? " : " + screenHint : "");
+      $("dot-portal").title = (data.phone_backend === "app" ? t("u8_146") : t("u8_147")) + (screenHint ? " : " + screenHint : "");
       $("screen-hint").textContent = screenHint;
       $("screen-hint-box").hidden = !screenHint;
       link.screen = data.phone_backend === "app";

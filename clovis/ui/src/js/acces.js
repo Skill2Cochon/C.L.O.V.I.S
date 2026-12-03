@@ -49,10 +49,10 @@
   function versionText(info, server) {
     if (info && server) {
       return sameVersion(info.version, server) ? t("u7_059") + server + "."
-        : t("u7_060") + info.version + t("u7_061") + server + ". Mets l'application à jour pour avoir le même numéro.";
+        : t("u7_060") + info.version + t("u7_061") + server + t("u8_133");
     }
-    if (info) return t("u7_062") + info.version + ". Le serveur ne donne pas encore son numéro.";
-    if (server) return t("u7_063") + server + ". Cette application est trop ancienne pour donner son numéro.";
+    if (info) return t("u7_062") + info.version + t("u8_134");
+    if (server) return t("u7_063") + server + t("u8_135");
     return t("u7_064");
   }
   // 1.66 : le résumé replié montre l'écart quand l'application et le serveur n'ont pas le même numéro.

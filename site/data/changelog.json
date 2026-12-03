@@ -1,5 +1,12 @@
 [
  {
+  "version": "1.99",
+  "date": "2026-12-03",
+  "items": [
+   "Completed 10-language translation of all remaining 147 dynamic UI strings across 8 core modules (discovery & update cards, Google/Drive connections, silent meeting listening & proposals, per-app notification levels & undo controls, version status, queue status, approval card buttons, and screen indicator — 904 synchronized keys per language)."
+  ]
+ },
+ {
   "version": "1.98",
   "date": "2026-12-03",
   "items": [

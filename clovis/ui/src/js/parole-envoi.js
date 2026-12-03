@@ -147,8 +147,8 @@
     const card = add("card confirm", data.summary, t("approval_required") + data.reason);
     setConfirmPending(String(data.id), String(data.voice_nonce || ""));
     const row = document.createElement("div"); row.className = "row";
-    const no = document.createElement("button"); no.className = "btn"; no.textContent = "Non";
-    const yes = document.createElement("button"); yes.className = "btn yes"; yes.textContent = "Oui";
+    const no = document.createElement("button"); no.className = "btn"; no.textContent = t("u8_142");
+    const yes = document.createElement("button"); yes.className = "btn yes"; yes.textContent = t("u8_143");
     const answer = (accepted) => {
       no.disabled = yes.disabled = true;
       if (confirmId === String(data.id)) setConfirmPending("");
@@ -199,13 +199,13 @@
           if (speak(d.text, event.id) && d.expects_answer === true) followUpAfterSpeech(true);
         }
         break;
-      case "auto": addStep("Fait sans carte : " + (d.summary || "")); break;
+      case "auto": addStep(t("u8_144") + (d.summary || "")); break;
       case "llm_failover": addStep(t("failover", { name: String((providerOf(d.to) || {}).name || d.to || t("backup")) })); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
       case "error": add("msg error", d.text); if (live) setState("", ""); break;
       case "confirm": if (live) confirmCard(d); else { replayedCard = d; setTimeout(showReplayedCard, 0); } break;
       case "notification":
         add("card note", (d.title ? d.title + " — " : "") + d.text, t("notification_dot") + d.app);
-        if (live && readsNotificationAloud(d, prefs.notif, copilotMode)) speak("Notification. " + d.title + ". " + d.text, event.id);
+        if (live && readsNotificationAloud(d, prefs.notif, copilotMode)) speak(t("u8_145") + d.title + ". " + d.text, event.id);
         break;
       case "audio": break;   // 1.60 : réveil seulement, le champ `audio` de la réponse suffit
       case "idle": if (confirmId) setConfirmPending(""); if (live && orb.className === "thinking") setState("", ""); break;

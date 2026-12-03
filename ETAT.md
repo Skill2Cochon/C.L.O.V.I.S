@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 1.98)
+## 3. Jalons livrés (1.65 → 1.99)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -53,6 +53,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.96** : parité vocale anglaise pour l'écoute muette de réunions côté Android (`ListenPhrase.java` + banc `ListenPhraseCheck.java`) et traduction en 10 langues des 7 derniers messages d'erreur dynamiques des Réglages (`reglages-champs.js`, 632 clés par catalogue).
 - **1.97** : traduction en 10 langues de 125 chaînes dynamiques sur 7 écrans clés de l'interface (`navigation.js`, `style.js`, `locuteur.js`, `acces.js`, `audio.js`, `base-apparence.js`, `eveil-voix.js` — 757 clés synchronisées par catalogue).
 - **1.98** : auto-réparation du micro muet après appel (`DeadMicGuard.java` + `WakeService.java` : détection de 8 s de PCM nul continu et réouverture automatique d'`AudioRecord` avec backoff `15s → 30s → 60s → 120s`) ; apprentissage vocal incrémental multi-séances (`SpeakerPrintMerge.java` + `SpeakerEnroller.java` : fusion pondérée de l'empreinte locuteur jusqu'à 40 extraits quand `cosinus >= 0.55`, remplacement propre si autre voix) ; nom d'affichage Android `app_name` passé à **C.L.O.V.I.S.** dans les 10 langues.
+- **1.99** : traduction complète en 10 langues des 147 dernières chaînes dynamiques de l'interface sur les 8 derniers modules JS (`intro-capacites.js`, `topo-google.js`, `ecoute.js`, `notifs.js`, `acces.js`, `fil.js`, `parole-envoi.js`, `poll.js` — 904 clés synchronisées par catalogue).
 
 ---
 

@@ -2,7 +2,7 @@
   // page « Ce que je sais faire ». Le serveur juge les déclencheurs (événement `intro`, GET /api/intro) ; la page affiche,
   // filtre ce qui est déjà fait, et envoie « Plus tard » / « Non merci » (POST /api/intro/decide). Rien n'est gardé de la demande.
   const INTRO_WAIT_MS = 600000;
-  const INTRO_LABEL = { later: "Plus tard", never: "Non merci" };
+  const INTRO_LABEL = { later: t("u8_001"), never: t("u8_002") };
   const introState = { shown: new Set(), card: null, timer: 0, voiceLink: false, lastUser: "" };
   function openSheetOn(view) { $("open-settings").onclick(); showView(view); }
   function ouvrir(id) {
@@ -21,30 +21,30 @@
   function learn(button) { openSheetOn("eveil"); $(button).click(); }
   // Cartes de présentation : texte exact du cahier 4.2. main / second = [libellé, action]. plain : ni « Plus tard » ni « Non merci ».
   const CARDS = {
-    notifications: { title: "Je peux vous annoncer vos messages.", main: ["Ouvrir la page", () => ouvrir("notifications")],
-      text: () => "Quand un message privé arrive, je dis qui écrit. Vous me dites quoi faire par « " + wakeCall() + ", parle ». Il me faut l'accès aux notifications : vous l'activez vous-même dans Android." },
-    battery: { title: "Android risque de me couper la nuit.", text: () => "Laissez-moi tourner sans limite de batterie, pour que je vous entende toujours.", main: ["Ouvrir la page", () => ouvrir("battery")] },
-    assistant_role: { title: "Je peux m'ouvrir par un appui long.", text: () => "Choisissez-moi comme assistant par défaut. Android me confie aussi les appels et les SMS.", main: ["Ouvrir la page", () => ouvrir("assistant_role")] },
-    voiceprint: { title: "Je vous entendrai mieux si j'apprends votre voix.", text: () => "Vous dites « " + wakeCall() + " » quelques fois. Deux minutes. Rien n'est enregistré, seule l'empreinte reste ici.", main: ["Commencer", () => learn("vp-learn")] },
-    parle: { title: "Vous pouvez dire « parle » tout seul.", text: () => "Quand je vous demande si vous êtes là, un seul mot suffit. Apprenez-le-moi : 8 fois, une minute.", main: ["Apprendre « parle »", () => learn("pp-learn")] },
-    speaker_check: { title: "Téléphone verrouillé, je ne lis rien de privé sans reconnaître votre voix.", text: () => "Apprenez-moi votre voix : une phrase, quelques fois.", main: ["Commencer", () => learn("speaker-learn")] },
-    appearance: { title: "Vous pouvez changer mon allure.", text: () => "Clair ou sombre, et cinq formes pour mon rond.", main: ["Choisir", () => openSheetOn("apparence")] },
-    dictation: { title: "Je peux mieux comprendre tout ce que vous me dites.", text: () => (dlAvailable() ? "Il faut télécharger 670 Mo, en Wi-Fi." : "Le modèle haute précision arrivera dans une mise à jour de l'app."),
-      main: () => (dlAvailable() ? ["Télécharger", () => nativeCall("startSttDownload")] : ["Compris", null]) },
-    google: { title: "Je ne vois pas encore votre courrier ni votre agenda.", text: () => "Reliez votre compte Google. Je lis, je n'envoie rien sans vous.", main: ["Relier Google", () => openSheetOn("connexions")] },
-    drive: { title: "Pour lire votre Drive, il faut un accord de plus.", text: () => "En lecture seule.", main: ["Autoriser le Drive", () => { openSheetOn("connexions"); $("topo-drive").click(); }] },
-    topo: { title: "Chaque matin, je peux vous lire votre topo.", text: () => "Quand vous dites bonjour, je le lis. Je vous demande d'abord si vous êtes là.", main: ["Compris", null], second: ["Ne pas le lire", () => reglage("topo_mode", "off")] },
-    routines: { title: "Vous voulez que je le fasse à chaque fois ?", text: () => "Je peux en faire une routine. Vous pourrez l'éteindre.",
-      main: () => (introState.lastUser ? ["Créer la routine", () => send("Crée une routine : " + introState.lastUser)] : ["Voir les routines", () => openSheetOn("actions")]) },
-    mute_listen: { title: "Je peux prendre des notes pendant une conversation ou un appel.", text: () => "Vous le lancez, ou je le propose à chaque appel. Prévenez la personne. Rien n'est gardé sauf ce que vous acceptez.", main: ["Voir comment", () => openSheetOn("ecoute")] },
-    style: { title: "J'ai écrit ce message comme vous.", text: () => "J'apprends de vos SMS envoyés, sur ce téléphone.", main: ["Garder", null], second: ["Ne plus imiter", () => reglage("style_mode", "off")] },
-    confirm: { title: "Je vous demande votre accord pour l'argent et les réglages du téléphone.", text: () => "Vous pouvez en vouloir plus ou moins.", main: ["Compris", null], second: ["Changer", () => openSheetOn("accords")] },
-    notes: { title: "Je garde vos notes et vos listes sur ce téléphone.", text: () => "Je peux aussi vous rappeler une chose à l'heure dite.", main: ["Compris", null], plain: true },
-    media: { title: "Pour la musique, j'utilise YouTube Music.", text: () => "Vous pouvez choisir une autre appli.", main: ["Garder", null], second: ["Changer d'appli", () => openSheetOn("actions")] },
-    notif_levels: { title: "Une appli que je ne connais pas m'envoie des notifications.", text: () => "Par défaut, je ne vous les lis pas. Vous choisissez appli par appli.", main: ["Choisir", () => openSheetOn("notifs")] },
+    notifications: { title: t("u8_003"), main: [t("u8_004"), () => ouvrir("notifications")],
+      text: () => t("u8_005") + wakeCall() + t("u8_006") },
+    battery: { title: t("u8_007"), text: () => t("u8_008"), main: [t("u8_004"), () => ouvrir("battery")] },
+    assistant_role: { title: t("u8_009"), text: () => t("u8_010"), main: [t("u8_004"), () => ouvrir("assistant_role")] },
+    voiceprint: { title: t("u8_011"), text: () => t("u8_012") + wakeCall() + t("u8_013"), main: [t("u8_014"), () => learn("vp-learn")] },
+    parle: { title: t("u8_015"), text: () => t("u8_016"), main: [t("u8_017"), () => learn("pp-learn")] },
+    speaker_check: { title: t("u8_018"), text: () => t("u8_019"), main: [t("u8_014"), () => learn("speaker-learn")] },
+    appearance: { title: t("u8_020"), text: () => t("u8_021"), main: [t("u8_022"), () => openSheetOn("apparence")] },
+    dictation: { title: t("u8_023"), text: () => (dlAvailable() ? t("u8_024") : t("u8_025")),
+      main: () => (dlAvailable() ? [t("u8_026"), () => nativeCall("startSttDownload")] : [t("u8_027"), null]) },
+    google: { title: t("u8_028"), text: () => t("u8_029"), main: [t("u8_030"), () => openSheetOn("connexions")] },
+    drive: { title: t("u8_031"), text: () => t("u8_032"), main: [t("u8_033"), () => { openSheetOn("connexions"); $("topo-drive").click(); }] },
+    topo: { title: t("u8_034"), text: () => t("u8_035"), main: [t("u8_027"), null], second: [t("u8_036"), () => reglage("topo_mode", "off")] },
+    routines: { title: t("u8_037"), text: () => t("u8_038"),
+      main: () => (introState.lastUser ? [t("u8_039"), () => send(t("u8_040") + introState.lastUser)] : [t("u8_041"), () => openSheetOn("actions")]) },
+    mute_listen: { title: t("u8_042"), text: () => t("u8_043"), main: [t("u8_044"), () => openSheetOn("ecoute")] },
+    style: { title: t("u8_045"), text: () => t("u8_046"), main: [t("u8_047"), null], second: [t("u8_048"), () => reglage("style_mode", "off")] },
+    confirm: { title: t("u8_049"), text: () => t("u8_050"), main: [t("u8_027"), null], second: [t("u8_051"), () => openSheetOn("accords")] },
+    notes: { title: t("u8_052"), text: () => t("u8_053"), main: [t("u8_027"), null], plain: true },
+    media: { title: t("u8_054"), text: () => t("u8_055"), main: [t("u8_047"), null], second: [t("u8_056"), () => openSheetOn("actions")] },
+    notif_levels: { title: t("u8_057"), text: () => t("u8_058"), main: [t("u8_022"), () => openSheetOn("notifs")] },
   };
   // 1.61 : la carte `confirm` suit `confirm_mode` (cahier 4.2) ; les autres gardent leur titre fixe.
-  const TITLE_BY_MODE = { confirm: { always: "Je vous demande votre accord pour tout geste définitif.", never: "Je ne vous demande jamais votre accord." } };
+  const TITLE_BY_MODE = { confirm: { always: t("u8_059"), never: t("u8_060") } };
   const cardTitle = (id, spec) => ((TITLE_BY_MODE[id] || {})[String((serverSettings && serverSettings.confirm_mode) || "money_system")]) || spec.title;
   const introFlat = (spec) => (typeof spec.main === "function" ? spec.main() : spec.main);
   async function introDecide(id, choice) { try { return await api("/api/intro/decide", { id, choice }); } catch (error) { return null; } }
@@ -103,19 +103,19 @@
   function showUpdateCard(whatsnew) {
     if (!whatsnew || !Array.isArray(whatsnew.entries) || !whatsnew.entries.length || document.body.classList.contains("ob-on") || $("whatsnew-card")) return;
     const lines = whatsnew.entries.flatMap((e) => e.lines || []);
-    const box = document.createElement("div"); box.id = "whatsnew-card"; box.className = "intro-card hl"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Nouveau dans cette version");
-    const h = document.createElement("b"); h.textContent = "Nouveau dans cette version";
+    const box = document.createElement("div"); box.id = "whatsnew-card"; box.className = "intro-card hl"; box.setAttribute("role", "group"); box.setAttribute("aria-label", t("u8_061"));
+    const h = document.createElement("b"); h.textContent = t("u8_061");
     const ul = document.createElement("ul");
     for (const line of lines.slice(0, 3)) { const li = document.createElement("li"); li.textContent = line; ul.append(li); }
     box.append(h, ul);
     if (lines.length > 3) {
-      const more = document.createElement("details"); const s = document.createElement("summary"); s.textContent = "et " + (lines.length - 3) + (lines.length - 3 > 1 ? " autres changements" : " autre changement");
+      const more = document.createElement("details"); const s = document.createElement("summary"); s.textContent = t("u8_062") + (lines.length - 3) + (lines.length - 3 > 1 ? t("u8_063") : t("u8_064"));
       more.append(s);
       for (const line of lines.slice(3)) { const q = document.createElement("p"); q.textContent = line; more.append(q); }
       box.append(more);
     }
     const rows = document.createElement("div"); rows.className = "intro-row";
-    const ok = document.createElement("button"); ok.type = "button"; ok.className = "intro-btn main"; ok.textContent = "Compris";
+    const ok = document.createElement("button"); ok.type = "button"; ok.className = "intro-btn main"; ok.textContent = t("u8_027");
     ok.onclick = async () => { box.remove(); await reglage("whatsnew_seen", String(whatsnew.release)); };
     rows.append(ok); box.append(rows);
     feed.prepend(box);
@@ -148,7 +148,7 @@
     let answer = null;
     try { answer = await api("/api/intro/ask", { id: "voice" }); } catch (error) { return; }
     if (!answer || answer.allowed !== true) return;
-    const a = document.createElement("button"); a.type = "button"; a.className = "intro-link"; a.textContent = "Changer ma voix"; a.onclick = () => { a.remove(); openSheetOn("voix"); };
+    const a = document.createElement("button"); a.type = "button"; a.className = "intro-link"; a.textContent = t("u8_065"); a.onclick = () => { a.remove(); openSheetOn("voix"); };
     feed.append(a); scrollFeed();
   }
 

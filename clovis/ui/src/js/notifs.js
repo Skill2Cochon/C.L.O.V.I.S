@@ -205,8 +205,8 @@
     const wrap = el("div", "perm nrow"), top = el("div", "perm-top");
     top.appendChild(el("span", "perm-name", row.label));
     const box = el("input"); box.type = "checkbox"; box.checked = row.level !== "ignore";
-    box.setAttribute("aria-label", "Clovis gère " + row.label);
-    const select = el("select"); select.setAttribute("aria-label", "Niveau pour " + row.label);
+    box.setAttribute("aria-label", t("u8_119") + row.label);
+    const select = el("select"); select.setAttribute("aria-label", t("u8_120") + row.label);
     for (const pair of NOTIF_CHOICES) { const option = el("option", "", pair[1]); option.value = pair[0]; select.appendChild(option); }
     select.value = row.level === "ignore" ? "inform" : row.level;
     select.hidden = !box.checked;
@@ -227,11 +227,11 @@
     if (!notifsAvailable()) return;
     const seen = nativeJson("getNotifSeen", []);   // paquets qui ont posté une notification (l'app ; absent = aucune)
     const rows = notifRows(notifs.apps || [], notifLevelsNow(), $("notif-search").value, $("notif-system").checked, seen);
-    const count = rows.length + (rows.length > 1 ? " applis" : " appli");
+    const count = rows.length + (rows.length > 1 ? t("u8_121") : t("u8_122"));
     $("notif-state").textContent = notifs.unavailable
-      ? "Liste des applis indisponible" + (rows.length ? " : seuls les niveaux déjà réglés sont montrés (" + count + ")." : ".")
-      : notifs.apps === null ? "Chargement des applis…"
-        : rows.length === 0 ? "Aucune appli pour l'instant : cherche une appli pour la cocher, ou attends sa première notification." : count;
+      ? t("u8_123") + (rows.length ? t("u8_124") + count + ")." : ".")
+      : notifs.apps === null ? t("u8_125")
+        : rows.length === 0 ? t("u8_126") : count;
     const fragment = document.createDocumentFragment();
     for (const row of rows.slice(0, NOTIF_MAX)) fragment.appendChild(buildNotifRow(row));
     $("notif-list").replaceChildren(fragment);
@@ -278,7 +278,7 @@
     if (ticket !== ledger.ticket) return;
     const valid = data && !data.error && data.counts && typeof data.counts === "object" && Array.isArray(data.entries);
     $("ledger-box").hidden = !notifsAvailable();
-    showError($("ledger-error"), valid ? "" : "Le registre n'a pas répondu : réessaie dans un instant.");
+    showError($("ledger-error"), valid ? "" : t("u8_127"));
     if (!valid) return;
     $("ledger-counts").textContent = ledgerCountsText(data.counts);
     const expired = ledgerExpiredText(data.counts);
@@ -295,7 +295,7 @@
   $("notif-system").onchange = renderNotifList;
   $("ledger-refresh").onclick = loadLedger;
   $("ledger-filter").onchange = loadLedger;
-  $("ledger-filter").replaceChildren(...[["", "Toutes"]].concat(LEDGER_STATES.map((item) => [item[0], item[2]])).map((pair) => {
+  $("ledger-filter").replaceChildren(...[["", t("u8_128")]].concat(LEDGER_STATES.map((item) => [item[0], item[2]])).map((pair) => {
     const option = el("option", "", pair[1]); option.value = pair[0]; return option;
   }));
 
@@ -304,7 +304,7 @@
   function renderPending(count) {
     const n = Number.isInteger(count) && count > 0 ? count : 0;
     $("pending-card").hidden = n === 0;
-    if (n > 0) setText($("pending-text"), "En attente : " + n);
+    if (n > 0) setText($("pending-text"), t("u8_129") + n);
   }
   $("pending-read").onclick = async () => {
     const button = $("pending-read");
@@ -312,7 +312,7 @@
     try {
       const answer = await api("/api/chat", { text: "parle", source: "page" });
       if (answer && answer.error) add("msg error", String(answer.error));
-    } catch (error) { add("msg error", error.message === "unpaired" ? unpaired() : assistantName + " ne répond pas."); }
+    } catch (error) { add("msg error", error.message === "unpaired" ? unpaired() : assistantName + t("u8_130")); }
     setTimeout(() => { button.disabled = false; }, 2000);
   };
 
@@ -331,7 +331,7 @@
   function listenAutoUndoButton(host, session, index, proposal) {
     const left = autoLeft(session, index, proposal);
     if (left <= 0) return;
-    const button = el("button", "btn", "Annuler"); button.type = "button";
+    const button = el("button", "btn", t("u8_079")); button.type = "button";
     button.onclick = async () => {
       button.disabled = true;
       const answer = await listenUndo(session, index);
@@ -346,7 +346,7 @@
     if (!indexes.length) return;
     const left = Math.max(...indexes.map((i) => autoLeft(session, i, proposals[i])));
     if (left <= 0) return;
-    const button = el("button", "linkbtn lundo", indexes.length > 1 ? "Tout annuler" : "Annuler"); button.type = "button";
+    const button = el("button", "linkbtn lundo", indexes.length > 1 ? t("u8_131") : t("u8_079")); button.type = "button";
     let partial = null;
     button.onclick = async () => {
       button.disabled = true;
@@ -355,7 +355,7 @@
       if (partial) { partial.remove(); partial = null; }
       const failedAll = answer && (answer.error === "google" || answer.error === "ecriture");   // échec entier : réessai possible
       if (answer && ((answer.done === true && answer.failed > 0) || failedAll)) {   // une annulation a échoué : même texte que le fil, on peut réessayer
-        partial = el("span", "hint lundone", "Annulation incomplète.");
+        partial = el("span", "hint lundone", t("u8_132"));
         card.appendChild(partial);
         button.disabled = false;
         return;
