@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Clovis</string>
+    <string name="app_name">C.L.O.V.I.S.</string>
     <string name="a11y_summary">Membaca layar dan melakukan gestur yang Anda minta ke Clovis.</string>
     <string name="a11y_description">Layanan ini memungkinkan Clovis, hanya saat Anda memintanya: membaca layar (teks, tombol, nama aplikasi terbuka), mengetuk, menggulir, mengetik di kolom aktif, menggunakan Tombol Kembali, Beranda, Terbaru dan panel notifikasi, membuka aplikasi atau tautan, menelepon dan mengambil tangkapan layar. Yang dibaca dikirim ke asisten Clovis, yang meneruskannya ke model AI yang Anda pilih untuk menjawab permintaan Anda. Clovis tidak pernah membaca kolom sandi dan tidak pernah mengetik di dalamnya. Ia tidak membaca, menangkap atau menyentuh aplikasi perbankan, kripto atau autentikasi. Saat ponsel terkunci, ia tidak membaca layar dan tidak membuat gestur. Ia tidak melakukan apa pun secara otomatis. Anda bisa mematikannya kapan saja di sini.</string>
     <string name="widget_silence">Diamkan Clovis</string>

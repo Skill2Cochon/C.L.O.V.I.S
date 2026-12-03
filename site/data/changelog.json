@@ -1,5 +1,14 @@
 [
  {
+  "version": "1.98",
+  "date": "2026-12-03",
+  "items": [
+   "Added automatic dead-microphone recovery after phone calls: if Android detaches the mic and delivers 8 seconds of continuous all-zero audio without raising an error, Clovis automatically reopens the audio stream with exponential backoff.",
+   "Added incremental multi-session speaker voice training: re-running voice training now merges new recordings with your existing voiceprint (up to 40 samples) to continuously improve recognition instead of overwriting it.",
+   "Updated the Android app display name across all 10 languages to C.L.O.V.I.S. (launcher, accessibility service, and widget)."
+  ]
+ },
+ {
   "version": "1.97",
   "date": "2026-12-03",
   "items": [

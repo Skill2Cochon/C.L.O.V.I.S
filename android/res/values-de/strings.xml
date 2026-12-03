@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Clovis</string>
+    <string name="app_name">C.L.O.V.I.S.</string>
     <string name="a11y_summary">Liest den Bildschirm und führt die Gesten aus, die du Clovis anforderst.</string>
     <string name="a11y_description">Dieser Dienst erlaubt Clovis, nur wenn du danach fragst: den Bildschirm zu lesen (Texte, Schaltflächen, Name der offenen App), zu tippen, zu scrollen, in das aktive Feld zu schreiben, zurück, Start, Zuletzt verwendet und die Benachrichtigungsleiste zu öffnen, eine App oder einen Link zu öffnen, einen Anruf zu platzieren und einen Screenshot zu machen. Was gelesen wird, wird an den Clovis-Assistenten gesendet, der es an das KI-Modell, das du gewählt hast, weiterleitet, um deine Anfrage zu beantworten. Clovis liest niemals ein Passwort-Feld und tippt nicht hinein. Es liest, erfasst oder berührt keine Bank-, Krypto- oder Authentifizierungsapps. Wenn das Telefon gesperrt ist, liest es nicht den Bildschirm und führt keine Gesten aus. Es tut nichts von allein. Du kannst es jederzeit hier deaktivieren.</string>
     <string name="widget_silence">Schalte Clovis aus</string>

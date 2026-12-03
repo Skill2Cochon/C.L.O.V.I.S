@@ -83,13 +83,14 @@ final class SpeakerEnroller {
                 return;
             }
             SpeakerSession.Outcome out = current.finish(System.currentTimeMillis());
-            if (out.print != null && SpeakerPrintStore.save(context, out.print)) {
-                Log.i(TAG, "locuteur : empreinte enregistrée (" + out.print.n + " phrases, seuil "
-                        + SpeakerDecision.fmt(out.print.threshold) + ", intra min "
-                        + SpeakerDecision.fmt(out.print.intraMin) + ")");
-                end(true, "", out.print.threshold);
+            SpeakerPrint merged = SpeakerPrintMerge.merge(SpeakerPrintStore.load(context), out.print);
+            if (merged != null && SpeakerPrintStore.save(context, merged)) {
+                Log.i(TAG, "locuteur : empreinte enregistrée (" + merged.n + " phrases, seuil "
+                        + SpeakerDecision.fmt(merged.threshold) + ", intra min "
+                        + SpeakerDecision.fmt(merged.intraMin) + ")");
+                end(true, "", merged.threshold);
             } else {
-                end(false, out.print != null ? "modele_absent" : out.reason, 0);
+                end(false, merged != null ? "modele_absent" : out.reason, 0);
             }
         });
     }

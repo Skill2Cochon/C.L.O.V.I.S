@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Clovis</string>
+    <string name="app_name">C.L.O.V.I.S.</string>
     <string name="a11y_summary">读取屏幕并执行你要求 Clovis 的手势。</string>
     <string name="a11y_description">此服务让 Clovis 仅在你请求时：读取屏幕（文字、按钮、打开应用的名称）、点击、滚动、在活动字段输入、使用返回、主页、最近任务和通知栏、打开应用或链接、拨打电话和截图。读取的内容发送给 Clovis 助手，再由你选定的 AI 模型回答。Clovis 绝不读取密码字段，也不在其中输入。它不读取、捕获或触碰银行、加密或认证应用。手机锁定时，它不读屏幕也不做手势。它绝不自行操作。你可随时在此关闭。</string>
     <string name="widget_silence">静音 Clovis</string>

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.98 (03/12/2026)
+
+- Added automatic dead-microphone self-healing (`DeadMicGuard.java` + `WakeService.java`): when Android detaches the audio input device after a phone call and delivers continuous all-zero PCM (`peak == 0`) for 8 seconds without throwing an error, Clovis automatically closes and reopens the `AudioRecord` stream with exponential backoff (`15s -> 30s -> 60s -> 120s`, instant reset on the first non-zero audio block).
+- Added incremental multi-session speaker voiceprint training (`SpeakerPrintMerge.java` + `SpeakerEnroller.java`): re-running voice training now merges the new session with the existing speaker voiceprint (weighted unit-vector mean up to 40 samples, keeping at least 20% weight for each new session) whenever it matches the same voice (`cosine >= 0.55`), continuously improving recognition over time while cleanly replacing if a different speaker enrolls.
+- Updated the Android app display name (`app_name` across all 10 `strings.xml` locales) to `C.L.O.V.I.S.` (launcher icon, accessibility service, and widget).
+
 ## 1.97 (03/12/2026)
 
 - Translated 125 dynamic UI strings across 7 Settings & core UI screens (`navigation.js` Settings home summaries, `style.js` Writing style, `locuteur.js` Speaker verification, `acces.js` Accessibility & version info, `audio.js` Audio playback controls, `base-apparence.js` Live activity labels, and `eveil-voix.js` Wake word & voice training) into all 10 supported languages (757 synchronized keys per catalog).

@@ -143,6 +143,8 @@ public final class WakeService extends Service {
     private volatile boolean captureCardLost;
     private volatile StandbyThread lastThread;   // lu aussi par le fil du micro court (standbyMicHeld)
     private final ArrayDeque<Long> recentFailures = new ArrayDeque<>();
+    // 1.98 : garde micro muet (AUDIO_DEVICE_NONE après appel : PCM strictement à 0) — survit aux relances pour le backoff.
+    private final DeadMicGuard deadMic = new DeadMicGuard();
 
     private final Runnable standbyTask = this::applyStandby;
     private final Runnable armTask = this::maybeArmReply;
@@ -1586,6 +1588,11 @@ public final class WakeService extends Service {
                 int level = LevelMeter.peakOf(chunk, chunk.length);
                 trackWindow(score, level);
                 long now = SystemClock.elapsedRealtime();
+                if (deadMic.onBlock(level, now)) {
+                    Log.w(TAG, "micro muet (niveau 0 continu) : réouverture AudioRecord");
+                    main.post(() -> onStandbyMicBusy(this));
+                    return;
+                }
                 if (tap != null && !tap.onBlock(embedding, chunk, now, tapLoop, VERIFY_SAMPLES, POST_TRIGGER_BLOCKS)) {
                     if (!stopRequested) {
                         main.post(() -> onStandbyMicBusy(this));
