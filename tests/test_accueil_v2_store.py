@@ -116,8 +116,8 @@ def test_versions_are_increasing_with_three_lines_at_most_and_release_is_the_las
 
 
 def test_versions_compare_as_numbers_not_text():
-    assert whatsnew.parse("1.9") < whatsnew.parse("1.10")
-    for bad in ("1.", "1.1000", "2.0", "1.x", "", None, 1.5, "1.٣"):
+    assert whatsnew.parse("1.9") < whatsnew.parse("1.10") < whatsnew.parse("2.0")
+    for bad in ("1.", "1.1000", "0.1", "1.x", "", None, 1.5, "1.٣"):
         assert whatsnew.parse(bad) is None and not whatsnew.valid(bad)
 
 

@@ -111,5 +111,7 @@
   "faq3_q": "¿Cómo detiene Clovis las inyecciones de prompts y acciones accidentales?",
   "faq3_a": "El texto leído en correos, mensajes, páginas web, notificaciones o Drive se aísla como dato no fiable. Las reglas de procedencia del servidor exigen tu confirmación Sí/No antes de enviar, llamar, eliminar o abrir enlaces.",
   "faq4_q": "¿Con qué teléfonos funciona Clovis?",
-  "faq4_a": "Cualquier teléfono arm64 con Android 11 o superior. Es experimental y libre bajo licencia Apache 2.0: los reportes en Samsung, Xiaomi, OnePlus y otras marcas ayudan a todos."
+  "faq4_a": "Cualquier teléfono arm64 con Android 11 o superior. Es experimental y libre bajo licencia Apache 2.0: los reportes en Samsung, Xiaomi, OnePlus y otras marcas ayudan a todos.",
+  "foot_privacy": "Política de privacidad",
+  "foot_terms": "Términos de servicio"
 }

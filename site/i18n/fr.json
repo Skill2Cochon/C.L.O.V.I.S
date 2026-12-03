@@ -111,5 +111,7 @@
   "faq3_q": "Comment Clovis bloque-t-il les injections de prompts et les gestes accidentels ?",
   "faq3_a": "Tout texte lu dans un e-mail, un message, une page web, une notification ou le Drive est isolé comme donnée non fiable. Des règles de provenance côté serveur imposent une carte Oui / Non avant tout envoi, appel, suppression ou ouverture de lien.",
   "faq4_q": "Quels téléphones sont compatibles ?",
-  "faq4_a": "Tout téléphone arm64 sous Android 11 ou plus récent. Le projet est expérimental et libre sous licence Apache 2.0 : les retours sur Samsung, Xiaomi, OnePlus et autres marques aident toute la communauté."
+  "faq4_a": "Tout téléphone arm64 sous Android 11 ou plus récent. Le projet est expérimental et libre sous licence Apache 2.0 : les retours sur Samsung, Xiaomi, OnePlus et autres marques aident toute la communauté.",
+  "foot_privacy": "Politique de confidentialité",
+  "foot_terms": "Conditions d’utilisation"
 }

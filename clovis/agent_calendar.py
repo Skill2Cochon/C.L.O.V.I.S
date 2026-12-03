@@ -30,12 +30,10 @@ TOOL = {
     "type": "function",
     "function": {
         "name": TOOL_NAME,
-        "description": ("Agenda Google de l'utilisateur. list : événements des `days` jours (1 à 14) à partir de `start` "
-                        "(défaut : maintenant) ; create : un événement `title` (120 car. au plus) à `start`, de "
-                        "`minutes` (15 à 480, défaut 60) ou jusqu'à `end`, `location` et `description` facultatifs ; "
-                        "update : modifie l'événement `id` (lu par list dans ce tour) ; calendars : liste les agendas ; "
-                        "freebusy : créneaux occupés à partir de `start`. Heures locales AAAA-MM-JJTHH:MM. Créer ou "
-                        "modifier seulement ce que l'utilisateur vient de demander."),
+        "description": ("Agenda Google. list : jours `days` (1-14) dès `start` ; create : `title`, `start`, `minutes` "
+                        "(15-480) ou `end`, `location`/`description` opt. ; update : modifie `id` lu ce tour ; "
+                        "calendars : agendas ; freebusy : créneaux occupés dès `start`. AAAA-MM-JJTHH:MM. "
+                        "Créer/modifier uniquement sur demande."),
         "parameters": {"type": "object", "properties": {
             "action": {"type": "string", "enum": list(ACTIONS)},
             "id": {"type": "string"}, "calendar_id": {"type": "string"},

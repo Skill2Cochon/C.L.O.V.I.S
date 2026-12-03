@@ -45,7 +45,7 @@
   $('lang').addEventListener('change', function () { var l = this.value; try { localStorage.setItem('clovis-lang', l); } catch (e) {} applyLang(l); });
 
   // changelog: compact era tabs + instant filter inside a bounded scroll box
-  function minorOf(ver) { var p = String(ver || '').split('.'); return parseInt(p[1] || '0', 10) || 0; }
+  function minorOf(ver) { var p = String(ver || '').split('.'); var maj = parseInt(p[0] || '0', 10) || 0; var min = parseInt(p[1] || '0', 10) || 0; return (maj > 1 ? (maj - 1) * 100 : 0) + min; }
   var ERAS = [
     { id: 'latest', key: 'log_latest', fallback: 'Latest', match: function (_v, i) { return i < 5; } },
     { id: '1.70', label: '1.70+', match: function (v) { var m = minorOf(v.version); return m >= 70; } },

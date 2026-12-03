@@ -1003,24 +1003,10 @@ class ClovisHandler(BaseHTTPRequestHandler):
         self._json(status, payload)
 
     def _google_post(self, path: str, body: dict) -> None:
-        hub = self.google
-        if hub is None:
+        if self.google is None:
             self._json(503, {"error": "google indisponible"})
             return
-        if path == "/api/google/connect":
-            status, payload = hub.connect(body)
-        elif path == "/api/google/disconnect":
-            status, payload = hub.disconnect()
-        elif path == "/api/google/callback":
-            status, payload = hub.callback(body)
-        elif path in ("/api/google/drive/connect", "/api/google/drivefile/connect"):
-            status, payload = hub.connect_drive(body, path.split("/")[3])   # 1.51 : Drive en lecture seule ; 19.5 : topos rangés (drive.file)
-        elif path == "/api/google/extra/connect":
-            service = str(body.get("service") or "") if isinstance(body, dict) else ""
-            status, payload = hub.connect_drive(body, service)   # 2.0 : consentement supplémentaire générique (contacts, youtube, profile, calendar_list, drive, drivefile, gmail)
-        else:
-            status, payload = hub.mail_undo(body.get("id"))
-        self._json(status, payload)
+        self._json(*self.google.post(path, body))
 
     def _copilot_deliver(self, body: dict) -> None:
         """« parle » : livre le dossier prêt à voix haute. Les statuts sont ceux du contrat (§1.2)."""

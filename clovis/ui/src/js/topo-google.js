@@ -198,7 +198,7 @@
     clearTimeout(google.timer); google.timer = setTimeout(googleLoad, 3000);
     location.href = data.auth_url;
   }
-  async function googleLoadProfile() {
+  async function googleFetchProfile() {
     const node = $("google-profile");
     if (!node || !google.status || !google.status.connected || !(google.status.services && google.status.services.profile)) {
       if (node) node.hidden = true;
@@ -220,7 +220,7 @@
     if (!data || typeof data.connected !== "boolean") { google.status = null; renderGoogle(); return; }   // ancien serveur : bloc masqué
     google.status = data; renderGoogle();
     const driveDone = googleDrive(data);
-    if (data.connected) { if (!data.extra_pending) google.until = 0; googleLoadLog(); googleLoadProfile(); if (typeof topoLoad === "function") topoLoad(); }
+    if (data.connected) { if (!data.extra_pending) google.until = 0; googleLoadLog(); googleFetchProfile(); if (typeof topoLoad === "function") topoLoad(); }
     else if (data.pending !== true && data.error) google.until = 0;   // refus lu : la raison s'affiche, plus de relecture
     if ((!data.connected || data.relink === true) && (data.pending === true || googleWatching()) && googleViewVisible()) google.timer = setTimeout(googleLoad, 3000);
     else if (data.connected && (!driveDone || data.extra_pending === "drivefile") && (data.extra_pending === "drive" || data.extra_pending === "drivefile" || googleWatching()) && googleViewVisible()) {

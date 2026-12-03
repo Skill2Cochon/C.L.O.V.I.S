@@ -71,8 +71,8 @@ REFERENCE = {
     ("simple", "capacites_absentes"): 106,
     ("agenda_relie", "connecteur"): 101,
     ("agenda_ecran", "connecteur"): 133,
-    ("agenda_relie", "outil_agenda"): 674,
-    ("agenda_relie", "outil_taches"): 556,
+    ("agenda_relie", "outil_agenda"): 814,   # 2.0 : 674 -> 814 (actions update/calendars/freebusy, location/description/end/calendar_id)
+    ("agenda_relie", "outil_taches"): 535,   # 2.0 : 556 -> 535 (Tasks v2 compacté sous 600 car.)
     ("simple", "consignes"): 5282,
     ("simple", "heure"): 101,
     ("simple", "acces_consigne"): 831,
@@ -467,8 +467,8 @@ def test_the_topo_line_comes_after_the_style_line_and_before_the_memory(runs):
     assert call.offset_of("style") < call.offset_of("topo") < call.offset_of("memoire")
 
 
-AGENDA_TOOL_SIZE = 674   # 1.62 : la déclaration de l'outil `calendar`, séparateur compris
-TASKS_TOOL_SIZE = 556    # 1.62 : la déclaration de l'outil `tasks`, séparateur compris (borne C9 : 600)
+AGENDA_TOOL_SIZE = 814   # 2.0 : 674 -> 814 (Calendar v2 : update/calendars/freebusy, location/description/end/calendar_id)
+TASKS_TOOL_SIZE = 535    # 2.0 : 556 -> 535 (Tasks v2 compacté, borne C9 : 600)
 CONNECTOR_LINE_SCREEN = 133
 CONNECTOR_LINE_TOOL = 101
 

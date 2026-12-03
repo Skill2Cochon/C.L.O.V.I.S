@@ -34,8 +34,9 @@ noteServerLastId openAppDetails openNotificationAccess previewVoice requestPhone
 setEnrollTarget setHighPrecision setSpeech setVoice setWakeSensitivity setWakeWord speak speakEvent speakerEnrollCancel
 speakerEnrollFinish speakerEnrollRecord speakerEnrollStart startEnroll startSttDownload stopListening stopSpeaking
 sttDownloadState""".split())
-APIS_NEW = {"/api/lang", "/api/google/drivefile/connect", "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later",
-            "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes"}   # 1.63 : /api/style/forget (« Tout oublier ») ; 1.72 : /api/listen/notes (relire ce qui est gardé)
+APIS_NEW = {"/api/lang", "/api/google/drivefile/connect", "/api/google/profile", "/api/google/extra/connect",
+            "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later",
+            "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes"}   # 1.63 : /api/style/forget ; 1.72 : /api/listen/notes ; 2.0 : profile & extra/connect
 
 
 def apis(text: str) -> set:

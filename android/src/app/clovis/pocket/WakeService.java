@@ -2439,36 +2439,12 @@ public final class WakeService extends Service {
             }
         }
 
-        @Override
-        public void dropSpeechFollowUp() {
-            followUpAfterSpeech = false;
-        }
-
-        @Override
-        public void onVoiceCut() {
-            releaseHold();
-            scheduleStandby(RESUME_DELAY_MS);
-        }
-
-        @Override
-        public void breakGestureChain() {
-            WakeService.this.breakGestureChain();
-        }
-
-        @Override
-        public void onPowerChanged() {
-            WakeService.this.onPowerChanged();
-        }
-
-        @Override
-        public void onScreenChanged() {
-            WakeService.this.onScreenChanged();
-        }
-
-        @Override
-        public void onServerMicMode(MicMode seen) {
-            WakeService.this.onServerMicMode(seen);
-        }
+        @Override public void dropSpeechFollowUp() { followUpAfterSpeech = false; }
+        @Override public void onVoiceCut() { releaseHold(); scheduleStandby(RESUME_DELAY_MS); }
+        @Override public void breakGestureChain() { WakeService.this.breakGestureChain(); }
+        @Override public void onPowerChanged() { WakeService.this.onPowerChanged(); }
+        @Override public void onScreenChanged() { WakeService.this.onScreenChanged(); }
+        @Override public void onServerMicMode(MicMode seen) { WakeService.this.onServerMicMode(seen); }
 
         /** Le cœur s'arrête : le service garde la veille et se rattachera au prochain cœur (aucun redémarrage lancé). */
         @Override

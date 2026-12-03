@@ -111,5 +111,7 @@
   "faq3_q": "Como o Clovis bloqueia injeções de prompt e ações acidentais?",
   "faq3_a": "Todo texto lido de e-mails, mensagens, páginas web, notificações ou Drive é isolado como dado não confiável. Regras de proveniência no servidor exigem seu Sim/Não antes de enviar, ligar, excluir ou abrir links.",
   "faq4_q": "Quais celulares funcionam com o Clovis?",
-  "faq4_a": "Qualquer celular arm64 com Android 11 ou superior. É experimental e gratuito sob licença Apache 2.0 — testes em Samsung, Xiaomi, OnePlus e outras marcas ajudam toda a comunidade."
+  "faq4_a": "Qualquer celular arm64 com Android 11 ou superior. É experimental e gratuito sob licença Apache 2.0 — testes em Samsung, Xiaomi, OnePlus e outras marcas ajudam toda a comunidade.",
+  "foot_privacy": "Política de Privacidade",
+  "foot_terms": "Termos de Serviço"
 }

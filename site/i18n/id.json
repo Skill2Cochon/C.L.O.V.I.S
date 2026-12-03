@@ -111,5 +111,7 @@
   "faq3_q": "Bagaimana Clovis mencegah prompt injection dan tindakan tak sengaja?",
   "faq3_a": "Teks yang dibaca dari email, pesan, halaman web, notifikasi, atau Drive diisolasi sebagai data tak tepercaya. Aturan asal di sisi server mewajibkan kartu persetujuan Ya/Tidak sebelum mengirim, menelepon, menghapus, atau membuka tautan.",
   "faq4_q": "Ponsel apa saja yang didukung?",
-  "faq4_a": "Ponsel arm64 apa pun dengan Android 11 atau lebih baru. Gratis dan open source di bawah lisensi Apache 2.0 — laporan uji di Samsung, Xiaomi, OnePlus, dan merek lain sangat membantu."
+  "faq4_a": "Ponsel arm64 apa pun dengan Android 11 atau lebih baru. Gratis dan open source di bawah lisensi Apache 2.0 — laporan uji di Samsung, Xiaomi, OnePlus, dan merek lain sangat membantu.",
+  "foot_privacy": "Kebijakan Privasi",
+  "foot_terms": "Ketentuan Layanan"
 }

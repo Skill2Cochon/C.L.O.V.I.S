@@ -53,13 +53,20 @@ mkdir -p "$(dirname "$OUT_AAB")"
 rm -f "$OUT_AAB"
 
 echo "==> bundletool build-bundle"
+cat > "$AAB_DIR/BundleConfig.json" <<'JSON'
+{
+  "compression": {
+    "uncompressedGlob": ["assets/py/runtime.zip", "assets/stt/**"]
+  }
+}
+JSON
 "$JBIN/java" -jar "$(win "$BUNDLETOOL")" build-bundle \
+  --config="$(win "$AAB_DIR/BundleConfig.json")" \
   --modules="$(win "$AAB_DIR/base.zip")" --output="$(win "$OUT_AAB")"
 
 echo "==> jarsigner (signature de l'AAB)"
-PASS="$(tr -d '\r\n' < "$PASS_FILE")"
 "$JBIN/jarsigner" -sigalg SHA256withRSA -digestalg SHA-256 \
-  -keystore "$(win "$KS")" -storepass "$PASS" -keypass "$PASS" \
+  -keystore "$(win "$KS")" -storepass:file "$(win "$PASS_FILE")" -keypass:file "$(win "$PASS_FILE")" \
   "$(win "$OUT_AAB")" "$ALIAS"
 
 ls -lh "$OUT_AAB"

@@ -111,5 +111,7 @@
   "faq3_q": "How does Clovis stop prompt injections and accidental actions?",
   "faq3_a": "Text read from emails, messages, web pages, notifications, or Drive is fenced as untrusted data. Server-side provenance rules require your Yes/No approval card before sending, calling, deleting, or opening links.",
   "faq4_q": "Which phones work with Clovis?",
-  "faq4_a": "Any arm64 phone running Android 11 or newer. It is experimental and free under Apache 2.0 — test reports on Samsung, Xiaomi, OnePlus, and other brands help everyone."
+  "faq4_a": "Any arm64 phone running Android 11 or newer. It is experimental and free under Apache 2.0 — test reports on Samsung, Xiaomi, OnePlus, and other brands help everyone.",
+  "foot_privacy": "Privacy Policy",
+  "foot_terms": "Terms of Service"
 }

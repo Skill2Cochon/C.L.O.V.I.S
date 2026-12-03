@@ -111,5 +111,7 @@
   "faq3_q": "Wie verhindert Clovis Prompt-Injections und versehentliche Aktionen?",
   "faq3_a": "Text aus E-Mails, Nachrichten, Webseiten, Benachrichtigungen oder Drive wird als nicht vertrauenswürdige Daten isoliert. Serverseitige Herkunftsregeln verlangen deine Ja/Nein-Freigabe vor dem Senden, Anrufen, Löschen oder Öffnen von Links.",
   "faq4_q": "Welche Handys werden unterstützt?",
-  "faq4_a": "Jedes arm64-Handy mit Android 11 oder neuer. Clovis ist experimentell und frei unter Apache 2.0 — Testberichte auf Samsung, Xiaomi, OnePlus und anderen Marken helfen allen."
+  "faq4_a": "Jedes arm64-Handy mit Android 11 oder neuer. Clovis ist experimentell und frei unter Apache 2.0 — Testberichte auf Samsung, Xiaomi, OnePlus und anderen Marken helfen allen.",
+  "foot_privacy": "Datenschutzerklärung",
+  "foot_terms": "Nutzungsbedingungen"
 }

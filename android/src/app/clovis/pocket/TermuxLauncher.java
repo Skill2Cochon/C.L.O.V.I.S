@@ -28,7 +28,7 @@ final class TermuxLauncher {
             return fail(AppLocale.t(R.string.termux_background_blocked),
                     e.getClass().getSimpleName());
         } catch (RuntimeException e) {
-            return fail("Impossible de contacter Termux.", e.getClass().getSimpleName());
+            return fail(AppLocale.t(R.string.handoff_termux_silent), e.getClass().getSimpleName());
         }
     }
 

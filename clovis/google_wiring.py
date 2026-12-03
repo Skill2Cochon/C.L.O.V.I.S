@@ -141,15 +141,30 @@ class GoogleHub:
         log.info("google : connexion avec %s", source)
         verified_only = bool(body.get("verified")) if isinstance(body, dict) else False
         services = self._auth_mod.VERIFIED_SERVICES if verified_only else None
+        kw = {"services": services} if services is not None else {}
         try:
             if source == "le client intégré":   # le fichier ne garde pas le secret intégré (relu dans le code)
                 if self._redirect_mode() == "scheme":   # 1.50 : client Android, retour par schéma, ni écouteur ni secret
                     return 200, self.auth.begin(client_id, "", builtin=True,
-                                                redirect=self._client_mod.redirect_uri(client_id), services=services)
-                return 200, self.auth.begin(client_id, secret, builtin=True, services=services)
-            return 200, self.auth.begin(client_id, secret, services=services)
+                                                redirect=self._client_mod.redirect_uri(client_id), **kw)
+                return 200, self.auth.begin(client_id, secret, builtin=True, **kw)
+            return 200, self.auth.begin(client_id, secret, **kw)
         except self._auth_mod.GoogleError as error:
             return (400, {"error": "client_id invalide"}) if error.code == "bad_client" else (502, {"error": "google"})
+
+    def post(self, path: str, body: dict) -> tuple[int, dict]:
+        """Dispatch des routes POST /api/google/* (garde server.py compact)."""
+        if path == "/api/google/connect":
+            return self.connect(body)
+        if path == "/api/google/disconnect":
+            return self.disconnect()
+        if path == "/api/google/callback":
+            return self.callback(body)
+        if path in ("/api/google/drive/connect", "/api/google/drivefile/connect"):
+            return self.connect_drive(body, path.split("/")[3])
+        if path == "/api/google/extra/connect":
+            return self.connect_drive(body, str(body.get("service") or "") if isinstance(body, dict) else "")
+        return self.mail_undo(body.get("id"))
 
     def profile_status(self) -> tuple[int, dict]:
         """2.0 : profil OpenID Connect du compte relié (nom/email, jamais journalisé)."""

@@ -216,7 +216,8 @@ def test_settings_welcome_read_and_whatsnew_seen_are_read_and_validated(srv):
     assert settings["schema"]["welcome_read"]["values"] == ["on", "off"]
     assert settings["schema"]["whatsnew_seen"] == {"type": "text", "min": 3, "max": 5, "default": whatsnew.RELEASE}
     assert call("/api/config", key, {"welcome_read": "on", "whatsnew_seen": "1.9"})[0] == 200
-    for bad in ("1.", "1.x", "2.0", "1.1000", "1", "", "v1.61", "1.6100"):
+    assert call("/api/config", key, {"whatsnew_seen": "2.0"})[0] == 200
+    for bad in ("1.", "1.x", "0.1", "1.1000", "1", "", "v1.61", "1.6100"):
         assert call("/api/config", key, {"whatsnew_seen": bad})[0] == 400, bad
     assert call("/api/config", key, {"welcome_read": "peut-etre"})[0] == 400
 

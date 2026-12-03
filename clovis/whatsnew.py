@@ -22,17 +22,18 @@ ENTRIES = (
 
 
 def parse(version: object) -> tuple[int, int] | None:
-    """« 1.10 » -> (1, 10) ; tout ce qui n'a pas la forme 1.N (N de 1 à 3 chiffres) -> None. Compare en entiers : 1.9 < 1.10."""
+    """« 1.10 » -> (1, 10), « 2.0 » -> (2, 0) ; tout ce qui n'a pas la forme M.N (M >= 1, N 1 à 3 chiffres) -> None."""
     if not isinstance(version, str):
         return None
     head, dot, tail = version.partition(".")
-    if head != "1" or not dot or not tail.isascii() or not tail.isdigit() or not 1 <= len(tail) <= 3:
+    if (not dot or not head.isascii() or not head.isdigit() or not 1 <= len(head) <= 2 or int(head) < 1
+            or not tail.isascii() or not tail.isdigit() or not 1 <= len(tail) <= 3):
         return None
-    return 1, int(tail)
+    return int(head), int(tail)
 
 
 def valid(version: object) -> bool:
-    """Forme permise de `whatsnew_seen` : 1.N, 3 à 5 caractères."""
+    """Forme permise de `whatsnew_seen` : M.N (M >= 1, N de 1 à 3 chiffres)."""
     return parse(version) is not None
 
 
