@@ -182,6 +182,7 @@ EFFECT_CALLS = {
     "reply_message": {"name": "Sam", "text": "bonjour"}, "screenshot_share": {"name": "Sam"},
     "phone_access": {"action": "open", "id": "mic"}, "style": {"action": "set", "register": "ami"},
     "place": {"query": "la gare"}, "media": {"action": "search", "query": "jazz"},
+    "weather": {"city": "Liège"},   # 1.86 : un nom de ville part sur le réseau : refusé après une lecture du Drive
 }
 MEDIA_EFFECTS = [{"action": a} for a in ("play", "pause", "next", "previous")]
 DEVICE_EFFECTS = [{"action": a, **extra} for a, extra in (

@@ -1,0 +1,25 @@
+
+canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+.actor canvas{max-width:440px}
+.pickers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:6px}
+.states{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:430px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 20px}
+.four article{display:grid;gap:10px;align-content:start;min-width:0}
+.four .f{background:var(--stage);border-radius:22px;padding:8px}
+.four p{font-size:16px;line-height:1.45}
+.four .q{display:flex;gap:14px;align-items:end;color:var(--muted);font-size:14px}
+.four .q span{display:grid;gap:4px;justify-items:center}
+.four .q canvas{border-radius:24%;background:#f7d58b}
+.four .take{justify-self:start;background:var(--fg);color:var(--bg)}
+.four .take:hover{background:var(--acc);color:var(--bg)}
+.note{font-weight:750}
+.phone{position:relative;width:min(100%,310px);aspect-ratio:9/18.5;border-radius:40px;background:#fff;border:9px solid #16291f;overflow:hidden;justify-self:center;color:#16291f;display:grid;align-content:start;gap:12px;padding:30px 16px;touch-action:pan-y}
+.phone .who{font-weight:750;font-size:17px;padding-bottom:8px;border-bottom:1px solid #dfe5da}
+.phone .m{border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.35;max-width:80%;background:#edf1e9}
+.phone .m.me{justify-self:end;background:#d9e9df}
+.phone .ov{position:absolute;right:6px;bottom:10px;width:128px;cursor:grab;touch-action:none}
+.phone .ov:active{cursor:grabbing}
+.phone .say{position:absolute;left:14px;right:100px;bottom:112px;background:#16291f;color:#fff6df;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:15px;line-height:1.35;transition:opacity .25s}
+.phone .say:empty{opacity:0}
+@media (max-width:760px){.four{grid-template-columns:minmax(0,1fr)}.four article{grid-template-columns:132px minmax(0,1fr);gap:6px 16px}.four .f{grid-row:1/span 5;align-self:start}.hero .in>*,.four article>*{min-width:0}.four .q{flex-wrap:wrap}.actor canvas{max-width:330px}}
+@media (max-width:760px){.hero .in,.duo{grid-template-columns:minmax(0,1fr);min-height:0;gap:0}.duo{gap:28px}.word{padding-block:40px 0}.actor{padding-top:20px}main{gap:64px;padding-block:56px 72px}table,tbody,tr,td{display:block;min-width:0}thead{display:none}tr{padding:14px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td:first-child,td:last-child{font-weight:750}}

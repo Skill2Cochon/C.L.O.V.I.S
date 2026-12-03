@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.87 (03/12/2026)
+
+- English task requests and negations are now accepted (`agent_tasks.py`).
+- Fixed refusal replies from `tasks`, `calendar`, and `drive` no longer mark the turn as having read third-party data (`agent_loop.FIXED_REFUSALS`).
+- System prompt now answers in the language of the user's message (French by default) and forbids quoting unread files or emails.
+- Drive search results explicitly state that no file content has been read yet.
+- Silent listening capability lines clarify that Clovis supports it and explain how the user turns it on or starts it (without changing any safety guard).
+- Reminder limit messages point to Calendar for other days/beyond 7 days and to Routines for recurring items.
+
+## 1.86 (03/12/2026)
+
+- Added read-only `weather` tool (`clovis/agent_weather.py`, Open-Meteo, 1 to 3 days), offered on every turn without approval cards, using either a city named in the user's request or the phone's time zone, and blocked after a Drive read.
+
 ## 1.85 (01/12/2026)
 
 - The briefing audio is MP3 again, and new Gemini and Groq keys work (closed default models replaced).

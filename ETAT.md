@@ -1,0 +1,70 @@
+# État du projet Clovis
+
+Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (`app.clovis.pocket`, licence Apache-2.0). Ce document résume les choix d'architecture, les jalons livrés, les règles non négociables et les chantiers ouverts.
+
+---
+
+## 1. Principes directeurs
+
+- **Ne pas recréer l'existant** : piloter les fonctions natives d'Android et les connecteurs OAuth plutôt que de réimplémenter des applications ou des moteurs déjà présents sur le téléphone.
+- **Application 100 % autonome** : une seule APK installe l'application Android et son serveur Python embarqué (`:serveur`), sans dépendance obligatoire à Termux ni à un PC.
+- **Toutes marques Android (Android 11+, arm64)** : ne rien supposer d'un constructeur précis ; détecter chaque capacité sur l'appareil avec un repli propre.
+- **Version unique** : un seul numéro dans `clovis/VERSION` pour l'application, le serveur et la page web, documenté dans `CHANGELOG.md`.
+- **Sécurité par le code** : les garde-fous ne reposent pas sur le prompt du modèle (liste de blocage banque/crypto/authentification, champs mot de passe jamais lus ni saisis, porte de provenance après lecture de contenus tiers, cartes d'accord affichant le texte intégral, aucune clé ni donnée privée journalisée).
+
+---
+
+## 2. Architecture et conventions
+
+- **Serveur (`clovis/`)** : Python bibliothèque standard uniquement, écoute locale sur `127.0.0.1:8765`, dossier de données configurable via `CLOVIS_DATA_DIR`.
+- **Page web (`clovis/ui/`)** : générée par `python tools/page/assembler.py` depuis `clovis/ui/src/` (ne jamais éditer `clovis/ui/index.html` à la main).
+- **Application Android (`android/`)** : Java pur sans Gradle, compilée par `bash android/build.sh` (`aapt2` → `javac` → `d8` → `zipalign` → `apksigner`). La logique métier sans import Android est testée par des bancs dédiés dans `android/check/`.
+- **Pont et accessibilité** : pont HTTP local signé sur `127.0.0.1:8766` et service d'accessibilité intégré.
+- **Python embarqué** : distribution Python 3.14 Android packagée dans l'APK (`tools/python-embarque/`, chargée via JNA dans `ServerService`).
+- **Voix locale** :
+  - Spectre audio calculé en Java pur (`MelSpectrum`, sans dépendance `melspectrogram.onnx`).
+  - Vérification du locuteur par `campplus-cmn.onnx` (normalisation de moyenne active).
+  - Dictée locale Parakeet v3 / Vosk avec garde de langue par score de confiance et annuleur d'écho limité au temps de parole.
+  - Mot d'éveil actuel encore « Hey Jarvis » (`hey_jarvis_v0.1.onnx`, hors dépôt, licence non commerciale).
+- **Fins de ligne** : LF partout, sauf `clovis/agent.py`, `clovis/policy.py`, `tests/test_clovis.py` et `CHANGELOG.md` (CRLF).
+- **Graphe de code (GitNexus)** : analyser l'impact (`impact`) avant toute modification de symbole, contrôler `detect-changes` avant commit et rafraîchir l'index après validation.
+
+---
+
+## 3. Jalons livrés (1.65 → 1.87)
+
+- **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
+- **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
+- **1.71 – 1.72** : bloc de capacités généré dynamiquement ; démarrage vocal/clavier de l'écoute silencieuse de réunion ; relecture en lecture seule des notes/résumés gardés (`listen_kept`) ; non-chevauchement entre la voix de l'assistant et l'audio du topo matinal.
+- **1.75 & 1.77** : calcul du spectre audio recodé en Java et retrait définitif de `melspectrogram.onnx`.
+- **1.76** : porte de provenance anti-injection de prompt (`agent_provenance.py`), cartes d'accord montrant le texte complet, banc d'essai d'injection (`tools/banc-injection/`).
+- **1.79 – 1.84** : topo matinal autonome (collecte locale/Google/Open-Meteo, synthèse audio Gemini MP3, archivage Drive) ; correction de la vérification vocale CAM++ (`campplus-cmn.onnx`) et de la séance d'apprentissage ; dictée multilingue corrigée (fin de mot d'éveil masquée, garde de langue Vosk par confiance, annuleur d'écho ciblé).
+- **1.85** : première version publique Clovis (Apache-2.0, serveur intégré par défaut, rapport de problème intégré et relisible avant envoi, 7 bibliothèques inutiles retirées du Python embarqué, licences tierces embarquées dans l'APK, interface traduite en 10 langues, site public dans `site/`).
+- **1.86** : outil météo en lecture seule `weather` (`clovis/agent_weather.py`, Open-Meteo, 1 à 3 jours, ville demandée ou fuseau horaire, sans carte d'accord, bloqué après lecture Drive).
+- **1.87** : correctifs issus du banc `tools/banc-prompts/` — tâches et négations en anglais (`agent_tasks.py`), refus fixes ne marquant plus le tour « lu » (`agent_loop.FIXED_REFUSALS`), réponse dans la langue du message (`agent_prompt.py`), capacités d'écoute clarifiées (`agent_capacites.py`), limites des rappels orientant vers l'agenda ou une routine (`reminders.py`), consigne et rappel anti-invention sur les résultats Drive (`agent_prompt.py`, `agent_drive.py`).
+
+---
+
+## 4. Chantiers ouverts et limites connues
+
+1. **Mot d'éveil « Hey Clovis »** : concevoir un détecteur libre/maison pour remplacer définitivement `hey_jarvis_v0.1.onnx` (licence CC BY-NC-SA 4.0) et supprimer toute référence à l'ancien mot d'éveil.
+2. **Séance de voix unifiée** : regrouper les apprentissages vocaux (mot d'éveil, vérification du locuteur) en une seule courte séance guidée avec texte équilibré à lire à différents volumes.
+3. **Validation multi-marques et installation neuve** : prouver une installation vierge sur plusieurs appareils Android (économiseurs de batterie constructeurs, écoute pendant un appel, moteurs TTS non-Google, écrans de Réglages restant à traduire intégralement).
+4. **Connecteurs Google OAuth** : étendre les accès directs sans pilotage d'écran (Contacts, outil Gmail pour le modèle, Docs/Sheets, maison connectée).
+5. **Topo matinal autonome** : améliorer la collecte des lettres d'information sans dépendre des adresses mail du carnet local ; suivre l'évolution d'une API officielle de génération audio côté NotebookLM.
+6. **Refonte globale des Réglages** : simplifier l'arborescence et regrouper les options liées (notamment les réglages « téléphone verrouillé ») une fois les fonctions majeures stabilisées.
+7. **Durcissement et dette technique** :
+   - Découper les fichiers proches des seuils de taille avant tout nouvel ajout (`WakeService.java`, `topo.py`, `TopoCoordinator.java`).
+   - Poursuivre les lots restants de durcissement anti-injection.
+   - Ajouter un écran dédié « Licences » dans l'application (les textes sont déjà embarqués dans `android/assets/licences/`).
+   - Investiguer le récepteur d'état de verrouillage (`DeviceLockReporter`), qui ne s'appuie actuellement que sur le rattrapage.
+
+---
+
+## 5. Commandes utiles
+
+- **Tests complets** (15 à 20 min) : `PYTHONIOENCODING=utf-8 .venv/Scripts/python.exe -m pytest -q`
+- **Reconstruction de la page** : `.venv/Scripts/python.exe tools/page/assembler.py`
+- **Build APK signé** (~10 min, Git Bash) : `CLOVIS_KEYSTORE_DIR=<dossier-keystore> bash android/build.sh`
+- **Banc de prompts hors téléphone** : `.venv/Scripts/python.exe tools/banc-prompts/banc.py`
+- **Indexation GitNexus** : `node .gitnexus/run.cjs analyze --index-only`

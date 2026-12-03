@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from . import (access_claim, agent_access, agent_briefing, agent_budget, agent_calendar, agent_capacites, agent_connector,
                agent_drive, agent_kept, agent_media, agent_notifs, agent_provenance,
-               agent_pending, agent_reminders, agent_routines, agent_style, agent_tasks, agent_tools, agent_topo, fragment_guard, journal, llm, llm_failover, note_claim, note_tally, notes, policy, trace)
+               agent_pending, agent_reminders, agent_routines, agent_style, agent_tasks, agent_tools, agent_topo, agent_weather, fragment_guard, journal, llm, llm_failover, note_claim, note_tally, notes, policy, trace)
 from .memory import (Gesture, _flatten_tool_history, _since_last_user, merge_same_roles, notes_in_context, reduce_turn,
                      repair_history, strip_private)
 from .agent_prompt import HISTORY_LIMIT, RECALL_TOOL, TOOLS, agent_lang, current_context, system_prompt
@@ -32,6 +32,11 @@ NOT_RUN_LOOP = "Non exécuté : arrêt, je tournais en rond."
 END_OF_LIST_NOTE = ("[Note du serveur, pas de l'utilisateur : fin de la liste atteinte, l'écran ne change plus. Réponds "
                     "maintenant avec ce que tu as lu, sans aucun geste.]")
 CONTINUATION_S = 600  # un « oui » relance la demande arrêtée au plafond pendant ce délai
+# 1.87 : textes FIXES des refus de l'agenda, des tâches et du Drive. Un appel refusé n'a rien lu : il ne marque pas le
+# tour « lu » (sinon le refus suivant dit « ce tour a lu un contenu » à tort). Égalité EXACTE avec un texte du serveur :
+# un contenu de tiers ne peut pas s'y faire passer (un résultat lu porte toujours un en-tête et des délimiteurs).
+FIXED_REFUSALS = frozenset({*agent_calendar.REFUSALS.values(), *agent_tasks.REFUSALS.values(),
+                            *agent_drive.REFUSALS.values()})
 
 
 @dataclass(frozen=True)
@@ -118,7 +123,8 @@ def memory_messages(agent: "Agent") -> list[dict]:
 def tools(agent: "Agent") -> list[dict]:
     base = [*TOOLS, RECALL_TOOL] if agent._memory is not None and agent._memory.enabled() else TOOLS
     # `phone_access` : moteur app seulement (termux inchangé) ; `estimate_actions` : mode auto seulement
-    extra = [*agent_access.tools(agent), *agent_budget.tools(agent), *notes.tools(agent),   # lot L4 : notes_mode
+    extra = [*agent_weather.tools(agent),   # 1.86 : météo en lecture seule, offerte à chaque tour (en tête : préfixe stable)
+             *agent_access.tools(agent), *agent_budget.tools(agent), *notes.tools(agent),   # lot L4 : notes_mode
              *agent_style.tools(agent),   # 1.35 : style_mode
              *agent_notifs.tools(agent), *agent_calendar.tools(agent),   # 1.48 : registre ; agenda (Google relié)
              *agent_tasks.tools(agent),   # 1.62 : Google Tasks (portée `tasks` accordée)
@@ -372,6 +378,7 @@ def record(agent: "Agent", call: dict, result: str) -> None:
     shown = agent_routines.public_args(args) if name == agent_routines.TOOL_NAME else shown   # 1.58 : l'action seulement
     shown = agent_topo.public_args(args) if name == agent_topo.TOOL_NAME else shown   # 1.58 : idem
     shown = agent_kept.public_args(args) if name == agent_kept.TOOL_NAME else shown   # 1.72 : rien de la demande
+    shown = agent_weather.public_args(args) if name == agent_weather.TOOL_NAME else shown   # 1.86 : jamais la ville
     shown = agent_media.disk_args(name, args) if name in agent_media.PRIVATE_ARG_TOOLS else shown   # 1.52 : ni titre ni lieu
     agent._gestures = (*agent._gestures, Gesture(name, _args_text(shown, name), status))
     agent._records = (*agent._records, policy.ActionRecord(policy.action_key(name, args), fingerprint(agent),
@@ -379,15 +386,18 @@ def record(agent: "Agent", call: dict, result: str) -> None:
     if name in TEXT_ARG_TOOLS and isinstance(args.get("text"), str) and agent._quoted:
         agent._carried = True
     if (name not in (policy.ESTIMATE_TOOL, notes.TOOL_NAME, agent_style.TOOL_NAME, agent_notifs.TOOL_NAME,
-                     agent_routines.TOOL_NAME, agent_topo.TOOL_NAME)   # notes, routine : marqués par leur `run` ; topo : des états seulement
-            and not agent_media.reads_nothing(name, args)):
+                     agent_routines.TOOL_NAME, agent_topo.TOOL_NAME,   # notes, routine : marqués par leur `run` ; topo : des états seulement
+                     agent_weather.TOOL_NAME)   # 1.86 : ville de l'utilisateur et libellés à nous, aucun texte de tiers
+            and not agent_media.reads_nothing(name, args)
+            and result not in FIXED_REFUSALS):   # 1.87 : un refus du serveur n'a rien lu (banc du 02/12, E09)
         agent._read_data = True   # lot L4 : tout autre outil peut rendre un contenu (écran, message, mémoire)
     disk = (agent_calendar.public_args(args) if name == agent_calendar.TOOL_NAME
             else agent_tasks.public_args(args) if name == agent_tasks.TOOL_NAME
             else agent_drive.public_args(args) if name == agent_drive.TOOL_NAME
             else agent_routines.public_args(args) if name == agent_routines.TOOL_NAME
             else agent_topo.public_args(args) if name == agent_topo.TOOL_NAME
-            else agent_kept.public_args(args) if name == agent_kept.TOOL_NAME else agent._args_for_disk(name, args))
+            else agent_kept.public_args(args) if name == agent_kept.TOOL_NAME
+            else agent_weather.public_args(args) if name == agent_weather.TOOL_NAME else agent._args_for_disk(name, args))
     agent._log("geste", tool=name, args=disk, result=status)
     agent_briefing.signal_reply(agent, name, args, result)
 

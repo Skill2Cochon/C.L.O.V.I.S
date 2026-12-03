@@ -27,7 +27,7 @@ from pathlib import Path
 import pytest
 
 from clovis import (agent_access, agent_budget, agent_calendar, agent_capacites, agent_connector, agent_drive, agent_kept, agent_media, agent_notifs,
-                    agent_pending, agent_routines, agent_style, agent_tasks, agent_topo, llm, memory, notes, notif_ledger, phone, policy, routines, style,
+                    agent_pending, agent_routines, agent_style, agent_tasks, agent_topo, agent_weather, llm, memory, notes, notif_ledger, phone, policy, routines, style,
                     style_store)
 from clovis import agent as agent_module
 from tests.test_access import Bridge, Mono, Phone, tool_call
@@ -51,8 +51,9 @@ TOPO_TOOL_PART = "outil_topo"        # 1.58 : `topo`, offert seulement quand le 
 AGENDA_TOOL_PART = "outil_agenda"    # 1.62 : `calendar`, offert avec un compte Google relié et la portée `calendar`
 TASKS_TOOL_PART = "outil_taches"     # 1.62 : `tasks`, offert avec la portée `tasks`
 KEPT_TOOL_PART = "outil_ecoute"      # 1.72 : `listen_kept`, offert avec un lecteur ET les deux mots (sujet, relecture) dans la demande
+WEATHER_TOOL_PART = "outil_meteo"    # 1.86 : `weather`, offert à chaque tour (premier des outils ajoutés)
 TOOL_PARTS = (TOOLS_PART, NOTES_TOOL_PART, STYLE_TOOL_PART, NOTIFS_TOOL_PART, MEDIA_TOOL_PART, DRIVE_TOOL_PART,
-              ROUTINE_TOOL_PART, TOPO_TOOL_PART, AGENDA_TOOL_PART, TASKS_TOOL_PART, KEPT_TOOL_PART)
+              ROUTINE_TOOL_PART, TOPO_TOOL_PART, AGENDA_TOOL_PART, TASKS_TOOL_PART, KEPT_TOOL_PART, WEATHER_TOOL_PART)
 MEDIA_ROUTES = frozenset({"/v1/media", "/v1/media/search", "/v1/clock", "/v1/maps"})   # hello d'une app 1.52
 SEP = "\n\n"
 
@@ -79,6 +80,7 @@ class Measure:
     no_agenda_tools_text: str = ""    # sans `calendar` ni `tasks` (1.62) ; `no_tasks_tools_text` : sans `tasks` seulement
     no_tasks_tools_text: str = ""
     core_tools_text: str = ""         # 1.72 : sans `listen_kept` (rangé dans sa propre partie, après toutes les autres)
+    no_weather_tools_text: str = ""   # 1.86 : sans `weather` seulement (sa propre partie)
 
     def sizes(self) -> dict[str, int]:
         sizes = {name: 0 for name in PARTS}
@@ -95,7 +97,8 @@ class Measure:
                 TOPO_TOOL_PART: len(self.no_agenda_tools_text or core) - len(self.no_topo_tools_text or core),
                 AGENDA_TOOL_PART: len(self.no_tasks_tools_text or core) - len(self.no_agenda_tools_text or core),
                 TASKS_TOOL_PART: len(core) - len(self.no_tasks_tools_text or core),
-                KEPT_TOOL_PART: len(self.tools_text) - len(core)}
+                KEPT_TOOL_PART: len(self.no_weather_tools_text or self.tools_text) - len(core),
+                WEATHER_TOOL_PART: len(self.tools_text) - len(self.no_weather_tools_text or self.tools_text)}
 
     def text_of(self, name: str) -> str:
         return "".join(text for part, text in self.parts if part == name)
@@ -196,8 +199,10 @@ def measure(messages: list[dict], tools: list[dict], config: dict) -> Measure:
     parts.extend(("historique", message_text(m)) for m in rest)
     names = tuple(str(t.get("function", {}).get("name", "")) for t in tools)
     every_tool, every_name = tools, names   # 1.72 : `listen_kept` a sa propre partie, retirée des chaînes ci-dessous
-    tools = [t for t, name in zip(every_tool, every_name) if name != agent_kept.TOOL_NAME]
-    names = tuple(name for name in every_name if name != agent_kept.TOOL_NAME)
+    own = (agent_kept.TOOL_NAME, agent_weather.TOOL_NAME)   # 1.86 : `weather` aussi (offert à chaque tour)
+    no_weather = [t for t, name in zip(every_tool, every_name) if name != agent_weather.TOOL_NAME]
+    tools = [t for t, name in zip(every_tool, every_name) if name not in own]
+    names = tuple(name for name in every_name if name not in own)
     media = agent_media.TOOL_NAMES
     drive, routine, topo = agent_drive.TOOL_NAME, agent_routines.TOOL_NAME, agent_topo.TOOL_NAME
     agenda, taches = agent_calendar.TOOL_NAME, agent_tasks.TOOL_NAME
@@ -224,7 +229,8 @@ def measure(messages: list[dict], tools: list[dict], config: dict) -> Measure:
                    json.dumps(no_topo, ensure_ascii=False, sort_keys=True),
                    json.dumps(no_agenda, ensure_ascii=False, sort_keys=True),
                    json.dumps(no_tasks, ensure_ascii=False, sort_keys=True),
-                   json.dumps(tools, ensure_ascii=False, sort_keys=True))
+                   json.dumps(tools, ensure_ascii=False, sort_keys=True),
+                   json.dumps(no_weather, ensure_ascii=False, sort_keys=True))
 
 
 def first_change(before: Measure, after: Measure) -> tuple[int, str]:

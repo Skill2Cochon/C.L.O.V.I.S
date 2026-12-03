@@ -1,0 +1,144 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Identité de Clovis</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&display=swap">
+<style>
+:root{--bg:#f3f5ee;--fg:#16291f;--muted:#4d6155;--line:#cdd6c9;--panel:#fff;--acc:#8f1d38;--stage:#f7d58b;--ink:#16291f;--soft:#e6ecdf;
+ --body:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101b15;--fg:#eef3e9;--muted:#a9bbaf;--line:#2c4035;--panel:#17251d;--acc:#f08aa0;--soft:#dfe8d6;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101b15;--fg:#eef3e9;--muted:#a9bbaf;--line:#2c4035;--panel:#17251d;--acc:#f08aa0;--soft:#dfe8d6;color-scheme:dark}
+*{box-sizing:border-box}
+::selection{background:#8f1d38;color:#fff}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 var(--body);font-variant-numeric:tabular-nums}
+h2,h3,p{margin:0}h2{font-size:clamp(27px,3.4vw,36px);font-weight:750;line-height:1.08;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:18px;font-weight:750;line-height:1.2}
+p{max-width:66ch}.muted{color:var(--muted)}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.in{max-width:1080px;margin:0 auto}
+.hero{background:var(--stage);color:var(--ink)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;min-height:min(600px,82vh)}
+.word{display:grid;gap:26px;align-self:center;padding-block:48px;min-width:0}
+.word svg{width:min(100%,430px);height:auto;display:block}
+.word .tag{font-size:clamp(23px,2.7vw,31px);font-weight:600;line-height:1.18;max-width:17ch;text-wrap:balance}
+.word .sig b{font-weight:750;color:#8f1d38}
+.actor{display:grid;gap:8px;justify-items:center;min-width:0;padding-block:40px 28px}
+.actor #main{width:100%;display:grid;justify-items:center}
+.actor #main svg{width:min(100%,430px);height:auto}
+.states{display:grid;grid-template-columns:repeat(3,auto);gap:8px}
+button{font:600 16px var(--body);color:var(--ink);background:#fbe9bd;border:0;border-radius:99px;min-height:44px;padding:8px 18px;cursor:pointer;transition:background .2s,color .2s}
+button:hover{background:#fff6df}button[aria-pressed="true"]{background:#16291f;color:#fff6df}
+button:focus-visible{outline:3px solid #8f1d38;outline-offset:2px}
+main{display:grid;gap:80px;padding-block:72px 88px}main>section{display:grid;gap:24px;width:100%;min-width:0}
+.sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}
+.sheet figure{margin:0;display:grid;gap:10px;align-content:start}.sheet .f{background:var(--soft);border-radius:22px;padding:14px 8px 4px}.sheet svg{width:100%;height:auto;display:block}
+.sheet figcaption{display:grid;gap:2px}.sheet span{color:var(--muted);font-size:16px;line-height:1.4}
+.duo{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:44px;align-items:center}
+.duo>*{min-width:0}.duo .txt{display:grid;gap:16px}
+.plate{background:var(--stage);border-radius:28px;display:grid;place-items:center;padding:28px}
+.plate svg{width:min(100%,380px);height:auto}
+.icons{display:flex;flex-wrap:wrap;gap:28px;align-items:end}
+.icons figure{margin:0;display:grid;gap:10px;justify-items:center;color:var(--muted);font-size:15px}
+.icons svg{display:block}
+.sw{display:grid;grid-template-columns:3fr 2fr 1.2fr 1fr 1.6fr;border-radius:20px;overflow:hidden}
+.sw div{padding:72px 14px 14px;font-size:15px;line-height:1.35}
+.scroll{overflow-x:auto;scrollbar-color:var(--line) transparent}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}th,td{text-align:left;vertical-align:top;padding:12px 18px 12px 0;border-bottom:1px solid var(--line)}th{font-weight:600;color:var(--muted)}td.n{white-space:nowrap}
+.readme{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden}
+.bar{padding:10px 18px;border-bottom:1px solid var(--line);color:var(--muted);font-size:15px}
+.rin{padding:26px clamp(16px,4vw,44px) 36px;display:grid;gap:20px}
+.ban{background:var(--stage);color:var(--ink);border-radius:14px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:16px;align-items:end;padding:0 24px}
+.ban .b{display:grid;gap:14px;align-self:center;padding-block:28px;font-weight:600;font-size:20px;line-height:1.25}.ban .b svg{width:210px;max-width:100%;height:auto}
+.ban #rb svg{width:100%;height:auto;display:block}
+.lnk{display:flex;flex-wrap:wrap;gap:8px 22px;font-weight:600}.lnk span{color:var(--acc)}
+ul{margin:0;padding-left:20px;display:grid;gap:8px;max-width:66ch}
+summary{font-weight:750;font-size:19px;cursor:pointer;min-height:44px;padding-block:8px}summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}.notes{display:grid;gap:22px;padding-top:18px}
+.tilt,.pup,.lid,.lip,.bre{transform-box:fill-box}
+.tilt{transform-origin:50% 85%;transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.pup{transition:transform .22s cubic-bezier(.2,.9,.25,1)}
+@media (prefers-reduced-motion:no-preference){
+ .live .bre{transform-origin:50% 100%;animation:bre 4.2s ease-in-out infinite}
+ @keyframes bre{50%{transform:scaleY(1.018)}}
+ .live .lid{transform-origin:50% 50%;animation:lid 5.6s infinite}
+ @keyframes lid{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+ .live .w1,.live .w2{animation:wav 1.8s ease-in-out infinite}.live .w2{animation-delay:.25s}
+ @keyframes wav{0%,100%{opacity:.35}50%{opacity:1}}
+ .live .lip{transform-origin:50% 0;animation:lip .9s ease-in-out infinite}
+ @keyframes lip{0%,100%{transform:scaleY(1)}40%{transform:scaleY(.62)}70%{transform:scaleY(.86)}}
+}
+@media (max-width:760px){table,tbody,tr,td{display:block;min-width:0}thead{display:none}tr{padding:14px 0;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0}td:first-child{font-weight:750}.hero .in,.duo{grid-template-columns:minmax(0,1fr);min-height:0;gap:0}.duo{gap:28px}.word{padding-block:40px 0}.actor{padding-top:8px}.actor #main svg{width:min(88%,340px)}.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}.sw{grid-template-columns:1fr}.sw div{padding:22px 16px}.ban{grid-template-columns:minmax(0,1fr) 108px;padding:0 14px}.ban .b{font-size:17px}main{gap:64px;padding-block:56px 72px}}
+</style>
+<header class="hero pad"><div class="in">
+ <div class="word"><h1 style="margin:0" id="wm" aria-label="Clovis"></h1>
+  <p class="tag">Toujours là. Jamais de trop.</p>
+  <p class="sig"><b>C</b>lever <b>L</b>ittle <b>O</b>pen <b>V</b>alet <b>I</b>n your <b>S</b>martphone</p></div>
+ <div class="actor"><div id="main" class="live"></div>
+  <div class="states" role="group" aria-label="Ce que fait Clovis">
+   <button type="button" data-s="repos" aria-pressed="true">Repos</button><button type="button" data-s="ecoute" aria-pressed="false">Écoute</button><button type="button" data-s="pense" aria-pressed="false">Réfléchit</button><button type="button" data-s="parle" aria-pressed="false">Parle</button><button type="button" data-s="demande" aria-pressed="false">Demande</button><button type="button" data-s="silence" aria-pressed="false">Silence</button></div></div>
+</div></header>
+<main class="pad"><section class="in"><h2>Huit humeurs, une seule forme</h2><p class="muted">Le regard, la bouche et les mains disent ce que fait Clovis.</p><div class="sheet" id="sheet"></div></section>
+<section class="in"><div class="duo"><div class="plate" id="big"></div><div class="txt"><h2>Pourquoi il rassure</h2>
+<p><strong>Un visage de petit.</strong> Grosse tête, grands yeux, petite bouche : on baisse la garde devant ces proportions.</p>
+<p><strong>Un corps posé.</strong> Assis, mains jointes, il attend. Il ne saute pas, ne fait pas de clin d'œil, ne réclame rien.</p>
+<p><strong>Une origine franque.</strong> La légende prêtait à Clovis un écu à trois crapauds, avant les fleurs de lys. Le bandeau et la cape reprennent les grenats cloisonnés d’or trouvés dans la tombe de Childéric, son père.</p>
+<p><strong>Un voyant honnête.</strong> Le grenat de la fibule s'allume seulement quand le micro est ouvert. En silence, il est éteint.</p></div></div></section>
+<section class="in"><h2>Icône et lettres</h2><div class="icons" id="icons"></div><p>Le nom est dessiné pour Clovis : un trait rond, d'une seule épaisseur, et la goutte de grenat du bandeau en guise de point sur le i. Le texte courant est en Bricolage Grotesque, sous licence libre.</p>
+<div class="sw"><div style="background:#f7d58b;color:#16291f">Miel<br>#F7D58B</div><div style="background:#3f9d6d;color:#08160f">Rainette<br>#3F9D6D</div><div style="background:#8f1d38;color:#fff">Grenat<br>#8F1D38</div><div style="background:#f4bd4a;color:#16291f">Or<br>#F4BD4A</div><div style="background:#16291f;color:#fff6df">Étang<br>#16291F</div></div></section>
+<section class="in"><h2>Le README, en maquette</h2><div class="readme"><div class="bar">README.md</div><div class="rin"><div class="ban"><div class="b"><div id="rw"></div>The voice assistant that lives in your phone.</div><div id="rb"></div></div>
+<p class="lnk"><span>Download the APK</span><span>Watch the 20-second demo</span><span>Docs</span><span>Community</span></p>
+<p>Say “Hey Clovis”. It listens, acts in your apps, and stops when you say so. An open-source assistant in the spirit of J.A.R.V.I.S., for Android, with the language model you choose.</p>
+<ul><li><strong>One app.</strong> No computer and no server to rent.</li><li><strong>Your key, your model.</strong> Speech is recognized on the phone; your requests go to the model you picked.</li><li><strong>It asks first.</strong> Anything it was not told to send shows you the full text before it leaves.</li><li><strong>It knows when to be quiet.</strong> Say “silence” and it stops.</li></ul><p class="muted">Not affiliated with Marvel or Disney.</p></div></div>
+<p class="muted">Deux phrases ne seront vraies qu'à la publication : « One app » après le retrait de Termux, et le mot d'éveil « Hey Clovis », qui n'existe pas encore.</p></section>
+<section class="in"><details><summary>Notes de travail : grands dépôts et réserve sur le nom</summary><div class="notes"><h2>Ce que font les grands dépôts</h2><p class="muted">Relevé sur GitHub le 1er décembre 2026. Ces choix accompagnent le succès, ils ne l'expliquent pas à eux seuls.</p>@@TABLE@@<h2>Réserve sur le nom</h2><p>Un assistant IA sur WhatsApp, édité par Enia, s'appelle déjà Clovis. C'est le même métier. Les registres officiels de marques restent à consulter avant de renommer quoi que ce soit.</p></div></details></section></main>
+<script>
+(function(){
+var G='#3f9d6d',G2='#5cb988',G3='#2b7a53',C='#f6f0d4',N='#16291f',R='#8f1d38',R2='#e0476b',O='#e2941c',O2='#f4bd4a',n=0;
+var LBL={repos:'Clovis au repos',ecoute:'Clovis écoute',pense:'Clovis réfléchit',parle:'Clovis parle',demande:'Clovis demande la permission',silence:'Clovis se tait',content:'Clovis est content',desole:'Clovis est désolé'};
+var HEAD='M29 128C29 113 41 108 41 95C42 70 56 57 76 57C94 57 104 66 108 76Q120 79 132 76C136 66 146 57 164 57C184 57 198 70 199 95C199 108 211 113 211 128C211 156 170 174 120 174C70 174 29 156 29 128z';
+function P(d,w,c,x){return '<path d="'+d+'" fill="none" stroke="'+(c||N)+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+(x||'')+'/>'}
+function eye(x,s){
+ if(s==='silence'||s==='content')return '<circle cx="'+x+'" cy="103" r="23" fill="#48a474"/>'+P('M'+(x-14)+(s==='silence'?' 104q14 12 28 0':' 109q14 -17 28 0'),6);
+ var sg=x<120?1:-1,d={repos:[sg*1.5,1],ecoute:[-3,-1],pense:[4,-5],parle:[sg*1.5,1],demande:[sg,0],desole:[sg*2,4]}[s],r=s==='ecoute'?21:s==='pense'?17:18.5,id='e'+(++n),
+ y1=sg>0?92:81,y2=sg>0?81:92,lid=s==='desole'?'<path d="M'+(x-26)+' 70H'+(x+26)+'V'+y2+'L'+(x-26)+' '+y1+'z" fill="'+G+'"/>'+P('M'+(x-26)+' '+y1+'L'+(x+26)+' '+y2,3,G3):'';
+ return '<clipPath id="'+id+'"><circle cx="'+x+'" cy="103" r="23"/></clipPath><g class="lid"><g clip-path="url(#'+id+')"><circle cx="'+x+'" cy="103" r="23" fill="'+C+'"/><g transform="translate('+d[0]+' '+d[1]+')"><g class="pup"><circle cx="'+x+'" cy="103" r="'+r+'" fill="'+N+'"/><circle cx="'+(x-6)+'" cy="96" r="7" fill="#fff"/><circle cx="'+(x+7)+'" cy="111" r="3.4" fill="#fff" opacity=".85"/></g></g>'+lid+'</g></g>';
+}
+function mouth(s){var open='<clipPath id="m'+(++n)+'"><path d="M100 131q20 6 40 0q-2 25 -20 25t-20 -25z"/></clipPath><path d="M100 131q20 6 40 0q-2 25 -20 25t-20 -25z" fill="#6d1430" stroke="#6d1430" stroke-width="5" stroke-linejoin="round"/><ellipse cx="120" cy="153" rx="12" ry="8" fill="'+R2+'" clip-path="url(#m'+n+')"/>';
+ return {repos:P('M102 135q19 15 37 -2',5),ecoute:'<ellipse cx="120" cy="139" rx="5.5" ry="5" fill="#6d1430"/>',pense:P('M110 139q12 4 22 -3',5),parle:'<g class="lip">'+open+'</g>',demande:P('M108 138q12 9 24 0',5),silence:P('M109 137q11 7 22 0',5),content:open,desole:P('M108 144q12 -8 24 0',5)}[s]}
+function crown(k,solid){return '<g transform="translate(120 80) scale('+(k||1)+') translate(-120 -80)">'+P('M91 70Q120 82 149 70',16,O)+(solid?P('M91 70Q120 82 149 70',9,R):['M110 75.5Q100 74 89 69.5','M130 75.5Q140 74 151 69.5'].map(function(d){return P(d,8,R,'pathLength="100" stroke-dasharray="24 12" stroke-dashoffset="-4" style="stroke-linecap:butt"')}).join(''))+'<path d="M120 52C128 60 133 65 133 73A13 13 0 0 1 107 73C107 65 112 60 120 52z" fill="'+O+'" stroke="'+O+'" stroke-width="3" stroke-linejoin="round"/><path d="M120 60C124.5 65 127.5 68.500 127.500 73A7.500 7.500 0 0 1 112.500 73C112.500 68.500 115.500 65 120 60z" fill="'+R+'"/><circle cx="117" cy="71" r="1.900" fill="#fff" opacity=".85"/></g>'}
+function head(s){var id='h'+(++n);
+ return '<clipPath id="'+id+'"><path d="'+HEAD+'"/></clipPath><path d="'+HEAD+'" fill="'+G+'"/><g clip-path="url(#'+id+')"><ellipse cx="120" cy="172" rx="92" ry="41" fill="'+G2+'"/></g>'+
+ '<ellipse cx="55" cy="133" rx="11" ry="7.5" fill="#f2a08a"/><ellipse cx="185" cy="133" rx="11" ry="7.5" fill="#f2a08a"/>'+crown()+eye(81,s)+eye(159,s)+'<g transform="translate(0 -1)">'+mouth(s)+'</g>'}
+var A='#338860',H='#76cda3';
+function hand(x,y,r,o,c){var k=function(f,w){return '<ellipse rx="10" ry="9.5" fill="'+f+'" '+(w?'stroke="'+f+'" stroke-width="'+w+'"':'')+'/>'+P('M4 -5L12 -9.5M6 0H16M4 5L12 9.5',7.5+(w||0),f)};return '<g transform="translate('+x+' '+y+') rotate('+r+')">'+(o?k(A,o):'')+k(c||H)+'</g>'}
+function arm(d){return P(d,18,A)}
+var LA='M86 190C78 208 88 220 104 222',RA='M154 190C162 208 152 220 136 222';
+function low(l,r){if(l&&r)return arm('M86 190C72 206 80 220 98 222')+arm('M154 190C168 206 160 220 142 222')+hand(139,222,160,3)+hand(101,222,20,3);
+ return l?arm('M86 190C72 206 74 218 84 224')+hand(87,226,55,3):arm('M154 190C168 206 166 218 156 224')+hand(153,226,125,3)}
+var LOW={repos:function(){return low(1,1)},silence:function(){return low(1,1)},
+ ecoute:function(){return arm('M88 186C58 198 38 188 30 166')+low(0,1)},pense:function(){return arm('M152 192C184 220 190 208 170 190')+low(1,0)},
+ parle:function(){return arm('M152 186C178 208 196 208 206 198')+low(1,0)},demande:function(){return arm('M88 186C66 208 46 212 32 204')+arm('M152 186C174 208 194 212 208 204')},
+ content:function(){return arm('M88 186C54 196 34 184 26 166')+arm('M152 186C186 196 206 184 214 166')},desole:function(){return arm('M86 190C74 206 78 216 96 217')+arm('M154 190C166 206 162 216 144 217')+hand(134,219,205,4)+hand(106,219,-25,4)}};
+var HI={ecoute:function(){return hand(29,158,-80)},pense:function(){return hand(160,184,-125,4)},parle:function(){return hand(210,194,-35)},demande:function(){return hand(32,204,-115)+hand(208,204,-65)},content:function(){return hand(25,160,-108)+hand(215,160,-72)}};
+function gem(s){var on=s==='ecoute',off=s==='silence';return (on?'<circle cx="120" cy="200" r="19" fill="#ff7d98" opacity=".35"/>':'')+'<path d="M120 182C128 190 133 195 133 202A13 13 0 0 1 107 202C107 195 112 190 120 182z" fill="'+O2+'" stroke="'+O2+'" stroke-width="3" stroke-linejoin="round"/><path d="M120 189C125 194 128.5 198 128.5 202.500A8.500 8.500 0 0 1 111.500 202.500C111.500 198 115 194 120 189z" fill="'+(on?'#ff4d74':off?'#4d2630':'#b3274a')+'"/><circle cx="116.500" cy="200.500" r="2.300" fill="#fff" opacity="'+(off?.25:.9)+'"/>'}
+function body(s){
+ return '<ellipse cx="120" cy="253" rx="88" ry="6.5" fill="#16291f" opacity=".16"/><g class="bre">'+
+ P('M84 166C56 184 34 214 24 240M156 166C184 184 206 214 216 240',6,O2)+'<path d="M84 166C56 184 34 214 26 240C48 252 80 248 100 236H140C160 248 192 252 214 240C206 214 184 184 156 166z" fill="'+R+'"/>'+
+ ['M29 237C48 247 78 245 98 236','M211 237C192 247 162 245 142 236'].map(function(d){return P(d,16,O2)+P(d,9,'#b3274a','pathLength="100" stroke-dasharray="15 6" stroke-dashoffset="-2" style="stroke-linecap:butt"')}).join('')+
+ '<ellipse cx="80" cy="227" rx="27" ry="25" fill="'+G3+'"/><ellipse cx="160" cy="227" rx="27" ry="25" fill="'+G3+'"/>'+
+ '<path d="M88 165C76 186 70 206 73 228C77 246 98 251 120 251C142 251 163 246 167 228C170 206 164 186 152 165z" fill="'+G+'"/>'+
+ '<path d="M120 178C100 182 90 200 92 220C94 240 106 248 120 248C134 248 146 240 148 220C150 200 140 182 120 178z" fill="'+C+'"/>'+
+ '<path d="M50 251c-4 -14 10 -16 14 -12c3 -5 13 -5 16 0c5 -4 18 -1 14 12q-22 5 -44 0zM190 251c4 -14 -10 -16 -14 -12c-3 -5 -13 -5 -16 0c-5 -4 -18 -1 -14 12q22 5 44 0z" fill="'+H+'"/>'+
+ LOW[s]()+'<path d="M78 170Q120 200 162 170L168 188Q120 218 72 188z" fill="'+R+'"/>'+P('M74 188Q120 216 166 188',3.5,O2)+gem(s)+'</g>'}
+function frog(s){var t={repos:'rotate(-2.5deg)',demande:'rotate(-7deg)',ecoute:'rotate(-5deg)',pense:'rotate(4deg)',desole:'translateY(5px) rotate(5deg)',silence:'translateY(2px)'}[s]||'none';
+ var w=s==='ecoute'?'<g class="w1">'+P('M10 128q-8 12 0 24',4.5,R)+'</g><g class="w2">'+P('M-1 120q-13 20 0 40',4.5,R)+'</g>':s==='parle'?'<g class="w1">'+P('M222 130q8 12 0 24',4.5,R)+'</g><g class="w2">'+P('M233 122q13 20 0 40',4.5,R)+'</g>':'';
+ return '<svg viewBox="-12 38 264 224" role="img" aria-label="'+LBL[s]+'">'+body(s)+'<g transform="translate(0 12)"><g class="tilt" style="transform:'+t+'">'+head(s)+'</g></g>'+(HI[s]?HI[s]():'')+w+'</svg>'}
+function icon(px){var m=px<=48,inner=m?'<svg x="4" y="9" width="92" height="84" viewBox="27 34 186 144"><clipPath id="k'+px+'"><path d="'+HEAD+'"/></clipPath><path d="'+HEAD+'" fill="'+G+'"/><ellipse cx="120" cy="172" rx="92" ry="41" fill="'+G2+'" clip-path="url(#k'+px+')"/>'+(px>32?crown(1.2,1):'<path d="M120 40C132 52 140 60 140 72A20 20 0 0 1 100 72C100 60 108 52 120 40z" fill="'+R+'" stroke="'+O2+'" stroke-width="7" stroke-linejoin="round"/>')+[80,160].map(function(x){return (px>32?'<circle cx="'+x+'" cy="103" r="27" fill="'+C+'"/>':'')+'<circle cx="'+x+'" cy="103" r="'+(px>32?22:25)+'" fill="'+N+'"/><circle cx="'+(x-7)+'" cy="95" r="'+(px>32?8.5:10)+'" fill="#fff"/>'}).join('')+P('M98 142q22 15 44 0',px<=24?13:px<=32?11.5:9)+'</svg>':'<svg x="0" y="10" width="100" height="90" viewBox="14 52 212 190" preserveAspectRatio="xMidYMin slice">'+body('repos')+'<g transform="translate(0 12)">'+head('repos')+'</g></svg>';
+ return '<svg width="'+px+'" height="'+px+'" viewBox="0 0 100 100" role="img" aria-label="Icône de Clovis, '+px+' pixels"><clipPath id="i'+px+'"><rect width="100" height="100" rx="24"/></clipPath><g clip-path="url(#i'+px+')"><rect width="100" height="100" fill="#f7d58b"/>'+inner+'</g></svg>'}
+function word(){return '<svg viewBox="0 0 500 190" aria-hidden="true"><g fill="none" stroke="#16291f" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"><path d="M86 92A42 42 0 1 0 86 152"/><path d="M124 32V164"/><circle cx="204" cy="122" r="42"/><path d="M280 82L312 162L344 82"/><path d="M382 84V162"/><path d="M476 100C466 78 420 78 420 102C420 128 480 117 480 145C480 171 428 171 417 148"/></g><path d="M382 19C391 28 397 34 397 44A15 15 0 0 1 367 44C367 34 373 28 382 19z" fill="#8f1d38" stroke="#8f1d38" stroke-width="4" stroke-linejoin="round"/></svg>'}
+var $=function(i){return document.getElementById(i)},m=$('main'),bs=[].slice.call(document.querySelectorAll('[data-s]'));
+function set(s){var o=m.querySelector('.tilt'),was=o?o.style.transform:'';m.innerHTML=frog(s);var t=m.querySelector('.tilt'),to=t.style.transform;if(was){t.style.transform=was;t.getBoundingClientRect();t.style.transform=to}bs.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.s===s))})}
+bs.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.s)})});set('repos');
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches)addEventListener('pointermove',function(e){var r=m.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/innerWidth,y=(e.clientY-r.top-r.height*.35)/innerHeight;m.querySelectorAll('.pup').forEach(function(p){p.style.transform='translate('+Math.max(-4.5,Math.min(4.5,x*11))+'px,'+Math.max(-4,Math.min(4,y*9))+'px)'})},{passive:true});
+$('wm').innerHTML=word();$('rw').innerHTML=word();$('big').innerHTML=frog('repos');$('rb').innerHTML=frog('repos');
+$('sheet').innerHTML=[['repos','Repos','Il attend, sans insister.'],['ecoute','Écoute','Le micro est ouvert.'],['pense','Réfléchit','Il cherche la réponse.'],['parle','Parle','Il répond.'],['demande','Demande','Rien ne part sans un oui.'],['silence','Silence','Il se tait vraiment.'],['content','Content','C’est fait.'],['desole','Désolé','Ça n’a pas marché.']].map(function(a){return '<figure><div class="f">'+frog(a[0])+'</div><figcaption><h3>'+a[1]+'</h3><span>'+a[2]+'</span></figcaption></figure>'}).join('');
+$('icons').innerHTML=[192,96,48,32,24].map(function(p){return '<figure>'+icon(p)+p+' px</figure>'}).join('');
+})();
+</script>

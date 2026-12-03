@@ -11,7 +11,7 @@ def test_system_prompt_english_has_language_rule():
 
 def test_system_prompt_french_is_unchanged_and_says_french():
     prompt = agent_prompt.system_prompt({"ui_lang": "fr"})
-    assert prompt == agent_prompt.SYSTEM_PROMPT and "Tu parles français" in prompt
+    assert prompt == agent_prompt.SYSTEM_PROMPT and "français par défaut" in prompt
 
 
 @pytest.mark.parametrize("lang", [code for code in i18n.LANGS if code != "fr"])

@@ -52,11 +52,15 @@ _DAY_WORDS = frozenset({"lundi", "mardi", "mercredi", "jeudi", "vendredi", "same
 REASONS = {
     "aucune": "Je n'ai pas d'heure : redis-moi à quelle heure ou dans combien de temps (« à 16 h 45 », « dans 10 minutes »).",
     "plusieurs": "J'ai compris plusieurs heures : redis-moi une seule heure.",
-    "recurrent": "Je ne sais pas répéter un rappel : redis-moi une seule heure.",
-    "jour": "Je sais seulement « aujourd'hui » et « demain » : redis-moi l'heure avec l'un des deux.",
+    # 1.87 (banc du 02/12) : orienter vers ce qui marche au lieu d'affirmer une incapacité. Vérifié dans le code :
+    # l'agenda (`agent_calendar`) crée un événement à toute date ; une routine dite à la voix se lance par sa phrase
+    # (`routine_voice`), aucun déclencheur à heure fixe (`routine_rules.LATER_TRIGGERS`).
+    "recurrent": ("Un rappel ne sert qu'une fois : redis-moi une seule heure. Pour ce qui revient, une routine peut te "
+                  "le dire chaque fois que tu prononces sa phrase : demande « crée une routine »."),
+    "jour": "Un rappel se règle pour aujourd'hui ou demain. Pour un autre jour, demande-moi de le mettre dans ton agenda.",
     "passe": "Cette heure est déjà passée aujourd'hui : dis « demain à … » ou précise l'heure (« 15 heures »).",
     "proche": "C'est dans moins de 5 secondes : je ne peux pas le promettre.",
-    "loin": "C'est dans plus de 7 jours : je ne garde pas un rappel aussi loin.",
+    "loin": "C'est dans plus de 7 jours, trop loin pour un rappel : demande-moi de le mettre dans ton agenda.",
 }
 
 

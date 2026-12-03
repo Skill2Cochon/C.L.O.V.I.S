@@ -430,7 +430,7 @@ def open_page(agent: "Agent", access_id: str, tool: str, origin: str = ORIGIN_TO
 
 
 READ_ONLY_TOOLS = frozenset({"find_contact", "recall", "phone_access", "list_notifications", "read_screen",
-                             policy.ESTIMATE_TOOL})
+                             policy.ESTIMATE_TOOL, "weather"})   # 1.86 : météo, lecture seule
 FAILED_PREFIXES = ("refusé", "sans réponse", "non exécuté", "arrêté", "erreur")
 
 

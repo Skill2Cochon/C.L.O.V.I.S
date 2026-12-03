@@ -30,12 +30,14 @@ PRINCIPLE = ("Tes capacités : tes outils de ce tour et les fonctions listées c
              "agis. Si une fonction est listée ici sans outil, donne à l'utilisateur l'endroit indiqué, tel quel. Si elle "
              "n'est ni dans tes outils ni ci-dessous, dis que tu ne sais pas le faire, sans inventer d'endroit. Les cartes "
              "d'accord et les refus des outils restent.")
-LISTEN_VOICE = ("Écoute muette d'une pièce (réunion, conversation) : l'utilisateur dit « Hey Jarvis, écoute la réunion », "
-                "ou touche + puis « Écouter la conversation ». Tu ne la lances pas toi-même : dis-lui comment.")
-LISTEN_BUTTON = ("Écoute muette d'une pièce (réunion, conversation) : l'utilisateur touche + puis « Écouter la "
-                 "conversation ». Tu ne la lances pas toi-même : dis-lui comment.")
-LISTEN_OFF = ("Écoute muette d'une pièce : éteinte. L'utilisateur l'allume dans Réglages → Écoute → « Écouter en "
-              "silence ». Tu ne l'allumes pas toi-même.")
+# 1.87 (banc du 02/12, F38) : « Tu ne la lances pas toi-même » faisait répondre « je ne peux pas écouter une réunion ».
+# Le modèle dit qu'il SAIT, puis comment l'utilisateur la lance ; il ne la lance toujours pas (aucun outil, garde inchangée).
+LISTEN_VOICE = ("Écoute muette d'une pièce (réunion, conversation). Tu sais le faire : réponds oui, puis dis comment la "
+                "lancer : dire « Hey Jarvis, écoute la réunion », ou toucher + puis « Écouter la conversation ».")
+LISTEN_BUTTON = ("Écoute muette d'une pièce (réunion, conversation). Tu sais le faire : réponds oui, puis dis comment la "
+                 "lancer : toucher + puis « Écouter la conversation ».")
+LISTEN_OFF = ("Écoute muette d'une pièce (réunion, conversation), avec résumé : tu sais le faire, réponds oui. Elle "
+              "est éteinte : l'utilisateur l'allume (pas toi) dans Réglages → Écoute → « Écouter en silence ».")   # 1.87 : cas par défaut du banc (F38), 138 -> 196 car.
 LISTEN_LINES = (LISTEN_VOICE, LISTEN_BUTTON, LISTEN_OFF)
 # 1.72 (D2-d) : la façon de demander (jamais le nom d'un outil absent derrière la porte), seulement écoute allumée.
 LISTEN_KEPT = ("Ce qu'une écoute a gardé (résumé, notes, listes) se relit quand l'utilisateur le demande, par exemple "

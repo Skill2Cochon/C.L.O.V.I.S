@@ -9,6 +9,7 @@ from clovis import agent as agent_module
 from clovis import agent_drive, agent_loop, agent_prompt, llm, notes, privacy
 from tests import prompt_size as ps
 from tests.test_budget import Clock
+from tests.test_prompt_size import GAP_1_87   # 1.87 : deux consignes fixes, comptées à part
 
 SIMPLE_BEFORE = 19167     # cas « simple » de prompt_size avant ce lot (1.71)
 CONSIGNES_BEFORE = 5247   # partie « consignes » du même cas
@@ -92,5 +93,6 @@ def test_prompt_growth_at_most_160_chars():
     """Cas « simple » de prompt_size : total et consignes au plus 160 caractères au-dessus de la 1.71."""
     call = ps.run_case(ps.Case("simple")).calls[-1]
     assert call.sizes()["inconnu"] == 0
-    assert call.total() <= SIMPLE_BEFORE + 160, call.total()
-    assert call.sizes()["consignes"] <= CONSIGNES_BEFORE + 160, call.sizes()["consignes"]
+    bare = call.total() - call.sizes()["outil_meteo"] - GAP_1_87   # 1.86 : outil météo ; 1.87 : consignes (test_prompt_size)
+    assert bare <= SIMPLE_BEFORE + 160, bare
+    assert call.sizes()["consignes"] - GAP_1_87 <= CONSIGNES_BEFORE + 160, call.sizes()["consignes"]

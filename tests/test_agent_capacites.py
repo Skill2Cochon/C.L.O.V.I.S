@@ -25,12 +25,12 @@ PRINCIPLE = ("Tes capacités : tes outils de ce tour et les fonctions listées c
              "agis. Si une fonction est listée ici sans outil, donne à l'utilisateur l'endroit indiqué, tel quel. Si elle "
              "n'est ni dans tes outils ni ci-dessous, dis que tu ne sais pas le faire, sans inventer d'endroit. Les cartes "
              "d'accord et les refus des outils restent.")
-LISTEN_VOICE = ("Écoute muette d'une pièce (réunion, conversation) : l'utilisateur dit « Hey Jarvis, écoute la réunion », "
-                "ou touche + puis « Écouter la conversation ». Tu ne la lances pas toi-même : dis-lui comment.")
-LISTEN_BUTTON = ("Écoute muette d'une pièce (réunion, conversation) : l'utilisateur touche + puis « Écouter la "
-                 "conversation ». Tu ne la lances pas toi-même : dis-lui comment.")
-LISTEN_OFF = ("Écoute muette d'une pièce : éteinte. L'utilisateur l'allume dans Réglages → Écoute → « Écouter en "
-              "silence ». Tu ne l'allumes pas toi-même.")
+LISTEN_VOICE = ("Écoute muette d'une pièce (réunion, conversation). Tu sais le faire : réponds oui, puis dis comment la "
+                "lancer : dire « Hey Jarvis, écoute la réunion », ou toucher + puis « Écouter la conversation ».")   # 1.87
+LISTEN_BUTTON = ("Écoute muette d'une pièce (réunion, conversation). Tu sais le faire : réponds oui, puis dis comment la "
+                 "lancer : toucher + puis « Écouter la conversation ».")   # 1.87 : 155 car. (156 avant)
+LISTEN_OFF = ("Écoute muette d'une pièce (réunion, conversation), avec résumé : tu sais le faire, réponds oui. Elle "
+              "est éteinte : l'utilisateur l'allume (pas toi) dans Réglages → Écoute → « Écouter en silence ».")   # 1.87
 LISTEN_KEPT = ("Ce qu'une écoute a gardé (résumé, notes, listes) se relit quand l'utilisateur le demande, par exemple "
                "« relis le résumé de la réunion ».")   # 1.72 (D2-d) : 136 car.
 ABSENT_ALL = ("Pas offert ce tour : Google, le Drive, le topo du matin. À relier ou allumer dans Réglages → Connexions.")
@@ -72,7 +72,7 @@ def test_the_principle_is_the_exact_text_and_stays_within_its_size():
 
 def test_the_three_listen_lines_are_the_exact_texts_with_their_sizes():
     assert (cap.LISTEN_VOICE, cap.LISTEN_BUTTON, cap.LISTEN_OFF) == (LISTEN_VOICE, LISTEN_BUTTON, LISTEN_OFF)
-    assert (len(LISTEN_VOICE), len(LISTEN_BUTTON), len(LISTEN_OFF)) == (198, 156, 138)
+    assert (len(LISTEN_VOICE), len(LISTEN_BUTTON), len(LISTEN_OFF)) == (198, 155, 196)
 
 
 def test_the_stable_block_is_present_at_every_call_and_stays_under_its_ceiling():

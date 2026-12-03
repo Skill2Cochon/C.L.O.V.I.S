@@ -1,0 +1,22 @@
+
+canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+.actor canvas{max-width:500px;touch-action:pan-y;cursor:grab}.actor canvas:active{cursor:grabbing}
+.hint{font-weight:600}
+.states{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.moods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 20px}
+.moods figure{margin:0;display:grid;gap:10px;align-content:start}.moods .f{background:var(--stage);border-radius:22px;padding:6px}
+.moods figcaption{display:grid;gap:2px}.moods span{color:var(--muted);font-size:16px;line-height:1.4}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px;border-radius:18px}
+.go{justify-self:start;background:#8f1d38;color:#fff}.go:hover{background:#a8294a}.go:disabled{opacity:.55;cursor:default}.go:focus-visible{outline-color:var(--acc)}
+.phone{position:relative;width:min(100%,310px);aspect-ratio:9/18.5;border-radius:40px;background:#fff;border:9px solid #16291f;overflow:hidden;justify-self:center;color:#16291f;display:grid;align-content:start;gap:12px;padding:30px 16px}
+.phone .who{font-weight:750;font-size:17px;padding-bottom:8px;border-bottom:1px solid #dfe5da}
+.phone .m{border-radius:16px;padding:9px 13px;font-size:15px;line-height:1.35;max-width:80%;justify-self:start;background:#edf1e9}.phone .m.me{justify-self:end;background:#d9e9df}
+.phone [hidden]{display:none}
+.phone .you{font-size:15px;font-weight:600;color:#8f1d38;min-height:22px;justify-self:center}
+.phone .ov{position:absolute;right:-4px;bottom:0;width:158px;cursor:grab;touch-action:none}
+.talk{position:absolute;left:14px;right:60px;bottom:142px;display:grid;gap:8px;justify-items:start}
+.say{background:#16291f;color:#fff6df;border-radius:16px 16px 4px 16px;padding:10px 14px;font-size:15px;line-height:1.35}.say:empty{display:none}
+.yn{display:flex;gap:8px}.yn button{background:#8f1d38;color:#fff;min-height:44px}.yn #no{background:#edf1e9;color:#16291f}
+.ban2{background:var(--stage);color:var(--ink);border-radius:24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;align-items:center;padding:8px 24px 8px 44px;gap:20px}
+.ban2 .b{display:grid;gap:16px;font-weight:600;font-size:21px}.ban2 svg{width:min(100%,300px);height:auto}
+@media (max-width:760px){.hero .in,.duo{grid-template-columns:minmax(0,1fr);min-height:0;gap:0}.duo{gap:32px}.word{padding-block:40px 0}.actor{padding-top:8px}.actor canvas{max-width:360px}.moods{grid-template-columns:repeat(2,minmax(0,1fr))}main{gap:64px;padding-block:56px 72px}.ban2{grid-template-columns:minmax(0,1fr) 130px;padding:8px 8px 8px 18px}.ban2 .b{font-size:17px}}

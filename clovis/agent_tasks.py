@@ -24,9 +24,16 @@ LIST_MAX = 20
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ID_RE = re.compile(r"[A-Za-z0-9_-]{1,128}")
 ADD_VERBS = frozenset({"ajoute", "ajouter", "cree", "creer", "mets", "mettre", "note", "noter", "inscris", "inscrire",
-                       "rappelle", "rappeler", "programme", "programmer", "planifie", "planifier"})
+                       "rappelle", "rappeler", "programme", "programmer", "planifie", "planifier",
+                       # 1.87 : demande en anglais (banc du 02/12, E09) ; « note » est commun aux deux langues
+                       "add", "create", "put", "write", "remind", "schedule", "plan"})
 DONE_VERBS = frozenset({"coche", "cocher", "termine", "terminer", "finis", "finir", "fait", "faite", "barre", "barrer",
-                        "marque", "marquer", "valide", "valider", "complete", "completer", "retire", "enleve"})
+                        "marque", "marquer", "valide", "valider", "complete", "completer", "retire", "enleve",
+                        # 1.87 : anglais
+                        "check", "tick", "finish", "finished", "done", "mark", "completed", "cross", "remove"})
+# 1.87 : négation anglaise, en plus de celle du français (`policy._is_negated`). « don't » donne « don t », « can't »
+# « can t » : « t » couvre toutes les formes contractées. Lue dans les 3 mots AVANT le verbe, comme en français.
+EN_NEGATION_BEFORE = frozenset({"not", "never", "don", "dont", "t"})
 
 TOOL = {
     "type": "function",
@@ -96,9 +103,16 @@ def refusal(agent: "Agent", action: str, relaxed: bool = False) -> str | None:
     if action == "add" and not relaxed and (agent._third_party or agent._read_data):
         return REFUSALS["lu"]
     verbs = ADD_VERBS if action == "add" else DONE_VERBS
-    if not agent_connector.has_verb(agent_connector.request_words(agent), verbs):
+    if not ordered(agent_connector.request_words(agent), verbs):
         return REFUSALS["demande"]
     return None
+
+
+def ordered(words: list[str], verbs: frozenset[str]) -> bool:
+    """Un verbe de la liste, ni nié en français (`policy._is_negated`) ni en anglais (`EN_NEGATION_BEFORE`)."""
+    return any(word in verbs and not policy._is_negated(words, index)
+               and not EN_NEGATION_BEFORE.intersection(words[max(0, index - 3):index])
+               for index, word in enumerate(words))
 
 
 def run(agent: "Agent", args: dict) -> str:
