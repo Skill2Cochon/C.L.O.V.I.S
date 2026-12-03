@@ -242,7 +242,8 @@ def test_notes_remind_is_refused_after_a_drive_read(monkeypatch, tmp_path):
 
 
 def test_the_page_hint_is_one_sentence_and_uses_the_same_place_name_as_the_error():
-    page = open("clovis/ui/index.html", encoding="utf-8").read()
+    from pathlib import Path
+    page = Path("clovis/ui/index.html").read_text(encoding="utf-8")
     start = page.index('key: "drive_mode"')
     hint = page[start:page.index("},", start)]
     assert "Connexions" in hint and "bloc du topo" not in hint and hint.count(". ") <= 1
