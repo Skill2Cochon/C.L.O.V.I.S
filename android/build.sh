@@ -54,12 +54,18 @@ echo "==> aapt2 compile"
 "$BT/aapt2.exe" compile --dir "$(win "$ROOT/res")" -o "$(win "$BUILD/res.zip")"
 
 MANIFEST_IN="$ROOT/AndroidManifest.xml"
+OAUTH_JAVA_DIR=""
+OAUTH_SCHEME=""
 if [ -n "${CLOVIS_GOOGLE_CLIENT_ID:-}" ]; then
   [[ "$CLOVIS_GOOGLE_CLIENT_ID" =~ ^[0-9]{6,20}-[a-z0-9]{8,64}\.apps\.googleusercontent\.com$ ]] || { echo "ERREUR : CLOVIS_GOOGLE_CLIENT_ID mal formé" >&2; exit 1; }
   OAUTH_SCHEME="com.googleusercontent.apps.${CLOVIS_GOOGLE_CLIENT_ID%.apps.googleusercontent.com}"
   MANIFEST_IN="$BUILD/AndroidManifest.xml"
   sed "s/com\.googleusercontent\.apps\.123456789012-exempleexempleexempleexempleexem/$OAUTH_SCHEME/g" "$ROOT/AndroidManifest.xml" > "$MANIFEST_IN"
-  echo "==> OAuth Android client ID injecté dans le build (hors git)"
+  OAUTH_JAVA_DIR="$BUILD/oauth_src/app/clovis/pocket"
+  mkdir -p "$OAUTH_JAVA_DIR"
+  sed "s/com\.googleusercontent\.apps\.123456789012-exempleexempleexempleexempleexem/$OAUTH_SCHEME/g" \
+    "$ROOT/src/app/clovis/pocket/OAuthReturn.java" > "$OAUTH_JAVA_DIR/OAuthReturn.java"
+  echo "==> OAuth Android client ID injecté dans le build (manifeste + OAuthReturn, hors git)"
 fi
 
 echo "==> aapt2 link"
@@ -352,9 +358,18 @@ if ls "$BUILD/sherpa/jni/arm64-v8a/"libonnxruntime*.so >/dev/null 2>&1; then
 fi
 
 echo "==> javac"
-find "$ROOT/src" "$BUILD/gen" -name '*.java' | while read -r f; do win "$f"; done > "$BUILD/sources.txt"
+if [ -n "$OAUTH_JAVA_DIR" ]; then
+  { find "$ROOT/src" "$BUILD/gen" -name '*.java' ! -name 'OAuthReturn.java'; echo "$OAUTH_JAVA_DIR/OAuthReturn.java"; } \
+    | while read -r f; do win "$f"; done > "$BUILD/sources.txt"
+else
+  find "$ROOT/src" "$BUILD/gen" -name '*.java' | while read -r f; do win "$f"; done > "$BUILD/sources.txt"
+fi
 "$JBIN/javac" -source 11 -target 11 -Xlint:-options -encoding UTF-8 \
   -classpath "$(win "$ANDROID_JAR");$(win "$ORT_JAR");$(win "$VOSK_JAR");$(win "$JNA_JAR");$(win "$SHERPA_JAR")" -d "$(win "$BUILD/classes")" "@$(win "$BUILD/sources.txt")"
+if [ -n "$OAUTH_SCHEME" ]; then
+  "$JBIN/javap" -constants -cp "$(win "$BUILD/classes")" app.clovis.pocket.OAuthReturn | grep -q "\"$OAUTH_SCHEME\"" \
+    || { echo "ERREUR : OAuthReturn.SCHEME compilé ne correspond pas à $OAUTH_SCHEME" >&2; exit 1; }
+fi
 
 echo "==> d8"
 find "$BUILD/classes" -name '*.class' | while read -r f; do win "$f"; done > "$BUILD/classes.txt"

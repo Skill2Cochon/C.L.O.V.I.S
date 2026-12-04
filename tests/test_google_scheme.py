@@ -424,3 +424,11 @@ def test_shipped_oauth_activity_only_forwards_a_valid_return():
     guard = src.index("if (result == null)")
     assert guard < src.index("startActivity(back)") and guard < src.index("new Thread(")
     assert "finish();\n            return;" in src[guard:guard + 200]
+
+
+def test_build_script_injects_oauth_scheme_into_manifest_and_java():
+    from pathlib import Path
+    build = (Path(__file__).resolve().parent.parent / "android/build.sh").read_text(encoding="utf-8")
+    assert "OAuthReturn.java" in build
+    assert "$OAUTH_JAVA_DIR/OAuthReturn.java" in build
+    assert "javap" in build and "app.clovis.pocket.OAuthReturn" in build
