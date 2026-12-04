@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1 (04/12/2026)
+
+- **Pocket Companion redesign & morphable translucent ruby mascot**: Fresnel glass shell revealing 54 internal 3D golden nodes that smoothly morph by state (`SPHERE` rest, `CUBE` + electric sparks thinking, `WAVE` listening, `!` speaking, `?` questioning, `?!` approval/alert, `♥` petted/happy + hops), synchronized across the app (`clovis/ui/src/js/mascotte.js`) and website (`site/js/mascot.js`), with celadon porcelain (`#E8F0EA`) / Night Lamp (`#161E1B`) themes, time-of-day Nest sky, and comic-bubble onboarding.
+- **Unified voice enrollment & ambient noise check**: added `AmbientNoiseCheck.java` (1.2 s dB ambient meter before training), ~100 Hz high-pass filter, `WordVad` early stop on short utterances, and unified wake + `"parle"` voice training session (`KIND_PRESENCE`).
+- **3 native Android widgets (0 extra permissions)**: `TalkWidget` (1×1 direct voice launch), upgraded `ClovisWidget` (2×1), and `CompanionWidget` (4×2).
+- **Predictive & ergonomic mobile UX (`ux-malin.js`)**: adaptive 2×2 time-of-day + habit-memory home grid, predictive next-step setup chip, animated thinking bubble, Copy / Replay / Retry message actions, thumb-zone follow-up quick bar, live voice transcript strip, draft auto-save, clickable header status pills, instant Settings search, swipe gestures, and haptic/toast feedback across all 10 languages (958 web keys + 413 Android keys).
+- **Google OAuth 2.0 Android production fixes**: enabled `VERIFIED_ONLY` zero-CASA mode on builds with `CLOVIS_GOOGLE_CLIENT_ID`, isolated `youtube.readonly` into its own OAuth token (without `include_granted_scopes`) to satisfy Google's hard restriction against bundling `drive.file` + `youtube.readonly`, and injected `OAUTH_SCHEME` into `OAuthReturn.java` at build time (with `javap` bytecode guard) so Chrome redirects return cleanly to `OAuthRedirectActivity`.
+
 ## 2.0 (03/12/2026)
 
 - Expanded Google OAuth 2.0 connectors across 6 Google Workspace & media services (pure Python stdlib, zero PII logs, full prompt-injection fencing and provenance guards):
