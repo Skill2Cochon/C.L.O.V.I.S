@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3 (06/12/2026)
+
+- **Drive toggle in Capabilities (*Ce que je sais faire*)**: when Drive (`drive.file`) is already authorized via Google Sign-In while `drive_mode` is still off (default), *Ton Drive* now shows **Off → Enable** (`drive_mode = "on"` in 1 tap) instead of prompting for OAuth again.
+- **Meeting widget cold-start sync**: tapping the yellow **Meeting** widget button shortly after app restart now triggers `listenSettingsChanged` and retries starting silent room listening before falling back to *Settings → Listening*.
+
 ## 2.2 (06/12/2026)
 
 - **Zero-duplicate 4×2 Companion Widget + yellow Meeting button**: tapping the mascot or comic bubble now opens C.L.O.V.I.S. (no longer duplicated with Talk/Open), and the three bottom buttons are strictly distinct — **Talk** (ruby), **Meeting** (yellow gold, wired to silent meeting listening via `MainActivity` `ACTION_WIDGET_MEETING` / `onMeeting`), and **Silence**, localized across all 10 Android string catalogs.

@@ -455,7 +455,7 @@
     listenMenuClose(true);
     listenAct("startListen");   // l'app rend toujours true : l'état (confirmation ou refus) se relit trois fois
   };
-  function listenStartMeeting() {
+  function listenStartMeeting(retried) {
     listenPull();
     if (listen.state === "ROOM" || listen.state === "CALL" || listen.state === "ARMING" || listen.state === "CONFIRM") {
       if ($("sheet").classList.contains("open")) closeSheet();
@@ -464,6 +464,11 @@
     if (listenMenuAvailable() && listen.canStart) {
       if ($("sheet").classList.contains("open")) closeSheet();
       listenAct("startListen");
+      return;
+    }
+    if (!retried && listenOk() && serverSettings && serverSettings.mute_listen === "on") {
+      listenCall("listenSettingsChanged");
+      setTimeout(() => listenStartMeeting(true), 600);
       return;
     }
     openSheetOn("ecoute");

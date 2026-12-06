@@ -207,7 +207,7 @@
       topo: on("topo_mode", true) && driveOn, routines: on("routines_mode", true), mute_listen: on("mute_listen", false), style: srv.style_mode !== "off",
       confirm: true, notes: on("notes_mode", true), media: true, notif_levels: true,
     };
-    const off = { topo: srv.topo_mode === "off", routines: srv.routines_mode === "off", style: srv.style_mode === "off", notes: srv.notes_mode === "off" };
+    const off = { drive: driveOn && srv.drive_mode === "off", topo: srv.topo_mode === "off", routines: srv.routines_mode === "off", style: srv.style_mode === "off", notes: srv.notes_mode === "off" };
     return CAP_ROWS.map(([id, label]) => {
       if ((id === "restricted" || id === "hear") && !access) return null;   // accès illisibles (app ancienne) : ni « Bloquée » ni bouton sans effet
       let state = id === "pc" ? "dev" : ledger[id] === "never" || off[id] ? "off" : ready[id] ? "ready" : "todo";
@@ -230,7 +230,7 @@
       const st = document.createElement("span"); st.className = "cap-state " + (row.state === "blocked" ? "todo" : row.state); st.textContent = CAP_STATES[row.state];
       li.append(name, st);
       const spec = CARDS[row.id], act = row.missing.length ? [t("cap_btn_open"), () => ouvrir(row.missing[0])] : CAP_ACTIONS[row.id] || (spec && introFlat(spec));
-      if (row.state === "off") li.append(mk(t("cap_btn_enable"), async () => { await introDecide(row.id, "reopen"); const back = { topo: ["topo_mode", "on"], routines: ["routines_mode", "on"], style: ["style_mode", "exemples"], notes: ["notes_mode", "on"] }[row.id]; if (back) await reglage(back[0], back[1]); renderCapabilities(); }));
+      if (row.state === "off") li.append(mk(t("cap_btn_enable"), async () => { await introDecide(row.id, "reopen"); const back = { drive: ["drive_mode", "on"], topo: ["topo_mode", "on"], routines: ["routines_mode", "on"], style: ["style_mode", "exemples"], notes: ["notes_mode", "on"] }[row.id]; if (back) await reglage(back[0], back[1]); renderCapabilities(); }));
       else if ((row.state === "todo" || row.state === "blocked") && act) li.append(mk(act[0], () => { if (act[1]) act[1](); else introDecide(row.id, "done").then(renderCapabilities); }));
       if (CAP_ACCESS[row.id] && row.state !== "ready" && row.state !== "off" && ["notifications", "accessibility", "contacts"].includes(row.id)) li.append(mk(t("cap_btn_dismiss"), async () => { await introDecide(row.id === "contacts" ? "contacts" : row.id, "never"); renderCapabilities(); }));
       if (PHONE_ACCESS_NOTES[row.id] && row.state !== "ready" && row.state !== "off") li.append(el("div", "hint", withName(PHONE_ACCESS_NOTES[row.id])));
