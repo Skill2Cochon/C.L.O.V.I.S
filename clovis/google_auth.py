@@ -388,14 +388,31 @@ class GoogleAuth:
                 "extra": service,
             }
             self._extra_error = ""
-            params = {
-                "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
-                "scope": " ".join(SCOPES_BY_SERVICE[service]), "state": state,
-                "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
-                "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
-            }
-            if service not in ISOLATED_EXTRA_SERVICES:
-                params["include_granted_scopes"] = "true"
+            isolated = service in ISOLATED_EXTRA_SERVICES
+            isolated_scopes = {s for name in ISOLATED_EXTRA_SERVICES for s in SCOPES_BY_SERVICE.get(name, ())}
+            existing = [s for s in (data.get("scopes") if isinstance(data.get("scopes"), list) else []) if isinstance(s, str)]
+            has_isolated = any(s in isolated_scopes for s in existing)
+            if not isolated and has_isolated:
+                # Évite que Google fusionne une portée isolée (ex. youtube.readonly) avec drive/drivefile via include_granted_scopes.
+                wanted: list[str] = [s for s in existing if s not in isolated_scopes]
+                for s in SCOPES_BY_SERVICE[service]:
+                    if s not in wanted:
+                        wanted.append(s)
+                params = {
+                    "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
+                    "scope": " ".join(wanted), "state": state,
+                    "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
+                    "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
+                }
+            else:
+                params = {
+                    "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
+                    "scope": " ".join(SCOPES_BY_SERVICE[service]), "state": state,
+                    "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
+                    "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
+                }
+                if not isolated:
+                    params["include_granted_scopes"] = "true"
             query = urllib.parse.urlencode(params)
             log.info("google : accès supplémentaire commencé (%s)", service)
             return {"auth_url": f"{AUTH_URL}?{query}", "expires_s": PENDING_S}

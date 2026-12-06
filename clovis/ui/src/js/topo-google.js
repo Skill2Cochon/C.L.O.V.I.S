@@ -45,7 +45,7 @@
     if (!gs || typeof gs !== "object" || !gs.services || typeof gs.services !== "object") return { visible: false, text: "", button: "", fileButton: false };
     if (!googleLinked(gs)) return { visible: true, text: "Le topo du matin est inactif : relie d'abord ton compte Google.", button: "", fileButton: false };
     const auto = topoAuto(ts);
-    if (!auto && !googleDrive(gs)) {
+    if (!auto && !googleDrive(gs) && !googleDriveFile(gs)) {
       const pending = gs.extra_pending === "drive";
       return { visible: true, fileButton: false, button: pending ? "Recommencer l'autorisation" : "Ajouter l'accès au Drive",
         text: pending ? "Autorisation du Drive en cours : termine dans le navigateur, puis reviens ici."

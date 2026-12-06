@@ -222,8 +222,8 @@ final class PhoneAccess {
                         Uri.fromParts("package", activity.getPackageName(), null)));
                 break;
             case OPEN_ROLE_SETTINGS:
-                done = open(activity, new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
-                        || open(activity, new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));
+                done = open(activity, new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS))
+                        || open(activity, new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
                 break;
             case OPEN_BATTERY_SETTINGS:
                 done = openBattery(activity);

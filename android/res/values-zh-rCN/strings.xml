@@ -409,8 +409,9 @@
     <string name="widget_talk_label">和 C.L.O.V.I.S. 说话</string>
     <string name="widget_talk_desc">1×1 直达按钮：点击 C.L.O.V.I.S. 立即开始对话。</string>
     <string name="widget_companion_label">C.L.O.V.I.S. 随身伙伴</string>
-    <string name="widget_companion_desc">带说话、打开和静音快捷按钮的随身伙伴小组件。</string>
-    <string name="widget_companion_prompt">点我就能说话！</string>
+    <string name="widget_companion_desc">口袋伙伴小组件：点击吉祥物打开应用，以及说话、会议（静默监听）和静音按钮。</string>
+    <string name="widget_companion_prompt">已就绪 · 点击打开</string>
     <string name="widget_btn_talk">说话</string>
     <string name="widget_btn_open">打开</string>
+    <string name="widget_btn_meeting">会议</string>
 </resources>

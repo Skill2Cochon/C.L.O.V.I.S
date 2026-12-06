@@ -409,8 +409,9 @@
     <string name="widget_talk_label">Bicara dengan C.L.O.V.I.S.</string>
     <string name="widget_talk_desc">Tombol langsung 1×1: ketuk C.L.O.V.I.S. untuk langsung berbicara.</string>
     <string name="widget_companion_label">Pendamping C.L.O.V.I.S.</string>
-    <string name="widget_companion_desc">Widget pendamping saku dengan tombol cepat Bicara, Buka, dan Hening.</string>
-    <string name="widget_companion_prompt">Ketuk aku untuk bicara!</string>
+    <string name="widget_companion_desc">Widget pendamping: ketuk maskot untuk membuka, plus Bicara, Rapat (dengar senyap), dan Senyap.</string>
+    <string name="widget_companion_prompt">Siap · Ketuk untuk membuka</string>
     <string name="widget_btn_talk">Bicara</string>
     <string name="widget_btn_open">Buka</string>
+    <string name="widget_btn_meeting">Rapat</string>
 </resources>

@@ -159,6 +159,9 @@ public final class MainActivity extends Activity {
                     callbacks.call("onAssist", "");
                 }
                 return null;
+            case Config.ACTION_WIDGET_MEETING:
+                callbacks.call("onMeeting", "");
+                return null;
             case Intent.ACTION_SEND:
             case Intent.ACTION_SEND_MULTIPLE:
                 shares.handle(intent);

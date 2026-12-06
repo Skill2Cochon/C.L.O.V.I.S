@@ -10,6 +10,8 @@ final class Config {
     static final String EXTRA_PAIR_KEY = "k";
     /** Appui long déjà tranché par AssistActivity : MainActivity ouvre l'écoute sans refaire la décision. */
     static final String EXTRA_ASSIST_DECIDED = "app.clovis.pocket.extra.ASSIST_DECIDED";
+    /** Bouton jaune « Réunion » du widget Compagnon : ouvre l'app et déclenche l'écoute silencieuse. */
+    static final String ACTION_WIDGET_MEETING = "app.clovis.pocket.WIDGET_MEETING";
     static final String HEADER_KEY = "X-Clovis-Key";
 
     static final int PING_TIMEOUT_MS = 1500;

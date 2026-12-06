@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.1)
+## 3. Jalons livrés (1.65 → 2.2)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -56,6 +56,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **1.99** : traduction complète en 10 langues des 147 dernières chaînes dynamiques de l'interface sur les 8 derniers modules JS (`intro-capacites.js`, `topo-google.js`, `ecoute.js`, `notifs.js`, `acces.js`, `fil.js`, `parole-envoi.js`, `poll.js` — 904 clés synchronisées par catalogue).
 - **2.0** : (`versionCode=1000`, `targetSdkVersion=35`) suite complète de connecteurs OAuth Google (`gprofile`, `gcontacts`/`agent_contacts`, `gcal` v2 `update`/`calendars`/`freebusy`, `gtasks` v2 multi-listes/`update`, `gmail`/`agent_gmail` recherche/lecture/brouillon, `gdocs_sheets`/`agent_workspace` Docs & Sheets sous `drive.file` non sensible, `gyoutube`/`agent_youtube`) ; séparation `VERIFIED_SERVICES` sans audit CASA, injection `CLOVIS_GOOGLE_CLIENT_ID` au build, générateur `.aab` (`android/build_aab.sh`), pages légales Google Limited Use (`site/privacy.html`, `site/terms.html`) et guide Play Store / OAuth (`docs/PLAY_STORE_AND_OAUTH.md`).
 - **2.1** : (`versionCode=1001`) refonte visuelle « Compagnon de poche » (mascotte rubis translucide Fresnel à formes 3D morphables, onboarding en bulles BD, 3 widgets natifs `TalkWidget`/`ClovisWidget`/`CompanionWidget`), entraînement vocal unifié + sonomètre ambiant (`AmbientNoiseCheck`) + passe-haut ~100 Hz + `WordVad`, refonte UX prédictive (`ux-malin.js`, 958 clés web × 10 langues), mode OAuth `VERIFIED_ONLY` zéro CASA, jeton YouTube isolé (compatible `drive.file`) et injection build-time de `OAUTH_SCHEME` dans `OAuthReturn.java` (garde `javap`).
+- **2.2** : (`versionCode=1002`) widget Compagnon 4×2 sans doublon (mascotte + bulle = Ouvrir, 3 boutons distincts Parler / Réunion jaune écoute silencieuse / Silence, 10 langues Android), ouverture directe de `ACTION_VOICE_INPUT_SETTINGS` pour l'assistant numérique par défaut, correctifs Drive OAuth zéro CASA / sans collision YouTube et bouton « Topo matinal » interactif dans *Ce que je sais faire*.
 
 ---
 

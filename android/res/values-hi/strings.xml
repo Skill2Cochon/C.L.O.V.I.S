@@ -409,8 +409,9 @@
     <string name="widget_talk_label">C.L.O.V.I.S. से बात करें</string>
     <string name="widget_talk_desc">सीधा 1×1 बटन: तुरंत बात करने के लिए C.L.O.V.I.S. पर टैप करें।</string>
     <string name="widget_companion_label">C.L.O.V.I.S. साथी</string>
-    <string name="widget_companion_desc">बात करें, खोलें और शांत करें बटन वाला पॉकेट साथी विजेट।</string>
-    <string name="widget_companion_prompt">बात करने के लिए टैप करें!</string>
+    <string name="widget_companion_desc">साथी विजेट: खोलने के लिए मैस्कॉट टैप करें, साथ ही बोलें, मीटिंग (शांत सुनना) और चुप बटन।</string>
+    <string name="widget_companion_prompt">तैयार · खोलने के लिए टैप करें</string>
     <string name="widget_btn_talk">बोलें</string>
     <string name="widget_btn_open">खोलें</string>
+    <string name="widget_btn_meeting">मीटिंग</string>
 </resources>

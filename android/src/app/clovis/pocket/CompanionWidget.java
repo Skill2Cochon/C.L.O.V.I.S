@@ -8,12 +8,13 @@ import android.content.Intent;
 import android.widget.RemoteViews;
 
 /**
- * Widget 4x2 « Compagnon C.L.O.V.I.S. » (2.0) : mascotte rubis translucide, bulle BD fixe (aucune donnée privée) et
- * trois boutons tactiles : Parler (écoute directe), Ouvrir l'app et Silence immédiat.
+ * Widget 4x2 « Compagnon C.L.O.V.I.S. » (2.2) : mascotte rubis translucide + bulle BD fixe (ouvrir l'app, zéro doublon)
+ * et trois boutons tactiles distincts : Parler (écoute directe), Réunion (écoute silencieuse) et Silence immédiat.
  */
 public final class CompanionWidget extends AppWidgetProvider {
     private static final int REQUEST_OPEN = 31;
     private static final int REQUEST_SILENCE = 32;
+    private static final int REQUEST_MEETING = 33;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
@@ -24,11 +25,11 @@ public final class CompanionWidget extends AppWidgetProvider {
 
     private static RemoteViews views(Context context) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_companion);
-        PendingIntent talk = TalkWidget.talkIntent(context);
-        views.setOnClickPendingIntent(R.id.widget_comp_mascot, talk);
-        views.setOnClickPendingIntent(R.id.widget_comp_talk, talk);
-        views.setOnClickPendingIntent(R.id.widget_comp_open, openIntent(context));
-        views.setOnClickPendingIntent(R.id.widget_comp_bubble, openIntent(context));
+        PendingIntent open = openIntent(context);
+        views.setOnClickPendingIntent(R.id.widget_comp_mascot, open);
+        views.setOnClickPendingIntent(R.id.widget_comp_bubble, open);
+        views.setOnClickPendingIntent(R.id.widget_comp_talk, TalkWidget.talkIntent(context));
+        views.setOnClickPendingIntent(R.id.widget_comp_meeting, meetingIntent(context));
         views.setOnClickPendingIntent(R.id.widget_comp_silence, silenceIntent(context));
         return views;
     }
@@ -38,6 +39,14 @@ public final class CompanionWidget extends AppWidgetProvider {
                 .setClass(context, MainActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(context, REQUEST_OPEN, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private static PendingIntent meetingIntent(Context context) {
+        Intent intent = new Intent(Config.ACTION_WIDGET_MEETING)
+                .setClass(context, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        return PendingIntent.getActivity(context, REQUEST_MEETING, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 

@@ -409,8 +409,9 @@
     <string name="widget_talk_label">Сказать C.L.O.V.I.S.</string>
     <string name="widget_talk_desc">Прямая кнопка 1×1: нажмите на C.L.O.V.I.S., чтобы сразу заговорить.</string>
     <string name="widget_companion_label">Компаньон C.L.O.V.I.S.</string>
-    <string name="widget_companion_desc">Карманный виджет-компаньон с кнопками Говорить, Открыть и Тишина.</string>
-    <string name="widget_companion_prompt">Нажми, чтобы поговорить!</string>
+    <string name="widget_companion_desc">Виджет-компаньон: нажмите на маскота, чтобы открыть, плюс Говорить, Встреча (тихое прослушивание) и Тишина.</string>
+    <string name="widget_companion_prompt">Готов · Нажмите, чтобы открыть</string>
     <string name="widget_btn_talk">Говорить</string>
     <string name="widget_btn_open">Открыть</string>
+    <string name="widget_btn_meeting">Встреча</string>
 </resources>

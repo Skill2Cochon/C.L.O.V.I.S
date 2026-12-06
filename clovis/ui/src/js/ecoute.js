@@ -455,6 +455,19 @@
     listenMenuClose(true);
     listenAct("startListen");   // l'app rend toujours true : l'état (confirmation ou refus) se relit trois fois
   };
+  function listenStartMeeting() {
+    listenPull();
+    if (listen.state === "ROOM" || listen.state === "CALL" || listen.state === "ARMING" || listen.state === "CONFIRM") {
+      if ($("sheet").classList.contains("open")) closeSheet();
+      return;
+    }
+    if (listenMenuAvailable() && listen.canStart) {
+      if ($("sheet").classList.contains("open")) closeSheet();
+      listenAct("startListen");
+      return;
+    }
+    openSheetOn("ecoute");
+  }
   document.addEventListener("click", (event) => {
     if ($("attach-menu").hidden) return;
     const target = event.target;

@@ -32,7 +32,11 @@
     dictation: { title: t("u8_023"), text: () => (dlAvailable() ? t("u8_024") : t("u8_025")),
       main: () => (dlAvailable() ? [t("u8_026"), () => nativeCall("startSttDownload")] : [t("u8_027"), null]) },
     google: { title: t("u8_028"), text: () => t("u8_029"), main: [t("u8_030"), () => openSheetOn("connexions")] },
-    drive: { title: t("u8_031"), text: () => t("u8_032"), main: [t("u8_033"), () => { openSheetOn("connexions"); $("topo-drive").click(); }] },
+    drive: { title: t("u8_031"), text: () => t("u8_032"), main: [t("u8_033"), () => {
+      openSheetOn("connexions");
+      if (googleLinked(google.status) && !$("topo-drive").hidden) $("topo-drive").click();
+      else if (googleLinked(google.status) && !$("topo-drivefile").hidden) $("topo-drivefile").click();
+    }] },
     topo: { title: t("u8_034"), text: () => t("u8_035"), main: [t("u8_027"), null], second: [t("u8_036"), () => reglage("topo_mode", "off")] },
     routines: { title: t("u8_037"), text: () => t("u8_038"),
       main: () => (introState.lastUser ? [t("u8_039"), () => send(t("u8_040") + introState.lastUser)] : [t("u8_041"), () => openSheetOn("actions")]) },
@@ -173,7 +177,7 @@
   const CAP_ACTIONS = {   // lignes sans carte de présentation : bouton direct
     accessibility: [t("cap_btn_open"), () => ouvrir("accessibility")], contacts: [t("cap_btn_open"), () => ouvrir("contacts")],
     hear: [t("cap_btn_open"), () => ouvrir("mic")], restricted: [t("cap_btn_app_details"), () => nativeCall("openAppDetails")],
-    voice: [t("cap_btn_choose"), () => openSheetOn("voix")],
+    voice: [t("cap_btn_choose"), () => openSheetOn("voix")], topo: [t("cap_btn_open"), () => openSheetOn("connexions")],
   };
   function redrawCapabilities() {
     const view = document.querySelector('#sheet .view[data-view="savoir"]');
@@ -192,7 +196,7 @@
     capDownload = dl && dl.state && !["none", "idle", "done", "failed"].includes(dl.state) ? Math.max(0, Math.min(100, Number(dl.pct) || 0)) : -1;
     const vp = grab("getVoiceprint"), pp = grab("getPresencePrint"), sp = grab("getSpeakerPrint"), vs = grab("getVoiceSettings"), wk = grab("getWakeState");
     const gs = google.status || await api("/api/google/status").catch(() => null);
-    const connected = googleLinked(gs), driveOn = googleDrive(gs);   // la définition du topo : une seule pour « relié » et « Drive accordé »
+    const connected = googleLinked(gs), driveOn = googleDrive(gs) || googleDriveFile(gs);   // 2.2 : drive.file (zéro CASA) vaut accès Drive prêt
     const on = (k, d) => (srv[k] === undefined ? d : srv[k] === "on");
     const ready = {
       notifications: notifGranted && srv.copilot !== "off", accessibility: got("accessibility"), restricted: got("restricted"),

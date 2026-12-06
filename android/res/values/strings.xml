@@ -409,8 +409,9 @@
     <string name="widget_talk_label">Talk to C.L.O.V.I.S.</string>
     <string name="widget_talk_desc">Direct 1x1 button: tap C.L.O.V.I.S. to speak right away.</string>
     <string name="widget_companion_label">C.L.O.V.I.S. Companion</string>
-    <string name="widget_companion_desc">Pocket companion widget with quick Talk, Open, and Silence buttons.</string>
-    <string name="widget_companion_prompt">Tap me to talk!</string>
+    <string name="widget_companion_desc">Pocket companion widget: tap mascot to open, plus Talk, Meeting (silent listening), and Silence buttons.</string>
+    <string name="widget_companion_prompt">Ready · Tap to open</string>
     <string name="widget_btn_talk">Talk</string>
     <string name="widget_btn_open">Open</string>
+    <string name="widget_btn_meeting">Meeting</string>
 </resources>

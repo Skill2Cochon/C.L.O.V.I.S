@@ -198,7 +198,18 @@ def test_youtube_extra_uses_isolated_token_without_merging_or_overwriting_primar
         assert auth.has_scope("youtube") and auth.has_scope("drivefile")
         assert auth.access_token() == "tok-primary"
 
-        # 3. Les appels YouTube utilisent le jeton isolé et le rafraîchissent séparément en cas de 401
+        # 3. Ajout ultérieur d'un service non isolé (ex. drive) avec YouTube déjà accordé :
+        # jamais include_granted_scopes=true (sinon Google fusionne drive + youtube.readonly -> 400 invalid_request)
+        drv_start = auth.begin_extra("drive", cid, redir)
+        q3 = dict(urllib.parse.parse_qsl(urllib.parse.urlsplit(drv_start["auth_url"]).query))
+        assert "include_granted_scopes" not in q3
+        drv_scopes = q3["scope"].split()
+        assert "https://www.googleapis.com/auth/drive.readonly" in drv_scopes
+        assert "https://www.googleapis.com/auth/calendar.events" in drv_scopes
+        assert "https://www.googleapis.com/auth/youtube.readonly" not in drv_scopes
+        auth._pending = None
+
+        # 4. Les appels YouTube utilisent le jeton isolé et le rafraîchissent séparément en cas de 401
         net.push(401, {"error": {"message": "expired"}})
         net.push(200, {"access_token": "tok-yt-2", "expires_in": 3600})
         net.push(200, {"items": [{"id": "PL1", "snippet": {"title": "Mix"}, "contentDetails": {"itemCount": 3}}]})

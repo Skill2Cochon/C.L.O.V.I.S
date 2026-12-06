@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2 (06/12/2026)
+
+- **Zero-duplicate 4×2 Companion Widget + yellow Meeting button**: tapping the mascot or comic bubble now opens C.L.O.V.I.S. (no longer duplicated with Talk/Open), and the three bottom buttons are strictly distinct — **Talk** (ruby), **Meeting** (yellow gold, wired to silent meeting listening via `MainActivity` `ACTION_WIDGET_MEETING` / `onMeeting`), and **Silence**, localized across all 10 Android string catalogs.
+- **Default Digital Assistant shortcut fixed**: `PhoneAccess.OPEN_ROLE_SETTINGS` now opens `Settings.ACTION_VOICE_INPUT_SETTINGS` first (landing directly on *Default digital assistant app* where C.L.O.V.I.S. appears at the top) before falling back to `ACTION_MANAGE_DEFAULT_APPS_SETTINGS`.
+- **Google Drive & Morning Briefing (`Topo`) fixes**:
+  - In zero-CASA builds (`VERIFIED_ONLY = True`), `connect_drive("drive")` routes to `drivefile` (`drive.file`) rather than the unregistered CASA-restricted `drive.readonly` scope.
+  - `GoogleAuth.begin_extra` omits `include_granted_scopes=true` whenever an isolated service (such as YouTube) is already granted, preventing Google's `400 invalid_request` scope-collision error.
+  - Capabilities screen (*Ce que je sais faire*) and `topoView` now treat `drive.file` as valid Drive access, and the **Morning briefing (`Topo matinal`)** row button now opens *Settings → Connections* instead of doing nothing.
+
 ## 2.1 (04/12/2026)
 
 - **Pocket Companion redesign & morphable translucent ruby mascot**: Fresnel glass shell revealing 54 internal 3D golden nodes that smoothly morph by state (`SPHERE` rest, `CUBE` + electric sparks thinking, `WAVE` listening, `!` speaking, `?` questioning, `?!` approval/alert, `♥` petted/happy + hops), synchronized across the app (`clovis/ui/src/js/mascotte.js`) and website (`site/js/mascot.js`), with celadon porcelain (`#E8F0EA`) / Night Lamp (`#161E1B`) themes, time-of-day Nest sky, and comic-bubble onboarding.

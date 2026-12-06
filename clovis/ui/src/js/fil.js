@@ -147,6 +147,7 @@
     },
     onAttachment: (info) => { if (info && info.id) addPending({ id: String(info.id), name: String(info.name || "fichier"), kind: String(info.kind || "other"), size: Number(info.size) || 0 }); },
     onAssist: () => { native.stopSpeaking(); native.listen(); },
+    onMeeting: () => { if (typeof listenStartMeeting === "function") listenStartMeeting(); },
     onWakeState: (info) => renderWake(info),
     // Niveau sonore (0 à 1) mesuré par l'app : un nombre, jamais de son. source : "mic" ou "voice".
     onAudioLevel: (level, source) => orbView.setAudioLevel(level, source),

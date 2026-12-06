@@ -409,8 +409,9 @@
     <string name="widget_talk_label">Parler à C.L.O.V.I.S.</string>
     <string name="widget_talk_desc">Bouton direct 1×1 : appuie sur C.L.O.V.I.S. pour lui parler tout de suite.</string>
     <string name="widget_companion_label">Compagnon C.L.O.V.I.S.</string>
-    <string name="widget_companion_desc">Widget compagnon de poche avec accès directs Parler, Ouvrir et Silence.</string>
-    <string name="widget_companion_prompt">Touche-moi pour parler !</string>
+    <string name="widget_companion_desc">Widget compagnon : touche la mascotte pour ouvrir, plus Parler, Réunion (écoute silencieuse) et Silence.</string>
+    <string name="widget_companion_prompt">Prêt · Touche pour ouvrir</string>
     <string name="widget_btn_talk">Parler</string>
     <string name="widget_btn_open">Ouvrir</string>
+    <string name="widget_btn_meeting">Réunion</string>
 </resources>

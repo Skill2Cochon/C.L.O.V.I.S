@@ -185,6 +185,8 @@ class GoogleHub:
             return 503, {"error": "google indisponible"}
         if not self.connected():
             return 409, {"error": "non_relie"}
+        if service == "drive" and bool(getattr(self._client_mod, "VERIFIED_ONLY", False)):
+            service = "drivefile"   # 2.2 : le client officiel zéro CASA utilise drive.file, jamais drive.readonly (CASA)
         if service not in self._auth_mod.EXTRA_SERVICES:
             return 503, {"error": "google indisponible"}
         if self.has_scope(service):

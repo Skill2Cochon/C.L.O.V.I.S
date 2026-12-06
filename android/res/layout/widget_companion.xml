@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget 4x2 Compagnon de poche : mascotte, bulle BD fixe et 3 accès directs (Parler, Ouvrir, Silence). Aucune donnée privée. -->
+<!-- Widget 4x2 Compagnon de poche : mascotte + bulle BD fixe (ouvrir l'app) et 3 accès distincts (Parler, Réunion, Silence). Aucune donnée privée. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -13,7 +13,7 @@
         android:layout_width="76dp"
         android:layout_height="76dp"
         android:background="@drawable/widget_talk_bg"
-        android:contentDescription="@string/widget_talk_label"
+        android:contentDescription="@string/widget_btn_open"
         android:padding="6dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_widget_mascot" />
@@ -62,15 +62,15 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/widget_comp_open"
+                android:id="@+id/widget_comp_meeting"
                 android:layout_width="0dp"
                 android:layout_height="38dp"
                 android:layout_marginStart="6dp"
-                android:layout_weight="1"
+                android:layout_weight="1.15"
                 android:background="@drawable/widget_pill_gold"
                 android:gravity="center"
                 android:singleLine="true"
-                android:text="@string/widget_btn_open"
+                android:text="@string/widget_btn_meeting"
                 android:textColor="#18261E"
                 android:textSize="13sp"
                 android:textStyle="bold" />
