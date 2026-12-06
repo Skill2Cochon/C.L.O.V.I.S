@@ -3,6 +3,7 @@
     for (const view of document.querySelectorAll("#sheet .view")) view.hidden = view.dataset.view !== name;
     $("sheet-scroll").scrollTop = 0;
     if (name === "apparence") { syncDisplayControls(); drawThumbs(); }
+    if (name === "assistant" && typeof uxRenderAssistantCard === "function") uxRenderAssistantCard();
     if (name === "main") renderSummaries();
     if (name === "savoir") renderCapabilities();
     if (name === "notifs") notifsOpened();
@@ -17,8 +18,8 @@
   // Catégorie masquée quand elle n'a rien à montrer (ancien serveur, page hors de l'app).
   function renderCategories() {
     const row = (name) => document.querySelector('#sheet .cat[data-cat="' + name + '"]');
-    row("assistant").hidden = $("grp-assistant").hidden;
-    $("assistant-empty").hidden = !$("grp-assistant").hidden;
+    row("assistant").hidden = $("grp-assistant").hidden && !native;
+    $("assistant-empty").hidden = !$("grp-assistant").hidden || !!native;
     row("eveil").hidden = !native && $("grp-wake").hidden;
     row("memoire").hidden = $("grp-memory").hidden && $("grp-style").hidden;
     row("actions").hidden = $("grp-actions").hidden;
@@ -42,7 +43,7 @@
     const srv = serverSettings || {}, app = appSettings || {};
     setSummary("apparence", THEME_LABELS[display.theme] + " · " + ORB_NAMES[display.orb]);
     const form = srv.address_form !== undefined ? srv.address_form : app.address_form;
-    const parts = [];
+    const parts = [assistantName];
     if (form !== undefined) parts.push(choiceLabel("address_form", form));
     if (srv.home_country !== undefined) parts.push(choiceLabel("home_country", srv.home_country).replace(/\s*\(\+\d+\)$/, ""));
     setSummary("assistant", parts.join(" · "));

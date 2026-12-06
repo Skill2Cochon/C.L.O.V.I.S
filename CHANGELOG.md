@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4 (06/12/2026)
+
+- **Assistant rename & wake-word training in *Settings → Assistant***: switch instantly in 1 tap between default **Clovis** (`Hey Jarvis`) and your trained custom name without erasing the learned voiceprint, retrain the current wake word, or type a new custom name (2–20 letters) to launch guided wake-word voice training (`startEnroll` + self-test verification) directly from Settings without replaying onboarding.
+- **Capabilities progress & « All / To do » filter (*Ce que je sais faire*)**: added a live readiness progress bar (`X / Y ready`) and quick **All / To do** filter pills at the top of the capabilities list.
+- **Share & Report actions on assistant replies**: added one-tap **Share** (Web Share API with clipboard fallback) and **Report** (local-only reason selector with optional link to *Report a problem*, nothing sent automatically) under every assistant bubble (`ux-malin.js`), localized across all 10 languages (982 web keys).
+- **Obtainium auto-update link**: added an Obtainium one-click install/update button to the project website (`site/index.html`).
+
 ## 2.3 (06/12/2026)
 
 - **Drive toggle in Capabilities (*Ce que je sais faire*)**: when Drive (`drive.file`) is already authorized via Google Sign-In while `drive_mode` is still off (default), *Ton Drive* now shows **Off → Enable** (`drive_mode = "on"` in 1 tap) instead of prompting for OAuth again.

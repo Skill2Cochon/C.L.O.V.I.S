@@ -225,7 +225,7 @@
     box.replaceChildren();
     const mk = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "cap-btn"; b.textContent = label; b.onclick = fn; return b; };
     for (const row of rows) {
-      const li = document.createElement("div"); li.className = "cap-row" + (row.state === "dev" ? " dim" : ""); li.dataset.cap = row.id;
+      const li = document.createElement("div"); li.className = "cap-row" + (row.state === "dev" ? " dim" : ""); li.dataset.cap = row.id; li.dataset.capState = row.state;
       const name = document.createElement("span"); name.className = "cap-name"; name.textContent = row.label + (row.id === "dictation" && capDownload >= 0 ? " : " + capDownload + " %" : "");
       const st = document.createElement("span"); st.className = "cap-state " + (row.state === "blocked" ? "todo" : row.state); st.textContent = CAP_STATES[row.state];
       li.append(name, st);
@@ -242,5 +242,6 @@
       const more = el("button", "linkbtn", t("cap_all_perms")); more.type = "button"; more.dataset.capLink = "android";
       more.onclick = () => nativeCall("openAppDetails"); box.append(more);
     }
+    if (typeof uxRenderCapFilter === "function") uxRenderCapFilter(rows);
     box.removeAttribute("aria-busy");
   }

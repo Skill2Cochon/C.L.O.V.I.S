@@ -26,6 +26,7 @@
     if (en.phase === "closed") en.word = wakeName;
     renderWakeTexts();
     if ($("sheet").classList.contains("open") && serverSettings !== null) renderSettings();
+    if ($("sheet").classList.contains("open") && typeof uxRenderAssistantCard === "function") uxRenderAssistantCard();
   }
   function setNames(patch) {
     names = Object.assign({}, names, patch);
@@ -134,8 +135,20 @@
   const ENROLL_TEXT = t("u7_108");
   const ENROLL_ADVICE = t("u7_109");
   const ENROLL_ALONE = 3, ENROLL_PRESENCE = 5;
-  const en = { phase: "closed", count: 0, alone: 0, presence: 0, aloneOn: false, unified: false, timer: null, target: "wake", word: "Jarvis", ambient: null, raf: 0, t: 0, last: 0 };
+  const en = { phase: "closed", count: 0, alone: 0, presence: 0, aloneOn: false, unified: false, timer: null, target: "wake", word: "Jarvis", customName: "", ambient: null, raf: 0, t: 0, last: 0 };
   const canCheckAmbient = () => !!native && typeof native.checkAmbientNoise === "function";
+  const enTargetWakeName = () => en.customName || wakeName;
+  function enBeginNativeSession() {
+    if (en.customName && native && typeof native.startEnroll === "function") {
+      if (nativeCall("startEnroll", en.customName) === true) return true;
+      en.phase = "result-fail";
+      enView({ title: t("u7_057"), text: t("ob_enroll_cant"), msg: ENROLL_ADVICE, action: t("ob_restart"), cancel: "Fermer" });
+      return false;
+    }
+    nativeCall("setEnrollTarget", en.target);
+    nativeCall("enrollStart");
+    return true;
+  }
   // Étape « nom seul » : forme « Hey <nom> » seulement, et si l'app la connaît (enroll_alone_call). Sinon la séance est celle d'avant.
   function enAloneAvailable() {
     if (en.target !== "wake" || wakePhrase !== "hey" || !appBridge()) return false;
@@ -157,8 +170,9 @@
       count: enPresenceCounter(), msg, action: "Enregistrer" });
   }
   function enAlonePrompt(msg) {
+    const targetName = enTargetWakeName();
     en.phase = "alone-prompt"; enProgress(0);
-    enView({ title: t("u7_111") + wakeName + t("u7_112"), text: t("u7_113") + wakeName + t("u7_114") + ENROLL_ALONE + t("u7_115"),
+    enView({ title: t("u7_111") + targetName + t("u7_112"), text: t("u7_113") + targetName + t("u7_114") + ENROLL_ALONE + t("u7_115"),
       count: enAloneCounter(), msg, action: "Enregistrer" });
   }
   function enFinish() {
@@ -274,32 +288,34 @@
     enView({ title: t("u7_111") + en.word, text: t("u7_117") + en.word + t("u7_118"),
       count: enCounter(), msg, action: "Enregistrer" });
   }
-  function enOpen(target) {
+  function enOpen(target, customName) {
     en.target = target === "presence" ? "presence" : "wake";
-    en.unified = en.target === "wake" && canCheckAmbient();
-    en.word = en.target === "presence" ? "parle" : (appLearnsPhrase() ? wakeCall() : wakeName);
+    en.customName = en.target === "wake" && typeof customName === "string" ? customName.trim() : "";
+    const isCustom = !!en.customName && en.customName.toLowerCase() !== "jarvis";
+    const targetName = enTargetWakeName();
+    const targetCall = wakePhrase === "hey" ? "Hey " + targetName : targetName;
+    en.unified = en.target === "wake" && !isCustom && canCheckAmbient();
+    en.word = en.target === "presence" ? "parle" : (appLearnsPhrase() ? targetCall : targetName);
     en.count = 0; en.alone = 0; en.presence = 0; en.aloneOn = enAloneAvailable();
     $("enroll").classList.add("open");
     en.last = 0; en.raf = requestAnimationFrame(enPaintMascot);
     if (canCheckAmbient()) { enCalmIntro(); return; }
-    nativeCall("setEnrollTarget", en.target);
-    nativeCall("enrollStart");
-    enSpeechIntro("");
+    if (enBeginNativeSession()) enSpeechIntro("");
   }
   function enClose() {
     enProgress(0);
     enStopMascot();
     if (en.phase !== "result-ok" && en.phase !== "result-fail" && en.phase !== "closed" && en.phase !== "calm-intro") nativeCall("enrollCancel");
     en.phase = "closed";
+    en.customName = "";
     $("enroll").classList.remove("open");
     orbView.wake();
     renderVoiceprint(); renderPresence(); renderSummaries();
+    if (typeof uxRenderAssistantCard === "function") uxRenderAssistantCard();
   }
   function enAction() {
     if (en.phase === "calm-intro") {
-      nativeCall("setEnrollTarget", en.target);
-      nativeCall("enrollStart");
-      enSpeechIntro("");
+      if (enBeginNativeSession()) enSpeechIntro("");
     } else if (en.phase === "speech-intro") {
       en.phase = "speech-rec";
       enView({ title: t("u7_119"), text: ENROLL_TEXT, msg: t("u7_120"), busy: true, action: "Commencer" });
@@ -312,7 +328,7 @@
       nativeCall("enrollRecord", "word");
     } else if (en.phase === "alone-prompt") {
       en.phase = "alone-rec";
-      enView({ title: t("u7_111") + wakeName + t("u7_112"), text: t("u7_051"), count: enAloneCounter(), busy: true, action: "Enregistrer" });
+      enView({ title: t("u7_111") + enTargetWakeName() + t("u7_112"), text: t("u7_051"), count: enAloneCounter(), busy: true, action: "Enregistrer" });
       enProgress(ENROLL_WORD_MS);
       nativeCall("enrollRecord", "alone");
     } else if (en.phase === "presence-prompt") {
@@ -322,7 +338,7 @@
       nativeCall("enrollRecord", "presence");
     } else if (en.phase === "result-fail") {
       en.count = 0; en.alone = 0; en.presence = 0; en.aloneOn = enAloneAvailable();
-      if (canCheckAmbient()) { enCalmIntro(); } else { nativeCall("setEnrollTarget", en.target); nativeCall("enrollStart"); enSpeechIntro(""); }
+      if (canCheckAmbient()) { enCalmIntro(); } else if (enBeginNativeSession()) { enSpeechIntro(""); }
     } else if (en.phase === "result-ok") {
       enClose();
     }
@@ -359,15 +375,29 @@
   function enrollDone(info) {
     if (en.phase !== "finishing") return;
     enProgress(0);
-    if (info.ok) {
+    const isCustom = !!en.customName && en.customName.toLowerCase() !== "jarvis";
+    const res = isCustom ? nativeJson("enrollResult", null) : null;
+    const passed = !!info.ok && (!isCustom || (!!res && res.tested === true && res.passed === true && String(res.name || "").trim().toLowerCase() === en.customName.toLowerCase()));
+    if (passed) {
       en.phase = "result-ok";
+      if (en.customName) {
+        const applied = en.customName;
+        if (applied.toLowerCase() === "jarvis" && appBridge()) nativeCall("setAppSetting", "assistant_name", "Jarvis");
+        if (appBridge()) appSettings = nativeJson("getAppSettings", appSettings);
+        api("/api/config", { assistant_name: applied }).then((d) => {
+          if (d && !d.error && serverSettings) serverSettings = Object.assign({}, serverSettings, d.settings || { assistant_name: applied });
+        }).catch(() => null);
+        setNames({ app: applied, server: applied });
+        if (typeof uxRenderAssistantCard === "function") uxRenderAssistantCard();
+      }
       const weak = en.target === "wake" && wakePhrase === "hey" && separationWeak(info);
       const both = info.presenceOk === true ? t("ob_enroll_presence_ok") : "";
       enView({ title: en.target === "presence" ? t("u7_121") : t("u7_055"), text: t("u7_122") + String(info.quality || "") + " (" + Number(info.samples || 0) + t("u7_123"),
         msg: [both, weak ? weakText() : ""].filter(Boolean).join(" "), action: "Terminer", cancel: "Fermer" });
     } else {
       en.phase = "result-fail";
-      enView({ title: t("u7_057"), text: String(info.message || ""), msg: ENROLL_ADVICE, action: "Recommencer", cancel: "Fermer" });
+      const why = String((!info.ok && info.message) || (res && res.reason) || (info.ok ? t("ob_selftest_fail") : ""));
+      enView({ title: t("u7_057"), text: why, msg: ENROLL_ADVICE, action: "Recommencer", cancel: "Fermer" });
     }
   }
 

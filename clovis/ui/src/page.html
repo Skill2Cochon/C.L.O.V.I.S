@@ -143,8 +143,25 @@
   input[type=text].set-search { width: 100%; background: var(--surface); border: 2px solid var(--ink); border-radius: 16px; padding: 10px 14px;
     font: inherit; font-size: 15px; font-weight: 600; color: var(--text); box-shadow: 0 2.5px 0 var(--ink-shadow); }
   input[type=text].set-search:focus { outline: none; border-color: var(--accent); }
-  .cat.ux-hide, .list.ux-hide { display: none; }
+  .cat.ux-hide, .list.ux-hide, .cap-row.ux-hide { display: none; }
   .set-empty { text-align: center; padding: 8px 0; font-weight: 700; }
+  .ux-report-box { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--sunk); border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .ux-report-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .ux-report-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .msg.ux-reported { opacity: .78; }
+  .ux-name-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ux-name-chip { border: 2px solid var(--ink); border-radius: 999px; background: var(--sunk); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 700; padding: 6px 13px; box-shadow: 0 2px 0 var(--ink-shadow); }
+  .ux-name-chip.on { background: var(--gold-soft); color: var(--ink); border-color: var(--ink); }
+  .ux-name-acts { flex-wrap: wrap; }
+  .ux-cap-bar { margin: 12px 0 8px; display: flex; flex-direction: column; gap: 8px; }
+  .ux-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .ux-cap-stat { font-size: 13px; font-weight: 800; color: var(--text); }
+  .ux-cap-pills { display: flex; gap: 6px; }
+  .ux-cap-pill { border: 1.5px solid var(--ink); border-radius: 999px; background: var(--sunk); color: var(--text); font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 12px; }
+  .ux-cap-pill.on { background: var(--accent); color: var(--on-accent); }
+  .ux-cap-track { height: 7px; border-radius: 999px; background: var(--sunk); border: 1.5px solid var(--ink); overflow: hidden; }
+  .ux-cap-track i { display: block; height: 100%; background: var(--ok); transition: width .22s ease-out; }
+  .ux-cap-done { text-align: center; padding: 14px 0; font-weight: 700; color: var(--ok); }
 
   /* Fil : bulles BD nettes, gestes repliés, cartes tactiles */
   #feed { flex: 1; overflow-y: auto; padding: 8px 16px 14px; display: flex; flex-direction: column; gap: 13px; overscroll-behavior: contain; }

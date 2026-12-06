@@ -133,7 +133,58 @@
     bar.hidden = false;
   }
 
-  // --- micro-actions sous chaque réponse (Copier / Réécouter) et Réessayer sous les erreurs ---
+  // --- micro-actions sous chaque réponse (Copier / Réécouter / Partager / Signaler) et Réessayer sous les erreurs ---
+  function uxShareText(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return;
+    if (navigator && typeof navigator.share === "function") {
+      navigator.share({ text: clean }).catch((err) => {
+        if (err && err.name === "AbortError") return;
+        uxCopyText(clean);
+      });
+    } else {
+      const done = () => { uxBuzz(12); uxToast(t("ux_shared_copy")); };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(clean).then(done, () => uxCopyFallback(clean, done));
+      } else uxCopyFallback(clean, done);
+    }
+  }
+  function uxToggleReport(node, row) {
+    const existing = node.querySelector(".ux-report-box");
+    if (existing) { existing.remove(); return; }
+    const box = document.createElement("div");
+    box.className = "ux-report-box";
+    const lbl = document.createElement("span");
+    lbl.className = "ux-report-lbl";
+    lbl.textContent = t("ux_rep_prompt");
+    const opts = document.createElement("div");
+    opts.className = "ux-report-opts";
+    for (const label of [t("ux_rep_wrong"), t("ux_rep_inappropriate"), t("ux_rep_offtopic")]) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "msg-act"; b.textContent = label;
+      b.onclick = () => {
+        uxBuzz(10);
+        node.classList.add("ux-reported");
+        box.replaceChildren();
+        const done = document.createElement("span");
+        done.className = "ux-report-lbl";
+        done.textContent = t("ux_rep_thanks");
+        box.appendChild(done);
+        const bugBtn = $("report-problem");
+        if (bugBtn && !bugBtn.hidden) {
+          const sendBug = document.createElement("button");
+          sendBug.type = "button"; sendBug.className = "msg-act"; sendBug.textContent = t("ux_rep_open_bug");
+          sendBug.onclick = () => { bugBtn.click(); };
+          box.appendChild(sendBug);
+        }
+        uxToast(t("ux_rep_thanks"));
+      };
+      opts.appendChild(b);
+    }
+    box.append(lbl, opts);
+    row.after(box);
+    scrollFeed();
+  }
   function uxEnhanceBubble(node, className, text) {
     if (!node) return;
     const clean = String(text || "").trim();
@@ -146,7 +197,13 @@
       const replayBtn = document.createElement("button");
       replayBtn.type = "button"; replayBtn.className = "msg-act"; replayBtn.textContent = t("ux_replay");
       replayBtn.onclick = () => { uxBuzz(8); speak(clean); };
-      row.append(copyBtn, replayBtn);
+      const shareBtn = document.createElement("button");
+      shareBtn.type = "button"; shareBtn.className = "msg-act"; shareBtn.textContent = t("ux_share");
+      shareBtn.onclick = () => uxShareText(clean);
+      const reportBtn = document.createElement("button");
+      reportBtn.type = "button"; reportBtn.className = "msg-act"; reportBtn.textContent = t("ux_report");
+      reportBtn.onclick = () => { uxBuzz(6); uxToggleReport(node, row); };
+      row.append(copyBtn, replayBtn, shareBtn, reportBtn);
       node.appendChild(row);
     } else if (className === "msg error" && uxLastPrompt) {
       const retry = document.createElement("button");
@@ -338,4 +395,212 @@
     });
     uxInstallSettingsSearch();
     uxInstallSheetGestures();
+    uxRenderAssistantCard();
+  }
+
+  // --- nom de l'assistant & entraînement vocal dans Réglages → Assistant (2.4) ---
+  async function uxSwitchAssistantName(target) {
+    const clean = String(target || "").trim();
+    if (!clean) return;
+    if (appBridge()) nativeCall("setAppSetting", "assistant_name", clean);
+    const res = await api("/api/config", { assistant_name: clean }).catch(() => null);
+    if (res && !res.error && serverSettings) {
+      serverSettings = Object.assign({}, serverSettings, res.settings || { assistant_name: clean });
+    }
+    if (appBridge()) appSettings = nativeJson("getAppSettings", appSettings);
+    setNames({ app: clean, server: clean });
+    if (native) renderWake(null);
+    renderSummaries();
+    uxRenderAssistantCard();
+    uxBuzz(12);
+    const display = clean.toLowerCase() === "jarvis" ? "Clovis" : clean;
+    uxToast(t("ux_name_saved", { name: display }));
+  }
+
+  function uxRenderAssistantCard() {
+    const view = document.querySelector('#sheet .view[data-view="assistant"]');
+    if (!view) return;
+    let pane = view.querySelector(".ux-name-pane");
+    if (!pane) {
+      pane = document.createElement("div");
+      pane.className = "pane ux-name-pane";
+      const anchor = $("grp-assistant");
+      if (anchor) view.insertBefore(pane, anchor); else view.appendChild(pane);
+    }
+    const app = appBridge() ? nativeJson("getAppSettings", null) : appSettings;
+    const trained = app && typeof app.voiceprint_name === "string" ? app.voiceprint_name.trim() : "";
+    const curWake = wakeName || "Jarvis";
+    const isDefault = curWake.toLowerCase() === "jarvis";
+    const hasTrained = !!trained && trained.toLowerCase() !== "jarvis";
+    const prevVal = pane.querySelector(".ux-name-input") ? pane.querySelector(".ux-name-input").value : "";
+
+    pane.replaceChildren();
+    const h = document.createElement("h3");
+    h.textContent = t("ux_name_title");
+    const status = document.createElement("div");
+    status.className = "hint ux-name-status";
+    status.textContent = t("ux_name_current", { name: assistantName, wake: wakeCall() });
+    pane.append(h, status);
+
+    const chips = document.createElement("div");
+    chips.className = "ux-name-chips";
+    const defChip = document.createElement("button");
+    defChip.type = "button";
+    defChip.className = "ux-name-chip" + (isDefault ? " on" : "");
+    defChip.textContent = t("ux_name_default_chip");
+    defChip.onclick = () => { if (!isDefault) uxSwitchAssistantName("Jarvis"); };
+    chips.appendChild(defChip);
+    if (hasTrained) {
+      const trChip = document.createElement("button");
+      trChip.type = "button";
+      trChip.className = "ux-name-chip" + (!isDefault && curWake.toLowerCase() === trained.toLowerCase() ? " on" : "");
+      trChip.textContent = t("ux_name_trained_chip", { name: trained });
+      trChip.onclick = () => {
+        if (curWake.toLowerCase() !== trained.toLowerCase()) uxSwitchAssistantName(trained);
+      };
+      chips.appendChild(trChip);
+    }
+    pane.appendChild(chips);
+
+    const lbl = document.createElement("label");
+    lbl.textContent = t("ux_name_new_label");
+    const field = document.createElement("input");
+    field.type = "text";
+    field.className = "ux-name-input";
+    field.maxLength = 20;
+    field.autocomplete = "off";
+    field.spellcheck = false;
+    field.placeholder = t("ux_name_placeholder");
+    field.value = prevVal;
+    const err = document.createElement("div");
+    err.className = "hint field-error ux-name-err";
+    err.hidden = true;
+
+    const actions = document.createElement("div");
+    actions.className = "row ux-name-acts";
+    const trainBtn = document.createElement("button");
+    trainBtn.type = "button";
+    trainBtn.className = "btn yes";
+    trainBtn.textContent = t("ux_name_train_btn");
+    trainBtn.onclick = () => {
+      err.hidden = true;
+      const raw = field.value.trim();
+      if (!raw) {
+        if (native) { uxBuzz(8); enOpen("wake", isDefault ? "" : curWake); }
+        else { err.textContent = t("ux_name_web_hint"); err.hidden = false; }
+        return;
+      }
+      const low = raw.toLowerCase();
+      if (low === "clovis" || low === "jarvis") {
+        field.value = "";
+        uxSwitchAssistantName("Jarvis");
+        return;
+      }
+      if (hasTrained && low === trained.toLowerCase()) {
+        field.value = "";
+        uxSwitchAssistantName(trained);
+        return;
+      }
+      if (!NAME_RE.test(raw)) {
+        err.textContent = t("ob_name_err_format"); err.hidden = false;
+        return;
+      }
+      const checked = native ? String(nativeCall("checkWakeName", raw) || "") : raw.charAt(0).toUpperCase() + raw.slice(1);
+      if (!checked || !NAME_RE.test(checked)) {
+        err.textContent = t("ob_name_err_refused"); err.hidden = false;
+        return;
+      }
+      if (!native) {
+        field.value = "";
+        uxSwitchAssistantName(checked);
+        return;
+      }
+      field.value = "";
+      uxBuzz(10);
+      enOpen("wake", checked);
+    };
+    actions.appendChild(trainBtn);
+
+    if (native) {
+      const retrainBtn = document.createElement("button");
+      retrainBtn.type = "button";
+      retrainBtn.className = "btn";
+      retrainBtn.textContent = t("ux_name_retrain_btn", { name: assistantName });
+      retrainBtn.onclick = () => { uxBuzz(8); enOpen("wake", isDefault ? "" : curWake); };
+      actions.appendChild(retrainBtn);
+    }
+
+    const hint = document.createElement("div");
+    hint.className = "hint";
+    hint.textContent = native ? t("ux_name_keep_hint") : t("ux_name_web_hint");
+    pane.append(lbl, field, err, actions, hint);
+  }
+
+  // --- barre de progression et filtre Tout / À faire sur « Ce que je sais faire » (2.4) ---
+  let uxCapFilter = "all";
+  function uxApplyCapFilter(list) {
+    if (!list) return;
+    let visible = 0;
+    for (const row of list.querySelectorAll(".cap-row")) {
+      const st = row.dataset.capState || "";
+      const hide = uxCapFilter === "todo" && (st === "ready" || st === "dev");
+      row.classList.toggle("ux-hide", hide);
+      if (!hide) visible++;
+    }
+    let doneMsg = list.querySelector(".ux-cap-done");
+    if (uxCapFilter === "todo" && visible === 0) {
+      if (!doneMsg) {
+        doneMsg = document.createElement("div");
+        doneMsg.className = "hint ux-cap-done";
+        doneMsg.textContent = t("ux_cap_all_done");
+        list.prepend(doneMsg);
+      }
+    } else if (doneMsg) {
+      doneMsg.remove();
+    }
+  }
+  function uxRenderCapFilter(rows) {
+    const list = $("cap-list");
+    if (!list || !list.parentElement || !Array.isArray(rows)) return;
+    const actionable = rows.filter((r) => r && r.state !== "dev");
+    const ready = actionable.filter((r) => r.state === "ready").length;
+    const total = actionable.length;
+    const pct = total ? Math.round((ready / total) * 100) : 0;
+
+    let bar = list.parentElement.querySelector(".ux-cap-bar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "ux-cap-bar";
+      list.parentElement.insertBefore(bar, list);
+    }
+    bar.replaceChildren();
+    const top = document.createElement("div");
+    top.className = "ux-cap-top";
+    const stat = document.createElement("span");
+    stat.className = "ux-cap-stat";
+    stat.textContent = t("ux_cap_progress", { done: ready, total });
+    const pills = document.createElement("div");
+    pills.className = "ux-cap-pills";
+    for (const mode of [["all", t("ux_cap_all")], ["todo", t("ux_cap_todo")]]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "ux-cap-pill" + (uxCapFilter === mode[0] ? " on" : "");
+      b.textContent = mode[1];
+      b.onclick = () => {
+        uxBuzz(6);
+        uxCapFilter = mode[0];
+        for (const p of pills.querySelectorAll(".ux-cap-pill")) p.classList.remove("on");
+        b.classList.add("on");
+        uxApplyCapFilter(list);
+      };
+      pills.appendChild(b);
+    }
+    top.append(stat, pills);
+    const track = document.createElement("div");
+    track.className = "ux-cap-track";
+    const fill = document.createElement("i");
+    fill.style.width = pct + "%";
+    track.appendChild(fill);
+    bar.append(top, track);
+    uxApplyCapFilter(list);
   }
