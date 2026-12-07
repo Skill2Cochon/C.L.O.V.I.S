@@ -380,7 +380,7 @@ def _factice_data(root, vector) -> None:
     (root / "bridge.json").write_text(json.dumps({"secret": hh.BRIDGE_KEY}), encoding="utf-8")
     for name, text in {**vector["files"], **{n: "x" for n in vector["ignored_files"]}}.items():
         (root / name).parent.mkdir(parents=True, exist_ok=True)
-        (root / name).write_text(text, encoding="utf-8")
+        (root / name).write_text(text, encoding="utf-8", newline="\r\n")
 
 
 def test_c6_open_reply_vector_is_reproduced_by_the_server(env, monkeypatch):   # noqa: F811

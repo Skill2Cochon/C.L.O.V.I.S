@@ -25,6 +25,8 @@ const handlers = {}, els = {}, calls = [];
 const el = () => ({ innerHTML: "", textContent: "", hidden: false, disabled: false, dataset: {}, value: "", classList: { add() {}, remove() {} }, focus() {} });
 const root = { hidden: true, addEventListener: (t, f) => { handlers[t] = f; }, querySelector: (s) => (els[s] = els[s] || el()) };
 globalThis.window = {};
+globalThis.requestAnimationFrame = () => 1;
+globalThis.cancelAnimationFrame = () => {};
 __STUB__
 globalThis.CSS = { escape: (s) => s };
 globalThis.document = { getElementById: () => root, addEventListener() {}, activeElement: null, hidden: false, visibilityState: "visible", body: { classList: { add() {}, remove() {} } } };

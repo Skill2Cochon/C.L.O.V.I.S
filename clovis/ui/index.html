@@ -151,7 +151,7 @@
   .msg.ux-reported { opacity: .78; }
   .ux-name-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .ux-name-chip { border: 2px solid var(--ink); border-radius: 999px; background: var(--sunk); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 700; padding: 6px 13px; box-shadow: 0 2px 0 var(--ink-shadow); }
-  .ux-name-chip.on { background: var(--gold-soft); color: var(--ink); border-color: var(--ink); }
+  .ux-name-chip.on { background: var(--gold-soft); color: var(--text); border-color: var(--accent); }
   .ux-name-acts { flex-wrap: wrap; }
   .ux-cap-bar { margin: 12px 0 8px; display: flex; flex-direction: column; gap: 8px; }
   .ux-cap-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
@@ -173,8 +173,8 @@
     border-radius: 6px 20px 20px 20px; padding: 11px 15px; font-size: 15.5px; line-height: 1.5; box-shadow: 0 3px 0 var(--ink-shadow); }
   .msg.error { align-self: stretch; color: var(--danger); background: var(--danger-soft); border: 2px solid var(--danger);
     border-radius: 16px; font-size: 14px; font-weight: 600; padding: 9px 13px; }
-  .msg.dropped { align-self: stretch; color: var(--muted); font-size: 13px; padding: 2px 0 2px 10px; box-shadow: inset 3px 0 0 var(--line); }
-  .msg.clovis.own { align-self: stretch; max-width: 100%; background: var(--sunk); border-style: dashed; color: var(--muted); font-size: 13.5px; box-shadow: none; }
+  .msg.dropped { align-self: stretch; color: var(--muted); font-size: 13px; padding: 2px 0 2px 10px; box-shadow: inset 2px 0 0 var(--line); }
+  .msg.clovis.own { align-self: stretch; max-width: 100%; background: var(--sunk); border-style: dashed; color: var(--muted); font-size: 13px; box-shadow: inset 2px 0 0 var(--line); }
   .queue-pill { align-self: flex-end; margin-top: -8px; font-size: 12px; font-weight: 700; color: var(--accent); background: var(--gold-soft); border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 10px; }
   details.gestes { align-self: stretch; color: var(--muted); font-size: 13.5px; background: var(--sunk); border: 1.5px solid var(--line); border-radius: 14px; padding: 4px 12px; }
   details.gestes summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 2px 0; min-height: 28px; }
@@ -6305,7 +6305,7 @@ window.clovisOnboarding = (() => {
   }
   function uxCopyFallback(text, done) {
     try {
-      const ta = document.createElement("textarea");
+      const ta = document.createElement("input");
       ta.value = text; ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
@@ -6732,14 +6732,14 @@ window.clovisOnboarding = (() => {
 
     const lbl = document.createElement("label");
     lbl.textContent = t("ux_name_new_label");
-    const field = document.createElement("input");
-    field.type = "text";
-    field.className = "ux-name-input";
-    field.maxLength = 20;
-    field.autocomplete = "off";
-    field.spellcheck = false;
-    field.placeholder = t("ux_name_placeholder");
-    field.value = prevVal;
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "ux-name-input";
+    nameInput.maxLength = 20;
+    nameInput.autocomplete = "off";
+    nameInput.spellcheck = false;
+    nameInput.placeholder = t("ux_name_placeholder");
+    nameInput.value = prevVal;
     const err = document.createElement("div");
     err.className = "hint field-error ux-name-err";
     err.hidden = true;
@@ -6752,7 +6752,7 @@ window.clovisOnboarding = (() => {
     trainBtn.textContent = t("ux_name_train_btn");
     trainBtn.onclick = () => {
       err.hidden = true;
-      const raw = field.value.trim();
+      const raw = nameInput.value.trim();
       if (!raw) {
         if (native) { uxBuzz(8); enOpen("wake", isDefault ? "" : curWake); }
         else { err.textContent = t("ux_name_web_hint"); err.hidden = false; }
@@ -6760,12 +6760,12 @@ window.clovisOnboarding = (() => {
       }
       const low = raw.toLowerCase();
       if (low === "clovis" || low === "jarvis") {
-        field.value = "";
+        nameInput.value = "";
         uxSwitchAssistantName("Jarvis");
         return;
       }
       if (hasTrained && low === trained.toLowerCase()) {
-        field.value = "";
+        nameInput.value = "";
         uxSwitchAssistantName(trained);
         return;
       }
@@ -6779,11 +6779,11 @@ window.clovisOnboarding = (() => {
         return;
       }
       if (!native) {
-        field.value = "";
+        nameInput.value = "";
         uxSwitchAssistantName(checked);
         return;
       }
-      field.value = "";
+      nameInput.value = "";
       uxBuzz(10);
       enOpen("wake", checked);
     };
@@ -6801,7 +6801,7 @@ window.clovisOnboarding = (() => {
     const hint = document.createElement("div");
     hint.className = "hint";
     hint.textContent = native ? t("ux_name_keep_hint") : t("ux_name_web_hint");
-    pane.append(lbl, field, err, actions, hint);
+    pane.append(lbl, nameInput, err, actions, hint);
   }
 
   // --- barre de progression et filtre Tout / À faire sur « Ce que je sais faire » (2.4) ---

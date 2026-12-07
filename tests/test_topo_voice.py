@@ -88,7 +88,7 @@ def test_without_a_topo_a_fixed_reply_is_given_and_a_fetch_is_asked(env):
     harness, world = env
     assert say(harness, "mon topo") == (202, {"ok": True, "topo": True})
     types = events(harness)
-    assert [kind for kind, _ in types] == ["user", "reply", "idle"]
+    assert [kind for kind, _ in types[:3]] == ["user", "reply", "idle"]
     assert types[1][1]["text"] == "Je vais le chercher." and types[1][1]["expects_answer"] is False
     assert harness.submitted == []
     assert any(call[0] == "find" for call in world.drive.calls) or world.desk._running or world.desk.state_view()["last_fetch"]

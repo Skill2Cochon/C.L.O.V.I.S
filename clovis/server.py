@@ -1816,7 +1816,7 @@ def retention_jobs(memory_obj: Memory | None, people_store: people.People | None
 # deux le `curl` de `clovis-server` ; le second bâtissait tout l'agent puis tombait sur « Address already in use ».
 BIND_WAIT_S = 15.0   # un premier serveur mort pendant sa mise en route est relayé dans ce délai : jamais sans serveur
 BIND_STEP_S = 1.0
-_ADDR_IN_USE = frozenset(code for code in (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", None)) if code)
+_ADDR_IN_USE = frozenset({errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", 10048)})
 
 
 def open_server(wait_s: float = BIND_WAIT_S, step_s: float = BIND_STEP_S) -> ThreadingHTTPServer | None:

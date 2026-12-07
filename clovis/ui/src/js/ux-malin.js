@@ -37,7 +37,7 @@
   }
   function uxCopyFallback(text, done) {
     try {
-      const ta = document.createElement("textarea");
+      const ta = document.createElement("input");
       ta.value = text; ta.setAttribute("readonly", "");
       ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
@@ -464,14 +464,14 @@
 
     const lbl = document.createElement("label");
     lbl.textContent = t("ux_name_new_label");
-    const field = document.createElement("input");
-    field.type = "text";
-    field.className = "ux-name-input";
-    field.maxLength = 20;
-    field.autocomplete = "off";
-    field.spellcheck = false;
-    field.placeholder = t("ux_name_placeholder");
-    field.value = prevVal;
+    const nameInput = document.createElement("input");
+    nameInput.type = "text";
+    nameInput.className = "ux-name-input";
+    nameInput.maxLength = 20;
+    nameInput.autocomplete = "off";
+    nameInput.spellcheck = false;
+    nameInput.placeholder = t("ux_name_placeholder");
+    nameInput.value = prevVal;
     const err = document.createElement("div");
     err.className = "hint field-error ux-name-err";
     err.hidden = true;
@@ -484,7 +484,7 @@
     trainBtn.textContent = t("ux_name_train_btn");
     trainBtn.onclick = () => {
       err.hidden = true;
-      const raw = field.value.trim();
+      const raw = nameInput.value.trim();
       if (!raw) {
         if (native) { uxBuzz(8); enOpen("wake", isDefault ? "" : curWake); }
         else { err.textContent = t("ux_name_web_hint"); err.hidden = false; }
@@ -492,12 +492,12 @@
       }
       const low = raw.toLowerCase();
       if (low === "clovis" || low === "jarvis") {
-        field.value = "";
+        nameInput.value = "";
         uxSwitchAssistantName("Jarvis");
         return;
       }
       if (hasTrained && low === trained.toLowerCase()) {
-        field.value = "";
+        nameInput.value = "";
         uxSwitchAssistantName(trained);
         return;
       }
@@ -511,11 +511,11 @@
         return;
       }
       if (!native) {
-        field.value = "";
+        nameInput.value = "";
         uxSwitchAssistantName(checked);
         return;
       }
-      field.value = "";
+      nameInput.value = "";
       uxBuzz(10);
       enOpen("wake", checked);
     };
@@ -533,7 +533,7 @@
     const hint = document.createElement("div");
     hint.className = "hint";
     hint.textContent = native ? t("ux_name_keep_hint") : t("ux_name_web_hint");
-    pane.append(lbl, field, err, actions, hint);
+    pane.append(lbl, nameInput, err, actions, hint);
   }
 
   // --- barre de progression et filtre Tout / À faire sur « Ce que je sais faire » (2.4) ---

@@ -482,6 +482,7 @@ MAIN_JS = MAIN_JS[:MAIN_JS.index("</script>")]
 
 LOAD_HARNESS = r"""
 const vm = require("vm");
+const fs = require("fs");
 const handler = (name) => ({
   get(t, p) { if (p === Symbol.toPrimitive) return () => ""; if (p === Symbol.iterator) return function* () {}; if (p === "then") return undefined;
     if (p === "length") return 0; if (p === "classList") return { contains: () => false, add() {}, remove() {}, toggle() {} };
@@ -507,16 +508,18 @@ __STUB__
 const sandbox = new Proxy(globals, { has: () => true, get: (t, p) => (p in t ? t[p] : (p in globalThis ? globalThis[p] : undefined)), set: (t, p, v) => { t[p] = v; return true; } });
 vm.createContext(sandbox);
 let failure = null;
-try { vm.runInContext(process.env.MAIN_JS, sandbox, { timeout: 8000 }); } catch (error) { failure = String(error && error.stack || error); }
+try { vm.runInContext(fs.readFileSync(process.env.MAIN_JS_FILE, "utf8"), sandbox, { timeout: 8000 }); } catch (error) { failure = String(error && error.stack || error); }
 process.stdout.write(JSON.stringify({ failure, theme: store.clovisTheme === undefined }));
 setImmediate(() => process.exit(0));
 """
 
 
 @pytest.mark.skipif(NODE is None, reason="node absent")
-def test_node_the_main_script_loads_without_the_onboarding_block():
+def test_node_the_main_script_loads_without_the_onboarding_block(tmp_path):
     import os
-    env = dict(os.environ, MAIN_JS=MAIN_JS)
+    script_file = tmp_path / "main.js"
+    script_file.write_text(MAIN_JS, encoding="utf-8")
+    env = dict(os.environ, MAIN_JS_FILE=str(script_file))
     out = subprocess.run([NODE, "-"], input=LOAD_HARNESS.replace("__STUB__", NODE_I18N_STUB.replace("window.", "win.", 1)).encode("utf-8"), capture_output=True, timeout=60, env=env)
     assert out.returncode == 0, out.stderr.decode("utf-8", "replace")
     assert json.loads(out.stdout.decode("utf-8"))["failure"] is None
