@@ -1,10 +1,12 @@
 <p align="center"><img src="docs/clovis-banner.png" alt="Clovis, une boule vivante prise dans un réseau de nœuds" width="820"></p>
 
 <p align="center">
-  <a href="https://discord.gg/HxCMQZFzDc"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Clovis Discord"></a>
+  <a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Skill2Cochon/C.L.O.V.I.S/ci.yml?branch=main&style=for-the-badge&label=CI" alt="CI status"></a>
   <a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><img src="https://img.shields.io/github/v/release/Skill2Cochon/C.L.O.V.I.S?style=for-the-badge&label=APK&color=8e1b3e" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-d4a017?style=for-the-badge" alt="License Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Python-stdlib%20only-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python standard library only">
   <img src="https://img.shields.io/badge/Android-11%2B%20arm64-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 11+ arm64">
+  <a href="https://discord.gg/HxCMQZFzDc"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Clovis Discord"></a>
 </p>
 
 # Clovis
@@ -45,6 +47,17 @@ L'application suit la langue de ton téléphone (10 langues incluses). Les noms 
 9. **Essaie un premier ordre.** Dis « Hey Jarvis », attends le bip, puis : *« Ouvre l'horloge. »*
 10. **Ça ne marche pas ?** Demande sur [Discord](https://discord.gg/HxCMQZFzDc), salon **#install-help**, ou [ouvre une issue](https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose). Dans l'appli, *Réglages > Avancés > À propos > Signaler un problème* prépare un rapport que tu relis avant de le publier.
 
+## Briques open source réutilisables
+
+Au-delà de l'application Android, C.L.O.V.I.S. publie sous licence Apache-2.0 des briques d'ingénierie **sans aucune dépendance Python externe** et couvertes par **plus de 8 400 tests automatisés** (`pytest` + bancs Java purs) :
+
+- **CPython 3.14 embarqué dans un APK Java pur sans Gradle ni Chaquopy** ([`tools/python-embarque/`](tools/python-embarque/), `ServerService.java` via JNA).
+- **DSP audio `MelSpectrum` en Java pur** (`MelSpectrum.java`, 72 contrôles unitaires), remplaçant `melspectrogram.onnx`.
+- **Garde-fous déterministes contre les injections de prompt** (`clovis/policy.py`, `clovis/agent_provenance.py`, `clovis/privacy.py`, `clovis/llm_failover.py`) — cloisonnement par nonce, porte de provenance, cartes d'accord, listes noires bancaires/auth et bascule multi-fournisseurs (**Claude / Anthropic**, DeepSeek, Mistral, Gemini, OpenAI, Groq, OpenRouter, serveur local).
+- **Connecteurs Google OAuth 2.0 + PKCE & Workspace en bibliothèque standard** (`clovis/google_auth.py`, `gcal.py`, `gtasks.py`, `gcontacts.py`, `gdocs_sheets.py`, `gmail.py`, `gyoutube.py`).
+
+Installable en paquet Python standard (`pip install -e .`) via [`pyproject.toml`](pyproject.toml).
+
 ## Ce qui sort du téléphone
 
 - **Vers le fournisseur de modèle choisi :** le texte de ta demande, et ce que les outils ont lu pour elle (écran, notifications, contacts, pièces jointes).
@@ -69,7 +82,7 @@ Après un plantage, l'application propose le rapport d'elle-même. **Elle n'envo
 - **Une installation neuve n'est pas encore prouvée.** Le serveur tourne maintenant dans l'application par défaut, sans Termux, mais il n'a été prouvé que sur un téléphone venant d'une version plus ancienne.
 - **Un seul téléphone.** Android 11 ou plus, arm64 (cible Android 15 / `targetSdk 35`). Les autres marques ne sont pas encore essayées.
 - **Ce qui risque de casser sur les autres marques** (signale-le) : l'écoute coupée par l'économiseur de batterie du fabricant (Samsung, Xiaomi, Huawei, Oppo, OnePlus), l'écoute pendant un appel (écrite pour l'application Téléphone de Google), la voix française sans le moteur de Google, la pastille mal placée, trop peu de mémoire pour le grand modèle de dictée.
-- **Aucun client Google fourni.** Il faut créer le sien.
+- **La validation Google OAuth est en cours.** Les APK officiels intègrent déjà le client OAuth Android (Agenda, Tâches, Contacts, Profil et `drive.file`), et tu peux aussi configurer ton propre client Google Cloud dans les Réglages.
 - **La construction ne marche que sous Windows avec Git Bash.**
 
 ## Construire

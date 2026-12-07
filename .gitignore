@@ -24,6 +24,8 @@ __pycache__/
 .pytest_cache/
 .gitnexus/
 .claude/
+*.egg-info/
+dist/
 
 # --- Builds, binaires, archives ---
 android/build/

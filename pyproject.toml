@@ -1,0 +1,68 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clovis-assistant"
+dynamic = ["version"]
+description = "C.L.O.V.I.S. — Local-first, open-source Android voice assistant with an embedded zero-dependency Python 3.14 agent, code-enforced prompt-injection guardrails, and bring-your-own LLM (Claude, DeepSeek, Mistral, Gemini, OpenAI, Groq, local)."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
+requires-python = ">=3.11"
+authors = [
+  { name = "Skill2Cochon" },
+]
+keywords = [
+  "android",
+  "voice-assistant",
+  "llm-agent",
+  "claude",
+  "anthropic",
+  "privacy",
+  "local-first",
+  "prompt-injection-defense",
+  "stdlib-only",
+  "open-source",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: Android",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Java",
+  "Topic :: Communications",
+  "Topic :: Home Automation",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Security",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://clovis-app.vercel.app"
+Repository = "https://github.com/Skill2Cochon/C.L.O.V.I.S"
+Issues = "https://github.com/Skill2Cochon/C.L.O.V.I.S/issues"
+Changelog = "https://github.com/Skill2Cochon/C.L.O.V.I.S/blob/main/CHANGELOG.md"
+Security = "https://github.com/Skill2Cochon/C.L.O.V.I.S/blob/main/SECURITY.md"
+
+[project.scripts]
+clovis = "clovis.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { file = "clovis/VERSION" }
+
+[tool.setuptools.packages.find]
+include = ["clovis*"]
+
+[tool.setuptools.package-data]
+clovis = ["VERSION", "ui/index.html"]

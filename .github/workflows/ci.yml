@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Python, Web UI & Bridge Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install test runner & verify packaging
+        run: |
+          python -m pip install --upgrade pip setuptools pytest
+          python -m pip install --no-deps --no-build-isolation -e .
+
+      - name: Verify Web UI bundle is up to date
+        run: |
+          python tools/page/assembler.py
+          git diff --exit-code clovis/ui/index.html
+
+      - name: Run test suite
+        run: python -m pytest -q
