@@ -170,3 +170,47 @@ def test_news_prefix_and_play_now_force_regenerate(tmp_path, monkeypatch):
     assert s2 == 202 and b2["state"] == "preparing"
     rig.auto.join(10)
     assert len(rig.maker.calls) == 2 and rig.st["etat"] == "pret"
+
+
+def test_asymmetric_duo_anti_parrot_prompts_and_expressive_tones():
+    from clovis import topo_gemini, topo_prompts
+    assert "anti-perroquet" in topo_prompts.SYSTEM.lower()
+    assert "ne répète" in topo_prompts.SYSTEM.lower()
+    assert "stratège" in topo_prompts.VOICES["duo"] and "taquine" in topo_prompts.VOICES["duo"]
+    assert "brève" in topo_prompts.PART_TEXT["discussion2"].lower() and "concis" in topo_prompts.PART_TEXT["discussion2"].lower()
+    assert "\u2014" not in topo_prompts.SYSTEM
+    for val in topo_gemini.TONS.values():
+        assert len(val) > 10 and "\u2014" not in val and "<" not in val
+    assert "pince-sans-rire" in topo_gemini.TONS["amuse"]
+
+
+def test_context_notes_include_duo_dynamic_only_for_duo_debates():
+    from clovis import topo_script
+    from clovis.topo_facts import AgendaItem, TaskItem
+    from clovis.topo_weather import WeatherDay
+    facts_duo = topo_facts.build_facts(
+        date(2026, 12, 9),
+        (WeatherDay("2026-12-09", "Brussels", 3, 10, 20, "nuageux"),),
+        (AgendaItem("2026-12-09", "10:00", "11:00", "Point"),),
+        (TaskItem("Acheter du café", ""),),
+        (),
+        mode="duo",
+    )
+    plans_duo = topo_script.plan_parts(facts_duo)
+    disc_duo = [p for p in plans_duo if p.name == "discussion1"][0]
+    notes_duo = topo_script._context_notes(disc_duo, facts_duo)
+    assert "Dynamique duo" in notes_duo and "ne répète jamais" in notes_duo
+    assert "chaleureux" not in notes_duo and "curieux" not in notes_duo
+
+    facts_solo = topo_facts.build_facts(
+        date(2026, 12, 9),
+        (WeatherDay("2026-12-09", "Brussels", 3, 10, 20, "nuageux"),),
+        (AgendaItem("2026-12-09", "10:00", "11:00", "Point"),),
+        (TaskItem("Acheter du café", ""),),
+        (),
+        mode="solo",
+    )
+    plans_solo = topo_script.plan_parts(facts_solo)
+    disc_solo = [p for p in plans_solo if p.name == "discussion1"][0]
+    notes_solo = topo_script._context_notes(disc_solo, facts_solo)
+    assert "Dynamique duo" not in notes_solo

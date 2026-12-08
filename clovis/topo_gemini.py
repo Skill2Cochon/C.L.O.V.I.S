@@ -52,16 +52,16 @@ _IN_TOKENS = ("total_input_tokens", "input_tokens", "prompt_token_count")
 
 # Les 10 tons fermés (§ 19.2) -> consigne de style FIXE, en français.
 TONS = {
-    "neutre": "Parle naturellement, d'un ton neutre et posé.",
-    "chaleureux": "Parle avec chaleur et bienveillance, avec le sourire dans la voix.",
-    "curieux": "Parle avec curiosité, comme quelqu'un qui veut comprendre.",
-    "pensif": "Parle d'un ton pensif, un peu plus lentement, comme en réfléchissant à voix haute.",
-    "amuse": "Parle d'un ton amusé et léger, avec un petit sourire.",
-    "surpris": "Parle avec de la surprise, un peu plus vivement.",
-    "sceptique": "Parle d'un ton sceptique, avec un léger doute.",
-    "enthousiaste": "Parle avec enthousiasme et de l'énergie, sans crier.",
-    "rassurant": "Parle d'un ton rassurant, calme et doux.",
-    "serieux": "Parle d'un ton sérieux, posé et sans emphase.",
+    "neutre": "Parle d'un ton naturel, fluide et rythmé, comme un animateur de podcast à l'aise.",
+    "chaleureux": "Parle avec une complicité chaleureuse et vivante, avec un vrai sourire dans la voix.",
+    "curieux": "Parle avec une curiosité vive et malicieuse, comme quelqu'un qui creuse un angle inattendu.",
+    "pensif": "Parle d'un ton analytique et posé, légèrement ralenti, comme en formulant une déduction fine.",
+    "amuse": "Parle d'un ton pince-sans-rire et taquin, avec une pointe d'ironie légère et le sourire en coin.",
+    "surpris": "Parle avec une surprise franche et spontanée, un rythme plus vif et une intonation qui monte.",
+    "sceptique": "Parle d'un ton dubitatif, malicieux et un peu piquant, comme en jouant l'avocat du diable.",
+    "enthousiaste": "Parle avec de l'allant, du relief et une énergie communicative de podcast, sans crier.",
+    "rassurant": "Parle d'un ton calme, lucide et apaisant, avec une assurance tranquille.",
+    "serieux": "Parle d'un ton net, incisif et concentré, en allant droit au but sans lourdeur.",
 }
 
 Transport = Callable[[str, dict, bytes, float], "tuple[int, bytes]"]

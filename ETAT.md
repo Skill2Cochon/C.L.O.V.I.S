@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.6)
+## 3. Jalons livrés (1.65 → 2.7)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -58,6 +58,8 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.1** : (`versionCode=1001`) refonte visuelle « Compagnon de poche » (mascotte rubis translucide Fresnel à formes 3D morphables, onboarding en bulles BD, 3 widgets natifs `TalkWidget`/`ClovisWidget`/`CompanionWidget`), entraînement vocal unifié + sonomètre ambiant (`AmbientNoiseCheck`) + passe-haut ~100 Hz + `WordVad`, refonte UX prédictive (`ux-malin.js`, 958 clés web × 10 langues), mode OAuth `VERIFIED_ONLY` zéro CASA, jeton YouTube isolé (compatible `drive.file`) et injection build-time de `OAUTH_SCHEME` dans `OAuthReturn.java` (garde `javap`).
 - **2.2** : (`versionCode=1002`) widget Compagnon 4×2 sans doublon (mascotte + bulle = Ouvrir, 3 boutons distincts Parler / Réunion jaune écoute silencieuse / Silence, 10 langues Android), ouverture directe de `ACTION_VOICE_INPUT_SETTINGS` pour l'assistant numérique par défaut, correctifs Drive OAuth zéro CASA / sans collision YouTube et bouton « Topo matinal » interactif dans *Ce que je sais faire*.
 - **2.3** : (`versionCode=1003`) ligne *Ton Drive* en mode *Éteint → Activer* quand `drive.file` est déjà accordé (`drive_mode` à `off` par défaut) et resynchronisation à froid du bouton widget **Réunion** avant démarrage de l'écoute silencieuse.
+- **2.4 – 2.6** : (`versionCode=1004–1006`) renommage/apprentissage mot d'éveil depuis Réglages, secours local solo masculin (`TopoVoices.chooseSoloMale`), narration podcast contextualisée (`Repères de contexte` Google Agenda / Google Tasks / Open-Meteo), distinction RSS vs newsletter et bouton **Refaire le topo**.
+- **2.7** : (`versionCode=1007`) duo podcast asymétrique anti-perroquet façon NotebookLM (A stratège analytique vs B complice vive/taquine, faits brefs avant débat, zéro répétition) et tons vocaux Gemini plus expressifs (`Charon` / `Aoede`).
 
 ---
 

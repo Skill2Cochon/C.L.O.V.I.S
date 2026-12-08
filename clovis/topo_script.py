@@ -261,6 +261,8 @@ def _context_notes(plan: PartPlan, facts: Facts) -> str:
         )
     if "breve" in keys:
         notes.append("`breve` = information externe (actualité ou newsletter, distincte de l'agenda personnel).")
+    if facts.mode == "duo" and plan.name in ("discussion1", "liens", "discussion2"):
+        notes.append("Dynamique duo : A analyse avec sang-froid, B bouscule ou pique avec pragmatisme ; ne répète jamais ce que l'autre vient de dire et reste bref.")
     return "Repères de contexte :\n- " + "\n- ".join(notes)
 
 

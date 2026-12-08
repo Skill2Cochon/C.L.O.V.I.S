@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.7 (09/12/2026)
+
+- **Topo matinal — duo podcast asymétrique anti-perroquet façon NotebookLM** :
+  - Rôles contrastés et complémentaires dans `topo_prompts.py`, `topo_formats.py` et `topo_script.py` : A (le stratège analytique : faits secs puis déduction logique ou enjeu caché) et B (la complice vive, pragmatique et taquine : contre-pied de terrain, objection maligne, avocat du diable et chute courte).
+  - Règle anti-perroquet absolue : interdiction de répéter, paraphraser ou approuver mollement la réplique précédente ; chaque tour apporte une idée neuve ou un contrepoint.
+  - Faits brefs d'abord, débat intelligent ensuite (zéro remplissage / broderie), et repère de dynamique duo injecté dans les discussions (`discussion1`, `liens`, `discussion2`).
+  - Tons vocaux Gemini (`topo_gemini.py`, `Charon` / `Aoede`) plus expressifs et nuancés (`amuse`, `sceptique`, `surpris`, `enthousiaste`, `pensif`, `serieux`, etc.).
+
 ## 2.6 (09/12/2026)
 
 - **Topo matinal — narration podcast structurée et contextualisée** :
