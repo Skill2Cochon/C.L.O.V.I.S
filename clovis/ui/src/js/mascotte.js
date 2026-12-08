@@ -130,6 +130,19 @@
     })();
     const LK_WAVE = linksFor(WAVE, 0.28);
 
+    // 8. Spirale tournoyante (secoué / tournis kawaii)
+    const SPIRAL = (() => {
+      const pts = [];
+      for (let i = 0; i < NB; i++) {
+        const u = i / (NB - 1);
+        const a = u * TAU * 2.6;
+        const rad = 0.14 + u * 0.58;
+        pts.push([Math.cos(a) * rad, Math.sin(a) * rad, (u - 0.5) * 0.35]);
+      }
+      return pts;
+    })();
+    const LK_SPIRAL = linksFor(SPIRAL, 0.25);
+
     const SHAPES = {
       rest: { pts: SPHERE, lk: LK_SPHERE, spin: 0.0, flat: false, elec: 0.0 },
       sleep: { pts: SPHERE, lk: LK_SPHERE, spin: 0.0, flat: false, elec: 0.0 },
@@ -141,6 +154,8 @@
       interro: { pts: INTERRO, lk: LK_INTERRO, spin: 0.18, flat: true, elec: 0.9 },
       happy: { pts: HEART, lk: LK_HEART, spin: 0.28, flat: true, elec: 0.7 },
       love: { pts: HEART, lk: LK_HEART, spin: 0.22, flat: true, elec: 0.8 },
+      dizzy: { pts: SPIRAL, lk: LK_SPIRAL, spin: 3.4, flat: true, elec: 0.95 },
+      curious: { pts: SPHERE, lk: LK_SPHERE, spin: 0.38, flat: false, elec: 0.65 },
     };
 
     // État de morphing par canevas (WeakMap pour transitions fluides entre formes sans fuite mémoire)
@@ -189,12 +204,25 @@
           tilt = 0.06 + Math.sin(t * 2.4) * 0.03;
         } else if (mood === "think" || mood === "listen") {
           hopY = Math.sin(t * 2.2) * 2.8;
+        } else if (mood === "dizzy") {
+          const wob = Math.sin(t * 14);
+          hopY = Math.sin(t * 7) * 5 - 3;
+          sqX = 1 + wob * 0.09;
+          sqY = 1 - wob * 0.09;
+          tilt = Math.sin(t * 9.5) * 0.18;
+        } else if (mood === "curious") {
+          hopY = Math.sin(t * 3.0) * 3;
+          tilt = 0.12 + fx * 0.14;
         } else if (mood === "sleep") {
           sqY = 0.96 + Math.sin(t * 0.9) * 0.02;
           sqX = 1.03 - Math.sin(t * 0.9) * 0.02;
           hopY = 5;
+        } else if (mood === "rest") {
+          // Micro-respiration douce + léger suivi de l'inclinaison du téléphone (vivant sans agitation)
+          sqY = 1 + Math.sin(t * 1.45) * 0.012;
+          sqX = 1 - Math.sin(t * 1.45) * 0.010;
+          tilt = fx * 0.08;
         }
-        // Au calme (rest) : parfaitement posé / quasi immobile comme demandé !
       }
 
       const R0 = 80 * (1 + (mood === "listen" || mood === "speak" ? lvl * 0.055 : 0));
@@ -269,11 +297,13 @@
         cur[2] += (tgt[2] - cur[2]) * lerp;
       }
 
-      const yaw = mood === "rest" || mood === "sleep"
+      const yaw = mood === "sleep"
         ? 0.62
-        : spec.flat
-          ? Math.sin(t * 1.5) * spec.spin + fx * 0.35
-          : 0.62 + (Number(o.yaw) || t * spec.spin) * 0.85 + fx * 0.4;
+        : mood === "rest"
+          ? 0.62 + fx * 0.42
+          : spec.flat
+            ? (mood === "dizzy" ? t * spec.spin : Math.sin(t * 1.5) * spec.spin) + fx * 0.35
+            : 0.62 + (Number(o.yaw) || t * spec.spin) * 0.85 + fx * 0.4;
       const pit = mood === "think" ? 0.38 + Math.sin(t * 0.9) * 0.18 : (spec.flat ? 0.06 : 0.24) - fy * 0.28;
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pit), sx = Math.sin(pit);
       const scaleShape = mood === "sleep" ? 0.82 : mood === "listen" ? (1 + lvl * 0.12) : 1;
@@ -373,6 +403,23 @@
           ctx.restore();
           continue;
         }
+        if (mood === "dizzy") {
+          // Yeux spirales kawaii qui tournent (secousse)
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(t * (s > 0 ? 7.5 : -7.5));
+          ctx.shadowColor = "rgba(90,15,35,0.45)"; ctx.shadowBlur = 5;
+          ctx.beginPath();
+          for (let k = 0; k <= 26; k++) {
+            const ang = (k / 26) * TAU * 2.1;
+            const rr = (k / 26) * 11.5;
+            const px = Math.cos(ang) * rr, py = Math.sin(ang) * rr;
+            if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+          ctx.lineWidth = 3.2; ctx.strokeStyle = C; ctx.stroke();
+          ctx.restore();
+          continue;
+        }
         if (mood === "happy" || mood === "love") {
           ctx.save();
           ctx.shadowColor = "rgba(90,15,35,0.42)"; ctx.shadowBlur = 5;
@@ -386,7 +433,7 @@
         let rx = compact ? 11 : 9.5, ry = compact ? 16 : 14;
         if (mood === "listen" || mood === "notify" || mood === "interro") { rx *= 1.1; ry *= 1.14; }
         if (mood === "speak") { ry *= 1 + lvl * 0.14; }
-        if (mood === "ask" || mood === "interro") { ry *= (s > 0 ? 1.18 : 0.92); }
+        if (mood === "ask" || mood === "interro" || mood === "curious") { ry *= (s > 0 ? 1.18 : 0.90); }
         ry *= Math.max(0.12, 1 - blink);
         ctx.save();
         ctx.translate(x, y);
@@ -395,10 +442,19 @@
         ctx.fillStyle = C; ctx.fill();
         ctx.restore();
       }
-      if (mood === "happy" || mood === "love" || mood === "notify") {
+      if (mood === "happy" || mood === "love" || mood === "notify" || mood === "dizzy") {
         for (const s of [-1, 1]) {
           ctx.beginPath(); ctx.ellipse(eyeShiftX + s * 34, eyeShiftY + 14, 9, 5.5, 0, 0, TAU);
-          ctx.fillStyle = "rgba(255,164,184,0.52)"; ctx.fill();
+          ctx.fillStyle = mood === "dizzy" ? "rgba(255,134,168,0.68)" : "rgba(255,164,184,0.52)"; ctx.fill();
+        }
+      }
+      if (!compact && mood === "dizzy") {
+        // Petites étoiles dorées qui gravitent autour de la tête
+        for (let i = 0; i < 3; i++) {
+          const a = t * 4.2 + i * (TAU / 3);
+          const sx = Math.cos(a) * 52, sy = -R0 * 0.92 + Math.sin(a) * 10;
+          ctx.beginPath(); ctx.arc(sx, sy, 3.6 + (i % 2), 0, TAU);
+          ctx.fillStyle = i === 0 ? C : O3; ctx.fill();
         }
       }
       ctx.restore();

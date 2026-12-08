@@ -309,6 +309,13 @@ final class ListenCalls implements ListenOfferWatch.Poller, CallOverlay.Buttons 
 
     @Override
     public void transcribe() {
+        // Appui direct de l'utilisateur sur « Transcrire » : retente le service micro (autorisé par Android 14/15 sur geste)
+        if (!CallListenService.running()) {
+            serviceRefused = false;
+            if (CallListenService.begin(appContext)) {
+                serviceRequested = true;
+            }
+        }
         press(Button.TRANSCRIBE);
     }
 

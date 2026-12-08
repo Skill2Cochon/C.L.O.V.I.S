@@ -151,11 +151,33 @@ final class ParakeetTranscriber implements FreeTranscriber, AutoCloseable {
         return samples.length == 0 ? "" : decode(samples);
     }
 
+    /** Normalise doucement une parole faible (même logique que LevelLift, bornée à 8x, sans toucher au bruit pur). */
+    private static void normalizeQuietSpeech(float[] samples) {
+        if (samples.length < LevelLift.MIN_SAMPLES) {
+            return;
+        }
+        short[] pcm = new short[samples.length];
+        for (int i = 0; i < samples.length; i++) {
+            long v = Math.round(samples[i] * 32768.0f);
+            pcm[i] = (short) Math.max(-32768, Math.min(32767, v));
+        }
+        LevelLift.Result lifted = LevelLift.apply(pcm);
+        if (lifted.gain <= 1.05) {
+            return;
+        }
+        float gain = (float) Math.min(8.0, lifted.gain);
+        for (int i = 0; i < samples.length; i++) {
+            float v = samples[i] * gain;
+            samples[i] = v > 1.0f ? 1.0f : (v < -1.0f ? -1.0f : v);
+        }
+    }
+
     /** Une passe de reconnaissance (fil dédié, jamais le fil audio). */
     private String decode(float[] samples) {
         if (closed) {
             throw new DecodeFailedException("moteur fermé", null);
         }
+        normalizeQuietSpeech(samples);
         long audioMs = samples.length * 1000L / SAMPLE_RATE;
         long t0 = System.nanoTime();
         OfflineStream stream = null;

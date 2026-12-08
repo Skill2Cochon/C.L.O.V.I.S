@@ -18,13 +18,17 @@ public final class CompanionWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+        AppLocale.init(context);
+        WidgetMascot.Mood mood = WidgetMascot.moodForNow();
         for (int id : appWidgetIds) {
-            manager.updateAppWidget(id, views(context));
+            manager.updateAppWidget(id, buildViews(context, mood));
         }
     }
 
-    private static RemoteViews views(Context context) {
+    static RemoteViews buildViews(Context context, WidgetMascot.Mood mood) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_companion);
+        views.setImageViewBitmap(R.id.widget_comp_mascot, WidgetMascot.render(mood));
+        views.setTextViewText(R.id.widget_comp_bubble, WidgetMascot.bubbleText(context, mood));
         PendingIntent open = openIntent(context);
         views.setOnClickPendingIntent(R.id.widget_comp_mascot, open);
         views.setOnClickPendingIntent(R.id.widget_comp_bubble, open);

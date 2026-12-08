@@ -968,6 +968,40 @@ class TopoDesk(PcFetch, ArrivalMixin):
             self._bus.emit("audio", {})   # hors du verrou ; la page masque la barre
         return 202, {"ok": True, "state": "pending"}
 
+    def play_now(self) -> tuple[int, dict]:
+        """Bouton « Écouter mon topo maintenant » dans Réglages : joue aussitôt si prêt, sinon fabrique et lance dès prêt.
+        Si le topo du jour n'est qu'un secours local solo et qu'une clé Gemini est désormais prête, il le remplace."""
+        from . import topo_engine
+        reason = self.inactive_reason()
+        if reason:
+            return 503, {"ok": False, "error": reason}
+        with self._lock:
+            self._expire_playing()
+            today = self._now_local().date().isoformat()
+            day = self._day(today)
+            card = Card.from_dict(day["card"]) if day else None
+            if card is not None and self._received(day):
+                can_upgrade = (
+                    day.get("source") == "auto"
+                    and self.auto is not None
+                    and getattr(self.auto, "is_local_today", lambda _d: False)(today)
+                    and topo_engine.choose(self._config(), directory=self.dir) is not None
+                )
+                if not can_upgrade:
+                    if day["playing"]:
+                        return 200, {"ok": True, "state": "playing"}
+                    self._claim_day(day)
+                    pos = 0 if day["finished"] else day["position_s"]
+                    self._command_set("play", "page", today, pos, PAGE_COMMAND_TTL_S)
+                    return 200, {"ok": True, "state": "playing"}
+                day.update(card=None, taken=False, playing=False, paused=False, finished=False, position_s=0)
+                self._unlink(self._file(today))
+                self._touch()
+                self.auto.reset_for_upgrade(today)
+            self._bonjour_wait = {"until": self._mono() + BONJOUR_WAIT_S, "source": "topo", "deferred": False, "check": None}
+        self._kick_auto("manuel")
+        return 202, {"ok": True, "state": "preparing"}
+
     def _locked_gate(self, check: object, locked_hint: bool = False) -> tuple[bool, str]:
         """(bloqué, raison) pour une lecture demandée à la voix. Téléphone ouvert : (faux, ""). Verrouillé : réglage
         `topo_locked_voice` ; en `voix_reconnue`, seule l'attestation EXACTE « accepte » portée par la commande même (jamais

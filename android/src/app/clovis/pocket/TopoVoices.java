@@ -202,4 +202,78 @@ final class TopoVoices {
         String sx = speakerOf(x.name);
         return !sx.isEmpty() && sx.equals(speakerOf(y.name));
     }
+
+    /**
+     * Choisit UNE seule voix masculine française de haute qualité pour le secours local solo :
+     * préfère le réseau ({@code frb-network}) quand {@code preferNetwork} vaut vrai, et retombe
+     * proprement sur la meilleure voix masculine hors ligne sinon, sans jamais choisir une voix féminine
+     * tant qu'une voix masculine existe.
+     */
+    static Entry chooseSoloMale(List<Entry> all, String region, String preferred, boolean preferNetwork) {
+        List<Entry> wanted = frenchSorted(all, region);
+        if (wanted.isEmpty()) {
+            return null;
+        }
+        String prefName = preferred == null ? "" : preferred;
+        Entry prefEntry = null;
+        for (Entry e : wanted) {
+            if (!prefName.isEmpty() && e.name.equals(prefName) && maleRank(e) > 0) {
+                prefEntry = e;
+                break;
+            }
+        }
+        if (prefEntry != null) {
+            Entry upgraded = null;
+            for (Entry e : wanted) {
+                if (e.networkRequired == preferNetwork && (e == prefEntry || sameSpeaker(prefEntry, e))) {
+                    if (upgraded == null || e.quality > upgraded.quality) {
+                        upgraded = e;
+                    }
+                }
+            }
+            return upgraded != null ? upgraded : prefEntry;
+        }
+        final String wantedRegion = normalRegion(region);
+        List<Entry> sorted = new ArrayList<>(wanted);
+        Collections.sort(sorted, (x, y) -> {
+            int byMale = Integer.compare(maleRank(y), maleRank(x));
+            if (byMale != 0) {
+                return byMale;
+            }
+            int byNet = Boolean.compare(y.networkRequired == preferNetwork, x.networkRequired == preferNetwork);
+            if (byNet != 0) {
+                return byNet;
+            }
+            int byQual = Integer.compare(y.quality, x.quality);
+            if (byQual != 0) {
+                return byQual;
+            }
+            int byRegion = Boolean.compare(
+                    regionOf(y.language).equals(wantedRegion) && !wantedRegion.isEmpty(),
+                    regionOf(x.language).equals(wantedRegion) && !wantedRegion.isEmpty());
+            return byRegion != 0 ? byRegion : x.name.compareTo(y.name);
+        });
+        return sorted.get(0);
+    }
+
+    /** Score masculinité d'une voix : 3 = frb (référence Google FR homme), 2 = autre homme connu, 1 = inconnu, 0 = femme. */
+    static int maleRank(Entry e) {
+        if (e == null) {
+            return 0;
+        }
+        String sp = speakerOf(e.name);
+        String lower = e.name.toLowerCase(Locale.ROOT);
+        if (sp.equals("frb")) {
+            return 3;
+        }
+        if (sp.equals("frd") || sp.equals("cab") || sp.equals("cad")
+                || (lower.contains("male") && !lower.contains("female"))) {
+            return 2;
+        }
+        if (sp.equals("fra") || sp.equals("frc") || sp.equals("vlf") || sp.equals("caa") || sp.equals("cac")
+                || sp.equals("frca") || lower.contains("female")) {
+            return 0;
+        }
+        return 1;
+    }
 }

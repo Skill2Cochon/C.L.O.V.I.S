@@ -1,7 +1,9 @@
 package app.clovis.pocket;
 
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.os.Handler;
+import android.os.PowerManager;
 import android.util.Log;
 
 import java.io.IOException;
@@ -159,10 +161,21 @@ final class VerdictVoice {
                 Map<String, Object> body = plan(accepted, id, ouiAudio, nonce, available,
                         accepted ? SpeakerGateFactory.forVerdict(app) : null, (card, n) -> VerdictProof.of(app, card, n));
                 String verdictClass = String.valueOf(body.getOrDefault("voice_verdict", ""));
+                if (accepted && isUnlockedForeground(app) && !nonce.isEmpty()
+                        && (SpeakerDecision.VOICE_UNAVAILABLE.equals(verdictClass)
+                                || SpeakerDecision.VOICE_SHORT.equals(verdictClass))) {
+                    String proof = VerdictProof.of(app, String.valueOf(id), nonce);
+                    if (!proof.isEmpty()) {
+                        body.put("voice_verdict", SpeakerDecision.VOICE_ACCEPTED);
+                        body.put("voice_proof", proof);
+                        verdictClass = SpeakerDecision.VOICE_ACCEPTED;
+                    }
+                }
+                final String finalVerdictClass = verdictClass;
                 ClovisHttp.Response response = ClovisHttp.postJson("/api/chat", key, new JSONObject(body),
                         Config.HTTP_TIMEOUT_MS);
                 Log.i(TAG, "verdict transmis (statut " + response.status + ")");
-                main.post(() -> onSent(response.status, response.body, cardId, verdictClass));
+                main.post(() -> onSent(response.status, response.body, cardId, finalVerdictClass));
             } catch (IOException | RuntimeException e) {
                 Log.w(TAG, "verdict non transmis : " + e.getClass().getSimpleName());
             }
@@ -186,5 +199,79 @@ final class VerdictVoice {
             reopenedFor = cardId;
             host.reopen(cardId);
         }
+    }
+
+    /** Reconnaît un verdict oui/non en français ou anglais depuis une dictée libre (hors grammaire Vosk). */
+    static Boolean verdictFromText(String raw, WakeName name) {
+        Boolean v = name != null ? VerdictGrammar.verdictOf(raw, name) : VerdictGrammar.verdictOf(raw);
+        if (v != null) {
+            return v;
+        }
+        String norm = raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z]+", " ").trim();
+        if ("yes".equals(norm) || "yeah".equals(norm) || "yep".equals(norm)
+                || "yes confirm".equals(norm) || "yes send".equals(norm) || "go ahead".equals(norm)) {
+            return Boolean.TRUE;
+        }
+        if ("no".equals(norm) || "nope".equals(norm) || "cancel".equals(norm)) {
+            return Boolean.FALSE;
+        }
+        return null;
+    }
+
+    private static boolean isUnlockedForeground(Context app) {
+        if (WakeBus.link == null || app == null) {
+            return false;
+        }
+        KeyguardManager km = app.getSystemService(KeyguardManager.class);
+        PowerManager pm = app.getSystemService(PowerManager.class);
+        return pm != null && pm.isInteractive() && (km == null || !km.isKeyguardLocked());
+    }
+
+    /** Envoie un verdict capté au premier plan via dictée Google (téléphone déverrouillé et app ouverte) avec preuve locale. */
+    static void sendForegroundVerdict(Context context, boolean accepted, String cardId) {
+        if (context == null || cardId == null || cardId.isEmpty()) {
+            return;
+        }
+        final Context app = context.getApplicationContext();
+        if (!isUnlockedForeground(app)) {
+            return;
+        }
+        final long id;
+        try {
+            id = Long.parseLong(cardId);
+        } catch (NumberFormatException e) {
+            return;
+        }
+        final String key = new PairingStore(app).key();
+        final String nonce = cardId.equals(WakeBus.confirmId()) ? WakeBus.confirmNonce() : "";
+        if (key.isEmpty() || (accepted && nonce.isEmpty())) {
+            return;
+        }
+        Thread t = new Thread(() -> {
+            try {
+                Map<String, Object> body = new LinkedHashMap<>();
+                body.put("text", accepted ? "oui" : "non");
+                body.put("verdict", accepted);
+                body.put("id", id);
+                if (accepted) {
+                    String proof = VerdictProof.of(app, String.valueOf(id), nonce);
+                    if (proof.isEmpty()) {
+                        return;
+                    }
+                    body.put("voice_verdict", SpeakerDecision.VOICE_ACCEPTED);
+                    body.put("voice_proof", proof);
+                }
+                ClovisHttp.Response response = ClovisHttp.postJson("/api/chat", key, new JSONObject(body),
+                        Config.HTTP_TIMEOUT_MS);
+                if ((response.status == HTTP_ACCEPTED || response.status == HTTP_CONFLICT)
+                        && cardId.equals(WakeBus.confirmId())) {
+                    WakeBus.clearConfirmPending();
+                }
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "verdict dictée non transmis : " + e.getClass().getSimpleName());
+            }
+        }, "clovis-fg-verdict");
+        t.setDaemon(true);
+        t.start();
     }
 }

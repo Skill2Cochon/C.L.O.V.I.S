@@ -258,9 +258,14 @@ def _send(agent: "Agent", target: reply_route.ReplyTarget, text: str, quote: str
         spoken = tr("reply_uncertain", agent_lang(agent), name=target.name, app=app)
         return "Envoi incertain : ne réessaie pas. Dis seulement : « %s »" % spoken
     if target.package == SMS_PACKAGE and target.number:
-        phone.send_sms(target.number, text)
-        _succeeded(agent, target, book, prep)
-        return "SMS envoyé à %s. Dis seulement : « %s »" % (target.name, tr("reply_sent", agent_lang(agent), name=target.name))
+        try:
+            phone.send_sms(target.number, text)
+            _succeeded(agent, target, book, prep)
+            return "SMS envoyé à %s. Dis seulement : « %s »" % (target.name, tr("reply_sent", agent_lang(agent), name=target.name))
+        except phone.PhoneError as error:
+            if getattr(error, "code", "") != "permission":
+                raise
+            log.info("réponse : send_sms indisponible (%s), bascule sur l'écran Messages", getattr(error, "need", ""))
     if _on(agent._get_config(), "reply_when_locked") and agent.desk.lock.locked is True and not _really_unlocked(agent):
         return _hold(agent, target, text, quote)
     agent._approved = ApprovedSend(target.package, text, agent.desk.clock(), target.name)
@@ -326,6 +331,14 @@ def _succeeded(agent: "Agent", target: reply_route.ReplyTarget, book: list[dict]
 
 # ---------------------------------------------------------------- appui « Envoyer » : capture et accord déjà donné
 
+def _same_typed(a: str, b: str) -> bool:
+    if a == b:
+        return True
+    na = " ".join(str(a or "").replace("’", "'").replace("‘", "'").split())
+    nb = " ".join(str(b or "").replace("’", "'").replace("‘", "'").split())
+    return bool(na and na == nb)
+
+
 def tap_override(agent: "Agent", package: str, label: str) -> str | None:
     """Avant un appui : None = règles habituelles ; "" = appui libre (accord déjà donné) ; sinon le refus.
 
@@ -341,21 +354,44 @@ def tap_override(agent: "Agent", package: str, label: str) -> str | None:
         return refusal or ""
     approved = agent._approved
     if (approved is not None and approved.package == package and now - approved.at < APPROVED_S
-            and agent._last_typed == approved.text and _approved_screen(agent, approved)):
+            and _same_typed(agent._last_typed, approved.text) and _approved_screen(agent, approved)):
         agent._approved = None   # un seul usage
         agent._emit("auto", {"summary": "Envoyer la réponse dans %s" % label_of(package), "reason": "accord déjà donné"})
         return ""
     return None
 
 
+def enter_override(agent: "Agent", package: str) -> str | None:
+    """Avant press('enter') : honore aussi l'accord déjà donné (évite une 2e carte quand le modèle valide par Entrée)."""
+    now = agent.desk.clock()
+    approved = agent._approved
+    if (approved is not None and approved.package == package and now - approved.at < APPROVED_S
+            and _same_typed(agent._last_typed, approved.text) and _approved_screen(agent, approved)):
+        agent._approved = None
+        agent._emit("auto", {"summary": "Envoyer la réponse dans %s" % label_of(package), "reason": "accord déjà donné"})
+        return ""
+    return None
+
+
+def _header_matches(header: str, approved_name: str) -> bool:
+    h = policy.plain_name(header or "")
+    a = policy.plain_name(approved_name or "")
+    if not h or not a:
+        return False
+    if h == a:
+        return True
+    hw, aw = h.split(), a.split()
+    return bool(hw and aw and (hw[0] == aw[0] or h in a or a in h))
+
+
 def _approved_screen(agent: "Agent", approved: ApprovedSend) -> bool:
-    """Relecture H2 : l'écran lu avant l'appui montre la conversation de la personne de l'accord (en-tête égal à son
-    nom, pas un groupe) et un champ de saisie qui contient exactement le texte accordé. Sinon : chemin normal (porte)."""
+    """Relecture H2 : l'écran lu avant l'appui montre la conversation de la personne de l'accord (en-tête correspondant
+    à son nom, pas un groupe) et un champ de saisie qui contient exactement le texte accordé. Sinon : chemin normal (porte)."""
     screen = agent._screen
     if screen is None or screen.package != approved.package or not policy.plain_name(approved.name):
         return False
     header, group, field = agent_briefing.conversation_header(screen)
-    return (not group and policy.plain_name(header or "") == policy.plain_name(approved.name)
+    return (not group and _header_matches(header or "", approved.name)
             and policy.field_shows(field, approved.text, agent._last_typed_clear))
 
 
@@ -450,13 +486,14 @@ def offer_held(agent: "Agent"):
         from . import agent_cards   # import tardif : agent_cards importe ce module
         app = label_of(taken.package)
         summary = HELD_CARD % (taken.name, app, taken.text)
-        refusal = agent._confirm("réponse retenue", summary, agent_cards.masked_summary(summary, taken.text))
-        if refusal is not None:
-            if agent._abandon in ("sans_reponse", "remplacee"):   # pas de « non » : elle reste prête pour plus tard
-                agent.desk.held.hold(taken)
-                return None
-            agent._emit("reply", {"text": tr("reply_erased", agent_lang(agent), name=taken.name), "expects_answer": False})
-            continue
+        if agent._confirm_mode() != policy.CONFIRM_NEVER:
+            refusal = agent._confirm("réponse retenue", summary, agent_cards.masked_summary(summary, taken.text))
+            if refusal is not None:
+                if agent._abandon in ("sans_reponse", "remplacee"):   # pas de « non » : elle reste prête pour plus tard
+                    agent.desk.held.hold(taken)
+                    return None
+                agent._emit("reply", {"text": tr("reply_erased", agent_lang(agent), name=taken.name), "expects_answer": False})
+                continue
         follow = _send_held(agent, taken)
         if follow is not None:
             return follow

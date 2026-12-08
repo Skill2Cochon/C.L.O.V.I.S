@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.4)
+## 3. Jalons livrés (1.65 → 2.5)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.

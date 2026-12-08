@@ -4,21 +4,35 @@
   // (GET /api/listen/notes?session=) et pour annuler (/api/listen/undo) : rien d'autre, l'app s'en charge.
   // Rien de ce qui est entendu n'est gardé ici : seulement des états, des nombres et le résultat tant que l'app le tient.
   // listen-pure:begin
-  const LISTEN_WORDS = { ARMING: "Préparation de l'écoute…", ROOM: "Écoute en cours", CALL: "Appel transcrit", CLOSING: "J'analyse ce que j'ai entendu…" };
-  const LISTEN_ACTIONS = { timer: "Lancer le minuteur", alarm: "Régler l'alarme", mail: "Ouvrir le brouillon" };
-  const LISTEN_KINDS = { appel: "Écoute · appel", "pièce": "Écoute · pièce" };
+  const _lT = typeof t === "function";
+  const LISTEN_WORDS = {
+    ARMING: (_lT ? t("listen_w_arming") : "Préparation de l'écoute…"),
+    ROOM: (_lT ? t("listen_w_room") : "Écoute en cours"),
+    CALL: (_lT ? t("listen_w_call") : "Appel transcrit"),
+    CLOSING: (_lT ? t("listen_w_closing") : "J'analyse ce que j'ai entendu…"),
+  };
+  const LISTEN_ACTIONS = {
+    timer: (_lT ? t("listen_act_timer") : "Lancer le minuteur"),
+    alarm: (_lT ? t("listen_act_alarm") : "Régler l'alarme"),
+    mail: (_lT ? t("listen_act_mail") : "Ouvrir le brouillon"),
+  };
+  const LISTEN_KINDS = {
+    appel: (_lT ? t("listen_kind_call") : "Écoute · appel"),
+    "pièce": (_lT ? t("listen_kind_room") : "Écoute · pièce"),
+  };
   function listenStateWord(state) { return Object.prototype.hasOwnProperty.call(LISTEN_WORDS, state) ? LISTEN_WORDS[state] : ""; }
-  function listenDuration(seconds) { return seconds < 60 ? "moins d'1 min" : Math.round(seconds / 60) + " min"; }
+  function listenDuration(seconds) { return seconds < 60 ? (_lT ? t("listen_lt_1m") : "moins d'1 min") : Math.round(seconds / 60) + " min"; }
   function listenMeta(state, seconds, sent) {
     if (state !== "ROOM" && state !== "CALL") return "";
     const blocks = Math.max(0, Number(sent) || 0);
-    return " · " + listenDuration(Math.max(0, Number(seconds) || 0)) + " · " + blocks + (blocks > 1 ? " blocs envoyés" : " bloc envoyé");
+    return " · " + listenDuration(Math.max(0, Number(seconds) || 0)) + " · " + blocks + (blocks > 1 ? (_lT ? t("listen_blocks_p") : " blocs envoyés") : (_lT ? t("listen_blocks_s") : " bloc envoyé"));
   }
   function listenCardLine(kind, seconds, count, accepted) {
-    const parts = ["Écoute", kind];
+    const kindLbl = kind === "appel" ? (_lT ? t("listen_k_call") : "appel") : kind === "pièce" ? (_lT ? t("listen_k_room") : "pièce") : kind;
+    const parts = [(_lT ? t("listen_prefix") : "Écoute"), kindLbl];
     if (typeof seconds === "number" && isFinite(seconds) && seconds >= 0) parts.push(listenDuration(seconds));
-    parts.push(count > 0 ? count + (count > 1 ? " propositions" : " proposition") : "aucune proposition");
-    if (accepted > 0) parts.push(accepted + (accepted > 1 ? " acceptées" : " acceptée"));
+    parts.push(count > 0 ? count + (count > 1 ? (_lT ? t("listen_props_p") : " propositions") : (_lT ? t("listen_props_s") : " proposition")) : (_lT ? t("listen_props_0") : "aucune proposition"));
+    if (accepted > 0) parts.push(accepted + (accepted > 1 ? (_lT ? t("listen_acc_p") : " acceptées") : (_lT ? t("listen_acc_s") : " acceptée")));
     return parts.join(" · ");
   }
   function listenActionLabel(action) {
@@ -51,10 +65,10 @@
   function listenCanStart(info) { return !!info && info.call !== true && (info.state === "IDLE" || info.state === ""); }
   // Ce qu'une séance finie a gardé (GET /api/listen/notes?session=) : résumé, notes et listes, sans bouton. Réponse sans « notes »
   // ou sans « keep » (serveur ancien, erreur 4xx ou 5xx) = échec. Pas de DOM, pas de pont.
-  const KEPT_FOOT = "Les rappels, rendez-vous et mails acceptés ne sont pas ici : ils sont dans leur application.";
-  const KEPT_NOTHING = "Rien n'est gardé de cette écoute.";
-  const KEPT_HOW = "Pour garder aussi le résumé 7 jours : Réglages → Écoute → « Ce qui est gardé ».";
-  const KEPT_FAIL = "Je n'arrive pas à relire ce qui est gardé. Réessaie.";
+  const KEPT_FOOT = (_lT ? t("kept_foot") : "Les rappels, rendez-vous et mails acceptés ne sont pas ici : ils sont dans leur application.");
+  const KEPT_NOTHING = (_lT ? t("kept_nothing") : "Rien n'est gardé de cette écoute.");
+  const KEPT_HOW = (_lT ? t("kept_how") : "Pour garder aussi le résumé 7 jours : Réglages → Écoute → « Ce qui est gardé ».");
+  const KEPT_FAIL = (_lT ? t("kept_fail") : "Je n'arrive pas à relire ce qui est gardé. Réessaie.");
   function listenKeptView(answer) {
     const ok = !!answer && typeof answer === "object" && Array.isArray(answer.notes) && typeof answer.keep === "string";
     if (!ok) return { summary: "", entries: [], lines: [KEPT_FAIL] };

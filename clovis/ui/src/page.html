@@ -110,12 +110,20 @@
   .ux-setup-chip:active { transform: translateY(2px); box-shadow: none; }
   .ux-setup-chip[hidden] { display: none; }
 
-  /* Fil : bulles BD nettes, actions contextuelles (Copier / Réécouter / Réessayer), bulle de réflexion vivante */
-  .msg-acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-  .msg-act { background: var(--sunk); border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 11px;
-    font-size: 13px; font-weight: 700; color: var(--text); min-height: 30px; }
+  /* Fil : bulles BD nettes, micro-icônes discrètes (Gestalt figure-fond), bulle de réflexion vivante */
+  .msg-acts { display: flex; align-items: center; gap: 2px; margin: 6px 0 -4px -6px; flex-wrap: wrap; }
+  .msg-icon { width: 34px; height: 34px; border: 0; border-radius: 999px; background: transparent; color: var(--muted);
+    opacity: .68; display: inline-grid; place-items: center; padding: 0; transition: opacity .15s, background .15s, color .15s, transform .1s; }
+  .msg-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .msg-icon:hover, .msg-icon:focus-visible { opacity: 1; background: var(--sunk); color: var(--text); }
+  .msg-icon:active { transform: scale(.92); background: var(--gold-soft); opacity: 1; }
+  .msg-icon.ok { color: var(--ok); opacity: 1; }
+  .msg-more-menu { display: inline-flex; align-items: center; gap: 6px; margin-left: 4px; }
+  .msg-more-menu[hidden] { display: none; }
+  .msg-act { background: var(--sunk); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px;
+    font-size: 12.5px; font-weight: 600; color: var(--text); min-height: 28px; }
   .msg-act:active { transform: scale(.96); background: var(--gold-soft); }
-  .msg-act.retry { margin-top: 8px; background: var(--surface); color: var(--danger); border-color: var(--danger); display: inline-block; }
+  .msg-act.retry { margin-top: 8px; background: var(--surface); color: var(--danger); border: 1.5px solid var(--danger); display: inline-block; }
   .ux-thinking { align-self: flex-start; display: inline-flex; align-items: center; gap: 9px; background: var(--surface);
     border: 2px solid var(--ink); border-radius: 6px 20px 20px 20px; padding: 10px 15px; font-size: 14px; font-weight: 700;
     color: var(--muted); box-shadow: 0 3px 0 var(--ink-shadow); }
@@ -144,7 +152,9 @@
     font: inherit; font-size: 15px; font-weight: 600; color: var(--text); box-shadow: 0 2.5px 0 var(--ink-shadow); }
   input[type=text].set-search:focus { outline: none; border-color: var(--accent); }
   .cat.ux-hide, .list.ux-hide, .cap-row.ux-hide { display: none; }
-  .set-empty { text-align: center; padding: 8px 0; font-weight: 700; }
+  .set-empty { text-align: center; padding: 10px 0; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .set-empty[hidden] { display: none; }
+  .set-empty-reset { font-size: 13.5px; font-weight: 700; }
   .ux-report-box { margin-top: 8px; padding: 8px 10px; border-radius: 12px; background: var(--sunk); border: 1.5px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
   .ux-report-lbl { font-size: 12px; font-weight: 700; color: var(--muted); }
   .ux-report-opts { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -253,11 +263,11 @@
   .linkbtn { border: 0; background: none; color: var(--accent); font-size: 14.5px; font-weight: 700; padding: 6px 2px; }
   .back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 2px; }
   .group-t { font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 8px 6px 8px; }
-  .list { display: flex; flex-direction: column; background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; overflow: hidden; box-shadow: 0 3px 0 var(--ink-shadow); }
+  .list { display: flex; flex-direction: column; background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 2px 8px rgba(24, 38, 30, .06); }
   .cat { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 16px; border: 0;
     background: transparent; text-align: left; width: 100%; }
   .cat[hidden] { display: none; }
-  .cat + .cat { box-shadow: 0 -1.5px 0 var(--line); }
+  .cat + .cat { box-shadow: 0 -1px 0 var(--line); }
   .cat:active { background: var(--sunk); }
   .cat .lbl { display: flex; flex-direction: column; min-width: 0; }
   .cat .lbl b { font-weight: 700; font-size: 15.5px; }
@@ -269,7 +279,7 @@
   details.adv summary::-webkit-details-marker { display: none; }
   details.adv summary::after { content: "+"; font-size: 18px; line-height: 1; }
   details.adv[open] summary::after { content: "–"; }
-  .pane { background: var(--surface); border: 2px solid var(--ink); border-radius: 20px; padding: 6px 16px 16px; margin-bottom: 14px; box-shadow: 0 3px 0 var(--ink-shadow); }
+  .pane { background: var(--surface); border: 1.5px solid var(--line); border-radius: 20px; padding: 8px 16px 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(24, 38, 30, .06); }
   .pane[hidden] { display: none; }
 
   label { display: block; font-size: 13.5px; font-weight: 700; color: var(--muted); margin: 14px 0 6px; }
@@ -708,7 +718,7 @@
       <!-- Liste « Essentiels d'abord » -->
       <section class="view" data-view="main">
         <div class="view-head"><h2 id="set-title" data-i18n="nav_settings">Réglages</h2><button class="linkbtn" data-close data-i18n="nav_close">Fermer</button></div>
-        <div class="group-t">Essentiels</div>
+        <div class="group-t" data-i18n="set_group_essentials">Essentiels</div>
         <div class="list">
           <button class="cat" data-cat="savoir"><span class="lbl"><b data-i18n="cat_know">Ce que je sais faire</b><span id="sum-savoir"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
           <button class="cat" data-cat="apparence"><span class="lbl"><b data-i18n="cat_appearance">Apparence</b><span id="sum-apparence"></span></span><svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
@@ -805,6 +815,8 @@
           <div data-fields="voice"></div>
           <div class="toggle"><span data-i18n="cap_row_dictation">Dictée haute précision</span><input id="opt-precision" type="checkbox" checked></div>
           <div class="hint" id="dictation-state"></div>
+          <div class="row" id="stt-dl-row" hidden><button class="btn yes" type="button" id="stt-dl-btn"></button></div>
+          <div class="hint" id="stt-dl-prog" hidden></div>
         </div>
       </section>
 
@@ -959,6 +971,7 @@
         <div class="pane" id="topo-box" hidden>
           <label data-i18n="cap_row_topo">Topo du matin</label>
           <div class="hint" id="topo-state" role="status"></div>
+          <div class="row"><button class="btn yes" id="topo-play-now" type="button" hidden data-i18n="topo_btn_play_now">Écouter mon topo maintenant</button></div>
           <div class="row"><button class="btn yes" id="topo-drive" type="button" hidden data-i18n="set_topo_drive">Ajouter l'accès au Drive</button></div>
           <div class="row"><button class="btn yes" id="topo-drivefile" type="button" hidden data-i18n="set_topo_drivefile">Ranger mes topos dans mon Drive</button></div>
           <div class="hint field-error" id="topo-error" hidden></div>

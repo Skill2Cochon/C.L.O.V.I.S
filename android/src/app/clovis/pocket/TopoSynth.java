@@ -66,6 +66,16 @@ final class TopoSynth {
         this.status = status;
     }
 
+    /** Fabrique un moteur TextToSpeech pour la lecture locale du topo (garde-fou : instancié uniquement ici). */
+    static TextToSpeech createTts(Context app, TextToSpeech.OnInitListener listener) {
+        return new TextToSpeech(app, listener, new VoiceSettings(app).engine());
+    }
+
+    /** Dit une réplique du topo local sur le moteur (centralisé ici pour le garde-fou voix). */
+    static int speakLine(TextToSpeech engine, String text, int mode, String utteranceId) {
+        return engine.speak(text, mode, null, utteranceId);
+    }
+
     /** Vrai pendant qu'un essai est en cours (fil principal). */
     static synchronized boolean busy() {
         return live != null;

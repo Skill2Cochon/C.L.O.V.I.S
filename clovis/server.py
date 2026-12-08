@@ -102,12 +102,25 @@ def sync_phone_backend() -> str:
     return phone.set_backend(config)
 
 
+_SCREEN_HINT_KEYS = {
+    phone_bridge.A11Y_MESSAGE: "screen_a11y_off",
+    phone_bridge.DOWN_MESSAGE: "screen_bridge_down",
+    phone_bridge.PERMISSION_MESSAGE: "screen_permission_off",
+    phone_bridge.LISTENER_MESSAGE: "screen_listener_off",
+    phone_bridge.MIC_MESSAGE: "screen_mic_off",
+    phone_bridge.POST_NOTIFICATIONS_MESSAGE: "screen_notif_off",
+}
+
+
 def screen_fields(config: dict) -> dict:
     """`has_portal` et `screen_hint` de /api/events. Mode `termux` : jeton du Portal exigé, comme avant. Mode `app` :
     pont prêt et accessibilité de Clovis active, sans jeton ; sinon phrase claire (accessibilité à activer)."""
     token = str(config.get("portal_token") or "")
     if policy.setting(config, "phone_backend") == policy.PHONE_APP:
         alive, hint = phone.screen_status(token)
+        key = _SCREEN_HINT_KEYS.get(hint)
+        if key:
+            hint = i18n.tr(key, i18n.lang_of(config))
         return {"has_portal": bool(alive), "screen_hint": hint}
     return {"has_portal": bool(token) and phone.portal_alive(token), "screen_hint": ""}
 

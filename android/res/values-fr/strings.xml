@@ -187,6 +187,7 @@
     <string name="listen_voice_start_off">Le démarrage à la voix est coupé : utilise le bouton.</string>
     <string name="listen_no_offer">Il n\'y a pas de proposition d\'écoute à confirmer.</string>
     <string name="listen_needs_parakeet">L\'écoute muette demande la dictée haute précision (Réglages → Voix).</string>
+    <string name="listen_needs_parakeet_model">Le modèle vocal haute précision (Parakeet) n\'est pas encore téléchargé. Ouvre Réglages → Voix pour l\'installer.</string>
     <string name="listen_server_down">Le serveur de Clovis ne répond pas : rien n\'a été écouté.</string>
     <string name="listen_busy">Clovis travaille déjà sur une demande : réessaie dans un instant.</string>
     <string name="listen_call_state_changed">L\'état de l\'appel a changé : rien n\'a été écouté.</string>
@@ -414,4 +415,9 @@
     <string name="widget_btn_talk">Parler</string>
     <string name="widget_btn_open">Ouvrir</string>
     <string name="widget_btn_meeting">Réunion</string>
+    <string name="widget_bubble_listen">Je t\'écoute…</string>
+    <string name="widget_bubble_sleep">Zzz… touche-moi si besoin.</string>
+    <string name="widget_bubble_morning">Bonjour ! Prêt pour la journée.</string>
+    <string name="widget_bubble_happy">Coucou ! Content de te voir.</string>
+    <string name="widget_bubble_evening">Bonsoir ! Un coup de main ?</string>
 </resources>

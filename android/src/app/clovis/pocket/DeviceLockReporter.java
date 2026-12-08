@@ -65,6 +65,7 @@ final class DeviceLockReporter {
             } else if (Intent.ACTION_USER_PRESENT.equals(action)) {
                 report(false, LockPulse.SRC_BROADCAST);
                 WakeNotifier.refreshConfirm(context);
+                WidgetMascot.refreshAll(context, null);
                 fireScreen();
                 fireUnlock();
             } else if (Intent.ACTION_SCREEN_ON.equals(action)) {

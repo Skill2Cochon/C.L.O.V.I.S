@@ -88,6 +88,14 @@ def flag_history(history: list[dict], exchange: str) -> list[dict]:
 
 # ---------------------------------------------------------------- la porte
 
+def _has_user_intent(request_text: str) -> bool:
+    """Vrai si la demande de l'utilisateur contient un ordre d'envoi/réponse/appel explicite (y compris discours indirect)."""
+    words = set(policy.normalize_words(request_text or ""))
+    return bool(words & (policy.SEND_VERBS | policy.CALL_VERBS
+                         | {"reponds", "repond", "repondre", "dis", "ecris", "message", "sms", "whatsapp",
+                            "reply", "tell", "text", "send", "call", "envoie", "envoyer", "envoies"}))
+
+
 def gate_reason(agent: "Agent", tool: str, package: str | None, label: str | None, args: dict) -> str | None:
     """`PORTE_REASON` si ce geste fait sortir une donnée dans un contexte de tiers sans ordre explicite vérifié, sinon None
     (geste non concerné, tour sans tiers, ou ordre vérifié). Ne lève jamais : une erreur interne sur un geste qui sort
@@ -102,6 +110,16 @@ def gate_reason(agent: "Agent", tool: str, package: str | None, label: str | Non
             return None
         if kind == "query" and tool in LOCAL_QUERY_TOOLS and not context & DIRECT_CONTEXTS:
             return None   # H3 : historique ou mémoire seuls
+        # Mode "Aucune carte" (CONFIRM_NEVER) : quand l'utilisateur a explicitement désactivé les cartes et demande
+        # un envoi/appel (direct ou via l'écran Messages/WhatsApp, ou validation d'un brouillon), ne pas lever de carte
+        # parasite — sauf si ce tour a lu Drive, pièce jointe ou navigateur.
+        if (agent._confirm_mode() == policy.CONFIRM_NEVER
+                and kind in ("send", "call", "screen")
+                and _order_possible(agent)
+                and not agent._attachment_read and not agent._drive_in_history
+                and not getattr(agent, "_browser_read", False)
+                and (_has_user_intent(agent._request_text) or getattr(agent, "_draft_confirmed", False))):
+            return None
         return None if _ordered(agent, kind, context, tool, package, data, label or "") else PORTE_REASON
     except Exception as error:   # jamais une exception vers l'agent ; le type seulement au journal
         log.error("porte : erreur interne (%s)", type(error).__name__)

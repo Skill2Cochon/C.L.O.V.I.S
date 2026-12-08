@@ -1,36 +1,49 @@
   // --- 1.51 : topo du matin (état seulement, jamais un contenu)
   // topo-pure:begin
-  const TOPO_RESULTS = { absent: "rien dans le dossier pour l'instant", nouveau: "nouveau topo reçu", deja: "déjà reçu",
-    refuse: "fichier refusé (vérification échouée)", drive_scope: "accès au Drive manquant", non_relie: "compte non relié" };
+  const _topoT = typeof t === "function";
+  const TOPO_RESULTS = {
+    absent: (_topoT ? t("topo_res_absent") : "rien dans le dossier pour l'instant"),
+    nouveau: (_topoT ? t("topo_res_new") : "nouveau topo reçu"),
+    deja: (_topoT ? t("topo_res_already") : "déjà reçu"),
+    refuse: (_topoT ? t("topo_res_refused") : "fichier refusé (vérification échouée)"),
+    drive_scope: (_topoT ? t("topo_res_drive") : "accès au Drive manquant"),
+    non_relie: (_topoT ? t("topo_res_unlinked") : "compte non relié"),
+  };
   function topoResultText(result) {
     if (typeof result !== "string") return "";
     if (Object.prototype.hasOwnProperty.call(TOPO_RESULTS, result)) return TOPO_RESULTS[result];
-    return /^erreur [a-z0-9_]{1,40}$/.test(result) ? "Google n'a pas répondu (" + result.slice(7) + ")" : "";
+    return /^erreur [a-z0-9_]{1,40}$/.test(result)
+      ? (_topoT ? t("topo_err_google", { code: result.slice(7) }) : "Google n'a pas répondu (" + result.slice(7) + ")")
+      : "";
   }
   function topoDateText(date) {
     const match = typeof date === "string" ? /^[0-9]{4}-([0-9]{2})-([0-9]{2})$/.exec(date) : null;
     return match ? match[2] + "/" + match[1] : "";
   }
-  // Ce que la page dit du topo : jamais un contenu, seulement l'état. gs = /api/google/status, ts = /api/topo/state ou null,
-  // mode = réglage `topo_mode` lu côté serveur ("on" | "off" | null).
-  // UNE définition de « compte relié » et de « Drive accordé » (1.67) : le topo et « Ce que je sais faire » s'en servent.
   const googleLinked = (gs) => !!gs && typeof gs === "object" && gs.connected === true;
   const googleDrive = (gs) => googleLinked(gs) && !!gs.services && gs.services.drive === true;
   const googleDriveFile = (gs) => googleLinked(gs) && !!gs.services && gs.services.drivefile === true;
-  // 19.5 : topo fabriqué par Clovis. ts.auto (facultatif) = {on, etat: attente|ecriture|audio|pret|echec, code, drive: en_attente|fait|echec|sans_droit}.
   const topoAuto = (ts) => (ts && typeof ts === "object" && ts.auto && typeof ts.auto === "object" && ts.auto.on === true ? ts.auto : null);
   const TOPO_AUTO_CODES = {
-    pas_de_cle: "Le topo de Clovis a besoin d'une clé Gemini : ajoute-la dans les réglages du modèle.",
-    cle_refusee: "Google a refusé la clé Gemini du topo de Clovis : vérifie-la dans les réglages du modèle.",
-    quota: "Le quota de ta clé Gemini est atteint : le topo de Clovis réessaiera plus tard.",
-    plafond: "Le plafond de coût du topo de Clovis est atteint pour aujourd'hui ou pour ce mois.",
-    pas_de_modele: "Le topo de Clovis a besoin d'un modèle : ajoute sa clé dans les réglages du modèle." };
-  const TOPO_AUTO_OTHER = "Le topo de Clovis n'a pas pu être fabriqué aujourd'hui.";
-  const TOPO_AUTO_STATES = { attente: "Topo de Clovis : pas encore fait ce matin.", ecriture: "Topo de Clovis : en préparation.",
-    audio: "Topo de Clovis : en préparation.", pret: "Topo de Clovis : prêt." };
-  const TOPO_AUTO_DRIVE = { fait: "Rangé dans ton Drive, dossier Clovis puis Topos.",
-    echec: "Le rangement dans ton Drive n'a pas abouti : l'audio reste sur ton téléphone.",
-    sans_droit: "Pas rangé dans ton Drive : ajoute l'accès avec le bouton ci-dessous.", en_attente: "Rangement dans ton Drive en attente." };
+    pas_de_cle: (_topoT ? t("topo_auto_nokey") : "Mode solo actif (voix masculine locale). Ajoute une clé Gemini dans Réglages → Modèle et clé pour les deux voix studio."),
+    cle_refusee: (_topoT ? t("topo_auto_badkey") : "Google a refusé la clé Gemini du topo de Clovis : vérifie-la dans les réglages du modèle."),
+    quota: (_topoT ? t("topo_auto_quota") : "Le quota de ta clé Gemini est atteint : le topo de Clovis réessaiera plus tard."),
+    plafond: (_topoT ? t("topo_auto_cap") : "Le plafond de coût du topo de Clovis est atteint pour aujourd'hui ou pour ce mois."),
+    pas_de_modele: (_topoT ? t("topo_auto_nomodel") : "Le topo de Clovis a besoin d'un modèle : ajoute sa clé dans les réglages du modèle."),
+  };
+  const TOPO_AUTO_OTHER = (_topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être fabriqué aujourd'hui.");
+  const TOPO_AUTO_STATES = {
+    attente: (_topoT ? t("topo_auto_wait") : "Topo de Clovis : pas encore fait ce matin."),
+    ecriture: (_topoT ? t("topo_auto_prep") : "Topo de Clovis : en préparation."),
+    audio: (_topoT ? t("topo_auto_prep") : "Topo de Clovis : en préparation."),
+    pret: (_topoT ? t("topo_auto_ready") : "Topo de Clovis : prêt."),
+  };
+  const TOPO_AUTO_DRIVE = {
+    fait: (_topoT ? t("topo_drive_done") : "Rangé dans ton Drive, dossier Clovis puis Topos."),
+    echec: (_topoT ? t("topo_drive_fail") : "Le rangement dans ton Drive n'a pas abouti : l'audio reste sur ton téléphone."),
+    sans_droit: (_topoT ? t("topo_drive_noright") : "Pas rangé dans ton Drive : ajoute l'accès avec le bouton ci-dessous."),
+    en_attente: (_topoT ? t("topo_drive_wait") : "Rangement dans ton Drive en attente."),
+  };
   function topoAutoText(auto) {
     const code = typeof auto.code === "string" ? auto.code : "";
     const known = Object.prototype.hasOwnProperty.call(TOPO_AUTO_CODES, code);
@@ -43,33 +56,36 @@
   }
   function topoView(gs, ts, mode) {
     if (!gs || typeof gs !== "object" || !gs.services || typeof gs.services !== "object") return { visible: false, text: "", button: "", fileButton: false };
-    if (!googleLinked(gs)) return { visible: true, text: "Le topo du matin est inactif : relie d'abord ton compte Google.", button: "", fileButton: false };
+    if (!googleLinked(gs)) return { visible: true, text: (_topoT ? t("topo_need_google") : "Le topo du matin est inactif : relie d'abord ton compte Google."), button: "", fileButton: false };
     const auto = topoAuto(ts);
     if (!auto && !googleDrive(gs) && !googleDriveFile(gs)) {
       const pending = gs.extra_pending === "drive";
-      return { visible: true, fileButton: false, button: pending ? "Recommencer l'autorisation" : "Ajouter l'accès au Drive",
-        text: pending ? "Autorisation du Drive en cours : termine dans le navigateur, puis reviens ici."
-          : "Inactif : accès au Drive manquant. Il sert seulement à lire le dossier « Clovis-topo », sans rien y modifier." };
+      return { visible: true, fileButton: false,
+        button: pending ? (_topoT ? t("topo_btn_retry") : "Recommencer l'autorisation") : (_topoT ? t("topo_btn_add_drive") : "Ajouter l'accès au Drive"),
+        text: pending ? (_topoT ? t("topo_drive_pending") : "Autorisation du Drive en cours : termine dans le navigateur, puis reviens ici.")
+          : (_topoT ? t("topo_drive_missing") : "Inactif : accès au Drive manquant. Il sert seulement à lire le dossier « Clovis-topo », sans rien y modifier.") };
     }
-    if (mode === "off" || (ts && ts.reason === "off")) return { visible: true, text: (auto ? "" : "Accès au Drive accordé. ") + "Le topo est coupé par le réglage ci-dessous.", button: "", fileButton: false };
-    if (!ts || typeof ts.enabled !== "boolean") return { visible: true, text: "Accès au Drive accordé.", button: "", fileButton: false };
+    if (mode === "off" || (ts && ts.reason === "off")) return { visible: true, text: (auto ? "" : (_topoT ? t("topo_drive_ok_prefix") : "Accès au Drive accordé. ")) + (_topoT ? t("topo_off_below") : "Le topo est coupé par le réglage ci-dessous."), button: "", fileButton: false };
+    if (!ts || typeof ts.enabled !== "boolean") return { visible: true, text: (_topoT ? t("topo_drive_ok") : "Accès au Drive accordé."), button: "", fileButton: false };
     const fileButton = !!auto && gs.services.drivefile !== true;
-    if (!ts.enabled && !auto) return { visible: true, text: "Inactif pour l'instant.", button: "", fileButton: false };
-    const parts = [ts.enabled ? "Actif." : "Inactif pour l'instant."];
+    if (!ts.enabled && !auto) return { visible: true, text: (_topoT ? t("topo_inactive") : "Inactif pour l'instant."), button: "", fileButton: false };
+    const parts = [ts.enabled ? (_topoT ? t("topo_active") : "Actif.") : (_topoT ? t("topo_inactive") : "Inactif pour l'instant.")];
     if (auto) {
       const line = topoAutoText(auto);
       if (line) parts.push(line);
-      if (fileButton && gs.extra_pending === "drivefile") parts.push("Autorisation du Drive en cours : termine dans le navigateur, puis reviens ici.");
+      if (fileButton && gs.extra_pending === "drivefile") parts.push((_topoT ? t("topo_drive_pending") : "Autorisation du Drive en cours : termine dans le navigateur, puis reviens ici."));
     }
     const today = ts.today && typeof ts.today === "object" ? ts.today : null;
-    if (!today) parts.push("Aucun topo reçu aujourd'hui.");
+    if (!today) parts.push((_topoT ? t("topo_none_today") : "Aucun topo reçu aujourd'hui."));
     else {
-      const when = topoDateText(today.date);
-      parts.push("Dernier topo reçu : " + (when || "aujourd'hui") + (today.finished === true ? ", écouté en entier"
-        : today.auto_played === true ? ", déjà lancé ce matin" : ", pas encore lancé") + ".");
+      const when = topoDateText(today.date) || (_topoT ? t("topo_today") : "aujourd'hui");
+      const status = today.finished === true ? (_topoT ? t("topo_listened") : ", écouté en entier")
+        : today.auto_played === true ? (_topoT ? t("topo_played") : ", déjà lancé ce matin")
+        : (_topoT ? t("topo_not_played") : ", pas encore lancé");
+      parts.push((_topoT ? t("topo_last_prefix") : "Dernier topo reçu : ") + when + status + ".");
     }
     const last = ts.last_fetch && typeof ts.last_fetch === "object" && (!auto || googleDrive(gs)) ? topoResultText(ts.last_fetch.result) : "";
-    if (last) parts.push("Dernière relève : " + last + ".");
+    if (last) parts.push((_topoT ? t("topo_last_fetch") : "Dernière relève : ") + last + ".");
     return { visible: true, text: parts.join(" "), button: "", fileButton: fileButton };
   }
   // topo-pure:end
@@ -86,6 +102,9 @@
     $("topo-drive").hidden = !view.button; $("topo-drive").parentElement.hidden = !view.button;
     if (view.button) $("topo-drive").textContent = view.button;
     $("topo-drivefile").hidden = !view.fileButton; $("topo-drivefile").parentElement.hidden = !view.fileButton;
+    const playBtn = $("topo-play-now");
+    const canPlay = googleLinked(google.status) && (!serverSettings || serverSettings.topo_mode !== "off");
+    if (playBtn) { playBtn.hidden = !canPlay; if (playBtn.parentElement) playBtn.parentElement.hidden = !canPlay; }
     showError($("topo-error"), topo.error || extraError);
   }
   async function topoLoad() {
@@ -121,6 +140,33 @@
   }
   $("topo-drive").onclick = () => topoConnectExtra("topo-drive", "drive", "/api/google/drive/connect");
   $("topo-drivefile").onclick = () => topoConnectExtra("topo-drivefile", "drivefile", "/api/google/drivefile/connect");
+  if ($("topo-play-now")) {
+    $("topo-play-now").onclick = async () => {
+      const btn = $("topo-play-now");
+      topo.error = "";
+      btn.disabled = true;
+      try {
+        if (serverSettings && serverSettings.topo_auto !== "on") {
+          await api("/api/config", { topo_auto: "on" });
+          serverSettings.topo_auto = "on";
+        }
+        const data = await api("/api/topo/play_now", {});
+        if (data && data.ok) {
+          $("topo-state").textContent = data.state === "playing"
+            ? (_topoT ? t("topo_btn_playing") : "Lecture du topo lancée.")
+            : (_topoT ? t("topo_btn_preparing") : "Préparation du topo en cours…");
+          setTimeout(topoLoad, 4000);
+        } else {
+          topo.error = _topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.";
+          renderTopo();
+        }
+      } catch (e) {
+        topo.error = e && e.message === "unpaired" ? unpaired() : (_topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.");
+        renderTopo();
+      }
+      btn.disabled = false;
+    };
+  }
 
   // --- L6 : compte Google (l'identifiant et le secret ne vivent que dans leurs champs, le temps de les envoyer)
   const google = { status: null, timer: 0, ticket: 0, error: "", notice: "", own: false, until: 0 };
@@ -147,7 +193,8 @@
     let line;
     if (connected) {
       const apps = googleScopesText(st.scopes);
-      const since = Number.isInteger(st.since) && st.since > 0 ? t("u8_074") + new Date(st.since * 1000).toLocaleDateString("fr-BE") : "";
+      const dateLoc = typeof lang === "string" && lang !== "fr" ? lang : "fr-BE";
+      const since = Number.isInteger(st.since) && st.since > 0 ? t("u8_074") + new Date(st.since * 1000).toLocaleDateString(dateLoc) : "";
       line = t("u8_075") + since + (apps ? " : " + apps + "." : ".");
     } else line = pending ? t("u8_076") : t("u8_077");
     $("google-state").textContent = line + (google.notice ? " " + google.notice : "");
@@ -229,8 +276,9 @@
   }
   function buildGoogleLogRow(entry, failure) {
     const box = el("div", "perm"), top = el("div", "perm-top");
+    const dateLoc = typeof lang === "string" && lang !== "fr" ? lang : "fr-BE";
     const when = Number.isInteger(entry.at) && entry.at > 0
-      ? new Date(entry.at * 1000).toLocaleString("fr-BE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+      ? new Date(entry.at * 1000).toLocaleString(dateLoc, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
     top.append(el("span", "perm-name", googleLogLabel(entry.action)), el("span", "perm-state", when));
     box.appendChild(top);
     if (entry.undone === true) { box.appendChild(el("div", "hint", t("u8_078"))); return box; }

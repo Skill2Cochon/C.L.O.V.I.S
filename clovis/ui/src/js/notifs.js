@@ -55,8 +55,11 @@
     return { levels: next };
   }
   function notifsSummary(levels) {
+    const _nt = typeof t === "function";
     const count = Object.keys(levels || {}).filter((pkg) => notifLevelOf(levels, pkg) !== "ignore").length;
-    return count === 0 ? "Aucune appli suivie" : count + (count > 1 ? " applis suivies" : " appli suivie");
+    return count === 0
+      ? (_nt ? t("notifs_none") : "Aucune appli suivie")
+      : count + (count > 1 ? (_nt ? t("notifs_many") : " applis suivies") : (_nt ? t("notifs_one") : " appli suivie"));
   }
   const LEDGER_STATES = [["nouvelle", "Nouvelle", "Nouvelles"], ["dite", "Dite", "Dites"], ["accusee", "Accusée", "Accusées"],
     ["rangee", "Rangée", "Rangées"], ["expiree", "Sans accusé", "Sans accusé"]];
@@ -103,17 +106,25 @@
     return { title: label, state: state[1], detail: bits.join(" · ") };
   }
   const GOOGLE_ID_RE = /^[0-9]{6,20}-[a-z0-9]{8,64}\.apps\.googleusercontent\.com$/;
-  const GOOGLE_ERRORS = { not_connected: "Aucun compte relié.", bad_client: "Google a refusé cet identifiant ou ce secret.",
-    denied: "Tu as refusé l'accès chez Google.", state: "La connexion n'a pas abouti (vérification échouée). Recommence.",
-    exchange: "Google n'a pas accepté le code. Vérifie le secret, puis recommence.", revoked: "L'accès a été retiré chez Google. Reconnecte-toi.",
-    network: "Pas de réseau pour joindre Google.", expired: "La connexion a expiré. Recommence.",
-    no_pending: "Aucune connexion en cours. Recommence.",
-    api_coupee: "Une API Google n'est pas activée dans le projet de l'appli : active-la dans la console Google Cloud.",
-    portee: "Google n'a pas accordé cet accès : ajoute-le ici, dans Connexions.", quota: "Google limite les demandes pour l'instant. Réessaie plus tard." };
+  const _gT = typeof t === "function";
+  const GOOGLE_ERRORS = {
+    not_connected: (_gT ? t("gerr_not_connected") : "Aucun compte relié."),
+    bad_client: (_gT ? t("gerr_bad_client") : "Google a refusé cet identifiant ou ce secret."),
+    denied: (_gT ? t("gerr_denied") : "Tu as refusé l'accès chez Google."),
+    state: (_gT ? t("gerr_state") : "La connexion n'a pas abouti (vérification échouée). Recommence."),
+    exchange: (_gT ? t("gerr_exchange") : "Google n'a pas accepté le code. Vérifie le secret, puis recommence."),
+    revoked: (_gT ? t("gerr_revoked") : "L'accès a été retiré chez Google. Reconnecte-toi."),
+    network: (_gT ? t("gerr_network") : "Pas de réseau pour joindre Google."),
+    expired: (_gT ? t("gerr_expired") : "La connexion a expiré. Recommence."),
+    no_pending: (_gT ? t("gerr_no_pending") : "Aucune connexion en cours. Recommence."),
+    api_coupee: (_gT ? t("gerr_api_off") : "Une API Google n'est pas activée dans le projet de l'appli : active-la dans la console Google Cloud."),
+    portee: (_gT ? t("gerr_scope") : "Google n'a pas accordé cet accès : ajoute-le ici, dans Connexions."),
+    quota: (_gT ? t("gerr_quota") : "Google limite les demandes pour l'instant. Réessaie plus tard."),
+  };
   function googleErrorText(code) {
     if (typeof code !== "string" || !code) return "";
     if (own148(GOOGLE_ERRORS, code)) return GOOGLE_ERRORS[code];
-    return /^http_[0-9]{3}$/.test(code) ? "Google a répondu par une erreur (" + code.slice(5) + ")." : "La connexion à Google a échoué.";
+    return /^http_[0-9]{3}$/.test(code) ? (_gT ? t("gerr_http", { code: code.slice(5) }) : "Google a répondu par une erreur (" + code.slice(5) + ").") : (_gT ? t("gerr_generic") : "La connexion à Google a échoué.");
   }
   function googleIdOk(id) { return typeof id === "string" && GOOGLE_ID_RE.test(id); }
   function googleSecretOk(secret) { return typeof secret === "string" && secret.length <= 100; }
@@ -127,12 +138,12 @@
     const list = Array.isArray(scopes) ? scopes.map(String) : [];
     const names = [];
     if (list.some((s) => /gmail/.test(s))) names.push("Gmail");
-    if (list.some((s) => /calendar/.test(s))) names.push("Agenda");
-    if (list.some((s) => /tasks/.test(s))) names.push("Tâches");
-    if (list.some((s) => /drive/.test(s))) names.push("Drive (lecture seule)");
+    if (list.some((s) => /calendar/.test(s))) names.push((_gT ? t("gscope_calendar") : "Agenda"));
+    if (list.some((s) => /tasks/.test(s))) names.push((_gT ? t("gscope_tasks") : "Tâches"));
+    if (list.some((s) => /drive/.test(s))) names.push((_gT ? t("gscope_drive") : "Drive (lecture seule)"));
     return names.join(", ");
   }
-  function googleLogLabel(action) { return action === "pub_archive" ? "Publicité rangée" : "Mail rangé"; }
+  function googleLogLabel(action) { return action === "pub_archive" ? (_gT ? t("glog_promo") : "Publicité rangée") : (_gT ? t("glog_mail") : "Mail rangé"); }
   function googleLogIdOk(id) { return typeof id === "string" && /^g[0-9]{1,12}$/.test(id); }
   const UNDO_WINDOW_MS = 60000;
   // Temps restant pour annuler une action d'office : la fin donnée par le serveur si elle est plausible, sinon 60 s depuis la première vue.
@@ -141,34 +152,34 @@
     return Math.max(0, seenAtMs + UNDO_WINDOW_MS - nowMs);
   }
   function undoAnswerText(answer) {
-    if (answer && answer.done === true) return "Annulé.";
+    if (answer && answer.done === true) return (_gT ? t("undo_done") : "Annulé.");
     const code = answer && typeof answer.error === "string" ? answer.error : "";
-    if (code === "deja") return "Déjà annulée.";
-    if (code === "trop_tard") return "Trop tard pour annuler.";
-    if (code === "inconnue") return "Action introuvable.";
-    return "Annulation impossible pour l'instant.";
+    if (code === "deja") return (_gT ? t("undo_already") : "Déjà annulée.");
+    if (code === "trop_tard") return (_gT ? t("undo_late") : "Trop tard pour annuler.");
+    if (code === "inconnue") return (_gT ? t("undo_unknown") : "Action introuvable.");
+    return (_gT ? t("undo_fail") : "Annulation impossible pour l'instant.");
   }
   function speakerStepText(state) {
     if (state === "ok") return "";
-    if (state === "court") return "Trop court ou trop faible : parle pendant 4 à 5 secondes, sans t'arrêter, le téléphone près de toi.";
-    if (state === "long") return "Trop long : 8 secondes au plus.";
-    if (state === "bruit") return "Trop de bruit : va dans un endroit plus calme.";
-    return "Enregistrement refusé. Recommence.";
+    if (state === "court") return (_gT ? t("spk_short") : "Trop court ou trop faible : parle pendant 4 à 5 secondes, sans t'arrêter, le téléphone près de toi.");
+    if (state === "long") return (_gT ? t("spk_long") : "Trop long : 8 secondes au plus.");
+    if (state === "bruit") return (_gT ? t("spk_noise") : "Trop de bruit : va dans un endroit plus calme.");
+    return (_gT ? t("spk_refused") : "Enregistrement refusé. Recommence.");
   }
   function speakerDoneText(reason) {
-    if (reason === "court") return "Les phrases étaient trop courtes ou trop faibles. Recommence en parlant de 3 à 5 secondes par phrase.";
-    if (reason === "modele_absent") return "Le modèle de voix n'est pas dans l'application : la vérification reste coupée.";
-    return "L'empreinte n'a pas pu être enregistrée. Recommence dans un endroit calme.";
+    if (reason === "court") return (_gT ? t("spk_done_short") : "Les phrases étaient trop courtes ou trop faibles. Recommence en parlant de 3 à 5 secondes par phrase.");
+    if (reason === "modele_absent") return (_gT ? t("spk_no_model") : "Le modèle de voix n'est pas dans l'application : la vérification reste coupée.");
+    return (_gT ? t("spk_done_fail") : "L'empreinte n'a pas pu être enregistrée. Recommence dans un endroit calme.");
   }
   function speakerStateText(info) {
     if (!info || typeof info !== "object") return "";
-    if (info.model === "absent") return "Le modèle de voix n'est pas dans l'application : la vérification reste coupée.";
+    if (info.model === "absent") return (_gT ? t("spk_no_model") : "Le modèle de voix n'est pas dans l'application : la vérification reste coupée.");
     if (info.learned === true) {
       const n = Number.isInteger(info.phrases) ? info.phrases : 0;
-      return "Empreinte apprise" + (n > 0 ? " (" + n + " phrases)." : ".");
+      return (_gT ? t("spk_learned") : "Empreinte apprise") + (n > 0 ? " (" + n + " " + (_gT ? t("spk_phrases") : "phrases") + ")." : ".");
     }
-    if (info.stale === true) return "La vérification a été corrigée : réapprends ta voix. Tant qu'elle est allumée, tes commandes sont refusées téléphone verrouillé.";
-    return "Empreinte non apprise : apprends ta voix avant d'allumer la vérification.";
+    if (info.stale === true) return (_gT ? t("spk_stale") : "La vérification a été corrigée : réapprends ta voix. Tant qu'elle est allumée, tes commandes sont refusées téléphone verrouillé.");
+    return (_gT ? t("spk_not_learned") : "Empreinte non apprise : apprends ta voix avant d'allumer la vérification.");
   }
   // v148-pure:end
   // copilote167-pure:begin

@@ -183,15 +183,24 @@
       showIf: (v) => v.mute_listen === "on" },
   ];
   // voice-pure:begin
-  // 1.45 : sur quel volume Clovis parle maintenant. Entrée : la réponse de ClovisNative.getVoiceVolumes(), déjà décodée
-  // (nombres et codes fermés). Rend la ligne affichée sous le réglage, ou "" : méthode absente (app plus ancienne),
-  // JSON illisible ou hors contrat. La page n'écrit aucun volume.
-  const VOICE_STREAMS = { ring: "Sonnerie", notification: "Notifications", alarm: "Alarmes", media: "Multimédia" };
+  // 1.45 : sur quel volume Clovis parle maintenant (ClovisNative.getVoiceVolumes()).
+  const _vT = typeof t === "function";
+  const VOICE_STREAMS = {
+    ring: (_vT ? t("vs_ring") : "Sonnerie"),
+    notification: (_vT ? t("vs_notif") : "Notifications"),
+    alarm: (_vT ? t("vs_alarm") : "Alarmes"),
+    media: (_vT ? t("vs_media") : "Multimédia"),
+  };
   const VOICE_REASONS = ["choix", "silencieux", "vibreur", "npd", "npd_alarme", "appel", "casque", "zero", "media"];
-  const VOICE_FALLBACKS = { silencieux: "En silencieux maintenant", vibreur: "En vibreur maintenant",
-    npd: "Ne pas déranger activé maintenant", npd_alarme: "Ne pas déranger activé maintenant",
-    appel: "Appel en cours ou entrant maintenant", casque: "Casque ou appareil Bluetooth relié maintenant",
-    zero: "Ce volume est à zéro ou coupé maintenant" };
+  const VOICE_FALLBACKS = {
+    silencieux: (_vT ? t("vf_silent") : "En silencieux maintenant"),
+    vibreur: (_vT ? t("vf_vibrate") : "En vibreur maintenant"),
+    npd: (_vT ? t("vf_dnd") : "Ne pas déranger activé maintenant"),
+    npd_alarme: (_vT ? t("vf_dnd") : "Ne pas déranger activé maintenant"),
+    appel: (_vT ? t("vf_call") : "Appel en cours ou entrant maintenant"),
+    casque: (_vT ? t("vf_bt") : "Casque ou appareil Bluetooth relié maintenant"),
+    zero: (_vT ? t("vf_zero") : "Ce volume est à zéro ou coupé maintenant"),
+  };
   function voiceLevelsText(info) {
     const own = (table, key) => typeof key === "string" && Object.prototype.hasOwnProperty.call(table, key);
     if (!info || typeof info !== "object" || !own(VOICE_STREAMS, info.choice) || !own(VOICE_STREAMS, info.final)) return "";
@@ -204,11 +213,11 @@
       const level = own(info.levels, stream) ? info.levels[stream] : null;
       if (!level || !Number.isInteger(level.now) || !Number.isInteger(level.max)) return "";
       if (level.now < 0 || level.max < 1 || level.now > level.max) return "";
-      said[stream] = level.now + " sur " + level.max;
+      said[stream] = level.now + (_vT ? t("count_of") : " sur ") + level.max;
     }
     const parts = shown.map((stream) => VOICE_STREAMS[stream] + " : " + said[stream] + ".");
-    if (fallback) parts.push(VOICE_FALLBACKS[info.reason] + " : Clovis parle sur le multimédia (" + said.media + ").");
-    if (info.levels[info.final].now <= 1) parts.push("Clovis sera à peine audible : monte ce volume.");
+    if (fallback) parts.push(VOICE_FALLBACKS[info.reason] + (_vT ? t("vf_media_suffix") : " : Clovis parle sur le multimédia (") + said.media + ").");
+    if (info.levels[info.final].now <= 1) parts.push((_vT ? t("vf_low_vol") : "Clovis sera à peine audible : monte ce volume."));
     return parts.join(" ");
   }
   // voice-pure:end

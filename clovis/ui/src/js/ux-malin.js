@@ -133,7 +133,20 @@
     bar.hidden = false;
   }
 
-  // --- micro-actions sous chaque réponse (Copier / Réécouter / Partager / Signaler) et Réessayer sous les erreurs ---
+  // --- micro-actions épurées sous chaque réponse (icônes discrètes Réécouter / Copier + menu « ⋯ » Partager / Signaler) ---
+  const UX_SVG_REPLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+  const UX_SVG_COPY = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  const UX_SVG_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const UX_SVG_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.8" fill="currentColor" stroke="none"/></svg>';
+  function uxIconBtn(svg, label, cls) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "msg-icon" + (cls ? " " + cls : "");
+    b.innerHTML = svg;
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    return b;
+  }
   function uxShareText(text) {
     const clean = String(text || "").trim();
     if (!clean) return;
@@ -149,7 +162,7 @@
       } else uxCopyFallback(clean, done);
     }
   }
-  function uxToggleReport(node, row) {
+  function uxToggleReport(node, anchor) {
     const existing = node.querySelector(".ux-report-box");
     if (existing) { existing.remove(); return; }
     const box = document.createElement("div");
@@ -182,7 +195,7 @@
       opts.appendChild(b);
     }
     box.append(lbl, opts);
-    row.after(box);
+    anchor.after(box);
     scrollFeed();
   }
   function uxEnhanceBubble(node, className, text) {
@@ -191,19 +204,34 @@
     if (className === "msg clovis" && clean) {
       const row = document.createElement("div");
       row.className = "msg-acts";
-      const copyBtn = document.createElement("button");
-      copyBtn.type = "button"; copyBtn.className = "msg-act"; copyBtn.textContent = t("ux_copy");
-      copyBtn.onclick = () => uxCopyText(clean);
-      const replayBtn = document.createElement("button");
-      replayBtn.type = "button"; replayBtn.className = "msg-act"; replayBtn.textContent = t("ux_replay");
+      const replayBtn = uxIconBtn(UX_SVG_REPLAY, t("ux_replay"));
       replayBtn.onclick = () => { uxBuzz(8); speak(clean); };
+      const copyBtn = uxIconBtn(UX_SVG_COPY, t("ux_copy"));
+      copyBtn.onclick = () => {
+        uxCopyText(clean);
+        copyBtn.innerHTML = UX_SVG_CHECK;
+        copyBtn.classList.add("ok");
+        setTimeout(() => { copyBtn.innerHTML = UX_SVG_COPY; copyBtn.classList.remove("ok"); }, 1400);
+      };
+      const moreBtn = uxIconBtn(UX_SVG_MORE, t("ux_more_actions"));
+      moreBtn.setAttribute("aria-expanded", "false");
+      const menu = document.createElement("div");
+      menu.className = "msg-more-menu";
+      menu.hidden = true;
       const shareBtn = document.createElement("button");
       shareBtn.type = "button"; shareBtn.className = "msg-act"; shareBtn.textContent = t("ux_share");
-      shareBtn.onclick = () => uxShareText(clean);
+      shareBtn.onclick = () => { menu.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); uxShareText(clean); };
       const reportBtn = document.createElement("button");
       reportBtn.type = "button"; reportBtn.className = "msg-act"; reportBtn.textContent = t("ux_report");
-      reportBtn.onclick = () => { uxBuzz(6); uxToggleReport(node, row); };
-      row.append(copyBtn, replayBtn, shareBtn, reportBtn);
+      reportBtn.onclick = () => { menu.hidden = true; moreBtn.setAttribute("aria-expanded", "false"); uxBuzz(6); uxToggleReport(node, row); };
+      menu.append(shareBtn, reportBtn);
+      moreBtn.onclick = () => {
+        uxBuzz(6);
+        const open = menu.hidden;
+        menu.hidden = !open;
+        moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      };
+      row.append(replayBtn, copyBtn, moreBtn, menu);
       node.appendChild(row);
     } else if (className === "msg error" && uxLastPrompt) {
       const retry = document.createElement("button");
@@ -288,7 +316,13 @@
     field.setAttribute("aria-label", t("ux_search_settings"));
     const empty = document.createElement("div");
     empty.className = "hint set-empty"; empty.hidden = true;
-    empty.textContent = t("ux_no_settings_match");
+    const emptyMsg = document.createElement("span");
+    emptyMsg.textContent = t("ux_no_settings_match");
+    const resetBtn = document.createElement("button");
+    resetBtn.type = "button"; resetBtn.className = "linkbtn set-empty-reset";
+    resetBtn.textContent = t("ux_reset_search");
+    resetBtn.onclick = () => { uxResetSettingsSearch(); field.focus(); };
+    empty.append(emptyMsg, resetBtn);
     box.append(field, empty);
     if (head) head.after(box); else mainView.prepend(box);
 

@@ -229,6 +229,7 @@ def dispatch(agent: "Agent", name: str, args: dict, token: str) -> str:
         clear = bool(args.get("clear", True))
         phone.type_text(token, typed, clear)
         agent_style.note_typed(agent, current.package, typed)   # 1.35 : jamais récolté comme SMS de l'utilisateur
+        agent_style.after_screen_dictation(agent, current, typed)
         joined = not clear and agent._typed_in == current.package and bool(agent._last_typed)
         agent._last_typed = agent._last_typed + typed if joined else typed   # relecture C4 : clear faux = ajout au champ
         agent._last_typed_clear = agent._last_typed_clear if joined else clear
@@ -254,10 +255,12 @@ def dispatch(agent: "Agent", name: str, args: dict, token: str) -> str:
         if policy.touches_self("press", package, key):
             return policy.self_refusal(policy.assistant_name(agent._get_config()))
         if key.lower() == "enter":   # 1.76 : Entrée après une saisie fait partir ce qui est écrit (porte de provenance)
-            refusal = agent._gate(None, enter_summary(agent, package), "press", package, None, args,
-                                  disk_summary=enter_summary(agent, package, disk=True))
-            if refusal:
-                return refusal
+            override = agent_reply.enter_override(agent, package)
+            if override != "":
+                refusal = agent._gate(None, enter_summary(agent, package), "press", package, None, args,
+                                      disk_summary=enter_summary(agent, package, disk=True))
+                if refusal:
+                    return refusal
         phone.press(token, key)
         if key.lower() == "enter":
             agent_provenance.note_sent(agent, package)

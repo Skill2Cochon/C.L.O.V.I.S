@@ -5,6 +5,9 @@
   let styleTicket = 0, styleForgetArmed = false;
   function styleUpdated(at) {
     const when = clockLabel(at);
+    if (typeof lang === "string" && lang !== "fr") {
+      return t("u7_035") + (when.indexOf(" at ") < 0 ? t("time_at") : t("time_on")) + when;
+    }
     return t("u7_035") + (when.indexOf(" à ") < 0 ? "à " : "le ") + when;
   }
   function buildStyleCard(label, portrait) {
@@ -24,7 +27,7 @@
     const cards = [];
     if (data.general) cards.push(buildStyleCard(t("u7_038"), data.general));
     else if (data.style_off) cards.push(el("div", "hint", t("u7_039")));
-    else if (need > 0 && total < need) cards.push(el("div", "hint", t("u7_040") + total + (total > 1 ? t("u7_037") : t("u7_041")) + " sur " + need + "."));
+    else if (need > 0 && total < need) cards.push(el("div", "hint", t("u7_040") + total + (total > 1 ? t("u7_037") : t("u7_041")) + t("count_of") + need + "."));
     else cards.push(el("div", "hint", t("u7_042")));
     let missing = false;
     for (const [id, label] of STYLE_REGISTERS) {

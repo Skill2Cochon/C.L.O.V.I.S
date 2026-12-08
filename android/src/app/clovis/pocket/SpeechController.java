@@ -391,6 +391,13 @@ final class SpeechController {
             micLevel.finish();
             callbacks.callWithText("onSpeechState", STATE_IDLE);
             if (!text.isEmpty()) {
+                if (WakeBus.isConfirmPending() && MainActivity.foreground && !DeviceLockReporter.lockedNow(context)) {
+                    Boolean v = VerdictVoice.verdictFromText(text, AppSettings.assistantName(context));
+                    if (v != null && VerdictTry.wordCount(text) <= VerdictTry.VERDICT_MAX_FREE_WORDS) {
+                        VerdictVoice.sendForegroundVerdict(context, v, WakeBus.confirmId());
+                        return;
+                    }
+                }
                 callbacks.callWithText("onSpeechResult", text);
             }
         }

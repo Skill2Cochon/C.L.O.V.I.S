@@ -40,6 +40,7 @@ final class TopoPlayer {
     private final Listener listener;
     private final AudioManager audio;
     private MediaPlayer player;
+    private TopoScriptPlayer scriptPlayer;
     private AudioFocusRequest focus;
     private boolean noisyRegistered;
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
@@ -61,6 +62,19 @@ final class TopoPlayer {
     /** Prépare le fichier, prend le focus, se place à {@code fromS} et démarre. Faux si quelque chose échoue. */
     boolean start(File file, int fromS) {
         release();
+        if (TopoScriptPlayer.isScript(file)) {
+            if (!requestFocus()) {
+                return false;
+            }
+            TopoScriptPlayer sp = new TopoScriptPlayer(context, main, listener);
+            if (!sp.start(file, fromS)) {
+                abandonFocus();
+                return false;
+            }
+            scriptPlayer = sp;
+            registerNoisy();
+            return true;
+        }
         MediaPlayer mp = new MediaPlayer();
         try {
             mp.setAudioAttributes(attributes());
@@ -98,6 +112,16 @@ final class TopoPlayer {
 
     /** Reprend à {@code fromS} ; faux si le focus est refusé. */
     boolean resume(int fromS) {
+        if (scriptPlayer != null) {
+            if (!requestFocus()) {
+                return false;
+            }
+            if (scriptPlayer.resume(fromS)) {
+                registerNoisy();
+                return true;
+            }
+            return false;
+        }
         if (player == null || !requestFocus()) {
             return false;
         }
@@ -112,6 +136,10 @@ final class TopoPlayer {
     }
 
     void pause() {
+        if (scriptPlayer != null) {
+            scriptPlayer.pause();
+            return;
+        }
         if (player != null) {
             try {
                 player.pause();
@@ -122,6 +150,9 @@ final class TopoPlayer {
     }
 
     boolean isPlaying() {
+        if (scriptPlayer != null) {
+            return scriptPlayer.isPlaying();
+        }
         try {
             return player != null && player.isPlaying();
         } catch (IllegalStateException e) {
@@ -130,6 +161,9 @@ final class TopoPlayer {
     }
 
     int positionS() {
+        if (scriptPlayer != null) {
+            return scriptPlayer.positionS();
+        }
         try {
             return player == null ? 0 : player.getCurrentPosition() / 1000;
         } catch (IllegalStateException e) {
@@ -165,6 +199,11 @@ final class TopoPlayer {
     /** Arrête, libère le lecteur, rend le focus. */
     void release() {
         unregisterNoisy();
+        TopoScriptPlayer sp = scriptPlayer;
+        scriptPlayer = null;
+        if (sp != null) {
+            sp.release();
+        }
         MediaPlayer mp = player;
         player = null;
         if (mp != null) {

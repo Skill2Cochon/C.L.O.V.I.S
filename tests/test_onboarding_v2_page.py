@@ -36,7 +36,7 @@ speakerEnrollFinish speakerEnrollRecord speakerEnrollStart startEnroll startSttD
 sttDownloadState""".split())
 APIS_NEW = {"/api/lang", "/api/google/drivefile/connect", "/api/google/profile", "/api/google/extra/connect",
             "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later",
-            "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes"}   # 1.63 : /api/style/forget ; 1.72 : /api/listen/notes ; 2.0 : profile & extra/connect
+            "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes", "/api/topo/play_now"}   # 1.63 : /api/style/forget ; 1.72 : /api/listen/notes ; 2.0 : profile & extra/connect ; 2.4 : topo play_now
 
 
 def apis(text: str) -> set:

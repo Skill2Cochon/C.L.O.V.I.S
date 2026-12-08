@@ -127,8 +127,8 @@ public final class ServerService extends Service {
 
     private void runInterpreter() {
         try {
-            File pythonHome = prepare();
             PythonJna.Libc libc = PythonJna.loadLibc();
+            File pythonHome = prepare(libc);
             if (libc.chdir(dataDir().getPath()) != 0) {
                 Log.w(TAG, "dossier courant : chdir refusé");
             }
@@ -171,7 +171,7 @@ public final class ServerService extends Service {
     // ------------------------------------------------------------------ préparation
 
     /** Extraction, autorités, dossiers, variables d'environnement. Rend le dossier PYTHONHOME. */
-    private File prepare() throws IOException, ErrnoException {
+    private File prepare(PythonJna.Libc libc) throws IOException, ErrnoException {
         long t0 = SystemClock.elapsedRealtime();
         String wanted = readAsset("py/STAMP").trim();
         String manifest = readAsset("py/MANIFEST.sha256");
@@ -187,7 +187,7 @@ public final class ServerService extends Service {
         File tmp = ensureDir(new File(getCacheDir(), "tmp"));
         File pycache = ensureDir(new File(getCacheDir(), "pycache"));
         ensureDir(data);
-        setEnvironment(files.dir, data, tmp, pycache, authorities > 0 ? caFile : null);
+        setEnvironment(libc, files.dir, data, tmp, pycache, authorities > 0 ? caFile : null);
         Log.i(TAG, "étape : environnement posé");
         return files.dir;
     }
@@ -216,18 +216,25 @@ public final class ServerService extends Service {
         return dir;
     }
 
-    private void setEnvironment(File pythonHome, File data, File tmp, File pycache, File caFile) throws ErrnoException {
-        Os.setenv("HOME", data.getParentFile().getPath(), true);
-        Os.setenv("CLOVIS_DATA_DIR", data.getPath(), true);
-        Os.setenv("CLOVIS_SERVER_HOST", ServerLauncherCore.MODE_APP, true);
-        Os.setenv("TMPDIR", tmp.getPath(), true);
-        Os.setenv("PYTHONHOME", pythonHome.getPath(), true);
-        Os.setenv("PYTHONPATH", new File(pythonHome, "app").getPath(), true);
-        Os.setenv("PYTHONPYCACHEPREFIX", pycache.getPath(), true);
-        Os.setenv("PYTHONNOUSERSITE", "1", true);
-        Os.setenv("PYTHONSAFEPATH", "1", true);
+    private static void putEnv(PythonJna.Libc libc, String key, String value) throws ErrnoException {
+        Os.setenv(key, value, true);
+        if (libc != null) {
+            libc.setenv(key, value, 1);
+        }
+    }
+
+    private void setEnvironment(PythonJna.Libc libc, File pythonHome, File data, File tmp, File pycache, File caFile) throws ErrnoException {
+        putEnv(libc, "HOME", data.getParentFile().getPath());
+        putEnv(libc, "CLOVIS_DATA_DIR", data.getPath());
+        putEnv(libc, "CLOVIS_SERVER_HOST", ServerLauncherCore.MODE_APP);
+        putEnv(libc, "TMPDIR", tmp.getPath());
+        putEnv(libc, "PYTHONHOME", pythonHome.getPath());
+        putEnv(libc, "PYTHONPATH", new File(pythonHome, "app").getPath());
+        putEnv(libc, "PYTHONPYCACHEPREFIX", pycache.getPath());
+        putEnv(libc, "PYTHONNOUSERSITE", "1");
+        putEnv(libc, "PYTHONSAFEPATH", "1");
         if (caFile != null) {
-            Os.setenv("SSL_CERT_FILE", caFile.getPath(), true);
+            putEnv(libc, "SSL_CERT_FILE", caFile.getPath());
         }
     }
 

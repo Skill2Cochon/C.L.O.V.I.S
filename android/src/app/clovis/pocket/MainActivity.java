@@ -74,6 +74,7 @@ public final class MainActivity extends Activity {
 
     /** Niveau sonore pour la Couronne : jamais mis en file (valeur éphémère). */
     private final AudioLevels.Sink levelSink = args -> callbacks.callIfReady("onAudioLevel", args);
+    private MotionFeel motionFeel;
 
     private final WakeBus.ActivityLink wakeLink = new WakeBus.ActivityLink() {
         @Override
@@ -605,10 +606,18 @@ public final class MainActivity extends Activity {
         WakeBus.pageForeground();
         notifyPhoneAccess();
         AccessReporter.changed(this);       // lot 4 : le serveur relit GET /v1/access (retour d'une page Android)
+        if (motionFeel == null) {
+            motionFeel = new MotionFeel(this, args -> callbacks.callIfReady("onMotion", args));
+        }
+        motionFeel.start();
     }
 
     @Override
     protected void onPause() {
+        if (motionFeel != null) {
+            motionFeel.stop();
+        }
+        WidgetMascot.refreshAll(this, WidgetMascot.Mood.HAPPY);
         ServerGate.clearLive(this);
         foreground = false;
         if (WakeBus.link == wakeLink) {

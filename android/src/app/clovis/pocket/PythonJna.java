@@ -17,9 +17,10 @@ final class PythonJna {
         int Py_BytesMain(int argc, String[] argv);
     }
 
-    /** {@code int chdir(const char *path)} de la libc (android.system.Os n'a pas chdir). */
+    /** {@code chdir} et {@code setenv} de la libc du même ABI que libpython (indispensable sous traduction ARM64 sur émulateur x86_64). */
     interface Libc extends Library {
         int chdir(String path);
+        int setenv(String name, String value, int overwrite);
     }
 
     private PythonJna() {

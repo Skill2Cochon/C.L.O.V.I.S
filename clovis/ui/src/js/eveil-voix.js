@@ -70,6 +70,33 @@
   function applyWakePhrase(value) {
     if ((value === "hey" || value === "nom") && value !== wakePhrase) { wakePhrase = value; renderWakeTexts(); }
   }
+  let sttDlTimer = 0;
+  function renderSttDownload() {
+    const row = $("stt-dl-row"), btn = $("stt-dl-btn"), prog = $("stt-dl-prog");
+    if (!row || !btn || !prog) return;
+    if (!native || typeof native.startSttDownload !== "function") { row.hidden = true; return; }
+    const dl = nativeJson("sttDownloadState", null);
+    if (!dl || dl.state === "done") {
+      row.hidden = true;
+      if (sttDlTimer) { clearInterval(sttDlTimer); sttDlTimer = 0; }
+      return;
+    }
+    row.hidden = false;
+    const busy = dl.state === "downloading";
+    btn.disabled = busy;
+    btn.textContent = busy ? t("stt_dl_progress", { pct: Number(dl.pct) || 0 }) : t("stt_dl_btn");
+    prog.hidden = !busy && dl.state !== "failed";
+    prog.textContent = dl.state === "failed" ? t("stt_dl_failed") : (busy ? t("stt_dl_hint") : "");
+    if (busy && !sttDlTimer) {
+      sttDlTimer = setInterval(() => {
+        renderSttDownload();
+        const cur = nativeJson("sttDownloadState", null);
+        if (cur && cur.state === "done") renderWake();
+      }, 1200);
+    } else if (!busy && sttDlTimer) {
+      clearInterval(sttDlTimer); sttDlTimer = 0;
+    }
+  }
   function renderWake(info) {
     if (!info) info = nativeJson("getWakeState", {});
     if (typeof info.assistantName === "string") setNames({ app: info.assistantName });
@@ -78,10 +105,17 @@
     $("wake-state").textContent = String(info.message || "");
     $("opt-precision").checked = info.highPrecision !== false;
     $("dictation-state").textContent = String(info.dictation || "");
+    renderSttDownload();
     renderSummaries();
   }
+  if ($("stt-dl-btn")) {
+    $("stt-dl-btn").onclick = () => {
+      nativeCall("startSttDownload");
+      renderSttDownload();
+    };
+  }
   // --- empreinte vocale : état dans les réglages
-  const SENS_LABELS = [t("u7_092"), "basse", "normale", "haute", t("u7_093")];
+  const SENS_LABELS = [t("u7_092"), t("sens_low"), t("sens_normal"), t("sens_high"), t("u7_093")];
   function weakText() {
     return t("u7_094") + wakeCall() + t("u7_095") + wakeName + t("u7_096") + wakeName + t("u7_097");
   }
@@ -142,7 +176,7 @@
     if (en.customName && native && typeof native.startEnroll === "function") {
       if (nativeCall("startEnroll", en.customName) === true) return true;
       en.phase = "result-fail";
-      enView({ title: t("u7_057"), text: t("ob_enroll_cant"), msg: ENROLL_ADVICE, action: t("ob_restart"), cancel: "Fermer" });
+      enView({ title: t("u7_057"), text: t("ob_enroll_cant"), msg: ENROLL_ADVICE, action: t("ob_restart"), cancel: t("btn_close") });
       return false;
     }
     nativeCall("setEnrollTarget", en.target);
@@ -167,13 +201,13 @@
   function enPresencePrompt(msg) {
     en.phase = "presence-prompt"; enProgress(0);
     enView({ title: "« parle »", text: t("ob_enroll_presence_step", { n: Math.min(en.presence + 1, ENROLL_PRESENCE), total: ENROLL_PRESENCE }),
-      count: enPresenceCounter(), msg, action: "Enregistrer" });
+      count: enPresenceCounter(), msg, action: t("btn_record") });
   }
   function enAlonePrompt(msg) {
     const targetName = enTargetWakeName();
     en.phase = "alone-prompt"; enProgress(0);
     enView({ title: t("u7_111") + targetName + t("u7_112"), text: t("u7_113") + targetName + t("u7_114") + ENROLL_ALONE + t("u7_115"),
-      count: enAloneCounter(), msg, action: "Enregistrer" });
+      count: enAloneCounter(), msg, action: t("btn_record") });
   }
   function enFinish() {
     en.phase = "finishing"; enProgress(0);
@@ -248,7 +282,7 @@
     $("en-text").textContent = view.text || "";
     $("en-count").textContent = view.count || "";
     $("en-msg").textContent = view.msg || "";
-    $("en-cancel").textContent = view.cancel || "Annuler";
+    $("en-cancel").textContent = view.cancel || t("btn_cancel");
     calmBtn.hidden = !view.calmCheck;
     if (view.calmCheck) { calmBtn.disabled = false; calmBtn.textContent = t("ob_calm_check"); }
     const action = $("en-action");

@@ -137,6 +137,18 @@ def gate(agent: "Agent", reason: str | None, summary: str, tool: str, package: s
     if agent_drive.forces_card(agent, tool, package, label):   # 1.54 : après une lecture du Drive, jamais sans carte
         return agent._confirm(reason or "après une lecture du Drive", summary, disk_summary)
     from . import agent_provenance   # import tardif : agent_provenance importe ce module (recipient_words)
+    # Accord explicite sur un brouillon que Clovis vient de proposer à l'utilisateur (sans contenu navigateur/pièce/Drive ce tour) :
+    # ne pas redemander une 2e carte Oui/Non par-dessus la validation vocale/écrite de l'utilisateur (y compris rebond écran).
+    draft_ok = (bool(getattr(agent, "_draft_confirmed", False))
+                and not getattr(agent, "_browser_read", False)
+                and not agent._attachment_read and not agent._drive_in_history
+                and (policy.action_category(tool, label, package) in ("send", "call")
+                     or agent_provenance.sends(agent, tool, package, label, args)))
+    if draft_ok:
+        if tool not in ("reply_message", "send_sms"):
+            agent._draft_confirmed = False   # un seul usage final (garde actif si reply_message rebondit sur l'écran)
+        agent._emit("auto", {"summary": summary, "reason": "proposition validée"})
+        return None
     door = agent_provenance.gate_reason(agent, tool, package, label, args)
     if door:
         return agent._confirm(door, summary, disk_summary)

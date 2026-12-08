@@ -1,11 +1,23 @@
 # Changelog
 
+## 2.5 (08/12/2026)
+
+- **Topo matinal — secours local solo masculin & bascule studio Gemini**:
+  - Sans clé Gemini (ou en cas d'échec/quota Gemini via `FallbackEngine`), le topo bascule automatiquement en **mode solo** (`topo_morning.py`, `topo_formats.py`, `topo_script.py`, `topo_local.py`) : monologue vivant à une seule voix (`qui="A"`) au lieu d'un faux dialogue A/B.
+  - Suppression de la seconde voix féminine de secours dans `TopoScriptPlayer` et ajout de `TopoVoices.chooseSoloMale` : privilégie la voix masculine française haute qualité réseau (`fr-fr-x-frb-network`) avec repli hors ligne automatique (`fr-fr-x-frb-local`) en cas de perte réseau.
+  - Correction du message d'état *Connexions → Topo du matin* (`topo_auto_nokey`) qui indique désormais le mode solo actif et propose la clé Gemini en option pour le duo studio, plus upgrade automatique du secours local vers le vrai duo Gemini (`Charon` / `Aoede`) sur appui sur *Écouter mon topo maintenant* (`topo.py`).
+- **Cartes d'accord, validation vocale & navigation d'écran**:
+  - Respect strict du réglage *Aucune carte d'accord* (`confirm_mode="never"`), suppression des confirmations redondantes sur envoi simple, et validation vocale native fiabilisée (`VerdictVoice`).
+  - Rebond automatique des outils téléphone via le contrôle d'écran lorsque les connecteurs SMS/appels directs sont restreints.
+- **Style conversationnel & mascotte vivante**:
+  - Adaptation dynamique au ton, au tutoiement/surnoms et aux expressions habituelles de l'utilisateur à partir des conversations.
+  - Réactivité aux gestes/capteurs (`MotionFeel`) et widgets animés (`WidgetMascot`).
+
 ## 2.4 (06/12/2026)
 
 - **Assistant rename & wake-word training in *Settings → Assistant***: switch instantly in 1 tap between default **Clovis** (`Hey Jarvis`) and your trained custom name without erasing the learned voiceprint, retrain the current wake word, or type a new custom name (2–20 letters) to launch guided wake-word voice training (`startEnroll` + self-test verification) directly from Settings without replaying onboarding.
 - **Capabilities progress & « All / To do » filter (*Ce que je sais faire*)**: added a live readiness progress bar (`X / Y ready`) and quick **All / To do** filter pills at the top of the capabilities list.
 - **Share & Report actions on assistant replies**: added one-tap **Share** (Web Share API with clipboard fallback) and **Report** (local-only reason selector with optional link to *Report a problem*, nothing sent automatically) under every assistant bubble (`ux-malin.js`), localized across all 10 languages (982 web keys).
-- **Obtainium auto-update link**: added an Obtainium one-click install/update button to the project website (`site/index.html`).
 
 ## 2.3 (06/12/2026)
 

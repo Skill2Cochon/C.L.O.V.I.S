@@ -217,11 +217,12 @@ def _first_alpha(text: str) -> str:
 # Liste fermée : seuls ces mots (interjections, mots familiers, politesses, abréviations) peuvent figurer dans le profil
 # envoyé au modèle en mode « profil ». Un prénom ou un mot rare n'y est jamais, même répété.
 SAFE_WORDS = ABBREVIATIONS | frozenset((
-    "wesh wsh frr frero frere fr mec gros ouais ouai oui non nan ok okay okk ah ben bah bref genre grave trop kiff kiffer "
-    "mdrr lol vas ya yo yep nickel top cool super merci mrc salut coucou hello hey hi bonjour bonsoir ciao bisous bises "
-    "bsx biz bye bonne belle journee soiree nuit courage bravo desole pardon voila alors donc enfin vraiment carrement "
-    "franchement sinon apres demain ce soir matin a+ bientot tard vite ptn putain oh eh hein quoi stp svp ca va bien "
-    "cheri cherie chou mon amour bebe poto pote ma belle bg").split())
+    "wesh wsh frr frero frerot frere fr bro dude mate man mec gars gros chef boss ouais ouai oui non nan ok okay okk "
+    "ah ben bah bref genre grave trop kiff kiffer carre cimer tranquille sisi wallah wllh khoya habibi "
+    "mdr mdrr ptdr lol xd vas ya yo yep nickel top cool super merci mrc salut coucou hello hey hi bonjour bonsoir ciao "
+    "bisou bisous bises bsx biz kiss bye bonne belle journee soiree nuit courage bravo desole pardon voila alors donc "
+    "enfin vraiment carrement franchement sinon apres demain ce soir matin a+ bientot tard vite ptn putain oh eh hein "
+    "quoi stp svp ca va bien cheri cherie chou amour bebe bb babe baby honey love coeur vie poto pote belle bg").split())
 
 
 def _collapse(word: str) -> str:

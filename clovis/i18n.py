@@ -73,6 +73,12 @@ T["en"].update({
     "card_beep": "{summary}? After the beep, say yes or no.",
     "ack_noted": "Noted.",
     "reminders_off": "Reminders are turned off in settings.",
+    "screen_a11y_off": "Clovis accessibility is not enabled. Open Settings → What I can do → Accessibility, then turn on Clovis in Android Accessibility.",
+    "screen_bridge_down": "The Clovis app is not responding. Open Clovis on your phone and try again.",
+    "screen_permission_off": "This Android permission is not granted yet. Open Settings → What I can do to enable it.",
+    "screen_listener_off": "Notification access is not enabled for Clovis. Turn it on in Settings → What I can do.",
+    "screen_mic_off": "Microphone access is not granted for Clovis. Turn it on in Android app permissions.",
+    "screen_notif_off": "Android notifications are turned off for Clovis. Enable them in Android app settings.",
 })
 T["fr"].update({
     "queue_no_answer": "Sans réponse, j'abandonne.",
@@ -90,6 +96,12 @@ T["fr"].update({
     "card_beep": "{summary} ? Après le bip, réponds oui ou non.",
     "ack_noted": "Noté.",
     "reminders_off": "Les rappels sont coupés dans les réglages.",
+    "screen_a11y_off": "L'accessibilité de Clovis n'est pas activée. Ouvrez Clovis, Réglages, Ce que je sais faire, ligne Accessibilité, puis activez Clovis dans l'écran Accessibilité d'Android.",
+    "screen_bridge_down": "L'application Clovis ne répond pas. Rouvrez Clovis sur votre téléphone puis réessayez.",
+    "screen_permission_off": "Cette autorisation Android n'est pas encore accordée. Ouvrez Réglages → Ce que je sais faire.",
+    "screen_listener_off": "L'accès aux notifications n'est pas activé pour Clovis. Activez-le dans Réglages → Ce que je sais faire.",
+    "screen_mic_off": "L'accès au micro n'est pas accordé à Clovis. Activez-le dans les autorisations Android.",
+    "screen_notif_off": "Les notifications Android sont coupées pour Clovis. Réactivez-les dans les réglages Android.",
 })
 
 # Nom de chaque langue DANS sa langue : c'est ce que le modèle lit dans la consigne « réponds en ... ».

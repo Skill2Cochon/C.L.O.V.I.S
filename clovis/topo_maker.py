@@ -133,6 +133,12 @@ class TopoMaker:
     def clear(self) -> None:
         self._days.clear(), self._collected.clear(), self._scripts.clear()
 
+    def forget(self, day: str) -> None:
+        """Oublie le script/état d'une journée (ex. passage du secours local solo vers un vrai topo Gemini)."""
+        self._days.pop(day, None)
+        self._collected.pop(day, None)
+        self._scripts.pop(day, None)
+
     # ------------------------------------------------------------------ fabrication
     def make(self, day: Date, city: str = "", now_local: datetime | None = None, excluded: tuple[str, ...] = (),
              mode: str = "duo", on_demand: bool = True, format: str = "analyse", length: str = "defaut") -> DayState:

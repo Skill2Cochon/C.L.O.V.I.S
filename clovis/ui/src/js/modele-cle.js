@@ -21,10 +21,15 @@
   };
   function clockLabel(seconds, now) {
     const d = new Date(seconds * 1000), today = now instanceof Date ? now : new Date();
-    const hour = d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0");
+    const isFr = typeof lang === "undefined" || lang === "fr";
+    const hour = isFr
+      ? d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0")
+      : String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     // 1.62 reprise : un état d'un autre jour porte sa date (sinon un succès de 3 jours passe pour un succès d'aujourd'hui)
     if (d.toDateString() === today.toDateString()) return hour;
-    return d.getDate() + "/" + (d.getMonth() + 1) + " à " + hour;
+    return isFr
+      ? d.getDate() + "/" + (d.getMonth() + 1) + " à " + hour
+      : (d.getMonth() + 1) + "/" + d.getDate() + " at " + hour;
   }
   function keyStateLine(id) {
     if (!hasKeys[id]) return "";
@@ -32,6 +37,9 @@
     if (!label || h.state === "untested") return KEY_STATE_LABELS.untested;
     if (!(h.at > 0)) return label;
     const when = clockLabel(h.at);
+    if (typeof t === "function" && typeof lang === "string" && lang !== "fr") {
+      return label + " · " + (when.indexOf(" at ") < 0 ? t("key_tested_at", { when }) : t("key_tested_on", { when }));
+    }
     return label + " · essayée " + (when.indexOf(" à ") < 0 ? "à " : "le ") + when;
   }
   function backupHelp() {

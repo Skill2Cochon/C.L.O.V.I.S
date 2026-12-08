@@ -187,6 +187,7 @@
     <string name="listen_voice_start_off">音声開始はオフです：ボタンを使用してください。</string>
     <string name="listen_no_offer">確認する聞き取り提案はありません。</string>
     <string name="listen_needs_parakeet">サイレント聞き取りには高精度音声認識が必要です（設定→音声）。</string>
+    <string name="listen_needs_parakeet_model">高精度音声モデル（Parakeet）がまだダウンロードされていません。設定 → 音声からインストールしてください。</string>
     <string name="listen_server_down">Clovisサーバーが応答していません：何も聞き取られませんでした。</string>
     <string name="listen_busy">Clovisは既に別のリクエストを処理中です。後ほどお試しください。</string>
     <string name="listen_call_state_changed">通話状態が変わりました。何も聞き取れませんでした。</string>
@@ -414,4 +415,9 @@
     <string name="widget_btn_talk">話す</string>
     <string name="widget_btn_open">開く</string>
     <string name="widget_btn_meeting">会議</string>
+    <string name="widget_bubble_listen">聞いているよ…</string>
+    <string name="widget_bubble_sleep">Zzz…必要なときはタップしてね。</string>
+    <string name="widget_bubble_morning">おはよう！今日も準備OK。</string>
+    <string name="widget_bubble_happy">やあ！会えてうれしいよ。</string>
+    <string name="widget_bubble_evening">こんばんは！何か手伝おうか？</string>
 </resources>

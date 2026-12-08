@@ -20,7 +20,7 @@
     if (!("speechSynthesis" in window)) return false;
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "fr-FR";
+    utterance.lang = lang === "fr" ? "fr-FR" : (lang || "en-US");
     utterance.onstart = () => setState("speaking", t("state_name_speaks", { name: assistantName }));
     utterance.onend = () => setState("", "");
     speechSynthesis.speak(utterance);
@@ -38,7 +38,7 @@
     if (listening) { recognition.stop(); return; }
     speechSynthesis.cancel();
     recognition = new Recognition();
-    recognition.lang = "fr-FR";
+    recognition.lang = lang === "fr" ? "fr-FR" : (lang || "en-US");
     recognition.interimResults = true;
     recognition.onstart = () => { listening = true; setState("listening", t("state_hearing")); };
     recognition.onresult = (event) => {
@@ -178,6 +178,24 @@
   // Page rouverte (ex. depuis la notification d'un texte long, sans bouton « Oui ») : la carte relue, seulement si rien ne l'a close depuis.
   let replayedCard = null;
   function showReplayedCard() { const d = replayedCard; replayedCard = null; if (d && live) confirmCard(d); }
+  const AUTO_SUMMARY_MAP = {
+    "Événement ajouté à l'agenda": t("auto_cal_added"),
+    "Événement modifié dans l'agenda": t("auto_cal_updated"),
+    "Brouillon Gmail créé": t("auto_gmail_draft"),
+    "Tâche ajoutée": t("auto_task_added"),
+    "Liste Google Tasks créée": t("auto_task_list_created"),
+    "Tâche modifiée": t("auto_task_updated"),
+    "Tâche marquée faite": t("auto_task_done"),
+    "Google Doc créé dans Clovis/Notes": t("auto_doc_created"),
+    "Google Sheet créée dans Clovis/Feuilles": t("auto_sheet_created"),
+    "Ligne ajoutée dans Google Sheets": t("auto_sheet_row_added"),
+  };
+  function autoSummaryText(raw) {
+    const s = String(raw || "");
+    if (Object.prototype.hasOwnProperty.call(AUTO_SUMMARY_MAP, s)) return AUTO_SUMMARY_MAP[s];
+    if (s.startsWith("Envoyer la réponse dans ")) return t("auto_reply_sent_in", { app: s.slice("Envoyer la réponse dans ".length) });
+    return s;
+  }
   function handle(event) {
     const d = event.data || {};
     if (replayedCard && ["user", "reply", "idle", "error"].includes(event.type)) replayedCard = null;
@@ -209,7 +227,7 @@
           if (speak(d.text, event.id) && d.expects_answer === true) followUpAfterSpeech(true);
         }
         break;
-      case "auto": addStep(t("u8_144") + (d.summary || "")); break;
+      case "auto": addStep(t("u8_144") + autoSummaryText(d.summary)); break;
       case "llm_failover": addStep(t("failover", { name: String((providerOf(d.to) || {}).name || d.to || t("backup")) })); refreshKeyInfo().then(() => { renderLlm(); renderSummaries(); }); break;
       case "error": if (typeof uxSetThinking === "function") uxSetThinking(false); add("msg error", d.text); if (live) setState("", ""); break;
       case "confirm": if (live) confirmCard(d); else { replayedCard = d; setTimeout(showReplayedCard, 0); } break;

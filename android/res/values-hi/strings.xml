@@ -187,6 +187,7 @@
     <string name="listen_voice_start_off">आवाज़ से शुरू करना बंद है: बटन का उपयोग करें।</string>
     <string name="listen_no_offer">पुष्टि करने के लिए कोई सुनने का प्रस्ताव नहीं।</string>
     <string name="listen_needs_parakeet">मौन सुनने के लिए उच्च-सटीक डिक्टेशन चाहिए (सेटिंग्स → आवाज़)।</string>
+    <string name="listen_needs_parakeet_model">उच्च-सटीकता वॉइस मॉडल (Parakeet) अभी डाउनलोड नहीं हुआ है। इसे इंस्टॉल करने के लिए सेटिंग्स → आवाज़ खोलें।</string>
     <string name="listen_server_down">Clovis सर्वर जवाब नहीं दे रहा: कुछ नहीं सुना गया।</string>
     <string name="listen_busy">Clovis पहले से एक अनुरोध पर काम कर रहा है: थोड़ी देर में फिर कोशिश करें।</string>
     <string name="listen_call_state_changed">कॉल स्थिति बदली: कुछ नहीं सुना गया।</string>
@@ -414,4 +415,9 @@
     <string name="widget_btn_talk">बोलें</string>
     <string name="widget_btn_open">खोलें</string>
     <string name="widget_btn_meeting">मीटिंग</string>
+    <string name="widget_bubble_listen">मैं सुन रहा हूँ…</string>
+    <string name="widget_bubble_sleep">ज़्ज़… ज़रूरत हो तो टैप करें।</string>
+    <string name="widget_bubble_morning">सुप्रभात! आज के लिए तैयार।</string>
+    <string name="widget_bubble_happy">नमस्ते! आपसे मिलकर अच्छा लगा।</string>
+    <string name="widget_bubble_evening">शुभ संध्या! क्या मदद करूँ?</string>
 </resources>

@@ -124,6 +124,19 @@ public final class TopoVoicesCheck {
         expect("fichier qui n'est pas un WAV : inconnu, durée -1", !TopoWav.parse("OggS0000000000000".getBytes(), 17).wav
                 && TopoWav.parse(new byte[3], 3).durationMs == -1 && TopoWav.parse(null, 0).durationMs == -1);
 
+        // Solo masculin haute qualité (chooseSoloMale)
+        Entry frNetC = v("fr-fr-x-frc-network", "fr-FR", true, 500);
+        Entry frNetA = v("fr-fr-x-fra-network", "fr-FR", true, 500);
+        List<Entry> pixelPool = list(beLocal, frLocalC, frNetC, frNetA, frLocalD, frLocalB, frNetB);
+        expect("solo en ligne : préfère frb-network même si région BE et femmes présentes",
+                TopoVoices.chooseSoloMale(pixelPool, "BE", "", true) == frNetB);
+        expect("solo en ligne : upgrade frb-local vers frb-network",
+                TopoVoices.chooseSoloMale(pixelPool, "BE", frLocalB.name, true) == frNetB);
+        expect("solo hors ligne : choisit frb-local (masculin, jamais une femme)",
+                TopoVoices.chooseSoloMale(pixelPool, "BE", "", false) == frLocalB);
+        expect("solo : ignore une préférence féminine et prend l'homme haute qualité",
+                TopoVoices.chooseSoloMale(pixelPool, "FR", frLocalC.name, true) == frNetB);
+
         System.out.println(failures == 0 ? "TopoVoicesCheck OK (" + cases + " cas)"
                 : "TopoVoicesCheck : " + failures + " échec(s)");
         System.exit(failures == 0 ? 0 : 1);

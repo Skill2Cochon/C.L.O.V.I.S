@@ -97,6 +97,8 @@ def _date_sha(body: dict) -> "tuple[str, str] | None":
 
 
 def _post(desk: TopoDesk, route: str, body: dict) -> "tuple[int, dict] | None":
+    if route == "play_now":
+        return desk.play_now()
     if route == "fetch":
         return _fetch(desk, body)
     if route == "decide":
@@ -248,11 +250,18 @@ def handle(desk: "TopoDesk | None", method: str, path: str, query: str = "", bod
 
 
 def install_auto(desk: TopoDesk, hub: object) -> TopoDesk:
-    """19.4 : pose le topo autonome sur le bureau et rend le bureau. Un échec ne coûte que le topo autonome."""
+    """19.4 : pose le topo autonome sur le bureau et rend le bureau. Repli automatique sur les voix locales Android
+    quand aucune clé Gemini n'est configurée ou si Gemini échoue. Un échec ne coûte que le topo autonome."""
     try:
-        from . import topo_drive, topo_engine, topo_morning
+        from . import topo_drive, topo_engine, topo_local, topo_morning
+        local = topo_local.LocalScriptEngine()
+
+        def choose_engine(config: dict):
+            primary = topo_engine.choose(config, directory=desk.dir)
+            return topo_local.FallbackEngine(primary, local) if primary is not None else local
+
         desk.auto = topo_morning.TopoMorning(desk, hub, lambda: shared_maker(desk, hub),
-                                             lambda config: topo_engine.choose(config, directory=desk.dir),
+                                             choose_engine,
                                              lambda: topo_drive.DriveShelf(hub.auth), desk._clock, desk._mono)
     except Exception as error:  # noqa: BLE001
         log.warning("topo auto : non installé (%s)", type(error).__name__)

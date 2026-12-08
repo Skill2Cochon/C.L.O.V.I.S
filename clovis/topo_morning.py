@@ -92,7 +92,7 @@ class TopoMorning:
                   folders={k: v for k, v in folders.items() if isinstance(k, str) and isinstance(v, str)}
                   if isinstance(folders, dict) else {},
                   card=raw["card"] if Card.from_dict(raw.get("card")) is not None else None,
-                  kind="wav" if raw.get("kind") == "wav" else "mp3")
+                  kind=raw.get("kind") if raw.get("kind") in ("mp3", "wav", "script") else "mp3")
         if st["etat"] in ("ecriture", "audio"):
             st["etat"] = "attente"   # un processus mort : la tentative reste comptée
         return st
@@ -157,6 +157,23 @@ class TopoMorning:
             on = False
         return {"on": on, "etat": etat, "code": code, "drive": drive}
 
+    def is_local_today(self, today: str) -> bool:
+        """Vrai si le topo fabriqué aujourd'hui est un script local de secours (et non un audio studio)."""
+        with self._lock:
+            return self._st["date"] == today and self._st["etat"] == "pret" and self._st["kind"] == "script"
+
+    def reset_for_upgrade(self, today: str) -> None:
+        """Remet l'état du jour à zéro pour remplacer un secours local solo par un vrai topo Gemini duo."""
+        with self._lock:
+            self._st = dict(NO_STATE, date=today, folders=self._st["folders"])
+            self._last_try = None
+            self._save()
+        self._unlink(self._copy(today, "part"))
+        self._unlink(self._copy(today))
+        maker = self._maker_of()
+        if hasattr(maker, "forget"):
+            maker.forget(today)
+
     def making(self) -> bool:
         """Une fabrication tourne depuis moins de 15 minutes. Sans verrou : lu par le bureau sous son verrou."""
         since = self._making_since
@@ -218,13 +235,14 @@ class TopoMorning:
         today = now.date().isoformat()
         self._roll(today)
         minutes = now.hour * 60 + now.minute
-        if not (START_MIN <= minutes < END_MIN or (cause == "demande" and DEMAND_MIN <= minutes < DEMAND_END)):
+        if not (START_MIN <= minutes < END_MIN or (cause == "demande" and DEMAND_MIN <= minutes < DEMAND_END)
+                or cause == "manuel"):
             return None
         with self._lock:
             etat, tries = self._st["etat"], self._st["tentatives"]
         if etat == "pret" or tries >= ATTEMPTS_MAX or self._card_today(today):
             return None
-        if self._last_try is not None and self._mono() - self._last_try < RETRY_S:
+        if self._last_try is not None and cause != "manuel" and self._mono() - self._last_try < RETRY_S:
             return None
         maker = self._maker_of() if self._hub.connected() else None
         if maker is None:
@@ -266,7 +284,8 @@ class TopoMorning:
     def _make(self, job: dict) -> None:
         day, config, today = job["day"], job["config"], job["day"].isoformat()
         city = topo_weather.valid_city(topo_zone.city_of(self._zone()))
-        state = job["maker"].make(day, city, self._now(), (), on_demand=job["cause"] == "demande",
+        mode = "solo" if getattr(job["engine"], "name", "") == "local" else "duo"
+        state = job["maker"].make(day, city, self._now(), (), mode=mode, on_demand=job["cause"] in ("demande", "manuel"),
                                   format=policy.setting(config, "topo_format"), length=policy.setting(config, "topo_length"))
         script = job["maker"].script_of(today) if getattr(state, "state", "") == "scripted" else None
         if script is None:
@@ -304,9 +323,10 @@ class TopoMorning:
             self._failed("interne")
             return
         card = Card(today, self._now(), sha, octets, int(result.seconds))
-        kind = "wav" if result.kind == "wav" else "mp3"
-        copied = self._keep_copy(path, self._copy(today))   # AVANT l'adoption : `adopt` déplace le fichier
-        scope = self._scope()
+        is_script = result.kind == "script"
+        kind = "script" if is_script else ("wav" if result.kind == "wav" else "mp3")
+        copied = False if is_script else self._keep_copy(path, self._copy(today))   # script local : reste sur le téléphone
+        scope = False if is_script else self._scope()
         with self._lock:
             self._st.update(card=card.to_dict(), kind=kind, drive="en_attente" if copied and scope else "", essais_drive=0)
             self._save()

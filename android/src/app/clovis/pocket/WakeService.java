@@ -1019,7 +1019,7 @@ public final class WakeService extends Service {
 
     private boolean isDefaultNameSpeaking() {
         ClovisCore c = core;
-        return c != null ? c.voice().isDefaultNameSpeaking() : WakeBus.activitySpeaking;
+        return (c != null && c.voice().isDefaultNameSpeaking()) || WakeBus.activitySpeaking;
     }
 
     /** La voix du cœur parle (lu aussi par le fil du micro). */
@@ -1198,6 +1198,17 @@ public final class WakeService extends Service {
             wakeClip.clear();
             RequestLog.end(traceId, RequestTrace.Code.VERDICT);
             return;
+        }
+        if (!WakePhrase.isStopCommand(command) && !cardId.isEmpty() && cardStillPending(cardId)
+                && MainActivity.foreground && !DeviceLockReporter.lockedNow(this)
+                && VerdictTry.wordCount(command) <= VerdictTry.VERDICT_MAX_FREE_WORDS) {
+            Boolean fgVerdict = VerdictVoice.verdictFromText(command, AppSettings.assistantName(this));
+            if (fgVerdict != null) {
+                verdictVoice.send(fgVerdict, cardId, result.gateAudio);
+                wakeClip.clear();
+                RequestLog.end(traceId, RequestTrace.Code.VERDICT);
+                return;
+            }
         }
         if (WakePhrase.normalize(command).isEmpty()) {
             wakeClip.clear();   // pas de contrôle pour une commande vide : l'audio du mot d'éveil n'est plus utile

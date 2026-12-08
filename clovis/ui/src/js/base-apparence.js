@@ -109,23 +109,71 @@
       x.globalAlpha = 1;
     }
     let mascotFlash = { mood: "", until: 0 };
+    const motion = { fx: 0, fy: 0, tx: 0, ty: 0, at: 0, petClickUntil: 0, noteTimer: 0 };
+    let dizzyIdx = 0, petIdx = 0;
     function flashMood(mood, ms) {
       mascotFlash = { mood: mood || "", until: performance.now() + (ms || 1400) };
       wake();
     }
+    function showMascotNote(text, ms) {
+      if (!stateLine || o.state !== "repos") return;
+      clearTimeout(motion.noteTimer);
+      stateLine.textContent = text;
+      motion.noteTimer = setTimeout(() => {
+        if (o.state === "repos" && stateLine.textContent === text) stateLine.textContent = "";
+      }, ms || 2800);
+    }
+    function setMotion(tx, ty, shake, mag) {
+      const now = performance.now();
+      if (Number.isFinite(Number(tx))) motion.tx = Math.max(-1, Math.min(1, Number(tx)));
+      if (Number.isFinite(Number(ty))) motion.ty = Math.max(-1, Math.min(1, Number(ty)));
+      motion.at = now;
+      if (Number(shake) === 1 && !reduced()) {
+        flashMood("dizzy", 2300);
+        setTimeout(() => { if (o.state === "repos") flashMood("happy", 1100); }, 2350);
+        const notes = [t("mascot_dizzy_1"), t("mascot_dizzy_2"), t("mascot_dizzy_3")];
+        showMascotNote(notes[dizzyIdx++ % notes.length], 3200);
+      } else if (Number(mag) === 1 && !reduced() && o.state === "repos") {
+        flashMood("curious", 1800);
+        showMascotNote(t("mascot_mag"), 2400);
+      }
+    }
+    function petMascot() {
+      motion.petClickUntil = performance.now() + 550;
+      flashMood("love", 1900);
+      try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { /* sans vibreur */ }
+      const notes = [t("mascot_pet_1"), t("mascot_pet_2")];
+      showMascotNote(notes[petIdx++ % notes.length], 2400);
+    }
+    function consumePetClick() {
+      const ok = performance.now() < motion.petClickUntil;
+      motion.petClickUntil = 0;
+      return ok;
+    }
     function drawD(x, s, l) { /* Mascotte C.L.O.V.I.S. 2.0 (sphère rubis Fresnel + nœuds dorés internes) */
       if (window.clovisMascot) {
         const m = s.m || { repos: 1, ecoute: 0, reflexion: 0, parole: 0 };
-        const activeFlash = mascotFlash.mood && performance.now() < mascotFlash.until ? mascotFlash.mood : "";
+        const nowMs = performance.now();
+        const activeFlash = mascotFlash.mood && nowMs < mascotFlash.until ? mascotFlash.mood : "";
         const hour = new Date().getHours();
         const mood = activeFlash
           || (m.ecoute > 0.4 ? "listen" : m.reflexion > 0.4 ? "think" : m.parole > 0.4 ? "speak"
             : (hour >= 23 || hour < 6) && m.repos > 0.9 ? "sleep" : "rest");
         const blinkCycle = (s.t || 0) % 4.4;
         const blink = !reduced() && mood === "rest" && blinkCycle > 4.22 ? Math.sin(((blinkCycle - 4.22) / 0.18) * Math.PI) : 0;
+        // Regard : suit le gyroscope/accéléromètre, ou fait de doux coups d'œil curieux au repos si posé à plat
+        let gx = motion.fx, gy = motion.fy;
+        if (!reduced() && mood === "rest" && (nowMs - motion.at > 2500 || (Math.abs(gx) < 0.08 && Math.abs(gy) < 0.08))) {
+          const glance = (s.t || 0) % 7.5;
+          if (glance > 4.8 && glance < 6.4) {
+            const k = Math.sin(((glance - 4.8) / 1.6) * Math.PI);
+            gx += (((Math.floor((s.t || 0) / 7.5) % 2) === 0 ? 1 : -1) * 0.42) * k;
+            gy += -0.14 * k;
+          }
+        }
         window.clovisMascot.paint(x, s.w, {
           mood, t: s.t || 0, yaw: 0.62 + (s.phase || 0) * 0.42, level: l || 0,
-          blink, still: reduced(), shadow: s.w >= 72,
+          fx: gx, fy: gy, blink, still: reduced(), shadow: s.w >= 72,
         });
         return;
       }
@@ -219,6 +267,7 @@
     const settled = () => o.m[o.state] > 0.995;
     // Repos installé : 12 images/s (ou arrêt si animations réduites) ; écoute, réflexion, parole : fluide (12 images/s si réduites).
     function frameDelay() {
+      if (mascotFlash.mood && performance.now() < mascotFlash.until) return reduced() ? REDUCED_FRAME_MS : 0;
       if (o.state === "repos" && settled()) return reduced() ? null : REST_FRAME_MS;
       return reduced() ? REDUCED_FRAME_MS : 0;
     }
@@ -227,6 +276,9 @@
       const ease = Math.min(1, dt * (reduced() ? 20 : 3.5));
       for (const name of STATES) o.m[name] += ((name === o.state ? 1 : 0) - o.m[name]) * ease;
       if (settled()) for (const name of STATES) o.m[name] = name === o.state ? 1 : 0;
+      const mEase = Math.min(1, dt * 8);
+      motion.fx += (motion.tx - motion.fx) * mEase;
+      motion.fy += (motion.ty - motion.fy) * mEase;
       const k = reduced() ? 0.18 : 1;
       smoothAudio(dt);
       o.phase += dt * W(o.m, 0.3, 0.6, 2.2, 0.9) * k; o.t += dt * k;
@@ -270,8 +322,24 @@
     if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", () => { if (document.hidden) halt(); else wake(); });
     if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener("change", wake);
+    // Caresses directes sur la mascotte (glisser le doigt sur #orb >= 14..28 px -> cœur & joues roses, sans ouvrir le micro)
+    let petDrag = null;
+    const petTarget = $("orb") || canvas;
+    petTarget.addEventListener("pointerdown", (ev) => {
+      petDrag = { x: ev.clientX, y: ev.clientY, dist: 0, fired: false };
+    });
+    petTarget.addEventListener("pointermove", (ev) => {
+      if (!petDrag) return;
+      petDrag.dist += Math.hypot(ev.clientX - petDrag.x, ev.clientY - petDrag.y);
+      petDrag.x = ev.clientX; petDrag.y = ev.clientY;
+      const minPet = Math.min(28, Math.max(14, (petTarget.clientWidth || 100) * 0.25));
+      if (!petDrag.fired && petDrag.dist >= minPet) { petDrag.fired = true; petMascot(); }
+    });
+    const endPet = () => { petDrag = null; };
+    petTarget.addEventListener("pointerup", endPet);
+    petTarget.addEventListener("pointercancel", endPet);
     resize(); wake();
-    return { setMode, setConcept, refreshColors, thumb, wake, setAudioLevel, paintWith, flashMood };
+    return { setMode, setConcept, refreshColors, thumb, wake, setAudioLevel, paintWith, flashMood, setMotion, consumePetClick };
   })();
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", () => { if (display.theme === "auto") { applyTheme(); orbView.refreshColors(); drawThumbs(); } });
 
@@ -288,9 +356,9 @@
   };
 
   const STEP_LABELS = {
-    read_screen: t("u7_075"), tap: "appuie", type_text: t("u7_076"), swipe: t("u7_077"), press: "touche",
-    open_app: "ouvre", open_link: t("u7_078"), list_notifications: t("u7_079"),
-    find_contact: t("u7_080"), call: "appelle", send_sms: t("u7_081"),
-    set_wallpaper: t("u7_082"), device: t("u7_083"), wait: "attend",
+    read_screen: t("u7_075"), tap: t("step_tap"), type_text: t("u7_076"), swipe: t("u7_077"), press: t("step_press"),
+    open_app: t("step_open_app"), open_link: t("u7_078"), list_notifications: t("u7_079"),
+    find_contact: t("u7_080"), call: t("step_call"), send_sms: t("u7_081"),
+    set_wallpaper: t("u7_082"), device: t("u7_083"), wait: t("step_wait"),
   };
 

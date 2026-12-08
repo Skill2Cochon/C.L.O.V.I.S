@@ -187,6 +187,7 @@
     <string name="listen_voice_start_off">Запуск голосом отключён: используйте кнопку.</string>
     <string name="listen_no_offer">Нет вариантов для подтверждения.</string>
     <string name="listen_needs_parakeet">Тихое прослушивание требует высокоточного распознавания (Настройки → Голос).</string>
+    <string name="listen_needs_parakeet_model">Высокоточная голосовая модель (Parakeet) ещё не загружена. Откройте Настройки → Голос для установки.</string>
     <string name="listen_server_down">Сервер Clovis не отвечает: ничего не слушалось.</string>
     <string name="listen_busy">Clovis уже работает над запросом: попробуйте ещё раз через мгновение.</string>
     <string name="listen_call_state_changed">Состояние звонка изменилось: ничего не прослушано.</string>
@@ -414,4 +415,9 @@
     <string name="widget_btn_talk">Говорить</string>
     <string name="widget_btn_open">Открыть</string>
     <string name="widget_btn_meeting">Встреча</string>
+    <string name="widget_bubble_listen">Я слушаю…</string>
+    <string name="widget_bubble_sleep">Zzz… нажми, если понадоблюсь.</string>
+    <string name="widget_bubble_morning">Доброе утро! Готов к делам.</string>
+    <string name="widget_bubble_happy">Привет! Рад тебя видеть.</string>
+    <string name="widget_bubble_evening">Добрый вечер! Чем помочь?</string>
 </resources>

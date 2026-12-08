@@ -265,7 +265,7 @@ def _write_part(plan: PartPlan, facts: Facts, allowed: Allowed, chat: Chat, conf
         if attempt:
             user += "\nLa sortie précédente était refusée : recommence, uniquement l'objet JSON demandé, sans rien d'absent des données."
         system = SYSTEM.format(nonce=nonce, voices=VOICES[facts.mode], mode=MODE[facts.mode], example=EXAMPLE[facts.mode],
-                               style=topo_formats.style(facts.format, plan.name), think=THINK[facts.mode], tones=TONES_TEXT)
+                               style=topo_formats.style(facts.format, plan.name, facts.mode), think=THINK[facts.mode], tones=TONES_TEXT)
         raw = ask(chat, config, system, user, WRITE_TOKENS, budget, "write")
         replies = parse_replies(raw, facts.mode)
         if replies is None:

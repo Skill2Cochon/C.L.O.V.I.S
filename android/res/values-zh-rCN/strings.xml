@@ -187,6 +187,7 @@
     <string name="listen_voice_start_off">语音启动已关闭：请使用按钮</string>
     <string name="listen_no_offer">没有待确认的请求。</string>
     <string name="listen_needs_parakeet">静默监听需要高精度听写（设置 → 语音）。</string>
+    <string name="listen_needs_parakeet_model">高精度语音模型（Parakeet）尚未下载。请前往设置 → 语音进行安装。</string>
     <string name="listen_server_down">Clovis 服务器无响应：未记录任何内容</string>
     <string name="listen_busy">Clovis 正在处理请求：请稍后再试。</string>
     <string name="listen_call_state_changed">通话状态已变更：未进行监听。</string>
@@ -414,4 +415,9 @@
     <string name="widget_btn_talk">说话</string>
     <string name="widget_btn_open">打开</string>
     <string name="widget_btn_meeting">会议</string>
+    <string name="widget_bubble_listen">我在听……</string>
+    <string name="widget_bubble_sleep">Zzz……需要时点我就好。</string>
+    <string name="widget_bubble_morning">早安！今天也随时待命。</string>
+    <string name="widget_bubble_happy">嗨！很高兴见到你。</string>
+    <string name="widget_bubble_evening">晚上好！需要帮忙吗？</string>
 </resources>

@@ -369,12 +369,27 @@ def _need(error: Exception) -> str | None:
     return access.need_of(code, need, getattr(error, "route", ""), "") if code in access.ACCESS_CODES else None
 
 
+SCREEN_FALLBACK_SMS = (
+    "L'envoi direct de SMS par connecteur n'est pas disponible sur cet appareil (politique Google). "
+    "Rebondis immédiatement par l'écran : ouvre l'application Messages avec open_app, lis l'écran (read_screen), "
+    "ouvre ou crée la conversation avec le destinataire, tape le message (type_text) puis appuie sur Envoyer (tap). "
+    "Si une autre messagerie (ex. WhatsApp) est plus adaptée et connue, tu peux aussi passer par elle."
+)
+SCREEN_FALLBACK_CALL = (
+    "L'appel direct par connecteur est indisponible. Rebondis immédiatement par l'écran : ouvre l'application "
+    "Téléphone avec open_app, lis l'écran (read_screen), compose le numéro ou cherche le contact puis appuie sur Appeler (tap)."
+)
+
+
 def on_failure(agent: "Agent", tool: str, error: Exception) -> str | None:
     """Échec d'un outil faute d'accès : propose UNE fois d'ouvrir la page (carte d'accord, quel que soit
     `confirm_mode`), dans la limite `access_nag`. None si l'échec n'est pas un manque d'accès (phrase d'erreur normale)."""
     access_id = _need(error)
     if access_id is None or not _app_mode():
         return None
+    if access_id == "sms_send" and tool == "send_sms":
+        log.info("accès : sms_send absent -> rebond écran Messages")
+        return SCREEN_FALLBACK_SMS
     try:
         agent.access.state(force=True)   # relu à chaque échec d'outil (§2.2)
     except Exception as failure:
@@ -382,11 +397,16 @@ def on_failure(agent: "Agent", tool: str, error: Exception) -> str | None:
     log.info("accès : %s manque (outil %s, code %s)", access_id, tool, getattr(error, "code", ""))
     mode = policy.setting(agent._get_config(), "access_nag")
     if not agent.access.may_propose(access_id, mode):
+        if access_id == "call":
+            return SCREEN_FALLBACK_CALL
         return access.short_failure(access_id, tool)
     from . import agent_media   # import tardif
     # F-D6 : dans un tour qui a lu un contenu de tiers, la phrase ne cite pas l'action de l'outil (et rien ne sera rejoué)
     question = access.neutral_phrase(access_id) if agent_media.read_turn(agent) else access.offer_phrase(access_id, tool)
-    return _ask_and_open(agent, access_id, tool, question, ORIGIN_FAILURE)
+    result = _ask_and_open(agent, access_id, tool, question, ORIGIN_FAILURE)
+    if access_id == "call" and result.startswith("L'utilisateur a refusé"):
+        return SCREEN_FALLBACK_CALL
+    return result
 
 
 def _ask_and_open(agent: "Agent", access_id: str, tool: str, question: str, origin: str = ORIGIN_TOOL) -> str:

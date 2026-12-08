@@ -17,13 +17,19 @@ TARGETED = {"debat": ("discussion2",), "critique": ("discussion1", "discussion2"
 NEUTRAL_STYLE = "Ton chaleureux et clair, sans effet de style."
 
 
-def style(fmt: str, part: str | None = None) -> str:
+def style(fmt: str, part: str | None = None, mode: str = "duo") -> str:
     """Consigne de style. Avec `part`, un style qui ne vise que certaines parties (débat : la discussion d'une brève ; critique :
     les deux discussions) laisse les autres (ouverture, planning, rappel) au ton neutre."""
     if part is not None and fmt in TARGETED and part not in TARGETED[fmt]:
         return NEUTRAL_STYLE
     if fmt == "briefing":
         return "Briefing : une seule voix, l'essentiel seulement."
+    if mode == "solo":
+        if fmt == "critique":
+            return "Critique : monologue lucide qui questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."
+        if fmt == "debat":
+            return "Débat : monologue nuancé qui pèse le pour et le contre de CETTE brève, chaque argument rattaché à un fait des données."
+        return "Analyse : monologue chaleureux et vivant où tu relies les sujets."
     if fmt == "critique":
         return "Critique : B questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."
     if fmt == "debat":

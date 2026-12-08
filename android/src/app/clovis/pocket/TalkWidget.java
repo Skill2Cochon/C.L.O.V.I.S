@@ -16,13 +16,16 @@ public final class TalkWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(Context context, AppWidgetManager manager, int[] appWidgetIds) {
+        AppLocale.init(context);
+        WidgetMascot.Mood mood = WidgetMascot.moodForNow();
         for (int id : appWidgetIds) {
-            manager.updateAppWidget(id, views(context));
+            manager.updateAppWidget(id, buildViews(context, mood));
         }
     }
 
-    private static RemoteViews views(Context context) {
+    static RemoteViews buildViews(Context context, WidgetMascot.Mood mood) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_talk);
+        views.setImageViewBitmap(R.id.widget_talk_button, WidgetMascot.render(mood));
         views.setOnClickPendingIntent(R.id.widget_talk_button, talkIntent(context));
         return views;
     }

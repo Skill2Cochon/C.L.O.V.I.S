@@ -192,7 +192,7 @@ def test_markup_and_settings_fields():
 
 
 def test_the_page_only_reads_the_topo_state_and_never_the_audio():
-    assert set(re.findall(r'["\'](/api/topo/[a-z/_]+)', HTML)) == {"/api/topo/state"}
+    assert set(re.findall(r'["\'](/api/topo/[a-z/_]+)', HTML)) == {"/api/topo/state", "/api/topo/play_now"}
     assert "/api/topo/file" not in HTML and "/api/topo/fetch" not in HTML
     assert 'topoConnectExtra("topo-drive", "drive", "/api/google/drive/connect")' in TOPO_JS
     assert 'topoConnectExtra("topo-drivefile", "drivefile", "/api/google/drivefile/connect")' in TOPO_JS
@@ -233,7 +233,7 @@ def test_auto_states_are_readable(etat, text):
     assert text in _view(gs_auto(drivefile=True), auto_state(etat=etat))["text"]
 
 
-@pytest.mark.parametrize("code,start", [("pas_de_cle", "Le topo de Clovis a besoin d'une clé Gemini : ajoute-la dans les réglages du modèle."),
+@pytest.mark.parametrize("code,start", [("pas_de_cle", "Mode solo actif (voix masculine locale). Ajoute une clé Gemini dans Réglages → Modèle et clé pour les deux voix studio."),
                                         ("cle_refusee", "Google a refusé la clé Gemini"), ("quota", "Le quota de ta clé Gemini"),
                                         ("plafond", "Le plafond de coût"), ("pas_de_modele", "Le topo de Clovis a besoin d'un modèle"),
                                         ("autre", "Le topo de Clovis n'a pas pu être fabriqué aujourd'hui."),
@@ -245,7 +245,7 @@ def test_auto_failure_codes(code, start):
 
 def test_a_missing_key_is_said_even_before_the_first_try():
     text = _view(gs_auto(), auto_state(etat="attente", code="pas_de_cle"))["text"]
-    assert "a besoin d'une clé Gemini" in text and "pas encore fait" not in text
+    assert "Mode solo actif (voix masculine locale)" in text and "a besoin d'une clé Gemini" not in text and "pas encore fait" not in text
 
 
 @pytest.mark.parametrize("drive,text", [("fait", "Rangé dans ton Drive, dossier Clovis puis Topos."),

@@ -145,6 +145,7 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
         shut = true;
         host.main().removeCallbacks(refreshTask);
         calls.shutdown();     // retire toutes les fenêtres d'appel sur le fil principal (et rend le bail CALL)
+        roomStt(false);       // rend le bail ROOM s'il était tenu
         probe.shutdown();    // le micro d'abord (séance et mesure), la notification ensuite
         worker.shutdown();
         io.shutdown();
@@ -239,6 +240,7 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
             lastMessage = MSG_DISABLED;   // réglage éteint : aucune notification, la page lit la phrase dans l'état
             return;
         }
+        roomStt(true);   // précharge Parakeet dès l'ouverture de la feuille de confirmation (bail ROOM)
         worker.post(l -> {
             if (!probeHoldsMic()) {
                 l.request(ListenState.Origin.BUTTON, ListenRules.isCallMode(audioMode()), false);
@@ -258,8 +260,10 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
             return false;
         }
         Log.i(TAG, "écoute : phrase de démarrage (voix, prise)");
+        roomStt(true);
         worker.post(l -> {
             if (!probeHoldsMic()) {
+                waitRoomSttReady();
                 l.request(ListenState.Origin.VOICE, ListenRules.isCallMode(audioMode()), true);
             }
         });
@@ -267,7 +271,16 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
     }
 
     void confirmRoom(boolean yes) {
-        worker.post(l -> l.confirmRoom(yes));
+        if (yes) {
+            roomStt(true);
+            worker.post(l -> {
+                waitRoomSttReady();
+                l.confirmRoom(true);
+            });
+        } else {
+            roomStt(false);
+            worker.post(l -> l.confirmRoom(false));
+        }
     }
 
     /** « J'ai prévenu, écouter » : seule entrée d'une écoute d'appel. */
@@ -303,6 +316,7 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
     void abort() {
         ListenHub.results.clear();
         ListenHub.grants.clear();
+        roomStt(false);
         worker.post(l -> l.abort());
     }
 
@@ -521,6 +535,44 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
         host.micReleased();   // 1.48 (lot A) : l'arbitre libère le micro ; la veille reprend aussi par listeningChanged(false)
     }
 
+    private volatile boolean roomSttHeld;
+    private static final long ROOM_STT_WAIT_MAX_MS = 6_000L;
+    private static final long ROOM_STT_START_GRACE_MS = 450L;
+
+    /** Bail ROOM du transcripteur (écoute de pièce quand le mot d'éveil est coupé). */
+    private void roomStt(boolean wanted) {
+        if (wanted && !roomSttHeld) {
+            roomSttHeld = true;
+            host.wantStt(SttLeasePlan.Owner.ROOM);
+        } else if (!wanted && roomSttHeld) {
+            roomSttHeld = false;
+            host.releaseStt(SttLeasePlan.Owner.ROOM);
+        }
+    }
+
+    /** Attend brièvement sur le fil de la boucle que Parakeet finisse de charger (évite un refus à froid). */
+    private void waitRoomSttReady() {
+        if (host.parakeetReady() || !WakeBus.isHighPrecision(host.context())) {
+            return;
+        }
+        long start = android.os.SystemClock.elapsedRealtime();
+        while (!shut && !host.parakeetReady()) {
+            long elapsed = android.os.SystemClock.elapsedRealtime() - start;
+            if (elapsed >= ROOM_STT_WAIT_MAX_MS) {
+                break;
+            }
+            if (elapsed >= ROOM_STT_START_GRACE_MS && !host.sttLoading()) {
+                break;
+            }
+            try {
+                Thread.sleep(150L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+    }
+
     @Override
     public void callStt(boolean wanted) {
         if (wanted) {
@@ -542,6 +594,12 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
 
         @Override
         public void message(String text) {
+            if (text != null && text.equals(UiText.t("listen_needs_parakeet", "L'écoute muette demande la dictée haute précision (Réglages → Voix)."))
+                    && WakeBus.isHighPrecision(host.context())
+                    && WakeBus.DICTATION_ABSENT.equals(WakeBus.dictationState)) {
+                say(AppLocale.t(R.string.listen_needs_parakeet_model));
+                return;
+            }
             say(text);
         }
 
@@ -579,6 +637,7 @@ final class ListenDriver implements ListenEnv.Source, ListenMic.Standby, ListenC
         }
         @Override
         public void idle() {
+            roomStt(false);
             ListenHub.toPage("onListenState", stateJson());
         }
 

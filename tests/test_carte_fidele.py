@@ -371,6 +371,57 @@ def test_held_card_shows_text_and_request_has_none(monkeypatch, prov):
     assert clovis._approved is not None and clovis._approved.text == LONG_TEXT   # l'appui final reste approuvé
 
 
+def test_never_mode_skips_cards_across_history_screen_rebound_and_held(monkeypatch):
+    from clovis import agent_provenance
+    monkeypatch.setattr(phone, "contacts", lambda: [{"name": "Spartacus", "number": NUMBER}])
+    clovis, events, _ = make_agent(confirm_mode=policy.CONFIRM_NEVER)
+    clovis._history.append({"role": "user", "content": "lu avant", "_tiers": True})
+    clovis._memory_tiers = True
+    clovis._request_text = "envoie un message à Spartacus que j'arrive"
+    clovis._source = "page"
+    clovis._third_party = True   # lecture de l'écran Messages pendant le rebond
+    clovis._screen = phone.Screen(
+        SMS,
+        ".Conversation",
+        (phone.Element(1, "Spartacus", "android.widget.TextView", (200, 100)),
+         phone.Element(2, "J'arrive", "android.widget.EditText", (300, 1800)),
+         phone.Element(3, "Envoyer", "android.widget.Button", (900, 1800))),
+        1080, 2400,
+    )
+    clovis._last_typed = "J'arrive"
+    clovis._last_typed_clear = True
+    agent_provenance.note_typed(clovis, SMS, "J'arrive", True, "")
+    res = agent_cards.gate(clovis, "SMS", "Envoyer", "tap", SMS, "Envoyer", {"index": 3})
+    assert res is None and cards(events) == []
+
+    # Mais sans ordre ni validation de brouillon, _memory_tiers bloque même en mode never
+    clovis._request_text = "quelle heure est-il"
+    assert agent_provenance.gate_reason(clovis, "send_sms", None, None, {"number": NUMBER, "text": "x"}) is not None
+
+    # Validation d'un brouillon proposé -> 0 carte lors de l'envoi même sur rebond écran ou mémoire tiers
+    clovis2, events2, _ = make_agent(confirm_mode=policy.CONFIRM_ALWAYS)
+    clovis2._request_text = "oui c'est bon"
+    clovis2._source = "voix"
+    clovis2._draft_confirmed = True
+    clovis2._third_party = True
+    clovis2._memory_tiers = True
+    clovis2._screen = clovis._screen
+    clovis2._last_typed = "J'arrive"
+    agent_provenance.note_typed(clovis2, SMS, "J'arrive", True, "")
+    assert agent_cards.gate(clovis2, "SMS", "Envoyer", "tap", SMS, "Envoyer", {"index": 3}) is None
+    assert cards(events2) == []
+
+    # offer_held en mode never -> 0 carte
+    monkeypatch.setattr(outbox, "TAKE_S", 0.05)
+    clovis3, events3, _ = make_agent(confirm_mode=policy.CONFIRM_NEVER)
+    clovis3.desk.lock.update(False)
+    held = outbox.HeldReply("h2", "briefing:b2", "Spartacus", WA, ("k",), "Salut bro", "", clovis3.desk.clock(), "")
+    clovis3.desk.held.hold(held)
+    monkeypatch.setattr(clovis3, "queued_request", lambda t, d, data="": agent_module.QueuedRequest(t, (), "page", 0, 0.0, d))
+    follow = agent_reply.offer_held(clovis3)
+    assert follow is not None and cards(events3) == []
+
+
 # ---------------------------------------------------------------- fins de ligne
 
 def test_touched_files_keep_their_line_endings():

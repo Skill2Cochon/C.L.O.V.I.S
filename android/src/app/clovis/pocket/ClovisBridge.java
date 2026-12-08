@@ -342,6 +342,18 @@ final class ClovisBridge {
         activity.runOnUiThread(() -> WakeBus.setHighPrecision(activity, enabled));
     }
 
+    /** Lance le téléchargement in-app du modèle vocal haute précision (Parakeet). */
+    @JavascriptInterface
+    public void startSttDownload() {
+        SttDownloader.start(activity.getApplicationContext());
+    }
+
+    /** État du téléchargement Parakeet : {"state":"idle|downloading|done|failed","pct":0..100,"error":""}. */
+    @JavascriptInterface
+    public String sttDownloadState() {
+        return SttDownloader.stateJson(activity.getApplicationContext());
+    }
+
     // ---- vérification du locuteur (1.48, contrat §L8)
 
     private SpeakerEnroller speakerEnroller;

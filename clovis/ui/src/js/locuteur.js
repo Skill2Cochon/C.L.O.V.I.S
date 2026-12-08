@@ -83,7 +83,7 @@
   // v148:end
 
   // --- branchements
-  orb.onclick = toggleListening;
+  orb.onclick = () => { if (orbView.consumePetClick && orbView.consumePetClick()) return; toggleListening(); };
   $("mic").onclick = toggleListening;
   $("send").onclick = () => send(input.value, { fromUser: true });
   // Entrée envoie (même pendant que Clovis travaille : le serveur met la demande en file) ; Maj + Entrée va à la ligne.

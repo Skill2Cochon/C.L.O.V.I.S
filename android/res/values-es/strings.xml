@@ -187,6 +187,7 @@
     <string name="listen_voice_start_off">El inicio por voz está desactivado: usa el botón.</string>
     <string name="listen_no_offer">No hay escucha pendiente de confirmar.</string>
     <string name="listen_needs_parakeet">La escucha silenciosa necesita dictado de alta precisión (Ajustes → Voz).</string>
+    <string name="listen_needs_parakeet_model">El modelo de voz de alta precisión (Parakeet) aún no está descargado. Abre Ajustes → Voz para instalarlo.</string>
     <string name="listen_server_down">El servidor de Clovis no responde: no se escuchó nada.</string>
     <string name="listen_busy">Clovis ya está procesando una petición: vuelve a intentarlo en un momento.</string>
     <string name="listen_call_state_changed">El estado de la llamada cambió: no se escuchó nada.</string>
@@ -414,4 +415,9 @@
     <string name="widget_btn_talk">Hablar</string>
     <string name="widget_btn_open">Abrir</string>
     <string name="widget_btn_meeting">Reunión</string>
+    <string name="widget_bubble_listen">Te escucho…</string>
+    <string name="widget_bubble_sleep">Zzz… tócame si me necesitas.</string>
+    <string name="widget_bubble_morning">¡Buenos días! Listo para hoy.</string>
+    <string name="widget_bubble_happy">¡Hola! Qué gusto verte.</string>
+    <string name="widget_bubble_evening">¡Buenas noches! ¿Te ayudo?</string>
 </resources>

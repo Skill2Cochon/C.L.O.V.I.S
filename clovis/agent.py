@@ -42,6 +42,33 @@ CONFIRM_TIMEOUT_S = 300
 IMAGE_REMOVED_NOTE = "[image jointe précédemment : retirée]"
 
 
+_DRAFT_CONFIRM_WORDS = frozenset({
+    "oui", "ouais", "ok", "okay", "daccord", "d accord", "c est bon", "cest bon", "bon",
+    "parfait", "envoie", "envoi", "vas y", "vasy", "nickel", "top", "super", "valide",
+    "yes", "yeah", "yep", "send", "send it", "go ahead", "looks good", "sounds good", "perfect",
+})
+
+
+def _is_draft_confirmation(text: str, history: list[dict]) -> bool:
+    """Vrai si l'utilisateur vient de valider un brouillon que Clovis venait de lui proposer sans contenu tiers."""
+    norm = " ".join(policy.normalize_words(text or ""))
+    if not norm or (norm not in _DRAFT_CONFIRM_WORDS and len(norm.split()) > 5):
+        return False
+    if norm not in _DRAFT_CONFIRM_WORDS and not any(w in norm.split() for w in ("oui", "ok", "envoie", "bon", "yes", "send")):
+        return False
+    last_assistant = next((m for m in reversed(history) if m.get("role") == "assistant"), None)
+    if not last_assistant or last_assistant.get(agent_provenance.TIERS):
+        return False
+    content = str(last_assistant.get("content") or "").strip()
+    if not content.endswith("?"):
+        return False
+    low = content.lower()
+    return any(k in low for k in (
+        "j'envoie", "je l'envoie", "envoyer", "propose", "ça te va", "c'est bon", "convient", "modifier",
+        "send it", "should i send", "looks good", "want me to send", "draft",
+    ))
+
+
 class Agent:
     """Une conversation Clovis. Une seule demande s'exécute à la fois."""
 
@@ -123,6 +150,7 @@ class Agent:
         self.requests = 0  # compteur de demandes du serveur (`note_request`) : la reprise après accord exige la même valeur
         self._cards_shown, self._access_cards, self._style_rewrote = 0, 0, False
         self._attached, self._is_replay, self._replay_marker = False, False, ""
+        self._draft_confirmed = False
 
     # ------------------------------------------------------------ pilotage
 
@@ -234,6 +262,7 @@ class Agent:
         self._retried_turn = False
         self._claim_retried = False
         self._request_text = text  # seule source valable d'un ordre explicite : jamais l'écran (« oui » : rien d'hérité)
+        self._draft_confirmed = _is_draft_confirmation(text, self._history)
         agent_intro.begin_turn(self, text, bool(attachment_ids))  # accueil v2 : signaux du tour, reprise reconnue
         self._from_user = not disk_text  # lot L4 : une demande créée par le serveur n'écrit aucune note
         self._last_typed_clear = False

@@ -30,7 +30,7 @@
     const def = FIELDS.find((item) => item.key === key && item.choices);
     return def && def.choices[value] !== undefined ? withName(def.choices[value], nameOf(def)) : String(value);
   }
-  const SHORT_CONFIRM = { never: t("u7_001"), money_system: t("u7_002"), always: "Toujours" };
+  const SHORT_CONFIRM = { never: t("u7_001"), money_system: t("u7_002"), always: t("short_always") };
   const SHORT_FOLLOW = { question: t("u7_003"), always: t("u7_004"), never: t("u7_005") };
   const KEY_STATE_SHORT = catalog ? catalog.keyView("short") : {};   // 1.67 : une seule table d'états de clé (accueil, catalog.keyView)
   function modelSummary() {
