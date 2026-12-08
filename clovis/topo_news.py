@@ -189,6 +189,6 @@ def collect(topics: tuple[str, ...] | list[str], lang: str = "fr", excluded: tup
             if _excluded_hit(title + " " + summary, excluded) or policy.looks_sensitive_message(title, summary):
                 continue
             seen_titles.add(norm)
-            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary))
+            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary, kind="news"))
     log.info("topo news : %d thème(s), %d brève(s)", len(topics), len(briefs))
     return tuple(briefs)

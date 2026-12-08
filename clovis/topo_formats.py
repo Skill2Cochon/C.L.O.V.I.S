@@ -29,12 +29,12 @@ def style(fmt: str, part: str | None = None, mode: str = "duo") -> str:
             return "Critique : monologue lucide qui questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."
         if fmt == "debat":
             return "Débat : monologue nuancé qui pèse le pour et le contre de CETTE brève, chaque argument rattaché à un fait des données."
-        return "Analyse : monologue chaleureux et vivant où tu relies les sujets."
+        return "Analyse : format podcast solo structuré, clair et vivant où tu relies les sujets."
     if fmt == "critique":
         return "Critique : B questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."
     if fmt == "debat":
         return "Débat : A et B défendent deux lectures opposées de CETTE brève, chaque argument rattaché à un fait des données."
-    return "Analyse : conversation chaleureuse où les deux hôtes relient les sujets."
+    return "Analyse : format podcast structuré et vivant où les deux hôtes analysent, débattent des priorités et relient les sujets avec clarté."
 
 
 def mode_of(fmt: str) -> str:

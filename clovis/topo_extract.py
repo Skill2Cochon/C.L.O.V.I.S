@@ -236,9 +236,10 @@ def numbers_in(text: str) -> frozenset[str]:
 # ------------------------------------------------------------------ extraction d'une newsletter
 @dataclass(frozen=True)
 class Brief:
-    source: str   # nom de l'expéditeur, neutralisé ; le préfixe « D'après la lettre de » est ajouté par le code
+    source: str   # nom de l'expéditeur ou média, neutralisé ; le préfixe est ajouté par le code
     titre: str
     resume: str
+    kind: str = "newsletter"   # "newsletter" | "news"
 
 
 @dataclass(frozen=True)

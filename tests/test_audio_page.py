@@ -131,7 +131,7 @@ def test_nothing_existing_removed():
     assert ids - set(BASE_IDS) - {"${id}"} == {"audio-bar", "audio-label", "audio-time", "audio-toggle", "audio-stop", "audio-fill",
                                                 "audio-note", "cap-list", "sum-savoir",
                                                 "style-on", "style-forget", "style-error", "sum-modele",
-                                                "notif-read", "fields-speaker", "topo-drivefile", "topo-play-now", "stt-dl-row", "stt-dl-btn", "stt-dl-prog",
+                                                "notif-read", "fields-speaker", "topo-drivefile", "topo-play-now", "topo-redo", "stt-dl-row", "stt-dl-btn", "stt-dl-prog",
                                                 "report-problem", "report-hint", "open-licenses",
                                                 "google-profile", "google-extras", "google-extras-list", "open-updates", "open-privacy"}   # 2.0 : profil/extras Google + liens À propos ; 2.4 : topo-play-now, stt-dl
     assert api - set(BASE_API) == {"/api/lang", "/api/audio/control", "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later", "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes", "/api/topo/play_now", "/api/google/drivefile/connect", "/api/google/profile", "/api/google/extra/connect"} and native == set(BASE_NATIVE) | {"sttDownloadState", "chooseServerHost", "isListenStart", "backToTermux", "retryServer", "reportProblem", "openLicenses", "checkAmbientNoise"}   # 2.0 : profile, extra/connect & checkAmbientNoise ; 1.88 : openLicenses ; 1.72 : écran « status » (retour à Termux, réessayer) ; 1.71 : phrase d'écoute tapée ; accueil v2 : progression du téléchargement de la dictée ; 2.4 : topo/play_now

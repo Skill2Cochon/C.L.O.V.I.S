@@ -98,7 +98,7 @@ def _date_sha(body: dict) -> "tuple[str, str] | None":
 
 def _post(desk: TopoDesk, route: str, body: dict) -> "tuple[int, dict] | None":
     if route == "play_now":
-        return desk.play_now()
+        return desk.play_now(force=body.get("force") is True)
     if route == "fetch":
         return _fetch(desk, body)
     if route == "decide":

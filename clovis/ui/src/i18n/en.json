@@ -1135,5 +1135,6 @@
   "mascot_dizzy_3": "Hehe, careful, you shook my circuits!",
   "mascot_mag": "Ooh, I feel a magnetic field!",
   "mascot_pet_1": "Hehe, that tickles!",
-  "mascot_pet_2": "Always happy to see you."
+  "mascot_pet_2": "Always happy to see you.",
+  "topo_btn_redo": "Regenerate briefing"
 }

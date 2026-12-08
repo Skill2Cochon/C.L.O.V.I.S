@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from datetime import date
 
-from clovis import topo_engine, topo_formats, topo_local, topo_morning
+from clovis import topo_engine, topo_facts, topo_formats, topo_local, topo_morning
 from clovis.topo_engine import AudioResult, EngineError, Line
 from tests.test_topo_morning import AUDIO, Maker, Rig
 from tests.test_topo_store import DAY
@@ -102,3 +102,71 @@ def test_play_now_upgrades_local_backup_when_gemini_becomes_ready(tmp_path, monk
     assert rig.maker.calls[-1]["mode"] == "duo"
     assert rig.st["etat"] == "pret" and rig.st["kind"] == "mp3"
     assert rig.auto.is_local_today(DAY) is False
+
+
+def test_source_names_and_city_aliases_not_dropped_by_reply_ok():
+    from clovis import topo_script
+    from clovis.topo_facts import AgendaItem, TaskItem
+    from clovis.topo_weather import WeatherDay
+    facts = topo_facts.build_facts(
+        date(2026, 12, 9),
+        (WeatherDay("2026-12-09", "Brussels", 3, 10, 20, "nuageux"),),
+        (AgendaItem("2026-12-09", "10:00", "11:00", "Point"),),
+        (TaskItem("Appeler le plombier", ""),),
+        (),
+    )
+    allowed = topo_script.allowed_for(facts)
+    assert topo_script.reply_ok("Dans ton Google Tasks, tu as une tâche sans date pour appeler le plombier.", allowed)
+    assert topo_script.reply_ok("Sur Google Agenda, tu as un Point à 10 h à Bruxelles.", allowed)
+    assert not topo_script.reply_ok("On retrouve Lucien à Berlin demain.", allowed)
+
+
+def test_user_prompt_carries_context_notes_without_context_split_break():
+    from clovis import topo_script
+    from clovis.topo_facts import AgendaItem, TaskItem
+    from clovis.topo_weather import WeatherDay
+    facts = topo_facts.build_facts(
+        date(2026, 12, 9),
+        (WeatherDay("2026-12-09", "Brussels", 3, 10, 20, "nuageux"),),
+        (AgendaItem("2026-12-09", "10:00", "11:00", "Point"),),
+        (TaskItem("Acheter du café", ""),),
+        (),
+    )
+    plans = topo_script.plan_parts(facts)
+    disc = [p for p in plans if p.name == "discussion1"][0]
+    prompt = topo_script._user(disc, facts, "abcd1234", [("A", "Bonjour.", "neutre")], ["ouverture"])
+    assert "Repères de contexte :" in prompt
+    assert "Date du jour : mercredi 2026-12-09" in prompt
+    assert "Google Tasks" in prompt and "sans date précise" in prompt
+    assert "chaleureux" not in prompt and "curieux" not in prompt
+
+
+def test_news_prefix_and_play_now_force_regenerate(tmp_path, monkeypatch):
+    from clovis import topo_script
+    pref_news = topo_script._prefix("France 24", [("A", "Un accord vient d'être trouvé.", "neutre")], kind="news")
+    assert pref_news[0][1].startswith("Côté actualité, d'après France 24, ")
+    pref_mail = topo_script._prefix("La Lettre", [("A", "Un sujet utile.", "neutre")], kind="newsletter")
+    assert pref_mail[0][1].startswith("D'après la lettre de La Lettre, ")
+
+    rig = Rig(tmp_path)
+    rig.maker = ModeRecordingMaker()
+    class FakeStudio:
+        name = "gemini"
+        def ready(self, cfg):
+            return ""
+        def render(self, lines, out_path, cfg, workdir, today):
+            out_path.write_bytes(AUDIO)
+            return AudioResult(out_path, "mp3", 300, len(AUDIO), 1000, 0.01, 1)
+    studio = FakeStudio()
+    rig.auto._engine_of = lambda _cfg: studio
+    monkeypatch.setattr(topo_engine, "choose", lambda cfg, directory=None: studio)
+    rig.kick("minuteur")
+    assert rig.w.desk._day(DAY)["card"] is not None
+
+    s1, b1 = rig.w.desk.play_now(force=False)
+    assert s1 == 200 and b1["state"] == "playing"
+
+    s2, b2 = rig.w.desk.play_now(force=True)
+    assert s2 == 202 and b2["state"] == "preparing"
+    rig.auto.join(10)
+    assert len(rig.maker.calls) == 2 and rig.st["etat"] == "pret"

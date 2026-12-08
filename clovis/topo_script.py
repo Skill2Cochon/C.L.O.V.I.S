@@ -13,6 +13,7 @@ import logging
 import re
 import secrets
 from dataclasses import dataclass, replace
+from datetime import date as Date, timedelta
 
 from . import policy, topo_formats, topo_numbers
 from .topo_prompts import (CONCLUDE, DISCUSS, EXAMPLE, MODE, PART_TEXT, SYSTEM, THINK, TONES_TEXT, VOICES,  # noqa: F401
@@ -37,7 +38,17 @@ BAD_LIMIT = 3               # 3 répliques fautives dans une partie : réécrite
 FORBIDDEN = frozenset({"routine", "routines", "automatisation", "automatisations"})
 ALWAYS_WORDS = frozenset(policy.normalize_words(
     "lundi mardi mercredi jeudi vendredi samedi dimanche janvier fevrier mars avril mai juin juillet aout septembre octobre "
-    "novembre decembre google gmail clovis ia sms tv pc usb wifi gps tva ue usa uk ok api"))
+    "novembre decembre google gmail clovis ia sms tv pc usb wifi gps tva ue usa uk ok api "
+    "agenda tasks calendar drive meteo open newsletter actualite podcast briefing topo rdv android pixel"))
+CITY_ALIASES = {
+    "brussels": "bruxelles", "bruxelles": "brussels",
+    "antwerp": "anvers", "anvers": "antwerp",
+    "ghent": "gand", "gand": "ghent",
+    "bruges": "brugge", "brugge": "bruges",
+    "liege": "luik", "luik": "liege",
+    "london": "londres", "londres": "london",
+    "geneva": "geneve", "geneve": "geneva",
+}
 _WORD = re.compile(r"[^\W\d_]+")
 LINK_MATTERS = ("meteo", "agenda", "taches")   # les matières que `liens` croise (deux au moins)
 
@@ -131,6 +142,8 @@ def allowed_for(facts: Facts, brief: Brief | None = None) -> Allowed:
                   frozenset(abs(t) for d in meteo for t in (d.tmin, d.tmax)),
                   frozenset(d.pluie_pct for d in meteo if d.pluie_pct is not None))
     words = {w for text in texts for w in policy.normalize_words(text)} | ALWAYS_WORDS
+    for city in list(words & set(CITY_ALIASES)):
+        words.add(CITY_ALIASES[city])
     return Allowed(frozenset(numbers), frozenset(words), bound)
 
 
@@ -229,12 +242,35 @@ def screen(replies: list[Row], allowed: Allowed) -> tuple[list[Row], int, int]:
 
 
 # ------------------------------------------------------------------ écriture
+def _context_notes(plan: PartPlan, facts: Facts) -> str:
+    """Repères explicites (date du jour, origine et temporalité de chaque bloc présent) pour éviter toute confusion."""
+    day = Date.fromisoformat(facts.date)
+    tomorrow = day + timedelta(days=1)
+    notes = [
+        f"Date du jour : {facts.jour} {facts.date} ; demain : {facts.JOURS[tomorrow.weekday()] if hasattr(facts, 'JOURS') else ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][tomorrow.weekday()]} {tomorrow.isoformat()}."
+    ]
+    keys = set(plan.payload)
+    if "meteo" in keys:
+        notes.append("`meteo` = prévisions Open-Meteo (aujourd'hui, demain, après-demain).")
+    if "agenda" in keys or "agenda_aujourdhui" in keys:
+        notes.append("`agenda` = rendez-vous de Google Agenda (chaque entrée indique son jour et son heure).")
+    if "taches" in keys or "taches_du_jour" in keys:
+        notes.append(
+            f"`taches` = liste Google Tasks (`echeance` vide = sans date précise, ne dis jamais que c'est prévu aujourd'hui ; "
+            f"`echeance` antérieure au {facts.date} = tâche en retard ; `echeance` = {facts.date} = à faire aujourd'hui)."
+        )
+    if "breve" in keys:
+        notes.append("`breve` = information externe (actualité ou newsletter, distincte de l'agenda personnel).")
+    return "Repères de contexte :\n- " + "\n- ".join(notes)
+
+
 def _user(plan: PartPlan, facts: Facts, nonce: str, context: list[Row], done: list[str]) -> str:
     block = json.dumps(neutral_tree(plan.payload), ensure_ascii=False)
     lines = [f"<<<DONNEES-{nonce}>>>", block, f"<<<FIN-{nonce}>>>",
              f"Mode : {facts.mode}. Partie à écrire : {plan.name}.",
              PART_TEXT[plan.name].format(jour=facts.jour, date=facts.date, cible=plan.target, discute=DISCUSS[facts.mode],
-                                         conclure=CONCLUDE[facts.mode])]
+                                         conclure=CONCLUDE[facts.mode]),
+             _context_notes(plan, facts)]
     if context:
         lines.append("Dernières répliques déjà écrites :\n" + "\n".join(f"{who} : {text}" for who, text, _ in context))
     if done:
@@ -247,9 +283,12 @@ def _source_ok(source: str) -> bool:
     return 0 < len(source) <= 40 and not (has_order(source, strict=True) or leaks(source) or is_sensitive(source))
 
 
-def _prefix(source: str, replies: list[Row]) -> list[Row]:
-    """Attribution fixe ajoutée par le code (jamais demandée au modèle) : « D'après la lettre de X, »."""
-    head = f"D'après la lettre de {source}, " if _source_ok(source) else "D'après une lettre, "
+def _prefix(source: str, replies: list[Row], kind: str = "newsletter") -> list[Row]:
+    """Attribution fixe ajoutée par le code (jamais demandée au modèle) : newsletter ou actualité."""
+    if kind == "news":
+        head = f"Côté actualité, d'après {source}, " if _source_ok(source) else "Côté actualité, "
+    else:
+        head = f"D'après la lettre de {source}, " if _source_ok(source) else "D'après une lettre, "
     who, text, tone = replies[0]
     lowered = text[0].lower() + text[1:] if len(text) > 1 and text[1].islower() else text
     return [(who, head + lowered, tone), *replies[1:]]
@@ -273,7 +312,8 @@ def _write_part(plan: PartPlan, facts: Facts, allowed: Allowed, chat: Chat, conf
         kept, dropped, faulty = screen(replies, allowed_for(facts, plan.brief) if plan.brief else allowed)
         removed += dropped
         if faulty < BAD_LIMIT and kept:
-            return (_prefix(plan.source, kept) if plan.name == "discussion2" else kept), removed
+            kind = plan.brief.kind if plan.brief is not None else "newsletter"
+            return (_prefix(plan.source, kept, kind=kind) if plan.name == "discussion2" else kept), removed
     return None, removed
 
 

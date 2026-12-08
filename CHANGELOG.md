@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6 (09/12/2026)
+
+- **Topo matinal — narration podcast structurée et contextualisée** :
+  - Ajout d'un bloc `Repères de contexte` dans chaque appel d'écriture (`topo_script.py`) précisant la date du jour/demain et l'origine exacte de chaque source présente (`Google Agenda` daté avec heure, `Google Tasks` en distinguant tâches échues, du jour et sans date, `Open-Meteo`, actualité ou newsletter externe) pour supprimer toute confusion entre tâches non datées, rendez-vous et brèves.
+  - Renforcement de la structure podcast/débat dans `topo_prompts.py` et `topo_formats.py` (rôles animateur/co-animateur clairs, transitions fluides, usage modéré des tics d'hésitation, interdiction d'inventer une urgence sur une tâche sans `echeance`).
+  - Correction des amputations silencieuses de répliques : ajout des termes de sources (`Google Tasks`, `Google Agenda`, etc.) dans `ALWAYS_WORDS` et correspondance dynamique des noms de villes traduits (`Brussels` ↔ `Bruxelles`, etc.).
+  - Distinction entre newsletters (`D'après la lettre de …`) et flux RSS (`Côté actualité, d'après …`) via `Brief.kind` (`topo_extract.py`, `topo_news.py`).
+  - Ajout du bouton **Refaire le topo** dans *Connexions → Topo du matin* (`play_now(force=True)`) pour régénérer immédiatement le topo du jour.
+
 ## 2.5 (08/12/2026)
 
 - **Topo matinal — secours local solo masculin & bascule studio Gemini**:

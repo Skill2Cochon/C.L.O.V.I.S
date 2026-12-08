@@ -103,8 +103,10 @@
     if (view.button) $("topo-drive").textContent = view.button;
     $("topo-drivefile").hidden = !view.fileButton; $("topo-drivefile").parentElement.hidden = !view.fileButton;
     const playBtn = $("topo-play-now");
+    const redoBtn = $("topo-redo");
     const canPlay = googleLinked(google.status) && (!serverSettings || serverSettings.topo_mode !== "off");
     if (playBtn) { playBtn.hidden = !canPlay; if (playBtn.parentElement) playBtn.parentElement.hidden = !canPlay; }
+    if (redoBtn) redoBtn.hidden = !(canPlay && !!(topo.state && topo.state.today));
     showError($("topo-error"), topo.error || extraError);
   }
   async function topoLoad() {
@@ -140,33 +142,32 @@
   }
   $("topo-drive").onclick = () => topoConnectExtra("topo-drive", "drive", "/api/google/drive/connect");
   $("topo-drivefile").onclick = () => topoConnectExtra("topo-drivefile", "drivefile", "/api/google/drivefile/connect");
-  if ($("topo-play-now")) {
-    $("topo-play-now").onclick = async () => {
-      const btn = $("topo-play-now");
-      topo.error = "";
-      btn.disabled = true;
-      try {
-        if (serverSettings && serverSettings.topo_auto !== "on") {
-          await api("/api/config", { topo_auto: "on" });
-          serverSettings.topo_auto = "on";
-        }
-        const data = await api("/api/topo/play_now", {});
-        if (data && data.ok) {
-          $("topo-state").textContent = data.state === "playing"
-            ? (_topoT ? t("topo_btn_playing") : "Lecture du topo lancée.")
-            : (_topoT ? t("topo_btn_preparing") : "Préparation du topo en cours…");
-          setTimeout(topoLoad, 4000);
-        } else {
-          topo.error = _topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.";
-          renderTopo();
-        }
-      } catch (e) {
-        topo.error = e && e.message === "unpaired" ? unpaired() : (_topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.");
+  async function launchTopoPlayNow(btn, force) {
+    topo.error = "";
+    btn.disabled = true;
+    try {
+      if (serverSettings && serverSettings.topo_auto !== "on") {
+        await api("/api/config", { topo_auto: "on" });
+        serverSettings.topo_auto = "on";
+      }
+      const data = await api("/api/topo/play_now", force ? { force: true } : {});
+      if (data && data.ok) {
+        $("topo-state").textContent = data.state === "playing"
+          ? (_topoT ? t("topo_btn_playing") : "Lecture du topo lancée.")
+          : (_topoT ? t("topo_btn_preparing") : "Préparation du topo en cours…");
+        setTimeout(topoLoad, 4000);
+      } else {
+        topo.error = _topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.";
         renderTopo();
       }
-      btn.disabled = false;
-    };
+    } catch (e) {
+      topo.error = e && e.message === "unpaired" ? unpaired() : (_topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.");
+      renderTopo();
+    }
+    btn.disabled = false;
   }
+  if ($("topo-play-now")) $("topo-play-now").onclick = () => launchTopoPlayNow($("topo-play-now"), false);
+  if ($("topo-redo")) $("topo-redo").onclick = () => launchTopoPlayNow($("topo-redo"), true);
 
   // --- L6 : compte Google (l'identifiant et le secret ne vivent que dans leurs champs, le temps de les envoyer)
   const google = { status: null, timer: 0, ticket: 0, error: "", notice: "", own: false, until: 0 };

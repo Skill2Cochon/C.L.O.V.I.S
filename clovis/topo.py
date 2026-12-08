@@ -968,9 +968,9 @@ class TopoDesk(PcFetch, ArrivalMixin):
             self._bus.emit("audio", {})   # hors du verrou ; la page masque la barre
         return 202, {"ok": True, "state": "pending"}
 
-    def play_now(self) -> tuple[int, dict]:
-        """Bouton « Écouter mon topo maintenant » dans Réglages : joue aussitôt si prêt, sinon fabrique et lance dès prêt.
-        Si le topo du jour n'est qu'un secours local solo et qu'une clé Gemini est désormais prête, il le remplace."""
+    def play_now(self, force: bool = False) -> tuple[int, dict]:
+        """Bouton « Écouter mon topo maintenant » / « Refaire le topo » : joue aussitôt si prêt, sinon fabrique et lance.
+        Si `force` vaut vrai (ou si le topo du jour n'est qu'un secours local solo alors que Gemini est prêt), régénère."""
         from . import topo_engine
         reason = self.inactive_reason()
         if reason:
@@ -987,7 +987,7 @@ class TopoDesk(PcFetch, ArrivalMixin):
                     and getattr(self.auto, "is_local_today", lambda _d: False)(today)
                     and topo_engine.choose(self._config(), directory=self.dir) is not None
                 )
-                if not can_upgrade:
+                if not force and not can_upgrade:
                     if day["playing"]:
                         return 200, {"ok": True, "state": "playing"}
                     self._claim_day(day)
@@ -997,7 +997,8 @@ class TopoDesk(PcFetch, ArrivalMixin):
                 day.update(card=None, taken=False, playing=False, paused=False, finished=False, position_s=0)
                 self._unlink(self._file(today))
                 self._touch()
-                self.auto.reset_for_upgrade(today)
+                if self.auto is not None and hasattr(self.auto, "reset_for_upgrade"):
+                    self.auto.reset_for_upgrade(today)
             self._bonjour_wait = {"until": self._mono() + BONJOUR_WAIT_S, "source": "topo", "deferred": False, "check": None}
         self._kick_auto("manuel")
         return 202, {"ok": True, "state": "preparing"}
