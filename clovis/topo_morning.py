@@ -18,7 +18,7 @@ from datetime import date as Date, datetime
 from pathlib import Path
 from typing import Callable
 
-from . import llm, policy, privacy, topo_script, topo_weather, topo_zone
+from . import llm, policy, privacy, topo_brief, topo_script, topo_weather, topo_zone
 from .google_auth import GoogleError
 from .topo_rules import Card
 
@@ -41,6 +41,8 @@ CODE_RE = re.compile(r"^[a-z_0-9]{0,24}$")
 NAME_RE = re.compile(r"^topo-(\d{4}-\d{2}-\d{2})\.(part|audio)$")
 SCRIPT_SUFFIX = "-script.json"
 SCRIPT_RE = re.compile(r"^topo-(\d{4}-\d{2}-\d{2})-script\.json$")
+BRIEF_SUFFIX = "-brief.json"   # 2.10 : cartes visuelles du topo (privé, 0600, purgées au changement de jour)
+BRIEF_RE = re.compile(r"^topo-(\d{4}-\d{2}-\d{2})-brief\.json$")
 BINARY = getattr(os, "O_BINARY", 0)
 NO_STATE = {"date": "", "etat": "attente", "code": "", "tentatives": 0, "drive": "", "essais_drive": 0, "folders": {},
             "card": None, "kind": "mp3"}
@@ -127,7 +129,7 @@ class TopoMorning:
         except OSError:
             return
         for path in names:
-            match = NAME_RE.fullmatch(path.name) or SCRIPT_RE.fullmatch(path.name)
+            match = NAME_RE.fullmatch(path.name) or SCRIPT_RE.fullmatch(path.name) or BRIEF_RE.fullmatch(path.name)
             stale = match is not None and match.group(1) != today
             if stale or (self._st["date"] != today or not self._st["tentatives"]) and path.suffix in (".bin", ".tmp"):
                 self._unlink(path)
@@ -291,13 +293,14 @@ class TopoMorning:
         state = job["maker"].make(day, city, self._now(), (), mode=mode, on_demand=job["cause"] in ("demande", "manuel"),
                                   format=policy.setting(config, "topo_format"), length=policy.setting(config, "topo_length"))
         script = job["maker"].script_of(today) if getattr(state, "state", "") == "scripted" else None
+        include_mails = policy.setting(config, "topo_mails") == "on"
         if script is None:
             code = getattr(state, "code", "") or "ecriture"
             self._failed(code, refund=code in ("non_relie", "pas_de_cle", "en_cours"))
             if code == "en_cours":   # une autre fabrication tient le fabricant : pas un échec
                 self._set(etat="attente", code="")
             return
-        lines = topo_script.spoken_lines(script, include_mails=(policy.setting(config, "topo_mails") == "on"))
+        lines = topo_script.spoken_lines(script, include_mails=include_mails)
         if not lines:
             self._failed("vide")
             return
@@ -317,8 +320,19 @@ class TopoMorning:
         log.info("topo auto : audio (moteur %s, genre %s, blocs %d, duree_s %d, octets %d, jetons %d, millimes %d)",
                  re.sub(r"[^a-z0-9_]", "", str(getattr(job["engine"], "name", "")).lower())[:20],
                  result.kind, result.blocs, result.seconds, result.octets, result.jetons, round(result.dollars * 1000))
+        self._save_brief(today, job["maker"], script, include_mails, result.seconds)
         self._settle(result, today)
 
+    def _save_brief(self, today: str, maker: object, script: object, include_mails: bool, seconds: object) -> None:
+        """Cartes visuelles + tranches de temps du jour (fichier privé 0600). Un échec ne coûte jamais le topo ; rien n'est journalisé."""
+        try:
+            draft = maker.brief_of(today)
+            if not isinstance(draft, dict):
+                return
+            payload = topo_brief.finalize_brief(draft, script, include_mails, float(seconds or 0))
+            privacy.write_atomic(self._dir / f"topo-{today}{BRIEF_SUFFIX}", json.dumps(payload, ensure_ascii=False))
+        except Exception as error:  # noqa: BLE001
+            log.warning("topo auto : cartes non écrites (%s)", type(error).__name__)
     def _settle(self, result: object, today: str) -> None:
         path = Path(result.path)
         try:

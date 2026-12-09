@@ -108,6 +108,9 @@ def list_events(auth: GoogleAuth, start: str, days: int = 1, limit: int = 20, ca
         meet = e.get("hangoutLink")
         if isinstance(meet, str) and meet.startswith("https://"):
             row["meet"] = meet[:160]
+        link = e.get("htmlLink")
+        if isinstance(link, str) and link.startswith(("https://www.google.com/calendar/", "https://calendar.google.com/")):
+            row["url"] = link[:260]   # 2.10 : lien de l'événement (topo en cartes) ; jamais un autre hôte
         events.append(row)
         if len(events) >= limit:
             break

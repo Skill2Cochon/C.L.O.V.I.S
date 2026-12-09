@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 from datetime import date as Date, datetime
 from typing import Callable
 
-from . import llm, policy, topo_facts, topo_mail, topo_news, topo_quota, topo_weather
+from . import llm, policy, topo_brief, topo_facts, topo_mail, topo_news, topo_quota, topo_weather
 from .i18n import lang_of
 from .google_auth import GoogleError
 from .topo_extract import WRITE_BUDGET_S, Brief, CallBudget, Chat, extract_one
@@ -113,6 +113,7 @@ class TopoMaker:
         self._days: dict[str, DayState] = {}
         self._collected: dict[str, Collected] = {}
         self._scripts: dict[str, Script] = {}
+        self._brief_cards: dict[str, dict] = {}   # 2.10 : cartes visuelles du jour (faits déjà filtrés), même durée de vie que le script
         self._thread: threading.Thread | None = None
 
     # ------------------------------------------------------------------ lecture de l'état
@@ -130,14 +131,19 @@ class TopoMaker:
         """Usage interne (version B). Aucune route ne le rend."""
         return self._scripts.get(day)
 
+    def brief_of(self, day: str) -> "dict | None":
+        """Brouillon des cartes du jour (usage interne : le topo du matin en fait le fichier privé). Aucune route ne le rend."""
+        return self._brief_cards.get(day)
+
     def clear(self) -> None:
-        self._days.clear(), self._collected.clear(), self._scripts.clear()
+        self._days.clear(), self._collected.clear(), self._scripts.clear(), self._brief_cards.clear()
 
     def forget(self, day: str) -> None:
         """Oublie le script/état d'une journée (ex. passage du secours local solo vers un vrai topo Gemini)."""
         self._days.pop(day, None)
         self._collected.pop(day, None)
         self._scripts.pop(day, None)
+        self._brief_cards.pop(day, None)
 
     # ------------------------------------------------------------------ fabrication
     def make(self, day: Date, city: str = "", now_local: datetime | None = None, excluded: tuple[str, ...] = (),
@@ -258,9 +264,12 @@ class TopoMaker:
             mails=len(collected.plan.lines) + collected.plan.sensibles,
             mail_lines=topo_facts.compose_important_mails(collected.plan, facts.mode, lang=loc),
         )
+        self._brief_cards[key] = topo_brief.snapshot_from_collected(
+            day, facts, collected.plan, loc, include_mails=(policy.setting(config, "topo_mails") == "on"))
         self._collected.pop(key, None)   # les faits et les corps de mails ne restent pas en mémoire une fois le script écrit
         for old in sorted(self._scripts)[:-SCRIPTS_KEPT]:
             self._scripts.pop(old, None)
+            self._brief_cards.pop(old, None)
         return self._set(key, state="scripted", code="", counts=counts)
 
     # ------------------------------------------------------------------ étapes
@@ -306,7 +315,8 @@ class TopoMaker:
             outcome = extract_one(self._chat, config, topo_facts.display_name(mail.sender),
                                   f"{mail.subject}\n{mail.body}", budget)
             if outcome.brief is not None:
-                briefs.append(outcome.brief)
+                link = topo_facts._mail_link(mail.id)   # 2.10 : lien Gmail de la lettre, pour la carte (jamais envoyé au modèle)
+                briefs.append(replace(outcome.brief, url=link) if link else outcome.brief)
             elif outcome.reason in ("modele", "budget"):
                 break
         return tuple(briefs)

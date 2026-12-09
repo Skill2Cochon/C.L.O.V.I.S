@@ -98,7 +98,8 @@ def test_personal_mails_become_fixed_sentences_with_two_voices():
     from clovis.topo_mail import MailBatch
     plan = topo_facts.split_mails(MailBatch((raw("Paul Martin <p@ami.example>", "Dîner vendredi"),
                                               raw("jean@x.example", "Rapport")), ()))
-    assert plan.lines == (MailLine("Paul Martin", "Dîner vendredi"), MailLine("jean", "Rapport"))
+    assert tuple((l.de, l.objet) for l in plan.lines) == (("Paul Martin", "Dîner vendredi"), ("jean", "Rapport"))
+    assert all(l.url.startswith("https://mail.google.com/mail/u/0/#all/") for l in plan.lines)
     duo = topo_facts.compose_mails(plan, "duo")
     assert [r.qui for r in duo] == ["A", "B", "A", "B"] and duo[0].texte == "Un mail de Paul Martin : Dîner vendredi."
     assert all(r.partie == "mails" for r in duo)

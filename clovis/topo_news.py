@@ -134,15 +134,57 @@ def _tag_text(block: str, *names: str) -> str:
 
 def parse_feed(body: bytes, limit: int = PER_TOPIC_MAX) -> list[tuple[str, str]]:
     """Extrait jusqu'à `limit` couples (titre, résumé) d'un flux RSS 2.0 ou Atom (sans xml.etree)."""
+    return [(title, summary) for title, summary, _ in parse_feed_items(body, limit)]
+
+
+_LINK_TAG_RE = re.compile(r"<(?:[\w.-]+:)?link\b([^>]*?)/?>", re.IGNORECASE)
+_HREF_RE = re.compile(r'\bhref\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+_REL_RE = re.compile(r'\brel\s*=\s*["\']([^"\']+)["\']', re.IGNORECASE)
+
+
+def _safe_link(raw: str) -> str:
+    """2.10 : lien d'article pour la carte du topo. HTTPS seulement, hôte public, aucun identifiant ni espace ; sinon vide."""
+    text = html.unescape(_CDATA_RE.sub(r"\1", raw or "")).strip()
+    if not text or len(text) > 500 or re.search(r"[\s\x00-\x1f\x7f]", text):
+        return ""
+    try:
+        parts = urllib.parse.urlsplit(text)
+        host = (parts.hostname or "").lower()
+        port = parts.port
+    except ValueError:
+        return ""
+    if (parts.scheme != "https" or not host or "@" in parts.netloc or parts.username is not None or port not in (None, 443)
+            or "." not in host or host == "localhost" or host.startswith("127.") or host.endswith(".local")
+            or re.fullmatch(r"[\d.]+", host)):
+        return ""
+    return text
+
+
+def _item_link(block: str) -> str:
+    """Lien d'un élément RSS (`<link>adresse</link>`) ou Atom (`<link href="adresse" rel="alternate"/>`)."""
+    for match in _LINK_TAG_RE.finditer(block):
+        attrs = match.group(1)
+        href = _HREF_RE.search(attrs)
+        rel = _REL_RE.search(attrs)
+        if href and (rel is None or rel.group(1).lower() == "alternate"):
+            found = _safe_link(href.group(1))
+            if found:
+                return found
+    found = re.search(r"<link\b[^>]*>(.*?)</link>", block, re.IGNORECASE | re.DOTALL)
+    return _safe_link(found.group(1)) if found else ""
+
+
+def parse_feed_items(body: bytes, limit: int = PER_TOPIC_MAX) -> list[tuple[str, str, str]]:
+    """Comme `parse_feed`, avec le lien sûr de l'article en troisième (vide s'il n'y en a pas de sûr)."""
     text = body.decode("utf-8", errors="replace")
-    out: list[tuple[str, str]] = []
+    out: list[tuple[str, str, str]] = []
     for match in _ITEM_RE.finditer(text):
         block = match.group(2)
         title = _clean(_tag_text(block, "title"), TITLE_MAX)
         summary = _clean(_tag_text(block, "description", "summary", "content"), SUMMARY_MAX)
         if not title:
             continue
-        out.append((title, summary or title))
+        out.append((title, summary or title, _item_link(block)))
         if len(out) >= limit:
             break
     return out
@@ -234,7 +276,7 @@ def collect_queries(raw_queries: object, lang: str = "fr", excluded: tuple[str, 
                 continue
             source_name = src_tag if (src_tag and not policy.looks_sensitive_message("", src_tag)) else fallback_src
             seen_titles.add(norm)
-            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary, kind="news"))
+            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary, kind="news", url=_item_link(block)))
             added += 1
     log.info("topo queries : %d sujet(s), %d brève(s)", len(queries), len(briefs))
     return tuple(briefs)
@@ -262,7 +304,7 @@ def collect(topics: tuple[str, ...] | list[str], lang: str = "fr", excluded: tup
             continue
         if status != 200 or not body:
             continue
-        for title, summary in parse_feed(body, limit=per_topic):
+        for title, summary, link in parse_feed_items(body, limit=per_topic):
             if len(briefs) >= max_items:
                 break
             norm = policy.plain_name(title)
@@ -271,6 +313,6 @@ def collect(topics: tuple[str, ...] | list[str], lang: str = "fr", excluded: tup
             if _excluded_hit(title + " " + summary, excluded) or policy.looks_sensitive_message(title, summary):
                 continue
             seen_titles.add(norm)
-            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary, kind="news"))
+            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary, kind="news", url=link))
     log.info("topo news : %d thème(s), %d brève(s)", len(topics), len(briefs))
     return tuple(briefs)

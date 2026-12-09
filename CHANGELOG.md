@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.10 (09/12/2026)
+
+- **Topo matinal en cartes (`topo_brief.py`, `GET /api/topo/brief`, `topo-brief.js`, 10 langues)** :
+  - Nouvel écran visuel : lecteur en haut (égaliseur 5 barres, plage de dates, décompte du temps restant `-MM:SS`, pause / reprise / arrêt) et un bloc par sujet (météo, agenda, tâches, mails importants avec le nombre de pubs ignorées, actualités, veille ciblée, lettres d'information).
+  - Pendant la lecture, le bloc dont la voix parle s'allume en doré et reste visible ; les cartes viennent d'un fichier privé (0600) du jour, purgé au changement de jour, jamais d'une route d'état ni d'événements.
+  - Les mails sensibles ne sont jamais nommés : seulement un nombre.
+- **Cartes et éléments cliquables vers leur source (`gcal.py`, `gtasks.py`, `topo_facts.py`, `topo_news.py`, `topo_maker.py`)** :
+  - Ouverture directe de la météo, de l'événement Google Agenda, de la tâche Google Tasks, du message Gmail ou de l'article / de la lettre d'origine ; bouton **En parler** pour débattre avec l'assistant.
+  - Liens `https://` strictement validés (hôte public, sans identifiant), jamais envoyés au modèle, jamais pour un élément sensible.
+- **Égaliseur vocal réellement réactif (`AudioLevels.java`, `TopoPlayer.java`, `TopoScriptPlayer.java`, `TopoCoordinator.java`)** :
+  - Niveau RMS du `Visualizer` sur le MP3 / WAV du topo, ou frontières de mots de la voix locale ; retombée à plat en pause et dans le silence ; position envoyée toutes les 5 s quand la page est au premier plan.
+- Correctif : formulation du prompt du topo (`topo_prompts.py`) qui faisait échouer deux bancs de confidentialité.
+
 ## 2.9 (09/12/2026)
 
 - **Correctif démarrage & récupération serveur intégré (`agent_settings.py`, `MainActivity.java`, `ServerGate.java`)** :

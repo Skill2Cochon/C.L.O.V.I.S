@@ -20,6 +20,7 @@
       renderPower(data.power_saver);
       renderPending(data.copilot_ready);
       renderAudio(data.audio, received);   // 1.60 : mini-lecteur (champ absent d'un ancien serveur = barre masquée)
+      if (typeof topoBriefSyncAudio === "function") topoBriefSyncAudio(data.audio, received);   // 2.10 : topo en cartes (même audio, même horloge)
       $("dot-key").className = "dot " + (data.has_key ? "on" : "off");
       $("dot-portal").className = "dot " + (data.has_portal ? "on" : "off");
       const screenHint = typeof data.screen_hint === "string" ? data.screen_hint.slice(0, 300) : "";

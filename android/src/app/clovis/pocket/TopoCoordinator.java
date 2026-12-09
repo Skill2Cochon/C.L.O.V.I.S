@@ -29,6 +29,8 @@ final class TopoCoordinator implements TopoPlayer.Listener {
     private static final String TAG = "ClovisTopo";
     private static final long TICK_MS = 500;
     private static final long POSITION_POST_MS = 30_000;
+    /** 2.10 : page au premier plan (lecteur du topo ouvert) : la position part plus souvent, le décompte reste juste. */
+    private static final long FOREGROUND_POSITION_POST_MS = 5_000;
     private static final int HTTP_MS = 8_000;
     private static final String PLAYED_PATH = "/api/topo/played";
 
@@ -631,7 +633,8 @@ final class TopoCoordinator implements TopoPlayer.Listener {
                 store.savePosition(curDate, curSha, pos);
                 lastSavedMs = now;
             }
-            if (now - lastPostMs >= POSITION_POST_MS) {
+            long postGap = AudioLevels.pageListening() ? FOREGROUND_POSITION_POST_MS : POSITION_POST_MS;
+            if (now - lastPostMs >= postGap) {
                 postPlayed("position", pos, curCause);
                 lastPostMs = now;
             }

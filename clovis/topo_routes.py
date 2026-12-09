@@ -240,6 +240,8 @@ def handle(desk: "TopoDesk | None", method: str, path: str, query: str = "", bod
     if method == "GET":
         if route == "state":
             return 200, desk.state_view()
+        if route == "brief":   # 2.10 : cartes visuelles du topo (priv\u00e9 : titres d'agenda, exp\u00e9diteurs) ; la cl\u00e9 d'appairage est d\u00e9j\u00e0 contr\u00f4l\u00e9e
+            return 200, desk.brief_view()
         if route == "file" and handler is not None:
             return _send_file(desk, query, handler)
         return 404, {"error": "inconnu"}

@@ -62,18 +62,21 @@ class AgendaItem:
     debut: str
     fin: str
     titre: str
+    url: str = ""   # 2.10 : lien de l'événement Google Agenda (jamais pour un titre sensible), pour le topo en cartes ; jamais envoyé au modèle
 
 
 @dataclass(frozen=True)
 class TaskItem:
     titre: str
     echeance: str
+    url: str = ""   # 2.10 : lien de la tâche Google Tasks (jamais pour un titre sensible)
 
 
 @dataclass(frozen=True)
 class MailLine:
     de: str
     objet: str
+    url: str = ""   # 2.10 : lien du message dans Gmail (jamais pour un mail sensible)
 
 
 @dataclass(frozen=True)
@@ -83,6 +86,7 @@ class MailPlan:
     sensibles: int = 0
     newsletters: tuple[RawMail, ...] = ()   # candidates à l'extraction : déjà filtrées, jamais personnelles
     excerpts: tuple[str, ...] = ()          # extraits locaux sûrs (alignés 1-à-1 avec `lines`), jamais envoyés au modèle
+    skipped: int = 0                        # mails écartés (pubs, notifications, reçus) : un nombre, pour la carte visuelle
 
 
 @dataclass(frozen=True)
@@ -188,9 +192,11 @@ def collect_agenda(auth: GoogleAuth, today: Date, excluded: Iterable[str] = ()) 
         begin = start[11:16] if len(start) >= 16 else ""
         finish = end[11:16] if len(end) >= 16 and end[:10] == day else ""
         title = neutralize(str(event.get("title", "")), gcal.TITLE_MAX, one_line=True)
+        link = str(event.get("url", ""))
         if is_sensitive(title, excluded=excluded) or not title:
             title = f"un rendez-vous à {_hour_text(begin)}" if begin else "un rendez-vous dans la journée"
-        items.append(AgendaItem(day, begin, finish, strip_tokens(title)))
+            link = ""   # un rendez-vous sensible n'a pas de lien propre : la carte renvoie au jour
+        items.append(AgendaItem(day, begin, finish, strip_tokens(title), link))
     return tuple(sorted(items, key=lambda a: (a.jour, a.debut)))
 
 
@@ -199,10 +205,12 @@ def collect_tasks(auth: GoogleAuth, excluded: Iterable[str] = ()) -> tuple[TaskI
     rows = []
     for task in gtasks.list_tasks(auth, TASKS_MAX):
         title = neutralize(str(task.get("title", "")), gtasks.TITLE_MAX, one_line=True)
+        link = str(task.get("url", ""))
         if is_sensitive(title, excluded=excluded) or not title:
             title = "une tâche à faire"
+            link = ""
         due = str(task.get("due", ""))[:10]
-        rows.append(TaskItem(strip_tokens(title), due if gtasks.DATE_RE.fullmatch(due) else ""))
+        rows.append(TaskItem(strip_tokens(title), due if gtasks.DATE_RE.fullmatch(due) else "", link))
     return tuple(sorted(rows, key=lambda t: (t.echeance == "", t.echeance)))
 
 
@@ -245,6 +253,15 @@ def _safe_excerpt(body: str, subject: str = "", excluded: Iterable[str] = ()) ->
     return out
 
 
+_MAIL_ID_RE = re.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
+def _mail_link(mail_id: object) -> str:
+    """Lien Gmail d'un message (identifiant strict) ; vide si l'identifiant n'est pas sûr. Jamais pour un mail sensible."""
+    text = str(mail_id or "")
+    return f"https://mail.google.com/mail/u/0/#all/{text}" if _MAIL_ID_RE.fullmatch(text) else ""
+
+
 def split_mails(batch: MailBatch, excluded: Iterable[str] = ()) -> MailPlan:
     """Sépare les mails lus : phrases du code (jamais envoyées au modèle), nombre de sensibles, newsletters candidates."""
     excluded = tuple(excluded)
@@ -255,7 +272,7 @@ def split_mails(batch: MailBatch, excluded: Iterable[str] = ()) -> MailPlan:
             sensibles += 1
         else:
             subject = strip_tokens(neutralize(mail.subject, 120, one_line=True))
-            line = MailLine(display_name(mail.sender) or "un expéditeur", subject)
+            line = MailLine(display_name(mail.sender) or "un expéditeur", subject, _mail_link(mail.id))
             excerpt = _safe_excerpt(mail.body, subject, excluded=excluded)
             candidates.append((idx, bool(getattr(mail, "important", False)), line, excerpt))
     if len(candidates) > MAIL_LINES_MAX:
@@ -265,7 +282,7 @@ def split_mails(batch: MailBatch, excluded: Iterable[str] = ()) -> MailPlan:
     excerpts = tuple(item[3] for item in candidates)
     letters = tuple(m for m in batch.newsletters
                     if not is_sensitive(m.subject, m.body, sender=m.sender, excluded=excluded))
-    return MailPlan(lines, sensibles, letters, excerpts)
+    return MailPlan(lines, sensibles, letters, excerpts, skipped=max(0, int(getattr(batch, "skipped", 0) or 0)))
 
 
 def compose_mails(plan: MailPlan, mode: str, lang: str = "fr") -> tuple[Replique, ...]:

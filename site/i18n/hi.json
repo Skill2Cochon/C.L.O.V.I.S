@@ -174,7 +174,7 @@
   "inst_s4_h": "4. एक्सेसिबिलिटी व Google जोड़ें",
   "inst_s4_t": "ऐप नियंत्रण चालू करें और चाहें तो Google OAuth जोड़ें।",
   "inst_sha_h": "SHA-256 सत्यापन",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.9.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.10.apk SHA256",
   "faq5_q": "मॉर्निंग ब्रीफिंग में ईमेल कैसे फ़िल्टर होते हैं?",
   "faq5_a": "विज्ञापन, बॉट और सूचनाएँ स्थानीय रूप से हटाई जाती हैं और संवेदनशील मेल कभी AI को नहीं भेजे जाते।",
   "faq6_q": "क्या Termux ज़रूरी है?",

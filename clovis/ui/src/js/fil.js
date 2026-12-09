@@ -150,7 +150,10 @@
     onMeeting: () => { if (typeof listenStartMeeting === "function") listenStartMeeting(); },
     onWakeState: (info) => renderWake(info),
     // Niveau sonore (0 à 1) mesuré par l'app : un nombre, jamais de son. source : "mic" ou "voice".
-    onAudioLevel: (level, source) => orbView.setAudioLevel(level, source),
+    onAudioLevel: (level, source) => {
+      if (source === "topo") { if (typeof topoBriefAudioLevel === "function") topoBriefAudioLevel(level); return; }   // la voix du topo anime le lecteur du topo, pas la couronne
+      orbView.setAudioLevel(level, source);
+    },
     // Capteurs physiques au premier plan (inclinaison gyro/accéléro, secousse, aimant) : 4 nombres seulement.
     onMotion: (tx, ty, shake, mag) => { if (orbView.setMotion) orbView.setMotion(tx, ty, shake, mag); },
     onEnrollStep: (info) => enrollStep(info || {}),

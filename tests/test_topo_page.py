@@ -192,7 +192,7 @@ def test_markup_and_settings_fields():
 
 
 def test_the_page_only_reads_the_topo_state_and_never_the_audio():
-    assert set(re.findall(r'["\'](/api/topo/[a-z/_]+)', HTML)) == {"/api/topo/state", "/api/topo/play_now"}
+    assert set(re.findall(r'["\'](/api/topo/[a-z/_]+)', HTML)) == {"/api/topo/state", "/api/topo/play_now", "/api/topo/brief"}
     assert "/api/topo/file" not in HTML and "/api/topo/fetch" not in HTML
     assert 'topoConnectExtra("topo-drive", "drive", "/api/google/drive/connect")' in TOPO_JS
     assert 'topoConnectExtra("topo-drivefile", "drivefile", "/api/google/drivefile/connect")' in TOPO_JS

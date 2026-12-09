@@ -6,7 +6,7 @@
   renderAction();
   if (typeof uxWireInteractions === "function") uxWireInteractions();
   setNames({ app: readAppName() });
-  if (!pairKey) add("msg error", unpaired()); else { poll(); loadName(); }
+  if (!pairKey) add("msg error", unpaired()); else { poll(); loadName(); if (typeof topoBriefLoad === "function") topoBriefLoad(); }
 
   // --- accueil (lot 4, P1) : crochet vers window.clovisOnboarding (bloc plus haut). Sans lui, la page est celle d'avant.
   const OB_WAIT_MS = 3000;

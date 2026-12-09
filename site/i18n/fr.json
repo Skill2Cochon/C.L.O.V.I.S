@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Activez l’accessibilité (et Google en option)",
   "inst_s4_t": "Activez le service d’accessibilité Clovis pour piloter vos applis, puis reliez Agenda, Tâches et Gmail via OAuth si souhaité.",
   "inst_sha_h": "Vérifier l’intégrité SHA-256",
-  "inst_sha_t": "Linux/macOS : sha256sum clovis-*.apk — Windows : certutil -hashfile clovis-2.9.apk SHA256",
+  "inst_sha_t": "Linux/macOS : sha256sum clovis-*.apk — Windows : certutil -hashfile clovis-2.10.apk SHA256",
   "faq5_q": "Comment les mails du topo matinal protègent-ils ma vie privée ?",
   "faq5_a": "Les expéditeurs automatisés (no-reply, en-têtes bulk, notifications, publicités, factures) sont écartés localement. Les mails sensibles (banque, santé, juridique ou contacts exclus) ne partent jamais vers le modèle d’IA.",
   "faq6_q": "Faut-il installer Termux pour faire tourner Clovis ?",

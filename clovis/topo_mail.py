@@ -73,6 +73,7 @@ class MailBatch:
     seen: int = 0
     calls: int = 0
     error: str = ""
+    skipped: int = 0   # mails lus puis écartés (pubs, notifications, reçus, lettres non prouvées) : un nombre seulement
 
 
 def _get(auth: GoogleAuth, path: str, query: list[tuple[str, str]], allow: tuple[int, ...] = ()) -> tuple[int, dict]:
@@ -190,7 +191,7 @@ def read_mails(auth: GoogleAuth, known_sender: Callable[[str], bool], contacts_o
 
     `sensitive(mail)` dit si une lettre candidate touche un sujet sensible (défaut : le lexique de `topo_facts`) ; `today` est
     le jour réel local (défaut : maintenant) : l'historique d'une lettre doit être AVANT aujourd'hui."""
-    calls = seen = 0
+    calls = seen = skipped = 0
     chosen: list[tuple[str, str]] = []   # (id, kind), les plus récents d'abord
     metas: dict[str, dict] = {}
     history = topo_history.History(lambda path, query, allow: _get(auth, path, query, allow),
@@ -216,6 +217,8 @@ def read_mails(auth: GoogleAuth, known_sender: Callable[[str], bool], contacts_o
                 counts[kind] += 1
                 chosen.append((mid, kind))
                 metas[mid] = message
+            elif not kind:
+                skipped += 1
         rows: list[RawMail] = []
         for mid, kind in chosen:   # corps lu localement, seulement pour les mails retenus
             if calls >= GET_MAX:
@@ -228,14 +231,15 @@ def read_mails(auth: GoogleAuth, known_sender: Callable[[str], bool], contacts_o
             important = kind == "perso" and (known_sender(mail_obj.sender) or bool(labels & {"IMPORTANT", "STARRED"}))
             raw = _raw(merged, kind, body_text(full), important=important)
             if kind == "newsletter" and not _proven_letter(raw, full, history, sensitive, contacts_ok):
+                skipped += 1
                 continue
             rows.append(raw)
     except GoogleError as error:
         log.warning("topo auto : gmail en échec (%s)", error.code if re.fullmatch(r"[a-z0-9_]{1,30}", error.code) else "autre")
-        return MailBatch(seen=seen, calls=calls + history.requests, error=error.code)
+        return MailBatch(seen=seen, calls=calls + history.requests, error=error.code, skipped=skipped)
     rows.sort(key=lambda m: -m.date_ms)
     return MailBatch(tuple(m for m in rows if m.kind == "perso"), tuple(m for m in rows if m.kind == "newsletter"), seen,
-                     calls + history.requests)
+                     calls + history.requests, skipped=skipped)
 
 
 def _proven_letter(raw: RawMail, full: dict, history: "topo_history.History", sensitive: "Callable[[RawMail], bool] | None",

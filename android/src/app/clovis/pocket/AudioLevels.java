@@ -12,6 +12,8 @@ import java.util.Locale;
 final class AudioLevels {
     static final String SOURCE_MIC = "mic";
     static final String SOURCE_VOICE = "voice";
+    /** 2.10 : la voix du topo du matin (MP3 ou voix locale) : la page anime le lecteur du topo avec elle. */
+    static final String SOURCE_TOPO = "topo";
 
     /** Ce que l'activité offre : un appel à la page qui n'est jamais mis en file (perdu si la page n'est pas prête). */
     interface Sink {
@@ -22,6 +24,8 @@ final class AudioLevels {
 
     /** La voix de Clovis a envoyé un niveau non final (entre son premier envoi et son zéro final) ; heure du dernier. */
     private static volatile boolean voiceOpen;
+    private static volatile boolean topoOpen;
+    private static volatile long lastTopoMs;
     private static volatile long lastVoiceMs;
 
     private AudioLevels() {
@@ -41,7 +45,11 @@ final class AudioLevels {
         if (SOURCE_VOICE.equals(source)) {
             voiceOpen = true;
             lastVoiceMs = now;
-        } else if (LevelMeter.micYieldsToVoice(voiceOpen, now - lastVoiceMs)) {
+        } else if (SOURCE_TOPO.equals(source)) {
+            topoOpen = true;
+            lastTopoMs = now;
+        } else if (LevelMeter.micYieldsToVoice(voiceOpen, now - lastVoiceMs)
+                || LevelMeter.micYieldsToVoice(topoOpen, now - lastTopoMs)) {
             return; // la voix parle : la page ne lit qu'elle, et la cadence commune reste à 15 par seconde
         }
         current.onAudioLevel(String.format(Locale.ROOT, "%.3f, \"%s\"", level, source));
@@ -88,6 +96,8 @@ final class AudioLevels {
             }
             if (SOURCE_VOICE.equals(source)) {
                 voiceOpen = false; // zéro final de la voix : le micro reprend aussitôt
+            } else if (SOURCE_TOPO.equals(source)) {
+                topoOpen = false;
             }
         }
     }

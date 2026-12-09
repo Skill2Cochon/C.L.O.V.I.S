@@ -32,7 +32,7 @@ Règles :
 VOICES = {
     "duo": ("deux animateurs aux tempéraments très contrastés : "
             "A (le stratège analytique, posé, incisif : il livre les faits brefs et nets puis dégaine la déduction logique ou l'enjeu caché) "
-            "et B (la complice vive, pragmatique et un brin taquine : elle bouscule les évidences de A, joue l'avocat du diable, pointe le détail concret qui coince et lance la répartie malicieuse)"),
+            "et B (la complice vive, pragmatique et un brin taquine : elle bouscule les évidences de A, joue le contradicteur, pointe le détail concret qui coince et lance la répartie malicieuse)"),
     "solo": "une seule voix : A",
 }
 EXAMPLE = {"duo": '{"repliques":[{"qui":"A","texte":"…","ton":"pensif"},{"qui":"B","texte":"…"}]}',
@@ -70,7 +70,7 @@ PART_TEXT = {
               "Reste très bref (2 à 6 répliques incisives suffisent si peu de liens valent le détour), sans répéter l'ouverture ni la discussion précédente. Environ {cible} mots au maximum."),
     "discussion2": ("{discute} de CETTE brève externe : la première réplique balance immédiatement le fait principal en 1 phrase brève et sèche "
                     "(sans mot d'hésitation devant, le code ajoute la source devant), puis débat vif et intelligent : "
-                    "A décortique ce que cela révèle ou change au fond (au-delà du simple titre ou score), B titille, joue l'avocat du diable ou sort une remarque de terrain piquante. "
+                    "A décortique ce que cela révèle ou change au fond (au-delà du simple titre ou score), B titille, joue le contradicteur ou sort une remarque de terrain piquante. "
                     "Jamais de répétition entre A et B, rien en dehors de la brève, ne la confonds jamais avec l'agenda personnel. Environ {cible} mots au maximum : sois dense et concis."),
     "rappel": "{conclure} 2 à 4 répliques courtes suffisent. Environ {cible} mots au maximum.",
 }

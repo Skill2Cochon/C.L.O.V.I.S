@@ -9,7 +9,9 @@ import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.audiofx.Visualizer;
 import android.os.Handler;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.File;
@@ -22,6 +24,9 @@ import java.io.IOException;
  */
 final class TopoPlayer {
     private static final String TAG = "ClovisTopo";
+    /** 2.10 : niveau de la voix du topo pour la page, relevé toutes les 65 ms (comme la voix de Clovis). */
+    private static final long LEVEL_POLL_MS = 65;
+    private static final long LEVEL_IDLE_MS = 250;
 
     interface Listener {
         void onEnded();
@@ -43,6 +48,11 @@ final class TopoPlayer {
     private TopoScriptPlayer scriptPlayer;
     private AudioFocusRequest focus;
     private boolean noisyRegistered;
+    private final AudioLevels.Channel levelChannel = new AudioLevels.Channel(AudioLevels.SOURCE_TOPO);
+    private final Visualizer.MeasurementPeakRms measurement = new Visualizer.MeasurementPeakRms();
+    private final Runnable levelPoll = this::pollLevel;
+    private Visualizer visualizer;
+    private boolean probing;
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent intent) {
@@ -79,8 +89,12 @@ final class TopoPlayer {
         try {
             mp.setAudioAttributes(attributes());
             mp.setDataSource(file.getPath());
-            mp.setOnCompletionListener(m -> listener.onEnded());
+            mp.setOnCompletionListener(m -> {
+                stopLevelProbe();
+                listener.onEnded();
+            });
             mp.setOnErrorListener((m, what, extra) -> {
+                stopLevelProbe();
                 listener.onError();
                 return true;
             });
@@ -96,6 +110,7 @@ final class TopoPlayer {
             }
             mp.start();
             registerNoisy();
+            startLevelProbe();
             return true;
         } catch (IOException | IllegalStateException | SecurityException e) {
             Log.w(TAG, "topo : lecteur refusé (" + e.getClass().getSimpleName() + ")");
@@ -129,6 +144,7 @@ final class TopoPlayer {
             player.seekTo(Math.max(0, fromS) * 1000);
             player.start();
             registerNoisy();
+            startLevelProbe();
             return true;
         } catch (IllegalStateException e) {
             return false;
@@ -136,6 +152,7 @@ final class TopoPlayer {
     }
 
     void pause() {
+        stopLevelProbe();
         if (scriptPlayer != null) {
             scriptPlayer.pause();
             return;
@@ -198,6 +215,7 @@ final class TopoPlayer {
 
     /** Arrête, libère le lecteur, rend le focus. */
     void release() {
+        stopLevelProbe();
         unregisterNoisy();
         TopoScriptPlayer sp = scriptPlayer;
         scriptPlayer = null;
@@ -215,6 +233,98 @@ final class TopoPlayer {
             mp.release();
         }
         abandonFocus();
+    }
+
+    // ---- niveau de la voix du topo (2.10) : un nombre 0..1 pour la page, jamais un échantillon ni une valeur au journal
+
+    private void startLevelProbe() {
+        if (probing || scriptPlayer != null) {   // la voix locale a son propre rythme (frontières de mots)
+            return;
+        }
+        probing = true;
+        main.postDelayed(levelPoll, LEVEL_POLL_MS);
+    }
+
+    private void stopLevelProbe() {
+        probing = false;
+        main.removeCallbacks(levelPoll);
+        closeVisualizer();
+        levelChannel.finish();
+    }
+
+    private void pollLevel() {
+        if (!probing || player == null) {
+            return;
+        }
+        if (!isPlaying()) {
+            stopLevelProbe();
+            return;
+        }
+        if (!AudioLevels.pageListening()) {   // page absente : aucun Visualizer ouvert, on regarde à nouveau dans un instant
+            closeVisualizer();
+            levelChannel.finish();
+            main.postDelayed(levelPoll, LEVEL_IDLE_MS);
+            return;
+        }
+        if (visualizer == null) {
+            openVisualizer();
+        }
+        if (visualizer != null) {
+            try {
+                if (visualizer.getMeasurementPeakRms(measurement) == Visualizer.SUCCESS) {
+                    levelChannel.offer(LevelMeter.fromMillibels(measurement.mRms), SystemClock.elapsedRealtime());
+                }
+            } catch (RuntimeException e) {
+                closeVisualizer();   // mesure impossible : la page garde son lecteur, sans animation réelle
+            }
+        }
+        main.postDelayed(levelPoll, LEVEL_POLL_MS);
+    }
+
+    private void openVisualizer() {
+        MediaPlayer mp = player;
+        if (mp == null) {
+            return;
+        }
+        Visualizer v = null;
+        try {
+            int session = mp.getAudioSessionId();
+            if (session <= 0) {   // jamais la sortie générale (session 0)
+                return;
+            }
+            v = new Visualizer(session);
+            v.setMeasurementMode(Visualizer.MEASUREMENT_MODE_PEAK_RMS);
+            if (v.setEnabled(true) != Visualizer.SUCCESS) {
+                v.release();
+                return;
+            }
+            visualizer = v;
+        } catch (RuntimeException e) {
+            if (v != null) {
+                try {
+                    v.release();
+                } catch (RuntimeException ignored) {
+                    // déjà libéré
+                }
+            }
+        }
+    }
+
+    private void closeVisualizer() {
+        Visualizer v = visualizer;
+        visualizer = null;
+        if (v != null) {
+            try {
+                v.setEnabled(false);
+            } catch (RuntimeException ignored) {
+                // déjà coupé
+            }
+            try {
+                v.release();
+            } catch (RuntimeException ignored) {
+                // déjà libéré
+            }
+        }
     }
 
     private static AudioAttributes attributes() {

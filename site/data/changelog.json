@@ -1,5 +1,14 @@
 [
  {
+  "version": "2.10",
+  "date": "2026-12-09",
+  "items": [
+   "New visual Morning Brief screen: a player with a real voice-reactive equalizer, date range and remaining-time countdown, and one card per subject (weather, calendar, tasks, important emails, news).",
+   "The card being spoken lights up in sync with the audio; every card and item opens its source (Google Calendar event, task, Gmail message, article) or lets you discuss it with your assistant.",
+   "Source links are strictly validated, never sent to the AI model and never created for sensitive items."
+  ]
+ },
+ {
   "version": "2.9",
   "date": "2026-12-09",
   "items": [

@@ -76,6 +76,9 @@ def list_tasks(auth: GoogleAuth, limit: int = 20, tasklist_id: str = "@default")
         row = {"id": str(t.get("id", "")), "title": str(t.get("title", "")), "due": str(t.get("due", ""))[:10]}
         if isinstance(t.get("notes"), str) and t["notes"].strip():
             row["notes"] = " ".join(t["notes"].split())[:NOTES_MAX]
+        link = t.get("webViewLink")
+        if isinstance(link, str) and link.startswith(("https://tasks.google.com/", "https://calendar.google.com/")):
+            row["url"] = link[:260]   # 2.10 : lien de la tâche (topo en cartes) ; jamais un autre hôte
         rows.append(row)
         if len(rows) >= limit:
             break

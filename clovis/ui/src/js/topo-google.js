@@ -152,6 +152,7 @@
       }
       const data = await api("/api/topo/play_now", force ? { force: true } : {});
       if (data && data.ok) {
+        if (typeof topoBriefOpen === "function") { closeSheet(); topoBriefOpen(); }   // 2.10 : on arrive directement sur le topo en cartes
         $("topo-state").textContent = data.state === "playing"
           ? (_topoT ? t("topo_btn_playing") : "Lecture du topo lancée.")
           : (_topoT ? t("topo_btn_preparing") : "Préparation du topo en cours…");

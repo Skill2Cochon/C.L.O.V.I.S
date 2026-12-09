@@ -285,7 +285,7 @@
       paint();
     }
     // Le rond est masqué par la feuille des réglages ou l'écran d'apprentissage : on ne l'anime pas derrière.
-    function covered() { return document.getElementById("sheet").classList.contains("open") || document.getElementById("enroll").classList.contains("open"); }
+    function covered() { const brief = document.getElementById("topo-brief-sheet"); return document.getElementById("sheet").classList.contains("open") || document.getElementById("enroll").classList.contains("open") || (!!brief && brief.classList.contains("open")); }
     function tick(now) { raf = 0; if (document.hidden) return; step(now); schedule(); }
     function schedule() {
       if (raf || timer || document.hidden || covered()) return;

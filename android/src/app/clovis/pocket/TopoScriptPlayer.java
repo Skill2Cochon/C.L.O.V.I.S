@@ -33,6 +33,11 @@ final class TopoScriptPlayer {
     private static final String PREFIX = "{\"clovis_script\":";
     private static final String UTTERANCE_PREFIX = "topo-local-";
     private static final double WORDS_PER_SEC = 2.5;
+    private static final long LEVEL_POLL_MS = 65;
+    /** Un mot dit il y a moins que ça : la voix est "en cours" ; au-delà, c'est une pause (niveau 0). */
+    private static final long WORD_FRESH_MS = 550;
+    /** Le moteur ne donne aucune frontière de mot : niveau constant et faible pendant une réplique, jamais une animation inventée. */
+    private static final double NO_WORD_LEVEL = 0.30;
 
     private static final class LineItem {
         final String text;
@@ -61,6 +66,13 @@ final class TopoScriptPlayer {
     private volatile int currentIndex;
     private volatile long lineStartMs;
     private int pendingFromS;
+    /** 2.10 : niveau de la voix pour la page (source "topo") : frontières de mots du moteur, jamais de son gardé. */
+    private final AudioLevels.Channel levelChannel = new AudioLevels.Channel(AudioLevels.SOURCE_TOPO);
+    private final Runnable wordPoll = this::pollWordLevel;
+    private volatile long lastWordMs = -1;
+    private volatile boolean inUtterance;
+    private volatile boolean anyWord;
+    private boolean probing;
 
     TopoScriptPlayer(Context context, Handler main, TopoPlayer.Listener listener) {
         this.context = context.getApplicationContext();
@@ -102,11 +114,13 @@ final class TopoScriptPlayer {
                 if (status != TextToSpeech.SUCCESS) {
                     Log.w(TAG, "topo local : TTS indisponible (" + status + ")");
                     playing = false;
+                    main.post(this::stopLevelProbe);
                     main.post(listener::onError);
                     return;
                 }
                 work.post(this::initVoicesAndSpeak);
             });
+            startLevelProbe();
             return true;
         } catch (RuntimeException e) {
             Log.w(TAG, "topo local : démarrage TTS refusé (" + e.getClass().getSimpleName() + ")");
@@ -118,6 +132,7 @@ final class TopoScriptPlayer {
 
     void pause() {
         playing = false;
+        stopLevelProbe();
         TextToSpeech engine = tts;
         if (engine != null) {
             try {
@@ -142,6 +157,7 @@ final class TopoScriptPlayer {
         if (ready && work != null) {
             work.post(() -> queueFrom(currentIndex));
         }
+        startLevelProbe();
         return true;
     }
 
@@ -166,6 +182,7 @@ final class TopoScriptPlayer {
         released = true;
         playing = false;
         ready = false;
+        main.post(this::stopLevelProbe);
         TextToSpeech engine = tts;
         tts = null;
         if (engine != null) {
@@ -281,6 +298,8 @@ final class TopoScriptPlayer {
         engine.setOnUtteranceProgressListener(new UtteranceProgressListener() {
             @Override
             public void onStart(String utteranceId) {
+                inUtterance = true;
+                lastWordMs = SystemClock.elapsedRealtime();
                 int idx = parseIdx(utteranceId);
                 if (idx >= 0) {
                     currentIndex = idx;
@@ -289,19 +308,28 @@ final class TopoScriptPlayer {
             }
 
             @Override
+            public void onRangeStart(String utteranceId, int start, int end, int frame) {
+                anyWord = true;
+                lastWordMs = SystemClock.elapsedRealtime();
+            }
+
+            @Override
             public void onDone(String utteranceId) {
+                inUtterance = false;
                 int idx = parseIdx(utteranceId);
                 if (released || !playing) {
                     return;
                 }
                 if (idx == lines.size() - 1) {
                     playing = false;
+                    main.post(TopoScriptPlayer.this::stopLevelProbe);
                     main.post(listener::onEnded);
                 }
             }
 
             @Override
             public void onError(String utteranceId) {
+                inUtterance = false;
                 if (released || !playing) {
                     return;
                 }
@@ -316,6 +344,7 @@ final class TopoScriptPlayer {
                     }
                 }
                 playing = false;
+                main.post(TopoScriptPlayer.this::stopLevelProbe);
                 main.post(listener::onError);
             }
         });
@@ -344,10 +373,47 @@ final class TopoScriptPlayer {
             int mode = i == from ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
             if (TopoSynth.speakLine(engine, item.text, mode, UTTERANCE_PREFIX + i) == TextToSpeech.ERROR) {
                 playing = false;
+                main.post(this::stopLevelProbe);
                 main.post(listener::onError);
                 return;
             }
         }
+    }
+
+    /** Fil principal : démarre la mesure du niveau (une fois). */
+    private void startLevelProbe() {
+        if (probing || released) {
+            return;
+        }
+        probing = true;
+        main.postDelayed(wordPoll, LEVEL_POLL_MS);
+    }
+
+    /** Fil principal : arrête la mesure, dernier zéro envoyé à la page. */
+    private void stopLevelProbe() {
+        probing = false;
+        main.removeCallbacks(wordPoll);
+        levelChannel.finish();
+    }
+
+    private void pollWordLevel() {
+        if (!probing || released) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (playing) {
+            double target = 0;
+            if (inUtterance) {
+                if (anyWord) {
+                    long age = now - lastWordMs;
+                    target = lastWordMs >= 0 && age <= WORD_FRESH_MS ? LevelMeter.wordEnvelope(age) : 0;
+                } else {
+                    target = NO_WORD_LEVEL;
+                }
+            }
+            levelChannel.offer(target, now);
+        }
+        main.postDelayed(wordPoll, LEVEL_POLL_MS);
     }
 
     private static int parseIdx(String id) {

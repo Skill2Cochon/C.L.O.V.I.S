@@ -240,6 +240,7 @@ class Brief:
     titre: str
     resume: str
     kind: str = "newsletter"   # "newsletter" | "news"
+    url: str = ""              # 2.10 : lien de la source (article, message Gmail) pour le topo en cartes ; jamais envoyé au modèle
 
 
 @dataclass(frozen=True)

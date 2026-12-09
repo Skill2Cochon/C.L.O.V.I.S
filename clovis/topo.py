@@ -21,8 +21,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
-from . import google_drive, policy, privacy, topo_rules
+from . import google_drive, policy, privacy, topo_brief, topo_rules
 from .google_auth import GoogleError
+from .i18n import lang_of
 from .topo_arrival import ArrivalMixin
 from .topo_pc import PcFetch
 from .topo_rules import Card
@@ -1216,6 +1217,56 @@ class TopoDesk(PcFetch, ArrivalMixin):
         else:
             log.info("topo : commande sans départ (%d s, dite)", int(START_CHECK_S))
             self._say_now(NOT_STARTED)
+
+    def brief_view(self) -> dict:
+        """2.10 : cartes visuelles du topo du jour + tranches de temps + lecture (route `GET /api/topo/brief`, clé obligatoire).
+
+        Contenu privé (titres d'agenda, expéditeurs) : jamais dans `state_view` ni dans `/api/events`, seulement ici. Sans fichier de
+        cartes (topo fait avant la 2.10), des cartes sont tirées du script ; sans rien, `available` est faux."""
+        try:
+            audio = self.audio_state()
+        except Exception:  # noqa: BLE001
+            audio = None
+        try:
+            state = self.state_view()
+        except Exception:  # noqa: BLE001
+            state = {"enabled": False, "today": None, "auto": {}}
+        today = self._now_local().date().isoformat()
+        auto_dir = self.dir / "auto"
+        payload = None
+        try:
+            raw = json.loads((auto_dir / f"topo-{today}-brief.json").read_text(encoding="utf-8"))
+            payload = raw if isinstance(raw, dict) and isinstance(raw.get("cards"), list) else None
+        except (OSError, ValueError):
+            payload = None
+        card = state.get("today") if isinstance(state, dict) else None
+        card_s = int(card.get("durée_s") or 0) if isinstance(card, dict) else 0
+        if payload is None:
+            try:
+                script = json.loads((auto_dir / f"topo-{today}-script.json").read_text(encoding="utf-8"))
+                rows = script.get("lines") if isinstance(script, dict) else None
+            except (OSError, ValueError):
+                rows = None
+            if isinstance(rows, list) and rows:
+                lang = "en" if lang_of(self._config()).startswith("en") else "fr"
+                payload = topo_brief.fallback_brief_from_script(today, rows, card_s, lang)
+        cards = payload.get("cards", []) if payload else []
+        auto = state.get("auto") if isinstance(state, dict) and isinstance(state.get("auto"), dict) else {}
+        if audio is not None:
+            status = audio["state"]
+        elif auto.get("etat") in ("ecriture", "audio"):
+            status = "preparing"
+        elif card is not None or cards:
+            status = "ready"
+        else:
+            status = "empty"
+        duration = int((payload or {}).get("duration_s") or 0) or card_s or (int(audio["duration_s"] or 0) if audio else 0)
+        live = None if audio is None else {"id": "topo:" + audio["date"], "state": audio["state"], "position_s": audio["position_s"],
+                                           "age_s": audio["age_s"], "duration_s": audio["duration_s"]}
+        return {"available": bool(cards), "status": status, "date": today,
+                "window_from": (payload or {}).get("window_from", today), "window_to": (payload or {}).get("window_to", today),
+                "lang": (payload or {}).get("lang", "fr"), "duration_s": duration, "audio": live, "cards": cards,
+                "segments": (payload or {}).get("segments", []), "can_play": bool(isinstance(state, dict) and state.get("enabled"))}
 
     def read_today_script(self, max_chars: int = 4500) -> str:
         """Script du topo du jour (fichier privé 0600 d'auto-fabrication), tronqué proprement, ou « »."""
