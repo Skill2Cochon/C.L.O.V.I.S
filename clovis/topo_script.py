@@ -15,7 +15,7 @@ import secrets
 from dataclasses import dataclass, replace
 from datetime import date as Date, timedelta
 
-from . import policy, topo_formats, topo_numbers
+from . import policy, topo_formats, topo_numbers, topo_prompts
 from .topo_prompts import (CONCLUDE, DISCUSS, EXAMPLE, MODE, PART_TEXT, SYSTEM, THINK, TONES_TEXT, VOICES,  # noqa: F401
                            mails_sentence)
 from .topo_extract import (Brief, CallBudget, Chat, TopoModelError, ask, has_order, leaks, neutral_tree, numbers_in,
@@ -38,8 +38,10 @@ BAD_LIMIT = 3               # 3 répliques fautives dans une partie : réécrite
 FORBIDDEN = frozenset({"routine", "routines", "automatisation", "automatisations"})
 ALWAYS_WORDS = frozenset(policy.normalize_words(
     "lundi mardi mercredi jeudi vendredi samedi dimanche janvier fevrier mars avril mai juin juillet aout septembre octobre "
-    "novembre decembre google gmail clovis ia sms tv pc usb wifi gps tva ue usa uk ok api "
-    "agenda tasks calendar drive meteo open newsletter actualite podcast briefing topo rdv android pixel"))
+    "novembre decembre monday tuesday wednesday thursday friday saturday sunday january february march april june july "
+    "august september october november december today tomorrow week google gmail clovis ia ai sms tv pc usb wifi gps "
+    "tva ue usa uk eu ok api topic watch veille "
+    "agenda tasks calendar drive meteo open newsletter actualite news podcast briefing topo rdv android pixel"))
 CITY_ALIASES = {
     "brussels": "bruxelles", "bruxelles": "brussels",
     "antwerp": "anvers", "anvers": "antwerp",
@@ -61,6 +63,7 @@ class Script:
     repliques: tuple[Replique, ...]
     schema: int = SCHEMA
     mails: int = 0   # mails retenus + sensibles : posé par le fabricant, dit par `spoken_lines`
+    lang: str = "fr"
 
 
 @dataclass(frozen=True)
@@ -246,10 +249,28 @@ def _context_notes(plan: PartPlan, facts: Facts) -> str:
     """Repères explicites (date du jour, origine et temporalité de chaque bloc présent) pour éviter toute confusion."""
     day = Date.fromisoformat(facts.date)
     tomorrow = day + timedelta(days=1)
+    is_en = str(getattr(facts, "lang", "fr") or "fr").lower().startswith("en")
+    keys = set(plan.payload)
+    if is_en:
+        days_en = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        notes = [f"Today: {facts.jour} {facts.date}; tomorrow: {days_en[tomorrow.weekday()]} {tomorrow.isoformat()}."]
+        if "meteo" in keys:
+            notes.append("`meteo` = Open-Meteo forecast (today, tomorrow, day after tomorrow).")
+        if "agenda" in keys or "agenda_aujourdhui" in keys:
+            notes.append("`agenda` = Google Calendar events (each entry includes its day and time).")
+        if "taches" in keys or "taches_du_jour" in keys:
+            notes.append(
+                f"`taches` = Google Tasks list (empty `echeance` = undated task, never say it is due today; "
+                f"`echeance` before {facts.date} = overdue task; `echeance` = {facts.date} = due today)."
+            )
+        if "breve" in keys:
+            notes.append("`breve` = external brief (news or newsletter, separate from the personal calendar).")
+        if facts.mode == "duo" and plan.name in ("discussion1", "liens", "discussion2"):
+            notes.append("Duo rule: A analyses coolly, B challenges with pragmatic wit; never repeat what the other just said and stay brief.")
+        return "Context cues:\n- " + "\n- ".join(notes)
     notes = [
         f"Date du jour : {facts.jour} {facts.date} ; demain : {facts.JOURS[tomorrow.weekday()] if hasattr(facts, 'JOURS') else ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][tomorrow.weekday()]} {tomorrow.isoformat()}."
     ]
-    keys = set(plan.payload)
     if "meteo" in keys:
         notes.append("`meteo` = prévisions Open-Meteo (aujourd'hui, demain, après-demain).")
     if "agenda" in keys or "agenda_aujourdhui" in keys:
@@ -267,16 +288,20 @@ def _context_notes(plan: PartPlan, facts: Facts) -> str:
 
 
 def _user(plan: PartPlan, facts: Facts, nonce: str, context: list[Row], done: list[str]) -> str:
+    loc = getattr(facts, "lang", "fr")
+    pset = topo_prompts.for_lang(loc)
+    is_en = pset["lang"] == "en"
     block = json.dumps(neutral_tree(plan.payload), ensure_ascii=False)
     lines = [f"<<<DONNEES-{nonce}>>>", block, f"<<<FIN-{nonce}>>>",
-             f"Mode : {facts.mode}. Partie à écrire : {plan.name}.",
-             PART_TEXT[plan.name].format(jour=facts.jour, date=facts.date, cible=plan.target, discute=DISCUSS[facts.mode],
-                                         conclure=CONCLUDE[facts.mode]),
+             f"Mode: {facts.mode}. Section: {plan.name}." if is_en else f"Mode : {facts.mode}. Partie à écrire : {plan.name}.",
+             pset["part_text"][plan.name].format(jour=facts.jour, date=facts.date, cible=plan.target,
+                                                  discute=pset["discuss"][facts.mode], conclure=pset["conclude"][facts.mode]),
              _context_notes(plan, facts)]
     if context:
-        lines.append("Dernières répliques déjà écrites :\n" + "\n".join(f"{who} : {text}" for who, text, _ in context))
+        label = "Previous lines already written:\n" if is_en else "Dernières répliques déjà écrites :\n"
+        lines.append(label + "\n".join(f"{who} : {text}" for who, text, _ in context))
     if done:
-        lines.append("Sujets déjà traités : " + ", ".join(done))
+        lines.append(("Topics already covered: " if is_en else "Sujets déjà traités : ") + ", ".join(done))
     return "\n".join(lines)
 
 
@@ -285,12 +310,19 @@ def _source_ok(source: str) -> bool:
     return 0 < len(source) <= 40 and not (has_order(source, strict=True) or leaks(source) or is_sensitive(source))
 
 
-def _prefix(source: str, replies: list[Row], kind: str = "newsletter") -> list[Row]:
+def _prefix(source: str, replies: list[Row], kind: str = "newsletter", lang: str = "fr") -> list[Row]:
     """Attribution fixe ajoutée par le code (jamais demandée au modèle) : newsletter ou actualité."""
-    if kind == "news":
-        head = f"Côté actualité, d'après {source}, " if _source_ok(source) else "Côté actualité, "
+    is_en = str(lang or "").lower().startswith("en")
+    if is_en:
+        if kind == "news":
+            head = f"In the news, from {source}, " if _source_ok(source) else "In the news, "
+        else:
+            head = f"From {source}'s newsletter, " if _source_ok(source) else "From a newsletter, "
     else:
-        head = f"D'après la lettre de {source}, " if _source_ok(source) else "D'après une lettre, "
+        if kind == "news":
+            head = f"Côté actualité, d'après {source}, " if _source_ok(source) else "Côté actualité, "
+        else:
+            head = f"D'après la lettre de {source}, " if _source_ok(source) else "D'après une lettre, "
     who, text, tone = replies[0]
     lowered = text[0].lower() + text[1:] if len(text) > 1 and text[1].islower() else text
     return [(who, head + lowered, tone), *replies[1:]]
@@ -300,13 +332,20 @@ def _write_part(plan: PartPlan, facts: Facts, allowed: Allowed, chat: Chat, conf
                 context: list[Row], done: list[str]) -> tuple[list[Row] | None, int]:
     """(répliques, retirées) ; None = partie abandonnée (jamais livrée à moitié). Une reprise au plus."""
     removed = 0
+    loc = getattr(facts, "lang", "fr")
+    pset = topo_prompts.for_lang(loc)
+    is_en = pset["lang"] == "en"
     for attempt in range(2):
         nonce = secrets.token_hex(4)
         user = _user(plan, facts, nonce, context, done)
         if attempt:
-            user += "\nLa sortie précédente était refusée : recommence, uniquement l'objet JSON demandé, sans rien d'absent des données."
-        system = SYSTEM.format(nonce=nonce, voices=VOICES[facts.mode], mode=MODE[facts.mode], example=EXAMPLE[facts.mode],
-                               style=topo_formats.style(facts.format, plan.name, facts.mode), think=THINK[facts.mode], tones=TONES_TEXT)
+            user += ("\nPrevious output rejected: retry, strictly the JSON object requested, with nothing absent from the data."
+                     if is_en else
+                     "\nLa sortie précédente était refusée : recommence, uniquement l'objet JSON demandé, sans rien d'absent des données.")
+        system = pset["system"].format(
+            nonce=nonce, voices=pset["voices"][facts.mode], mode=pset["mode"][facts.mode], example=EXAMPLE[facts.mode],
+            style=topo_formats.style(facts.format, plan.name, facts.mode, lang=loc),
+            think=pset["think"][facts.mode], tones=TONES_TEXT)
         raw = ask(chat, config, system, user, WRITE_TOKENS, budget, "write")
         replies = parse_replies(raw, facts.mode)
         if replies is None:
@@ -315,7 +354,7 @@ def _write_part(plan: PartPlan, facts: Facts, allowed: Allowed, chat: Chat, conf
         removed += dropped
         if faulty < BAD_LIMIT and kept:
             kind = plan.brief.kind if plan.brief is not None else "newsletter"
-            return (_prefix(plan.source, kept, kind=kind) if plan.name == "discussion2" else kept), removed
+            return (_prefix(plan.source, kept, kind=kind, lang=loc) if plan.name == "discussion2" else kept), removed
     return None, removed
 
 
@@ -375,7 +414,7 @@ def write(facts: Facts, mails: tuple[Replique, ...], chat: Chat, config: dict, b
     total = sum(words_of(r.texte) for r in out if r.partie != "mails")
     stats = replace(stats, appels=budget.write, mots=total, retirees=retirees, repliques=len(out))
     log.info("topo auto : ecriture (appels %d, mots %d, cible %d, retirees %d)", stats.appels, stats.mots, stats.cible, stats.retirees)
-    return WriteResult(Script(facts.date, facts.mode, tuple(order), tuple(out)), stats)
+    return WriteResult(Script(facts.date, facts.mode, tuple(order), tuple(out), lang=getattr(facts, "lang", "fr")), stats)
 
 
 def spoken_lines(script: Script) -> tuple:
@@ -386,5 +425,5 @@ def spoken_lines(script: Script) -> tuple:
     lines = [Line(r.qui, r.texte, r.ton) for r in said]
     if script.mails > 0:
         spots = [i for i, r in enumerate(said) if r.partie == "ouverture"]
-        lines.insert(spots[-1] + 1 if spots else 0, Line("A", mails_sentence(script.mails), "neutre"))
+        lines.insert(spots[-1] + 1 if spots else 0, Line("A", mails_sentence(script.mails, getattr(script, "lang", "fr")), "neutre"))
     return tuple(lines)

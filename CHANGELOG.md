@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.8 (09/12/2026)
+
+- **Débat post-topo sur le contenu du matin (`topo` action `read`)** :
+  - Sauvegarde privée locale (`0600`, purgée au changement de jour) du script du topo du jour (`topo_morning.py`, `topo.py`).
+  - Nouvelle action `read` sur l'outil `topo` (`agent_topo.py`) avec barrière anti-injection `<<<TOPO-...>>>` et porte de provenance (`_third_party`, `_read_data`) permettant à Clovis de débattre sur le topo juste écouté et d'approfondir via `web_search`.
+- **Sujets de veille ciblés & accès à ses propres réglages (`topo_news_queries`, `clovis_settings`)** :
+  - Ajout du réglage texte `topo_news_queries` (jusqu'à 6 sujets libres séparés par des virgules, ex. `Google, Claude Anthropic`) collectés gratuitement chaque matin sans clé via Google News RSS (`topo_news.py`, `topo_maker.py`) en plus des catégories RSS existantes, configurable dans *Réglages → Connexions* ou à la voix.
+  - Nouvel outil `clovis_settings` (`agent_settings.py`) permettant à Clovis de lister et modifier à la demande la quasi-totalité de ses réglages (hors réglages de sécurité verrouillés, jamais après lecture de contenu tiers).
+- **Personnalité « Majordome anglais » + parité stricte FR / EN** :
+  - Ton cultivé, précis et flegmatique (vocabulaire soutenu + anticipation discrète des frictions pratiques) en français et en anglais britannique (`agent_prompt.py`).
+  - Parité bilingue FR / EN étendue à tout le topo matinal (`topo_facts.py`, `topo_prompts.py`, `topo_formats.py`, `topo_script.py`, `topo_gemini.py`, `topo_maker.py`).
+- **Voix studio gratuite Google Cloud TTS Chirp 3: HD `Charon` (`fr-FR` & `en-GB`)** :
+  - Nouveau module `cloud_tts.py`, routes `/api/voice/synthesize` & `/api/voice/cloud_status`, champ *Voix studio Charon* dans *Réglages → Voix* (10 langues) et lecteur Android `CloudSpeechClient.java` avec plafond mensuel dur à 900 000 caractères (0 \$ sous le free tier officiel d'1 M car./mois), cache LRU et repli instantané sur la voix locale.
+
 ## 2.7 (09/12/2026)
 
 - **Topo matinal — duo podcast asymétrique anti-perroquet façon NotebookLM** :

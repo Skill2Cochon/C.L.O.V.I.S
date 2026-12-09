@@ -1461,6 +1461,22 @@ _PACKAGE_RE = re.compile(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+")
 DEFAULT_MEDIA_APP = "com.google.android.apps.youtube.music"   # 1.52 : YouTube Music (l'utilisateur a Premium)
 
 
+def _valid_news_queries(text: str) -> bool:
+    """Sujets ciblés pour le topo matinal : 0 à 6 sujets séparés par virgules, points-virgules ou retours à la ligne."""
+    raw = str(text or "")
+    if not raw.strip():
+        return True
+    parts = [p.strip() for p in re.split(r"[,;\n]+", raw) if p.strip()]
+    if len(parts) > 6:
+        return False
+    for part in parts:
+        if not 2 <= len(part) <= 60:
+            return False
+        if any(bad in part.lower() for bad in ("http://", "https://", "<", ">", "@")):
+            return False
+    return True
+
+
 def _valid_package(text: str) -> bool:
     return bool(_PACKAGE_RE.fullmatch(text))
 
@@ -1576,6 +1592,10 @@ SETTINGS = {
     # 1.90 : thèmes d'actualités OSINT gratuites pour le topo du matin (liste vide par défaut, configurable Réglages + accueil).
     "topo_news_topics": Setting("list", (), ("monde", "tech", "sante", "auto", "moto", "economie", "sport", "culture"),
                                 allow_empty=True),
+    # 2.8 : recherches d'actualité ciblées (mots-clés libres séparés par des virgules, ex. « Google, Claude Anthropic »).
+    "topo_news_queries": Setting("text", "", low=0, high=300, check=_valid_news_queries),
+    # 2.8 : voix studio gratuite Google Cloud TTS (Chirp 3: HD Charon FR/EN-GB, plafond mensuel dur à 900k car.).
+    "voice_cloud_tts": Setting("enum", "off", ("off", "chirp3")),
     "topo_quiet_ask": Setting("enum", "oui", ("oui", "non")),   # question « Monsieur ? » quand le copilote peut parler
     "topo_vibrate": Setting("enum", "demande", ("demande", "joue")),   # vibreur = silencieux (proposition) ou lecture
     # 1.54 : lecture du Drive à la demande (outil `drive`). Effectif seulement si la portée Drive est accordée.
@@ -1621,6 +1641,7 @@ TEXT_ERRORS = {
     "llm_base_url": "llm_base_url doit être vide ou une URL https sans identifiant, requête ni fragment",
     "whatsnew_seen": "whatsnew_seen doit avoir la forme 1.N (N de 1 à 3 chiffres)",
     "mute_listen_llm_model": "mute_listen_llm_model doit être vide ou un nom de modèle (lettres, chiffres, . _ : / @ + -, 100 au plus)",
+    "topo_news_queries": "topo_news_queries : 6 sujets au plus (2 à 60 caractères chacun, séparés par des virgules, sans lien ni @)",
 }
 
 

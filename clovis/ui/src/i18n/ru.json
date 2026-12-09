@@ -1136,5 +1136,11 @@
   "mascot_mag": "Ого, чувствую магнитное поле!",
   "mascot_pet_1": "Хихи, щекотно!",
   "mascot_pet_2": "Рад тебя видеть!",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "Целевые темы (ключевые слова)",
+  "set_topo_queries_hint": "До 6 тем через запятую (напр. Google, Claude Anthropic), каждое утро через Google News без отдельного ключа.",
+  "sf_voice_cloud": "Студийный голос Charon (Google Cloud)",
+  "sf_voice_cloud_off": "Голос телефона (локальный, бесплатно)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1 млн симв./мес бесплатно)",
+  "sf_voice_cloud_hint": "Использует ваш ключ Google/Gemini для Cloud Text-to-Speech. Жёсткий лимит 900 000 симв./мес (0 $) с мгновенным откатом."
 }

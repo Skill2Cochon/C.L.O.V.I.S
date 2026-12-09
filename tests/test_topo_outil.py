@@ -77,7 +77,7 @@ def test_the_prompt_line_exists_only_when_the_tool_is_offered_and_says_what_the_
 def test_the_declaration_and_the_line_stay_short():
     assert len(json.dumps(agent_topo.TOOL, ensure_ascii=False, sort_keys=True)) <= TOOL_MAX
     assert len(agent_topo.SECTION) <= SECTION_MAX
-    assert agent_topo.TOOL["function"]["parameters"]["properties"]["action"]["enum"] == ["play", "stop", "status"]
+    assert agent_topo.TOOL["function"]["parameters"]["properties"]["action"]["enum"] == ["play", "stop", "status", "read"]
 
 
 def test_public_args_keep_the_action_only():

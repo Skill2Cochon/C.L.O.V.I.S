@@ -1136,5 +1136,11 @@
   "mascot_mag": "ओह, मुझे चुंबकीय क्षेत्र महसूस हो रहा है!",
   "mascot_pet_1": "हीही, गुदगुदी हो रही है!",
   "mascot_pet_2": "तुमसे मिलकर अच्छा लगा!",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "लक्षित विषय (कीवर्ड)",
+  "set_topo_queries_hint": "कॉमा से अलग अधिकतम 6 विषय (जैसे Google, Claude Anthropic), हर सुबह Google News से बिना अतिरिक्त कुंजी के.",
+  "sf_voice_cloud": "Charon स्टूडियो आवाज़ (Google Cloud)",
+  "sf_voice_cloud_off": "फ़ोन की आवाज़ (स्थानीय, मुफ़्त)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 10 लाख अक्षर/माह मुफ़्त)",
+  "sf_voice_cloud_hint": "Cloud Text-to-Speech पर आपकी Google/Gemini कुंजी उपयोग करता है। 9 लाख अक्षर/माह की कठोर सीमा ($0) और तुरंत स्थानीय फ़ॉलबैक."
 }

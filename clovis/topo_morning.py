@@ -39,6 +39,8 @@ ETATS = ("attente", "ecriture", "audio", "pret", "echec")
 DRIVE_ETATS = ("", "en_attente", "fait", "echec")
 CODE_RE = re.compile(r"^[a-z_0-9]{0,24}$")
 NAME_RE = re.compile(r"^topo-(\d{4}-\d{2}-\d{2})\.(part|audio)$")
+SCRIPT_SUFFIX = "-script.json"
+SCRIPT_RE = re.compile(r"^topo-(\d{4}-\d{2}-\d{2})-script\.json$")
 BINARY = getattr(os, "O_BINARY", 0)
 NO_STATE = {"date": "", "etat": "attente", "code": "", "tentatives": 0, "drive": "", "essais_drive": 0, "folders": {},
             "card": None, "kind": "mp3"}
@@ -125,7 +127,7 @@ class TopoMorning:
         except OSError:
             return
         for path in names:
-            match = NAME_RE.fullmatch(path.name)
+            match = NAME_RE.fullmatch(path.name) or SCRIPT_RE.fullmatch(path.name)
             stale = match is not None and match.group(1) != today
             if stale or (self._st["date"] != today or not self._st["tentatives"]) and path.suffix in (".bin", ".tmp"):
                 self._unlink(path)
@@ -170,6 +172,7 @@ class TopoMorning:
             self._save()
         self._unlink(self._copy(today, "part"))
         self._unlink(self._copy(today))
+        self._unlink(self._dir / f"topo-{today}{SCRIPT_SUFFIX}")
         maker = self._maker_of()
         if hasattr(maker, "forget"):
             maker.forget(today)
@@ -298,6 +301,7 @@ class TopoMorning:
         if not lines:
             self._failed("vide")
             return
+        self._save_script(today, lines)
         self._set(etat="audio")
         part = self._copy(today, "part")
         self._unlink(part)
@@ -338,6 +342,14 @@ class TopoMorning:
         self._unlink(self._copy(today))   # un topo non retenu ne part jamais dans le Drive
         self._set(card=None, drive="")
         self._failed("existe" if verdict == "existe" else "refus")
+
+    def _save_script(self, today: str, lines) -> None:
+        """Garde une copie privée (0600) du script du jour pour le débat post-topo (`topo(action='read')`)."""
+        try:
+            payload = {"date": today, "lines": [{"qui": l.qui, "texte": l.texte} for l in lines]}
+            privacy.write_atomic(self._dir / f"topo-{today}{SCRIPT_SUFFIX}", json.dumps(payload, ensure_ascii=False))
+        except OSError:
+            pass
 
     @staticmethod
     def _digest(path: Path) -> tuple[str, int]:

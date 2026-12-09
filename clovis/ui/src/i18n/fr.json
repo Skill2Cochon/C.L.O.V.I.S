@@ -1136,5 +1136,11 @@
   "mascot_dizzy_3": "Aïe, tu as secoué mes circuits !",
   "mascot_mag": "Tiens, je sens un champ magnétique !",
   "mascot_pet_1": "Hihi, ça chatouille !",
-  "mascot_pet_2": "Content de te voir !"
+  "mascot_pet_2": "Content de te voir !",
+  "set_topo_queries_h": "Sujets ciblés (mots-clés)",
+  "set_topo_queries_hint": "Jusqu'à 6 sujets précis séparés par des virgules (ex. Google, Claude Anthropic, Anderlecht), ajoutés chaque matin sans clé via Google News.",
+  "sf_voice_cloud": "Voix studio Charon (Google Cloud)",
+  "sf_voice_cloud_off": "Voix du téléphone (locale, gratuite)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1 M car./mois gratuit)",
+  "sf_voice_cloud_hint": "Utilise ta clé Google/Gemini sur Cloud Text-to-Speech (fr-FR / en-GB). Plafond interne à 900 000 car./mois (0 $) avec repli instantané sur la voix locale."
 }

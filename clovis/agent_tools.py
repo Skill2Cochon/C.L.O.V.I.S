@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from . import (agent_access, agent_briefing, agent_budget, agent_calendar, agent_cards, agent_connector, agent_contacts,
                agent_drive, agent_gmail, agent_kept, agent_media, agent_notifs, agent_provenance, agent_reply,
-               agent_routines, agent_style, agent_tasks, agent_topo, agent_weather, agent_web, agent_workspace,
+               agent_routines, agent_settings, agent_style, agent_tasks, agent_topo, agent_weather, agent_web, agent_workspace,
                agent_youtube, copilot_rules, notes, notif_levels, phone, policy, trace)
 from .agent_text import _find_contacts
 
@@ -95,6 +95,7 @@ def execute(agent: "Agent", call: dict, config: dict) -> str:
     shown = agent_drive.public_args(args) if name == agent_drive.TOOL_NAME else shown   # 1.54 : ni recherche ni id
     shown = agent_routines.public_args(args) if name == agent_routines.TOOL_NAME else shown   # 1.58 : ni nom, ni phrase, ni texte
     shown = agent_topo.public_args(args) if name == agent_topo.TOOL_NAME else shown   # 1.58 : l'action seulement
+    shown = agent_settings.public_args(args) if name == agent_settings.TOOL_NAME else shown   # 2.8 : action et clé seulement
     shown = agent_kept.public_args(args) if name == agent_kept.TOOL_NAME else shown   # 1.72 : rien de la demande
     shown = agent_weather.public_args(args) if name == agent_weather.TOOL_NAME else shown   # 1.86 : jamais la ville
     shown = agent_web.public_args(args) if name == agent_web.TOOL_NAME else shown   # 1.90 : jamais la requête web
@@ -414,6 +415,9 @@ def dispatch(agent: "Agent", name: str, args: dict, token: str) -> str:
 
     if name == agent_youtube.TOOL_NAME and agent_youtube.offered(agent):   # 2.0 : YouTube (lecture seule)
         return agent_youtube.run(agent, args)
+
+    if name == agent_settings.TOOL_NAME and agent_settings.offered(agent):   # 2.8 : réglages modifiables à la demande
+        return agent_settings.run(agent, args)
 
     if name == "recall" and agent._memory is not None and agent._memory.enabled():
         text, found = agent._memory.recall(str(args.get("query", "")))

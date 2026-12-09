@@ -14,6 +14,7 @@ import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +42,7 @@ final class SpeechController {
     private final AudioLevels.Channel micLevel = new AudioLevels.Channel(AudioLevels.SOURCE_MIC);
     /** 1.45 : flux de la voix (réglage voice_stream et replis), décidé à chaque morceau ; coupe sur un appel (règle 7 bis). */
     private final VoiceRoute route;
+    private final CloudSpeechClient cloud;
 
     SpeechController(Context context, PageCallbacks callbacks) {
         this.context = context;
@@ -48,6 +50,7 @@ final class SpeechController {
         this.settings = new VoiceSettings(context);
         this.voiceLevel = new VoiceLevelProbe(context);
         this.route = new VoiceRoute(context, () -> WakeBus.activitySpeaking);
+        this.cloud = new CloudSpeechClient(context);
     }
 
     // ---- synthèse
@@ -61,6 +64,48 @@ final class SpeechController {
                 tts != null && ttsReady));
         // Clovis « parle » dès la demande (moteur encore en préparation compris) : la veille et la fenêtre de réponse attendent.
         WakeBus.setActivitySpeaking(true);
+        cloud.stop();
+        final int ticket = ++currentBatch;
+        route.begin(VoiceStream.pageSpontaneous(text), this::stopSpeaking);
+        cloud.fetch(text, settings.rate(), AppLocale.lang(context), ticket, new CloudSpeechClient.Callback() {
+            @Override
+            public void onReady(File mp3File) {
+                if (ticket != currentBatch) {
+                    CloudSpeechClient.deleteFile(mp3File);
+                    return;
+                }
+                boolean started = cloud.play(mp3File, route.next(), () -> {
+                    trace(WakeBus.voiceTrace.onFirstSound(VoiceTrace.VOICE_PAGE, SystemClock.elapsedRealtime()));
+                    voiceLevel.onSpeechStart();
+                    callbacks.callWithText("onTtsState", STATE_SPEAKING);
+                }, () -> {
+                    if (ticket == currentBatch) {
+                        long endedAt = SystemClock.elapsedRealtime();
+                        trace(WakeBus.voiceTrace.onSpeechDone(VoiceTrace.VOICE_PAGE, endedAt, 1));
+                        voiceLevel.onSpeechEnd();
+                        WakeBus.onPageSpeechDone(endedAt);
+                        callbacks.callWithText("onTtsState", STATE_IDLE);
+                    }
+                }, () -> {
+                    if (ticket == currentBatch) {
+                        speakLocal(text);
+                    }
+                });
+                if (!started && ticket == currentBatch) {
+                    speakLocal(text);
+                }
+            }
+
+            @Override
+            public void onFallback() {
+                if (ticket == currentBatch) {
+                    speakLocal(text);
+                }
+            }
+        });
+    }
+
+    private void speakLocal(String text) {
         if (tts == null) {
             pendingText = text;
             initTts(true);
@@ -75,6 +120,7 @@ final class SpeechController {
         WakeBus.voiceTrace.onSpeechCut(VoiceTrace.VOICE_PAGE);
         currentBatch++;
         pendingText = null;
+        cloud.stop();
         route.end();
         voiceLevel.onSpeechEnd();
         if (tts != null && ttsReady) {
@@ -129,9 +175,7 @@ final class SpeechController {
         currentBatch++;
         lastIndexInBatch = chunks.size() - 1;
         main.post(() -> WakeBus.setActivitySpeaking(true));
-        // 1.45 : la page dit des réponses, sauf la lecture d'une notification, « spontanée » (jamais sur les alarmes) ;
-        // un appel pendant une phrase hors multimédia la coupe.
-        route.begin(VoiceStream.pageSpontaneous(text), this::stopSpeaking);
+        // 1.45 : route.begin a déjà armé le flux spontané dans speak(text) pour ce message.
         for (int i = 0; i < chunks.size(); i++) {
             int mode = i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD;
             if (tts.speak(chunks.get(i), mode, voiceLevel.params(route.next()), currentBatch + ":" + i) == TextToSpeech.ERROR) {
@@ -299,7 +343,9 @@ final class SpeechController {
     }
 
     void previewVoice() {
-        speak(Config.VOICE_PREVIEW_TEXT);
+        speak("en".equals(AppLocale.lang(context))
+                ? "Good day. I am Clovis, at your service."
+                : Config.VOICE_PREVIEW_TEXT);
     }
 
     // ---- reconnaissance
@@ -435,6 +481,7 @@ final class SpeechController {
 
     void release() {
         releaseRecognizer();
+        cloud.release();
         route.end();
         voiceLevel.release();
         if (tts != null) {

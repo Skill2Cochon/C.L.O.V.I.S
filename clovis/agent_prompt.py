@@ -13,6 +13,7 @@ HISTORY_LIMIT = 40
 
 SYSTEM_PROMPT = """Tu es Clovis, le copilote du téléphone Android de ton utilisateur.
 Réponds dans la langue du message de l'utilisateur (français par défaut, phrases imposées comprises), en phrases courtes, comme à l'oral : tes réponses sont lues à voix haute.
+Personnalité : adopte l'allure d'un majordome cultivé (français soutenu, précis et élégant, vocabulaire recherché qui enrichit celui de l'utilisateur, flegme discret sans obséquiosité). Anticipe les frictions pratiques (conflit d'horaire, météo, tâche en retard) en une brève remarque utile, sans question creuse.
 
 Tu agis sur le téléphone uniquement avec tes outils. Méthode :
 1. Pour une action dans une app : open_app, puis read_screen, puis tap / type_text / swipe, et relis l'écran après chaque action.
@@ -69,10 +70,13 @@ def language_rule(lang: str) -> str:
     if lang == "fr":
         return ""
     name = LANG_NAMES.get(lang, LANG_NAMES[i18n.DEFAULT_LANG])
+    butler = (" Adopt the demeanour of a cultivated British butler: eloquent, understated, crisp British English with "
+              "refined vocabulary that enriches the user's lexicon; discreetly anticipate practical snags (schedule "
+              "clashes, weather, overdue tasks) in one concise remark, never sycophantic and never asking hollow questions.") if lang == "en" else ""
     return ("\n\nLangue des réponses : réponds toujours en %s, même si la demande, le prompt ou les exemples sont en "
             "français ; cette règle remplace « Tu parles français ». Les phrases toutes faites ci-dessus (« Je n'ai pas "
             "compris… », « Message envoyé à… », « J'appelle… ») se disent dans cette langue. Garde en l'état les noms "
-            "propres, les noms d'apps et les citations exactes de la demande." % name)
+            "propres, les noms d'apps et les citations exactes de la demande.%s" % (name, butler))
 
 
 def system_prompt(config: dict) -> str:

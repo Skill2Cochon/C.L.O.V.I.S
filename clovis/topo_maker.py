@@ -244,9 +244,10 @@ class TopoMaker:
         counts = replace(collected.counts, breves=len(collected.breves or ()))
         log.info("topo auto : collecte (agenda %d, mails %d, sensibles %d, breves %d, meteo %s)", counts.agenda,
                  counts.mails, counts.sensibles, counts.breves, "oui" if counts.meteo else "non")
+        loc = lang_of(config)
         facts = topo_facts.build_facts(day, collected.meteo, collected.agenda, collected.taches,
-                                       collected.breves or (), mode, format, length)
-        result = write(facts, topo_facts.compose_mails(collected.plan, facts.mode), self._chat, config, budget)
+                                       collected.breves or (), mode, format, length, lang=loc)
+        result = write(facts, topo_facts.compose_mails(collected.plan, facts.mode, lang=loc), self._chat, config, budget)
         counts = replace(counts, extractions=budget.extract, appels=result.stats.appels, mots=result.stats.mots,
                          cible=result.stats.cible, retirees=result.stats.retirees, repliques=result.stats.repliques,
                          peu_de_matiere=result.stats.peu_de_matiere, repli_format=result.stats.repli_format)
@@ -282,7 +283,10 @@ class TopoMaker:
             plan = topo_facts.split_mails(batch if not batch.error else MailBatch(), excluded)
         meteo = topo_weather.forecast(city, self._weather, lang_of(config)) if city else None
         topics = tuple(policy.setting(config, "topo_news_topics"))
-        news_briefs = topo_news.collect(topics, lang=lang_of(config), excluded=excluded, transport=self._news) if topics else ()
+        queries = policy.setting(config, "topo_news_queries")
+        query_briefs = topo_news.collect_queries(queries, lang=lang_of(config), excluded=excluded, transport=self._news) if queries else ()
+        topic_briefs = topo_news.collect(topics, lang=lang_of(config), excluded=excluded, transport=self._news) if topics else ()
+        news_briefs = (*query_briefs, *topic_briefs)[:topo_news.TOTAL_MAX]
         counts = Counts(agenda=len(agenda), mails=len(plan.lines), sensibles=plan.sensibles,
                         sources=sum((allowed.calendar, allowed.tasks, allowed.gmail)), sources_ko=ko, meteo=meteo is not None)
         return Collected(meteo, agenda, tasks, plan, counts, news=news_briefs)

@@ -1136,5 +1136,11 @@
   "mascot_mag": "おっ、磁場を感じるよ！",
   "mascot_pet_1": "くすぐったいよ〜！",
   "mascot_pet_2": "会えてうれしいな！",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "個別トピック（キーワード）",
+  "set_topo_queries_hint": "カンマ区切りで最大6件（例: Google, Claude Anthropic）。毎朝 Google News から取得します。",
+  "sf_voice_cloud": "スタジオ音声 Charon (Google Cloud)",
+  "sf_voice_cloud_off": "端末の音声（ローカル・無料）",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 月100万文字まで無料)",
+  "sf_voice_cloud_hint": "Google/Gemini キーで Cloud Text-to-Speech を利用。月90万文字の上限（$0）で端末音声に自動切替します。"
 }

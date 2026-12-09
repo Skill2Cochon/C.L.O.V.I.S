@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.7)
+## 3. Jalons livrés (1.65 → 2.8)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -60,6 +60,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.3** : (`versionCode=1003`) ligne *Ton Drive* en mode *Éteint → Activer* quand `drive.file` est déjà accordé (`drive_mode` à `off` par défaut) et resynchronisation à froid du bouton widget **Réunion** avant démarrage de l'écoute silencieuse.
 - **2.4 – 2.6** : (`versionCode=1004–1006`) renommage/apprentissage mot d'éveil depuis Réglages, secours local solo masculin (`TopoVoices.chooseSoloMale`), narration podcast contextualisée (`Repères de contexte` Google Agenda / Google Tasks / Open-Meteo), distinction RSS vs newsletter et bouton **Refaire le topo**.
 - **2.7** : (`versionCode=1007`) duo podcast asymétrique anti-perroquet façon NotebookLM (A stratège analytique vs B complice vive/taquine, faits brefs avant débat, zéro répétition) et tons vocaux Gemini plus expressifs (`Charon` / `Aoede`).
+- **2.8** : (`versionCode=1008`) débat post-topo (`topo read`), sujets de veille ciblés personnalisés (`topo_news_queries`), outil d'auto-configuration `clovis_settings`, personnalité majordome anglais FR/EN (assistant + topo bilingue) et voix studio gratuite Google Cloud TTS Chirp 3 HD `Charon` (`fr-FR` / `en-GB`, plafond dur 900 000 car./mois).
 
 ---
 

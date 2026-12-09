@@ -26,7 +26,8 @@ NEW_KEYS = {"memory_mode", "memory_days", "journal_mode", "journal_raw_days", "j
             "mute_listen_silence_min",
             "notif_levels", "server_wakelock", "listen_auto_actions",   # 1.48 : niveaux, verrou de veille, actions d'office
             "topo_mode", "topo_quiet_ask", "topo_vibrate", "drive_mode",
-            "topo_auto", "topo_format", "topo_length", "topo_news_topics",   # 19.5 + 1.90 : topo fabriqué par Clovis + actus OSINT
+            "topo_auto", "topo_format", "topo_length", "topo_news_topics", "topo_news_queries",   # 19.5 + 1.90 + 2.8
+            "voice_cloud_tts",
             "routine_bonjour", "topo_locked_voice", "copilot_locked_voice",   # 1.51 + 1.57 : topo audio du matin
             "routines_mode", "routines_private",   # 1.53 : moteur de routines
             "routines_voice",   # 1.58 : routines créées et modifiées à la voix
@@ -99,6 +100,7 @@ def test_defaults_are_the_choices_of_owner():
                     "notif_levels": NOTIF_DEFAULTS, "server_wakelock": "off", "listen_auto_actions": "safe",
                     "topo_mode": "on", "topo_quiet_ask": "oui", "topo_vibrate": "demande", "drive_mode": "off",
                     "topo_auto": "off", "topo_format": "analyse", "topo_length": "defaut", "topo_news_topics": [],
+                    "topo_news_queries": "", "voice_cloud_tts": "off",
                     "routine_bonjour": "on", "topo_locked_voice": "voix_reconnue", "copilot_locked_voice": "toujours",
                     "routines_mode": "on", "routines_private": "nombres", "routines_voice": "on", "routines_events": "off",
                     "media_phrases": "on", "media_app": "com.google.android.apps.youtube.music", "volume_step": 2,

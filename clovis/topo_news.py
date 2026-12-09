@@ -70,7 +70,11 @@ HOSTS = frozenset(
     for langs in FEEDS.values()
     for _src, url in langs.values()
     if urllib.parse.urlsplit(url).hostname
-)
+) | frozenset({"news.google.com"})
+QUERIES_MAX = 6
+QUERY_MIN = 2
+QUERY_MAX = 60
+PER_QUERY_MAX = 2
 USER_AGENT = "Clovis/1.90 (open-source Android assistant; https://github.com/Skill2Cochon/C.L.O.V.I.S)"
 Transport = Callable[[str, float, int], "tuple[int, bytes]"]
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -156,6 +160,84 @@ def feed_for(topic: str, lang: str = "fr") -> tuple[str, str] | None:
     if not by_lang:
         return None
     return by_lang.get("fr" if lang == "fr" else "en") or next(iter(by_lang.values()))
+
+
+def parse_queries(raw: object) -> tuple[str, ...]:
+    """Découpe un champ texte `topo_news_queries` en au plus 6 sujets uniques (2 à 60 car., sans URL ni @)."""
+    if isinstance(raw, (list, tuple)):
+        items = [str(x or "").strip() for x in raw]
+    else:
+        items = [part.strip() for part in re.split(r"[,;\n]+", str(raw or ""))]
+    out: list[str] = []
+    seen: set[str] = set()
+    for item in items:
+        clean = " ".join(item.split())
+        if not QUERY_MIN <= len(clean) <= QUERY_MAX:
+            continue
+        if any(bad in clean.lower() for bad in ("http://", "https://", "<", ">", "@")):
+            continue
+        key = clean.lower()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(clean)
+        if len(out) >= QUERIES_MAX:
+            break
+    return tuple(out)
+
+
+def query_url(query: str, lang: str = "fr") -> str:
+    """URL HTTPS Google News RSS pour une recherche ciblée (sans clé, FR/BE ou EN/GB)."""
+    q = urllib.parse.quote_plus(query)
+    if str(lang or "").lower().startswith("en"):
+        return f"https://news.google.com/rss/search?q={q}&hl=en-GB&gl=GB&ceid=GB:en"
+    return f"https://news.google.com/rss/search?q={q}&hl=fr&gl=BE&ceid=BE:fr"
+
+
+def collect_queries(raw_queries: object, lang: str = "fr", excluded: tuple[str, ...] = (),
+                    transport: Transport | None = None, max_items: int = TOTAL_MAX,
+                    per_query: int = PER_QUERY_MAX) -> tuple[topo_extract.Brief, ...]:
+    """Récupère les brèves d'actualité ciblées pour les requêtes libres de l'utilisateur. Jamais d'exception."""
+    queries = parse_queries(raw_queries)
+    if not queries:
+        return ()
+    fetch = transport or http_get
+    briefs: list[topo_extract.Brief] = []
+    seen_titles: set[str] = set()
+    limit_each = 1 if len(queries) >= 4 else per_query
+    is_en = str(lang or "").lower().startswith("en")
+    for query in queries:
+        if len(briefs) >= max_items:
+            break
+        try:
+            status, body = fetch(query_url(query, lang), TIMEOUT_S, MAX_BYTES)
+        except (OSError, ValueError, http.client.HTTPException):
+            continue
+        if status != 200 or not body:
+            continue
+        fallback_src = (f"Topic {query}" if is_en else f"Veille {query}")[:40]
+        text = body.decode("utf-8", errors="replace")
+        added = 0
+        for match in _ITEM_RE.finditer(text):
+            if added >= limit_each or len(briefs) >= max_items:
+                break
+            block = match.group(2)
+            title = _clean(_tag_text(block, "title"), TITLE_MAX)
+            summary = _clean(_tag_text(block, "description", "summary", "content"), SUMMARY_MAX) or title
+            src_tag = _clean(_tag_text(block, "source"), 36)
+            if not title:
+                continue
+            norm = policy.plain_name(title)
+            if not norm or norm in seen_titles:
+                continue
+            if _excluded_hit(title + " " + summary, excluded) or policy.looks_sensitive_message(title, summary):
+                continue
+            source_name = src_tag if (src_tag and not policy.looks_sensitive_message("", src_tag)) else fallback_src
+            seen_titles.add(norm)
+            briefs.append(topo_extract.Brief(source=source_name, titre=title, resume=summary, kind="news"))
+            added += 1
+    log.info("topo queries : %d sujet(s), %d brève(s)", len(queries), len(briefs))
+    return tuple(briefs)
 
 
 def collect(topics: tuple[str, ...] | list[str], lang: str = "fr", excluded: tuple[str, ...] = (),

@@ -1136,5 +1136,11 @@
   "mascot_mag": "Ooh, I feel a magnetic field!",
   "mascot_pet_1": "Hehe, that tickles!",
   "mascot_pet_2": "Always happy to see you.",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "Targeted topics (keywords)",
+  "set_topo_queries_hint": "Up to 6 custom subjects separated by commas (e.g. Google, Claude Anthropic, Arsenal), fetched each morning via Google News.",
+  "sf_voice_cloud": "Charon studio voice (Google Cloud)",
+  "sf_voice_cloud_off": "Phone voice (local, free)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1M chars/mo free)",
+  "sf_voice_cloud_hint": "Uses your Google/Gemini key on Cloud Text-to-Speech (en-GB / fr-FR). Hard cap at 900,000 chars/month ($0) with instant fallback to the phone voice."
 }

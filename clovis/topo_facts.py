@@ -28,7 +28,9 @@ WORDS_PER_FACT = 4          # mots dits par mot de matière (cahier § 19.2)
 # Tons permis pour une réplique (liste fermée) : tout autre mot devient « neutre ». Le moteur audio les traduit en style.
 TONES = ("neutre", "chaleureux", "curieux", "pensif", "amuse", "surpris", "sceptique", "enthousiaste", "rassurant", "serieux")
 JOURS = ("lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche")
+JOURS_EN = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 REACTIONS = ("D'accord, merci.", "Noté.", "Je vois.", "Très bien.", "Merci de me le dire.")
+REACTIONS_EN = ("Understood, thank you.", "Noted.", "I see.", "Very well.", "Thank you for letting me know.")
 # Termes sensibles propres au topo (sans accents) : un terme de 5 caractères ou plus est cherché dans le texte, un terme plus
 # court comme début de mot. `policy.looks_sensitive_message` ajoute codes, mots de passe, IBAN, virements, banques.
 # Relecture 04 (constat 1) : lexique juridique FR / NL / EN complété (une fuite est critique).
@@ -102,6 +104,7 @@ class Facts:
     cible_mots: int
     format: str = "analyse"
     length: str = "defaut"
+    lang: str = "fr"
 
     def as_dict(self) -> dict:
         """Forme du cahier § 5.6. Aucun texte de mail personnel dedans."""
@@ -218,18 +221,28 @@ def split_mails(batch: MailBatch, excluded: Iterable[str] = ()) -> MailPlan:
     return MailPlan(tuple(lines), sensibles, letters)
 
 
-def compose_mails(plan: MailPlan, mode: str) -> tuple[Replique, ...]:
+def compose_mails(plan: MailPlan, mode: str, lang: str = "fr") -> tuple[Replique, ...]:
     """Partie « mails » : phrases fixes à deux voix (A annonce, B réagit ; en solo A seul). Le modèle ne la voit jamais."""
+    is_en = str(lang or "").lower().startswith("en")
+    reactions = REACTIONS_EN if is_en else REACTIONS
     said: list[tuple[str, str]] = []
     for index, line in enumerate(plan.lines):
         spoken = "" if starts_with_order(line.objet) else line.objet   # l'objet d'un tiers qui donne un ordre n'est pas dit
-        said.append(("A", f"Un mail de {line.de} : {spoken}." if spoken else f"Un mail de {line.de}."))
+        if is_en:
+            said.append(("A", f"An email from {line.de}: {spoken}." if spoken else f"An email from {line.de}."))
+        else:
+            said.append(("A", f"Un mail de {line.de} : {spoken}." if spoken else f"Un mail de {line.de}."))
         if mode == "duo":
-            said.append(("B", REACTIONS[index % len(REACTIONS)]))
+            said.append(("B", reactions[index % len(reactions)]))
     if plan.sensibles:
-        said.append(("A", "Un mail t'attend." if plan.sensibles == 1 else f"{plan.sensibles} mails t'attendent."))
-        if mode == "duo":
-            said.append(("B", "Compris."))
+        if is_en:
+            said.append(("A", "One email awaits you." if plan.sensibles == 1 else f"{plan.sensibles} emails await you."))
+            if mode == "duo":
+                said.append(("B", "Noted."))
+        else:
+            said.append(("A", "Un mail t'attend." if plan.sensibles == 1 else f"{plan.sensibles} mails t'attendent."))
+            if mode == "duo":
+                said.append(("B", "Compris."))
     return tuple(Replique(0, "mails", who, text) for who, text in said)
 
 
@@ -249,11 +262,13 @@ def matter_words(meteo: tuple[WeatherDay, ...] | None, agenda: tuple[AgendaItem,
 
 def build_facts(day: Date, meteo: tuple[WeatherDay, ...] | None, agenda: tuple[AgendaItem, ...],
                 taches: tuple[TaskItem, ...], breves: tuple[Brief, ...], mode: str = "duo",
-                format: str = "analyse", length: str = "defaut") -> Facts:
+                format: str = "analyse", length: str = "defaut", lang: str = "fr") -> Facts:
     matter = matter_words(meteo, agenda, taches, breves)
     base = WORDS_PER_FACT * max(0, matter)
     fmt, lng = topo_formats.valid_format(format), topo_formats.valid_length(length)
     cible = topo_formats.target(base, fmt, lng)
     mode_final = "solo" if "solo" in (mode, topo_formats.mode_of(fmt)) else "duo"
-    return Facts(day.isoformat(), JOURS[day.weekday()], meteo, agenda, taches, breves,
-                 mode_final, matter, cible, fmt, lng)
+    loc = "en" if str(lang or "").lower().startswith("en") else "fr"
+    day_name = JOURS_EN[day.weekday()] if loc == "en" else JOURS[day.weekday()]
+    return Facts(day.isoformat(), day_name, meteo, agenda, taches, breves,
+                 mode_final, matter, cible, fmt, lng, loc)

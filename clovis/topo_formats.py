@@ -15,15 +15,29 @@ def valid_length(v: str | None) -> str:
 
 TARGETED = {"debat": ("discussion2",), "critique": ("discussion1", "discussion2")}   # les parties qu'un style vise
 NEUTRAL_STYLE = "Ton chaleureux et clair, sans effet de style."
+NEUTRAL_STYLE_EN = "Warm and clear tone, without stylistic excess."
 
 
-def style(fmt: str, part: str | None = None, mode: str = "duo") -> str:
+def style(fmt: str, part: str | None = None, mode: str = "duo", lang: str = "fr") -> str:
     """Consigne de style. Avec `part`, un style qui ne vise que certaines parties (débat : la discussion d'une brève ; critique :
     les deux discussions) laisse les autres (ouverture, planning, rappel) au ton neutre."""
+    is_en = str(lang or "").lower().startswith("en")
     if part is not None and fmt in TARGETED and part not in TARGETED[fmt]:
-        return NEUTRAL_STYLE
+        return NEUTRAL_STYLE_EN if is_en else NEUTRAL_STYLE
     if fmt == "briefing":
-        return "Briefing : une seule voix, l'essentiel seulement."
+        return "Briefing: one voice only, strict essentials." if is_en else "Briefing : une seule voix, l'essentiel seulement."
+    if is_en:
+        if mode == "solo":
+            if fmt == "critique":
+                return "Critique: lucid solo monologue questioning the day's schedule and the strength of each news item, never judging a person."
+            if fmt == "debat":
+                return "Debate: nuanced solo monologue weighing pros and cons of THIS item, every point anchored to a fact in the data."
+            return "Analysis: crisp, incisive and analytical solo podcast, brief facts first then sharp insight without filler."
+        if fmt == "critique":
+            return "Critique: B challenges the day's organisation and the strength of the news items, never judging a person."
+        if fmt == "debat":
+            return "Debate: A and B argue two opposing readings of THIS item, every argument tied to a named fact."
+        return "Analysis: asymmetric, witty and intelligent duo where the two hosts play complementary roles (A analytical strategist, B sharp, pragmatic and teasing sidekick); brief facts first, real debate next, zero repetition between A and B."
     if mode == "solo":
         if fmt == "critique":
             return "Critique : monologue lucide qui questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."

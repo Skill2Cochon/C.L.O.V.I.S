@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import privacy, providers, topo_audio, topo_cost
+from .i18n import lang_of
 from .topo_engine import AudioResult, EngineError, Estimate, Line
 from .topo_rules import OCTETS_MAX
 
@@ -64,6 +65,19 @@ TONS = {
     "serieux": "Parle d'un ton net, incisif et concentré, en allant droit au but sans lourdeur.",
 }
 
+TONS_EN = {
+    "neutre": "Speak in a natural, fluid and well-paced British podcast tone.",
+    "chaleureux": "Speak with warm, lively camaraderie and a genuine smile in the voice.",
+    "curieux": "Speak with sharp, playful curiosity, probing an unexpected angle.",
+    "pensif": "Speak in an analytical, measured tone, slightly unhurried as if forming a crisp deduction.",
+    "amuse": "Speak in a dry, deadpan, gently teasing tone with subtle irony and a wry smile.",
+    "surpris": "Speak with genuine, spontaneous surprise, quicker pace and rising intonation.",
+    "sceptique": "Speak in a doubtful, witty and slightly pointed tone, playing devil's advocate.",
+    "enthousiaste": "Speak with upbeat drive, energy and crisp podcast momentum without shouting.",
+    "rassurant": "Speak in a calm, lucid and reassuring tone with quiet poise.",
+    "serieux": "Speak in a crisp, incisive and focused tone, cutting straight to the point.",
+}
+
 Transport = Callable[[str, dict, bytes, float], "tuple[int, bytes]"]
 
 
@@ -90,12 +104,13 @@ def blocks(lines, max_s: float = BLOCK_SECONDS) -> list[tuple[Line, ...]]:
     return out
 
 
-def build_body(block, fmt: str = "mp3") -> bytes:
+def build_body(block, fmt: str = "mp3", lang: str = "fr") -> bytes:
     """Corps JSON de la requête pour un bloc (octets stables : sert aussi d'empreinte du cache)."""
+    tones = TONS_EN if str(lang or "").lower().startswith("en") else TONS
     content = []
     for line in block:
         speaker = "B" if str(line.qui).strip().upper() == "B" else "A"
-        style = TONS.get(line.ton, TONS["neutre"])
+        style = tones.get(line.ton, tones["neutre"])
         content.append({"type": "text", "text": line.texte,
                         "annotations": [{"type": "speech_metadata", "speaker": speaker, "style": style}]})
     body = {
@@ -211,9 +226,9 @@ class GeminiEngine:
             return status, payload, amount
         raise EngineError("interne")   # inatteignable
 
-    def _fetch(self, block, fmt: str, key: str, today: date, stats: dict, workdir: Path, fallback: bool):
+    def _fetch(self, block, fmt: str, key: str, today: date, stats: dict, workdir: Path, fallback: bool, lang: str = "fr"):
         """(audio, genre demandé) d'un bloc : cache d'abord, sinon requête (repli WAV possible si `fallback`)."""
-        body = build_body(block, fmt)
+        body = build_body(block, fmt, lang=lang)
         block_file = hashlib.sha256(body).hexdigest()[:24] + ".bin"
         cached = self._cached(workdir / block_file)
         if cached is not None:
@@ -224,7 +239,7 @@ class GeminiEngine:
         if status == 400 and any(mark in payload for mark in _BAD_KEY):
             raise EngineError("cle_refusee")
         if status == 400 and fallback and fmt == "mp3":
-            return self._fetch(block, "wav", key, today, stats, workdir, False)
+            return self._fetch(block, "wav", key, today, stats, workdir, False, lang=lang)
         if status in (401, 403):
             raise EngineError("cle_refusee")
         if status == 429:
@@ -276,6 +291,7 @@ class GeminiEngine:
         parts = blocks(tuple(lines))
         if not parts:
             raise EngineError("vide")
+        lang = lang_of(config)
         done = 0
         try:
             privacy.private_dir(workdir)
@@ -285,13 +301,13 @@ class GeminiEngine:
             for index, block in enumerate(parts):
                 if index == 0:
                     # Reprise : un bloc déjà gardé en WAV vaut décision de repli (sans nouvelle requête).
-                    if self._cached(workdir / (hashlib.sha256(build_body(block, "mp3")).hexdigest()[:24] + ".bin")) is None \
-                            and self._cached(workdir / (hashlib.sha256(build_body(block, "wav")).hexdigest()[:24] + ".bin")) is not None:
+                    if self._cached(workdir / (hashlib.sha256(build_body(block, "mp3", lang=lang)).hexdigest()[:24] + ".bin")) is None \
+                            and self._cached(workdir / (hashlib.sha256(build_body(block, "wav", lang=lang)).hexdigest()[:24] + ".bin")) is not None:
                         fmt = "wav"
-                    audio, asked = self._fetch(block, fmt, key, today, stats, workdir, True)
+                    audio, asked = self._fetch(block, fmt, key, today, stats, workdir, True, lang=lang)
                     fmt = topo_audio.kind_of(audio) or asked   # le genre réellement reçu commande la suite
                 else:
-                    audio, _ = self._fetch(block, fmt, key, today, stats, workdir, False)
+                    audio, _ = self._fetch(block, fmt, key, today, stats, workdir, False, lang=lang)
                 datas.append(audio)
                 done = index + 1
             try:

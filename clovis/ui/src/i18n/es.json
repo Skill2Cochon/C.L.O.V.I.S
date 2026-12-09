@@ -1136,5 +1136,11 @@
   "mascot_mag": "¡Oh, siento un campo magnético!",
   "mascot_pet_1": "¡Jiji, eso hace cosquillas!",
   "mascot_pet_2": "Qué alegría verte.",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "Temas específicos (palabras clave)",
+  "set_topo_queries_hint": "Hasta 6 temas concretos separados por comas (ej. Google, Claude Anthropic), cada mañana mediante Google News.",
+  "sf_voice_cloud": "Voz de estudio Charon (Google Cloud)",
+  "sf_voice_cloud_off": "Voz del teléfono (local, gratuita)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1 M car./mes gratis)",
+  "sf_voice_cloud_hint": "Usa tu clave de Google/Gemini en Cloud Text-to-Speech. Límite interno de 900 000 car./mes (0 $) con respaldo local inmediato."
 }

@@ -76,7 +76,8 @@ class Agent:
                  clock: Callable[[], float] = time.time, memory: Memory | None = None,
                  journal_obj: journal.Journal | None = None, desk: "agent_reply.ReplyDesk | None" = None,
                  access_desk: "agent_access.AccessDesk | None" = None,
-                 notes_store: "notes.NotesStore | None" = None) -> None:
+                 notes_store: "notes.NotesStore | None" = None,
+                 save_config: "Callable[[dict], dict] | None" = None) -> None:
         self._clock = clock
         self.desk = desk if desk is not None else agent_reply.ReplyDesk(clock)  # lot 1.17 : boîte d'envoi…
         # Lot 4 (S2) : état des accès, limite des propositions, pages ouvertes par Clovis.
@@ -107,6 +108,7 @@ class Agent:
         self._state_lock = threading.Lock()
         self._last_typed_clear = False
         self._get_config = get_config
+        self._save_config = save_config
         self._emit = emit
         self._history: list[dict] = memory.load_history() if memory is not None else []
         self._screen: phone.Screen | None = None

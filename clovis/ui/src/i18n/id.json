@@ -1136,5 +1136,11 @@
   "mascot_mag": "Wah, aku merasakan medan magnet!",
   "mascot_pet_1": "Hihi, geli!",
   "mascot_pet_2": "Senang bertemu lagi!",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "Topik khusus (kata kunci)",
+  "set_topo_queries_hint": "Hingga 6 topik khusus dipisah koma (mis. Google, Claude Anthropic), diambil tiap pagi lewat Google News.",
+  "sf_voice_cloud": "Suara studio Charon (Google Cloud)",
+  "sf_voice_cloud_off": "Suara ponsel (lokal, gratis)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — gratis 1 jt karakter/bln)",
+  "sf_voice_cloud_hint": "Memakai kunci Google/Gemini di Cloud Text-to-Speech. Batas keras 900.000 karakter/bulan ($0) dengan fallback cepat ke suara lokal."
 }

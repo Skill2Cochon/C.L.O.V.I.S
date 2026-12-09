@@ -1136,5 +1136,11 @@
   "mascot_mag": "Oh, ich spüre ein Magnetfeld!",
   "mascot_pet_1": "Hihi, das kitzelt!",
   "mascot_pet_2": "Schön, dich zu sehen!",
-  "topo_btn_redo": "Regenerate briefing"
+  "topo_btn_redo": "Regenerate briefing",
+  "set_topo_queries_h": "Gezielte Themen (Stichwörter)",
+  "set_topo_queries_hint": "Bis zu 6 eigene Themen mit Kommas getrennt (z. B. Google, Claude Anthropic), jeden Morgen kostenlos über Google News.",
+  "sf_voice_cloud": "Studiostimme Charon (Google Cloud)",
+  "sf_voice_cloud_off": "Telefonstimme (lokal, kostenlos)",
+  "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1 Mio. Zeichen/Monat frei)",
+  "sf_voice_cloud_hint": "Nutzt deinen Google/Gemini-Schlüssel für Cloud Text-to-Speech. Harte Grenze bei 900.000 Zeichen/Monat (0 $) mit sofortigem Fallback."
 }

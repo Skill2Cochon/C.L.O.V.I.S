@@ -11,9 +11,9 @@ from typing import TYPE_CHECKING
 
 from . import (access_claim, agent_access, agent_briefing, agent_budget, agent_calendar, agent_capacites, agent_connector,
                agent_contacts, agent_drive, agent_gmail, agent_kept, agent_media, agent_notifs, agent_provenance,
-               agent_pending, agent_reminders, agent_routines, agent_style, agent_tasks, agent_tools, agent_topo,
-               agent_weather, agent_web, agent_workspace, agent_youtube, fragment_guard, journal, llm, llm_failover,
-               note_claim, note_tally, notes, policy, trace)
+               agent_pending, agent_reminders, agent_routines, agent_settings, agent_style, agent_tasks, agent_tools,
+               agent_topo, agent_weather, agent_web, agent_workspace, agent_youtube, fragment_guard, journal, llm,
+               llm_failover, note_claim, note_tally, notes, policy, trace)
 from .memory import (Gesture, _flatten_tool_history, _since_last_user, merge_same_roles, notes_in_context, reduce_turn,
                      repair_history, strip_private)
 from .agent_prompt import HISTORY_LIMIT, RECALL_TOOL, TOOLS, agent_lang, current_context, system_prompt
@@ -140,6 +140,7 @@ def tools(agent: "Agent") -> list[dict]:
              *agent_media.tools(agent),   # 1.52 : musique et guidage, seulement si le hello de l'app les annonce
              *agent_routines.tools(agent),   # 1.58 : routines à la voix (routines_voice on, mot « routine » dans la demande)
              *agent_topo.tools(agent),   # 1.58 : topo du matin (réglage allumé et Drive relié), 0 sinon
+             *agent_settings.tools(agent),   # 2.8 : lire/modifier ses propres réglages (hors verrous de sécurité)
              *agent_kept.tools(agent)]   # 1.72 : relire ce qu'une écoute a gardé (lecteur, sujet ET relecture dans la demande), 0 sinon
     return [*base, *extra] if extra else base
 

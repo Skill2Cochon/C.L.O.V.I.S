@@ -1217,6 +1217,43 @@ class TopoDesk(PcFetch, ArrivalMixin):
             log.info("topo : commande sans départ (%d s, dite)", int(START_CHECK_S))
             self._say_now(NOT_STARTED)
 
+    def read_today_script(self, max_chars: int = 4500) -> str:
+        """Script du topo du jour (fichier privé 0600 d'auto-fabrication), tronqué proprement, ou « »."""
+        auto_dir = self.dir / "auto"
+        today = self._now_local().date()
+        candidates = [auto_dir / f"topo-{today.isoformat()}-script.json"]
+        if not candidates[0].is_file() and auto_dir.is_dir():
+            for path in sorted(auto_dir.glob("topo-*-script.json"), reverse=True):
+                match = re.fullmatch(r"topo-(\d{4}-\d{2}-\d{2})-script\.json", path.name)
+                if not match:
+                    continue
+                try:
+                    age = (today - datetime.strptime(match.group(1), "%Y-%m-%d").date()).days
+                except ValueError:
+                    continue
+                if 0 <= age <= 2:
+                    candidates.append(path)
+        for path in candidates:
+            try:
+                raw = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            rows = raw.get("lines") if isinstance(raw, dict) else None
+            if not isinstance(rows, list) or not rows:
+                continue
+            formatted = []
+            for row in rows:
+                if not isinstance(row, dict):
+                    continue
+                qui = "B" if str(row.get("qui") or "").strip().upper() == "B" else "A"
+                texte = str(row.get("texte") or "").replace("<", "").replace(">", "").strip()
+                if texte:
+                    formatted.append(f"{qui} : {texte}")
+            if formatted:
+                joined = "\n".join(formatted)
+                return joined if len(joined) <= max_chars else joined[:max(0, max_chars - 1)].rstrip() + "…"
+        return ""
+
     # ------------------------------------------------------------------ fil de relève
     def start(self) -> None:
         with self._lock:

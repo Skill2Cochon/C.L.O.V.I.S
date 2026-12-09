@@ -30,7 +30,7 @@ from . import agent_intro, intro, intro_routes, intro_store, onboarding_trial, w
 from . import style_portrait
 from . import version as version_file   # 1.65 : numéro de version unique (clovis/VERSION)
 from . import key_health, llm_failover   # 1.62 : état des clés, fournisseur de secours
-from . import audio_now   # 1.60 : mini-lecteur de l'audio lancé par Clovis (état dans /api/events, route de la page)
+from . import audio_now, cloud_tts   # 1.60 : mini-lecteur ; 2.8 : voix studio gratuite Chirp 3 HD Charon
 from . import lock_check   # 1.58 : preuve du déverrouillage par l'écran (topo)
 from . import routine_routes, routines   # 1.53 : moteur de routines (serveur seul)
 from .agent import Agent, current_context
@@ -530,6 +530,7 @@ class ClovisHandler(BaseHTTPRequestHandler):
     trial = onboarding_trial.TrialLock()   # accueil v2 : verrou de l'essai « Hey Jarvis » (mémoire vive, 60 s)
     topo_desk: topo.TopoDesk | None = None   # 1.51 : topo audio du matin (MP3 privé, jamais au modèle)
     routine_desk: routines.RoutineDesk | None = None   # 1.53 : routines (fichier privé, phrase entière sans modèle)
+    cloud_tts_client: cloud_tts.CloudTts | None = None   # 2.8 : synthèse Google Cloud TTS Chirp 3 HD Charon
     notif_watcher: "NotificationWatcher | None" = None
     packages_cache: tuple[float, list[dict]] | None = None
     packages_attempt: float = float("-inf")
@@ -644,6 +645,9 @@ class ClovisHandler(BaseHTTPRequestHandler):
             return
         if path == routine_routes.ROOT or path.startswith(routine_routes.ROOT + "/"):
             self._routines("GET", path, query)
+            return
+        if path == "/api/voice/cloud_status":
+            self._json(200, self._cloud_tts().status(load_config()))
             return
         if path == "/api/settings":
             config = load_config()
@@ -1347,6 +1351,30 @@ class ClovisHandler(BaseHTTPRequestHandler):
         self._json(202, {"ok": True, "confirmation": True})
         return True
 
+    @classmethod
+    def _cloud_tts(cls) -> cloud_tts.CloudTts:
+        if cls.cloud_tts_client is None:
+            cls.cloud_tts_client = cloud_tts.CloudTts(cloud_tts.UsageBook(CONFIG_DIR / cloud_tts.FILE_NAME))
+        return cls.cloud_tts_client
+
+    def _voice_synthesize(self, body: dict) -> None:
+        config = load_config()
+        text = str(body.get("text") or "")
+        lang = str(body.get("lang") or i18n.lang_of(config))
+        try:
+            rate = float(body.get("rate", 1.0))
+        except (TypeError, ValueError):
+            rate = 1.0
+        audio, reason = self._cloud_tts().synthesize(text, config, lang_hint=lang, rate=rate)
+        if audio:
+            self._send(200, audio, "audio/mpeg")
+            return
+        status = 204 if reason == "off" else 503
+        if status == 204:
+            self._send(204, b"", "application/json; charset=utf-8")
+        else:
+            self._json(status, {"ok": False, "reason": reason})
+
     def _chat(self, body: dict) -> None:
         self.agent.note_request()   # accueil v2 (section 6, garde 3) : toute demande change le compteur, raccourcis compris
         if isinstance(body.get("verdict"), bool):
@@ -1684,6 +1712,8 @@ class ClovisHandler(BaseHTTPRequestHandler):
             self._routines("POST", path, "", body)
         elif path == "/api/audio/control":
             self._json(*audio_now.control(self.topo_desk, body))   # 1.60 : pause / reprise / couper du mini-lecteur
+        elif path == "/api/voice/synthesize":
+            self._voice_synthesize(body)
         elif path == "/api/chat":
             self._chat(body)
         elif path == "/api/copilot/deliver":
@@ -1759,7 +1789,7 @@ def build_agent(bus: EventBus) -> tuple[Agent, journal.Journal]:
     access_desk = agent_access.AccessDesk(path=CONFIG_DIR / agent_access.STATE_FILE_NAME)   # ids et dates seulement
     notes_store = notes.NotesStore(CONFIG_DIR / notes.FILE_NAME, load_config)   # lot L4 : même dossier, 600
     agent_obj = Agent(load_config, bus.emit, memory=memory_obj, journal_obj=journal_obj,
-                      access_desk=access_desk, notes_store=notes_store)
+                      access_desk=access_desk, notes_store=notes_store, save_config=save_config)
     agent_obj.self_accounts = self_accounts.SelfAccounts(CONFIG_DIR / self_accounts.FILE_NAME)   # fiche « Moi » : 600
     agent_obj._style = style_store.StyleStore(CONFIG_DIR / style.FILE_NAME, load_config)   # 1.35 : style d'écriture, 600
     agent_obj._reminders = reminders.Reminders(CONFIG_DIR / reminders.FILE_NAME, load_config)   # rappels datés : 600
