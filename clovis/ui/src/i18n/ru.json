@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "Студийный голос Charon (Google Cloud)",
   "sf_voice_cloud_off": "Голос телефона (локальный, бесплатно)",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1 млн симв./мес бесплатно)",
-  "sf_voice_cloud_hint": "Использует ваш ключ Google/Gemini для Cloud Text-to-Speech. Жёсткий лимит 900 000 симв./мес (0 $) с мгновенным откатом."
+  "sf_voice_cloud_hint": "Использует ваш ключ Google/Gemini для Cloud Text-to-Speech. Жёсткий лимит 900 000 симв./мес (0 $) с мгновенным откатом.",
+  "set_topo_mails_h": "Важные письма в сводке",
+  "set_topo_mails_hint": "Включает важные личные письма за последние 24 часа (реклама, уведомления и конфиденциальные письма отфильтрованы)."
 }

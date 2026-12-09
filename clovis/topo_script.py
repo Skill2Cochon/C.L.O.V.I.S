@@ -64,6 +64,7 @@ class Script:
     schema: int = SCHEMA
     mails: int = 0   # mails retenus + sensibles : posé par le fabricant, dit par `spoken_lines`
     lang: str = "fr"
+    mail_lines: tuple[Replique, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -417,13 +418,17 @@ def write(facts: Facts, mails: tuple[Replique, ...], chat: Chat, config: dict, b
     return WriteResult(Script(facts.date, facts.mode, tuple(order), tuple(out), lang=getattr(facts, "lang", "fr")), stats)
 
 
-def spoken_lines(script: Script) -> tuple:
-    """Ce que la voix dit : les répliques SANS la partie « mails », plus la phrase fixe du nombre de messages (script.mails,
-    rien si 0) placée après la dernière réplique de l'ouverture, en tête s'il n'y en a pas. Aucun texte de mail n'en sort."""
+def spoken_lines(script: Script, include_mails: bool = False) -> tuple:
+    """Ce que la voix dit : les répliques SANS la partie « mails », plus la partie mails importants (si activée)
+    ou la phrase fixe du nombre de messages (`script.mails`), placées après la dernière réplique de l'ouverture."""
     from .topo_engine import Line   # module de l'autre agent du lot : importé ici seulement
     said = [r for r in script.repliques if r.partie != "mails"]
     lines = [Line(r.qui, r.texte, r.ton) for r in said]
-    if script.mails > 0:
-        spots = [i for i, r in enumerate(said) if r.partie == "ouverture"]
-        lines.insert(spots[-1] + 1 if spots else 0, Line("A", mails_sentence(script.mails, getattr(script, "lang", "fr")), "neutre"))
+    spots = [i for i, r in enumerate(said) if r.partie == "ouverture"]
+    insert_at = spots[-1] + 1 if spots else 0
+    if include_mails and getattr(script, "mail_lines", ()):
+        for offset, mail_rep in enumerate(script.mail_lines):
+            lines.insert(insert_at + offset, Line(mail_rep.qui, mail_rep.texte, mail_rep.ton))
+    elif script.mails > 0:
+        lines.insert(insert_at, Line("A", mails_sentence(script.mails, getattr(script, "lang", "fr")), "neutre"))
     return tuple(lines)

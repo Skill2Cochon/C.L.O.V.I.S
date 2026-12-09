@@ -297,7 +297,7 @@ class TopoMorning:
             if code == "en_cours":   # une autre fabrication tient le fabricant : pas un échec
                 self._set(etat="attente", code="")
             return
-        lines = topo_script.spoken_lines(script)
+        lines = topo_script.spoken_lines(script, include_mails=(policy.setting(config, "topo_mails") == "on"))
         if not lines:
             self._failed("vide")
             return

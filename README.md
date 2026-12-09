@@ -15,19 +15,28 @@
 
 **Clovis, a voice assistant on your phone.** You talk to it, it does things in your apps. Free, open source, with the AI model you choose.
 
-*“Reply to Paul that I'm ten minutes late.” “What did I miss?” “Silence.”*
+*“Reply to Paul that I'm ten minutes late.” “Play my morning briefing.” “Add Google and Claude to my morning news.” “Silence.”*
 
-[Version française](README.fr.md)
+[Version française](README.fr.md) · **[Official Website](https://clovis-app.vercel.app/)** ([Features](https://clovis-app.vercel.app/features.html) · [Privacy & Architecture](https://clovis-app.vercel.app/architecture.html) · [Install & FAQ](https://clovis-app.vercel.app/install.html))
 
 Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
+
+<p align="center">
+  <img src="docs/screens/screen-home.png" alt="Clovis home screen and approval card" width="185">&nbsp;
+  <img src="docs/screens/screen-topo.png" alt="Clovis morning podcast briefing with filtered important emails" width="185">&nbsp;
+  <img src="docs/screens/screen-privacy.png" alt="Clovis on-device privacy and zero cloud server" width="185">&nbsp;
+  <img src="docs/screens/screen-voice.png" alt="Clovis Chirp 3 HD studio voice and targeted news settings" width="185">
+</p>
 
 > **Early version, we need testers.** So far it has run on one phone only. Phones differ, so yours may break it: that is exactly what we want to know. [Report a problem](#help-us-test) or read [what is missing](#what-is-missing) first. Use it [at your own risk](#use-at-your-own-risk).
 
 ## What it does
 
 - **Hears you locally.** The wake word and the speaker check run on the phone, and so does dictation with the engines inside the app. If those are unavailable, it falls back to Android's own speech service (or the browser's), which may send audio to its provider.
-- **Acts in your apps.** It reads the screen, taps, types, opens apps, calls, sends messages, plays music and sets timers.
+- **Morning podcast briefing (v2.9).** A NotebookLM-style two-voice debriefing covering your Google Calendar, Google Tasks, weather, custom Google News topics (e.g. Google, Claude Anthropic), and **filtered important human Gmail messages** (ads, bots, notifications, and sensitive emails stay protected). Afterward, ask Clovis to debate any topic from the briefing.
+- **Acts in your apps.** It reads the screen, taps, types, opens apps, calls, sends messages, plays music, and sets timers.
 - **Asks first.** Once it has read someone else's message, sending something you did not dictate needs your approval, with the full text shown. A few gestures are exempt: music search, maps and clipboard.
+- **Studio voice & voice self-configuration.** British butler persona with full English & French parity, optional free-tier Google Cloud TTS Chirp 3 HD `Charon` voice (900k chars/month hard cap), and `clovis_settings` so you can adjust preferences directly by voice.
 - **Uses your key, your model — or a local on-device LLM.** DeepSeek by default, or Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or a keyless local server on `http://127.0.0.1:<port>/v1`.
 - **10 languages built in.** English, French, Spanish, German, Brazilian Portuguese, Hindi, Indonesian, Japanese, Russian, and Simplified Chinese.
 - **Knows when to be quiet.** Say “silence” and it stops, answers nothing and closes the microphone.
@@ -37,7 +46,7 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 The app follows your phone's language (10 languages included). Names in quotes below are the English texts of the app.
 
 1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 or later, arm64.
-2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-2.0.apk SHA256` (Windows). If they differ, delete the file.
+2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-2.9.apk SHA256` (Windows). If they differ, delete the file.
 3. **Allow the install.** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
 4. **Open Clovis.** A welcome screen (“Hello, I'm Clovis.”, step 1 of 3) tells you what stays on the phone and what goes elsewhere. Tap “Continue”.
 5. **Enter your API key** (step 2 of 3, “To think, I need a service.”). DeepSeek is selected by default. Tap “Where to find my key” ([platform.deepseek.com/api_keys](https://platform.deepseek.com/api_keys)), create a key, paste it in “DeepSeek key”, tap “Try the key”, wait for “Key valid”, then tap “Continue”. The provider bills your own card: set a spending limit there. DeepSeek processes your requests in China; pick another provider in the same list if you prefer. You can change it later in “Settings” > “Model and key”.

@@ -420,4 +420,6 @@
     <string name="widget_bubble_morning">सुप्रभात! आज के लिए तैयार।</string>
     <string name="widget_bubble_happy">नमस्ते! आपसे मिलकर अच्छा लगा।</string>
     <string name="widget_bubble_evening">शुभ संध्या! क्या मदद करूँ?</string>
+    <string name="use_builtin_server">अंतर्निहित सर्वर का उपयोग करें</string>
+    <string name="use_builtin_requested">अंतर्निहित सर्वर पर स्विच किया जा रहा है।</string>
 </resources>

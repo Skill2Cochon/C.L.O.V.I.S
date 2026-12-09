@@ -209,6 +209,17 @@ final class ServerGate {
         return ServerLauncher.isApp(context) && TermuxReturn.installed(context);
     }
 
+    /** Bouton « Utiliser le serveur intégré » proposé ? Mode Termux (lecture locale, aucune requête). */
+    static boolean canOfferBuiltin(Context context) {
+        return !ServerLauncher.isApp(context);
+    }
+
+    /** Passe au serveur intégré puis recrée l'activité à la fin du changement. Fil principal. */
+    static void useBuiltin(Activity activity) {
+        ServerLauncher.switchTo(activity, ServerLauncher.MODE_APP, () -> recreateIfUsable(activity));
+        Toast.makeText(activity, AppLocale.t(R.string.use_builtin_requested), Toast.LENGTH_SHORT).show();
+    }
+
     /** {"host":"app"|"termux","termux_installed":bool} pour la page (R5). */
     static String hostJson(Context context) {
         try {

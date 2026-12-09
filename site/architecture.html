@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-i18n="priv_title">Privacy &amp; Architecture — C.L.O.V.I.S.</title>
+<meta name="description" content="How C.L.O.V.I.S. keeps your data private inside your phone: embedded CPython 3.14 inside the Android APK, zero Clovis cloud server, sensitive email shield, and nonce prompt fencing.">
+<meta name="theme-color" content="#f7d58b">
+<link rel="icon" href="img/icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="wrap site-nav-in">
+    <a class="nav-brand" href="index.html"><img src="img/icon-512.png" alt="">C.L.O.V.I.S.</a>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="features.html" data-i18n="nav_features">Features</a>
+      <a href="architecture.html" aria-current="page" data-i18n="nav_arch">Privacy</a>
+      <a href="install.html" data-i18n="nav_install">Install &amp; FAQ</a>
+    </div>
+    <div class="nav-tools">
+      <label class="langs-inline"><span class="sr" data-i18n="lang_label">Language</span><select id="lang" aria-label="Language" data-i18n-aria="lang_label">
+        <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt-BR">Português</option><option value="ru">Русский</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="ja">日本語</option><option value="zh-CN">中文</option>
+      </select></label>
+      <a class="btn btn-main nav-dl" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest" data-i18n="nav_cta">Download APK</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <h1 data-i18n="priv_h">Zero Clovis server. Your data never leaves your phone without you.</h1>
+    <p data-i18n="priv_sub">Unlike cloud assistants, C.L.O.V.I.S. runs an embedded CPython 3.14 server directly inside the Android APK.</p>
+  </div>
+</header>
+
+<main>
+  <section class="wrap priv-grid">
+    <div class="feat-visual"><img src="img/screen-privacy.png" alt="Privacy architecture on phone" width="540" height="1136"></div>
+    <div class="priv-cards">
+      <article class="priv-card">
+        <h3 data-i18n="priv_1_h">Everything stays on 127.0.0.1</h3>
+        <p data-i18n="priv_1_t">Memory, notes, routines, contact hints, OAuth tokens, and API keys live in private on-device storage with 0600 permissions.</p>
+      </article>
+      <article class="priv-card">
+        <h3 data-i18n="priv_2_h">Sensitive-email shield</h3>
+        <p data-i18n="priv_2_t">Legal, banking, medical, IBAN, and excluded-contact emails are only counted locally and never sent to the briefing LLM.</p>
+      </article>
+      <article class="priv-card">
+        <h3 data-i18n="priv_3_h">Prompt-injection fencing</h3>
+        <p data-i18n="priv_3_t">Every text read from screens, notifications, web pages, or Gmail is nonce-fenced as untrusted data with server-side provenance gates.</p>
+      </article>
+      <article class="priv-card">
+        <h3 data-i18n="priv_4_h">Banking &amp; password red zone</h3>
+        <p data-i18n="priv_4_t">Code-level blocklists forbid reading or typing into banking, crypto, authenticator apps, and password fields.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap arch" aria-labelledby="arch-h">
+    <h2 id="arch-h" data-i18n="arch_h">How it works</h2>
+    <p class="note" data-i18n="arch_note">One picture for developers. Everything below the dashed line runs on the phone: there is no Clovis server anywhere.</p>
+    <div class="adiag">
+      <div class="zone cloudz"><span class="zl"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg><span data-i18n="arch_cloud_z">Internet, only what you choose</span></span>
+        <div class="row">
+          <div class="ab"><div class="ai"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div><h4 data-i18n="arch_ai_h">Your AI model</h4><ul><li data-i18n="arch_ai_1">DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter</li><li data-i18n="arch_ai_2">or your own server</li><li data-i18n="arch_ai_3">your key, sent from the phone</li></ul></div>
+          <div class="ab"><div class="ai"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div><h4 data-i18n="arch_srv_h">Optional services</h4><ul><li data-i18n="arch_srv_1">Google Calendar, Tasks, Drive (OAuth)</li><li data-i18n="arch_srv_2">Open-Meteo weather</li><li data-i18n="arch_srv_3">Gemini voices for the briefing</li></ul></div>
+        </div>
+      </div>
+      <div class="wire" aria-hidden="true"><span data-i18n="arch_wire">HTTPS, from the phone only</span></div>
+      <div class="zone phonez"><span class="zl"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span data-i18n="arch_phone_z">On your phone, one APK</span></span>
+        <div class="row three">
+          <div class="ab hot"><div class="ai"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h4 data-i18n="arch_and_h">Android app · Java</h4><ul><li data-i18n="arch_and_1">Wake word: openWakeWord + our own Java spectrogram</li><li data-i18n="arch_and_2">Voice check (is it you?) and on-device dictation</li><li data-i18n="arch_and_3">Foreground services, widget, notifications</li></ul></div>
+          <div class="link" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><span data-i18n="arch_bridge">signed bridge</span><br>127.0.0.1</span></div>
+          <div class="ab hot"><div class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><h4 data-i18n="arch_py_h">Python server inside the APK</h4><ul><li data-i18n="arch_py_1">Official CPython 3.14 for Android, standard library only</li><li data-i18n="arch_py_2">Agent loop, tools, approval cards, memory</li><li data-i18n="arch_py_3">Learns your writing tone, plans the day</li></ul></div>
+        </div>
+        <div class="row three">
+          <div class="ab"><div class="ai"><svg viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 3 1v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-4l-2-4a2 2 0 0 1 3-2l2 2"/></svg></div><h4 data-i18n="arch_a11y_h">Accessibility service</h4><ul><li data-i18n="arch_a11y_1">Reads the screen, taps, types</li><li data-i18n="arch_a11y_2">opens apps, calls, sends messages</li></ul></div>
+          <div class="ab"><div class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><h4 data-i18n="arch_ui_h">Web UI in a WebView</h4><ul><li data-i18n="arch_ui_1">Chat, settings, onboarding</li><li data-i18n="arch_ui_2">10 languages</li></ul></div>
+          <div class="ab"><div class="ai"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h4 data-i18n="arch_data_h">Local data</h4><ul><li data-i18n="arch_data_1">Memory, routines, reminders, briefing</li><li data-i18n="arch_data_2">stays on the phone</li></ul></div>
+        </div>
+      </div>
+    </div>
+    <ul class="inno">
+      <li><b data-i18n="arch_i1_b">No backend.</b> <span data-i18n="arch_i1_t">A full Python agent runs inside the APK, next to the Java app.</span></li>
+      <li><b data-i18n="arch_i2_b">Hands, not just a voice.</b> <span data-i18n="arch_i2_t">It acts in any app through accessibility, behind server-side approval rules.</span></li>
+      <li><b data-i18n="arch_i3_b">Bring your own brain.</b> <span data-i18n="arch_i3_t">Any model, any provider, switched in settings.</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap beyond" style="padding-bottom:88px;">
+    <h2 data-i18n="priv_legal_h">Disclosures &amp; Open-Source Code</h2>
+    <p class="note" data-i18n="priv_legal_t">Auditable Apache 2.0 source code, 8,400+ automated tests, and full Google Limited Use compliance.</p>
+    <div class="cta">
+      <a class="btn btn-main" href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a>
+      <a class="btn" href="terms.html" data-i18n="foot_terms">Terms of Service</a>
+      <a class="btn" href="https://github.com/Skill2Cochon/C.L.O.V.I.S">GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><p data-i18n="foot_1"></p><p data-i18n="foot_2"></p><p><a href="index.html" data-i18n="nav_home">Home</a> · <a href="features.html" data-i18n="nav_features">Features</a> · <a href="install.html" data-i18n="nav_install">Install &amp; FAQ</a> · <a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a> · <a href="terms.html" data-i18n="foot_terms">Terms of Service</a></p></div></footer>
+
+<script src="js/mascot.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

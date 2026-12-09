@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "Charon studio voice (Google Cloud)",
   "sf_voice_cloud_off": "Phone voice (local, free)",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1M chars/mo free)",
-  "sf_voice_cloud_hint": "Uses your Google/Gemini key on Cloud Text-to-Speech (en-GB / fr-FR). Hard cap at 900,000 chars/month ($0) with instant fallback to the phone voice."
+  "sf_voice_cloud_hint": "Uses your Google/Gemini key on Cloud Text-to-Speech (en-GB / fr-FR). Hard cap at 900,000 chars/month ($0) with instant fallback to the phone voice.",
+  "set_topo_mails_h": "Important emails in briefing",
+  "set_topo_mails_hint": "Includes important human emails from the last 24h (ads, notifications, and sensitive emails filtered out)."
 }

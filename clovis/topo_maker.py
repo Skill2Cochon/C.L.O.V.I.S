@@ -253,7 +253,11 @@ class TopoMaker:
                          peu_de_matiere=result.stats.peu_de_matiere, repli_format=result.stats.repli_format)
         if result.script is None:
             return self._fail(key, result.error or "ecriture", counts=counts)
-        self._scripts[key] = replace(result.script, mails=len(collected.plan.lines) + collected.plan.sensibles)
+        self._scripts[key] = replace(
+            result.script,
+            mails=len(collected.plan.lines) + collected.plan.sensibles,
+            mail_lines=topo_facts.compose_important_mails(collected.plan, facts.mode, lang=loc),
+        )
         self._collected.pop(key, None)   # les faits et les corps de mails ne restent pas en mémoire une fois le script écrit
         for old in sorted(self._scripts)[:-SCRIPTS_KEPT]:
             self._scripts.pop(old, None)

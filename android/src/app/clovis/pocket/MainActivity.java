@@ -60,6 +60,7 @@ public final class MainActivity extends Activity {
     private TextView waitingTitle;
     private TextView waitingDetail;
     private Button backToTermuxButton;
+    private Button useBuiltinButton;
     private Button retryButton;
     /** R4 : clé du dernier showPage (null = aucune page chargée) ; une clé courante différente = recreate(). */
     private String pageKey;
@@ -240,10 +241,15 @@ public final class MainActivity extends Activity {
         backToTermuxButton.setText(AppLocale.t(R.string.back_to_termux));
         backToTermuxButton.setOnClickListener(v -> ServerGate.backToTermux(this));
         backToTermuxButton.setVisibility(View.GONE);
+        useBuiltinButton = new Button(this);
+        useBuiltinButton.setText(AppLocale.t(R.string.use_builtin_server));
+        useBuiltinButton.setOnClickListener(v -> ServerGate.useBuiltin(this));
+        useBuiltinButton.setVisibility(View.GONE);
         box.addView(waitingTitle);
         box.addView(waitingDetail);
         box.addView(retryButton);
         box.addView(backToTermuxButton);
+        box.addView(useBuiltinButton);
         // Texte long + deux boutons : l'écran défile plutôt que de couper (paysage, grandes polices).
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -262,6 +268,9 @@ public final class MainActivity extends Activity {
         retryButton.setVisibility(copying ? View.GONE : View.VISIBLE);
         // D7 a : seulement en mode intégré avec Termux installé (lectures locales, aucune requête)
         backToTermuxButton.setVisibility(!copying && ServerGate.canOfferTermux(this) ? View.VISIBLE : View.GONE);
+        // En mode Termux après échec/délai : offrir le passage au serveur intégré sans obliger le geste caché.
+        useBuiltinButton.setVisibility(!copying && ServerGate.canOfferBuiltin(this) && !TITLE_STARTING.equals(title)
+                ? View.VISIBLE : View.GONE);
     }
 
     private void showPage() {

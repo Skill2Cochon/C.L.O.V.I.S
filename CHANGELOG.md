@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.9 (09/12/2026)
+
+- **Correctif démarrage & récupération serveur intégré (`agent_settings.py`, `MainActivity.java`, `ServerGate.java`)** :
+  - Suppression de l'import circulaire au démarrage à froid dans `agent_settings.py` qui empêchait le processus `:serveur` Python 3.14 de démarrer sur v2.8.
+  - Ajout d'un bouton natif **Utiliser le serveur intégré** (traduit en 10 langues) sur l'écran d'attente Android en cas d'échec ou d'absence de Termux, permettant de basculer en 1 appui vers le serveur Python embarqué.
+- **Mails importants intégrés au topo matinal (`topo_mail.py`, `topo_facts.py`, `topo_script.py`, `topo_maker.py`, `topo_morning.py`)** :
+  - Filtrage strict des en-têtes (`Auto-Submitted`, `Precedence`) et expéditeurs automatisés (`no-reply`, notifications, alertes, promos, newsletters, factures) pour ne retenir que les mails humains importants (carnet d'adresses / `IMPORTANT` / `STARRED` prioritaires).
+  - Rédaction orale bilingue FR / EN des mails importants (avec extrait sûr local nettoyé des citations, liens, ordres et mots sensibles — zéro texte de mail envoyé au LLM), réglage `topo_mails` dans *Réglages → Topo du matin* (10 langues).
+
 ## 2.8 (09/12/2026)
 
 - **Débat post-topo sur le contenu du matin (`topo` action `read`)** :

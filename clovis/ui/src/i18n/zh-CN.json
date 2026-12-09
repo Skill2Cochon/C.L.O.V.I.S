@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "Charon 演播室语音 (Google Cloud)",
   "sf_voice_cloud_off": "手机本地语音（免费）",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 每月免费 100 万字符)",
-  "sf_voice_cloud_hint": "在 Cloud Text-to-Speech 上使用你的 Google/Gemini 密钥。硬上限每月 90 万字符（$0），失败时立即切回本地语音。"
+  "sf_voice_cloud_hint": "在 Cloud Text-to-Speech 上使用你的 Google/Gemini 密钥。硬上限每月 90 万字符（$0），失败时立即切回本地语音。",
+  "set_topo_mails_h": "早报中包含重要邮件",
+  "set_topo_mails_hint": "包含过去24小时内的重要人工邮件（自动过滤广告、通知和敏感邮件）。"
 }

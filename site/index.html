@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="google-site-verification" content="BKaxirtgPUdEcQBfyRcz8pqMz85njDYdIrRdVr737NE" />
 <title data-i18n="title">C.L.O.V.I.S. — the voice assistant that lives in your phone</title>
-<meta name="description" content="C.L.O.V.I.S. is a free, open-source Android voice assistant with an embedded Python agent, zero backend server, your choice of AI model (DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, local), and strict approval cards before sending.">
+<meta name="description" content="C.L.O.V.I.S. is a free, open-source Android voice assistant with an embedded Python 3.14 agent, morning briefing podcast, zero backend server, your choice of AI model (Claude, Gemini, DeepSeek, Mistral, OpenAI, Groq, local), and strict approval cards before sending.">
 <meta name="keywords" content="C.L.O.V.I.S., Clovis, open source Android voice assistant, privacy AI assistant, bring your own LLM, self-hosted voice assistant, on-device dictation, Apache 2.0 Android AI agent">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="canonical" href="https://clovis-app.vercel.app/">
@@ -35,7 +35,7 @@
       "alternateName": "Clever Little Open Valet In your Smartphone",
       "applicationCategory": "UtilitiesApplication",
       "operatingSystem": "Android 11+",
-      "softwareVersion": "2.8",
+      "softwareVersion": "2.9",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "isAccessibleForFree": true,
       "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -44,7 +44,7 @@
       "codeRepository": "https://github.com/Skill2Cochon/C.L.O.V.I.S",
       "image": "https://clovis-app.vercel.app/img/clovis-banner.png",
       "inLanguage": ["en", "fr", "es", "de", "pt-BR", "ru", "hi", "id", "ja", "zh-CN"],
-      "description": "Free, open-source Android voice assistant with an embedded Python 3.14 server inside the APK, no cloud backend, bring-your-own AI model, on-device wake word and dictation, and server-side approval cards."
+      "description": "Free, open-source Android voice assistant with an embedded Python 3.14 server inside the APK, no cloud backend, bring-your-own AI model, on-device wake word and dictation, morning briefing podcast with filtered important mail, and server-side approval cards."
     },
     {
       "@type": "FAQPage",
@@ -58,16 +58,6 @@
           "@type": "Question",
           "name": "Which AI models and providers work with Clovis?",
           "acceptedAnswer": { "@type": "Answer", "text": "Clovis supports DeepSeek, Claude (Anthropic), Mistral, Gemini, OpenAI, Groq, OpenRouter, or any custom OpenAI-compatible self-hosted server, switchable anytime in Settings." }
-        },
-        {
-          "@type": "Question",
-          "name": "How does Clovis prevent prompt injections and unwanted actions?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Untrusted data from screens, emails, notifications, web pages, and Drive is nonce-fenced and neutralized. Server-side provenance rules enforce spoken or on-screen Yes/No approval cards before sending messages, calling, deleting, or opening links." }
-        },
-        {
-          "@type": "Question",
-          "name": "Which Android phones are supported?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Clovis targets arm64 devices running Android 11 or newer. It is open source under the Apache 2.0 license and free to download from GitHub Releases." }
         }
       ]
     }
@@ -76,10 +66,25 @@
 </script>
 </head>
 <body>
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="wrap site-nav-in">
+    <a class="nav-brand" href="index.html"><img src="img/icon-512.png" alt="">C.L.O.V.I.S.</a>
+    <div class="nav-links">
+      <a href="index.html" aria-current="page" data-i18n="nav_home">Home</a>
+      <a href="features.html" data-i18n="nav_features">Features</a>
+      <a href="architecture.html" data-i18n="nav_arch">Privacy</a>
+      <a href="install.html" data-i18n="nav_install">Install &amp; FAQ</a>
+    </div>
+    <div class="nav-tools">
+      <label class="langs-inline"><span class="sr" data-i18n="lang_label">Language</span><select id="lang" aria-label="Language" data-i18n-aria="lang_label">
+        <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt-BR">Português</option><option value="ru">Русский</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="ja">日本語</option><option value="zh-CN">中文</option>
+      </select></label>
+      <a class="btn btn-main nav-dl" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest" data-i18n="nav_cta">Download APK</a>
+    </div>
+  </div>
+</nav>
+
 <header class="hero">
-  <label class="langs"><span class="sr" data-i18n="lang_label">Language</span><select id="lang" aria-label="Language" data-i18n-aria="lang_label">
-    <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt-BR">Português</option><option value="ru">Русский</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="ja">日本語</option><option value="zh-CN">中文</option>
-  </select></label>
   <div class="wrap hero-in">
     <div class="word">
       <h1 aria-label="C.L.O.V.I.S."><svg class="logo" viewBox="0 0 500 190" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"><path d="M86 92A42 42 0 1 0 86 152"/><path d="M124 32V164"/><circle cx="204" cy="122" r="42"/><path d="M280 82L312 162L344 82"/><path d="M382 84V162"/><path d="M476 100C466 78 420 78 420 102C420 128 480 117 480 145C480 171 428 171 417 148"/></g><path class="drop" d="M382 19C391 28 397 34 397 44A15 15 0 0 1 367 44C367 34 373 28 382 19z"/></svg></h1>
@@ -87,15 +92,21 @@
       <p class="tag" data-i18n="tag"></p>
       <p class="sub" data-i18n="sub"></p>
       <div class="cta">
-        <a class="btn btn-main" data-mood="happy" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><span data-i18n="dl"></span> <span id="dl-v" class="ver"></span></a>
+        <a class="btn btn-main" data-mood="happy" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><span data-i18n="dl"></span> <span id="dl-v" class="ver">v2.9</span></a>
         <a class="btn" data-mood="think" href="https://github.com/Skill2Cochon/C.L.O.V.I.S">GitHub</a>
         <a class="btn" data-mood="hello" href="https://discord.gg/HxCMQZFzDc">Discord</a>
       </div>
       <p class="risk" data-i18n="risk"></p>
     </div>
-    <div class="actor">
-      <div class="slot"><canvas id="hero-mascot" role="img" aria-label="Clovis"></canvas></div>
-      <p class="hint" data-i18n="hint"></p>
+    <div class="hero-stage">
+      <div class="actor actor-pair">
+        <div class="slot"><canvas id="hero-mascot" role="img" aria-label="Clovis"></canvas></div>
+        <p class="hint" data-i18n="hint"></p>
+      </div>
+      <figure class="hero-phone">
+        <img src="img/screen-home.png" alt="Clovis Android home screen framed inside a Pixel smartphone" width="540" height="1136">
+        <figcaption><span data-i18n="hero_phone_cap">Real on-device assistant interface</span></figcaption>
+      </figure>
     </div>
   </div>
 </header>
@@ -106,57 +117,37 @@
 </div></section>
 
 <main>
-  <section class="wrap beyond">
-    <h2 data-i18n="beyond_h"></h2>
-    <div class="grid">
-      <div><h3 data-i18n="b1_h"></h3><p data-i18n="b1_t"></p></div>
-      <div><h3 data-i18n="b2_h"></h3><p data-i18n="b2_t"></p></div>
-      <div><h3 data-i18n="b3_h"></h3><p data-i18n="b3_t"></p></div>
+  <section class="wrap tour" aria-labelledby="tour-h">
+    <div class="tour-head">
+      <h2 id="tour-h" data-i18n="tour_h">See Clovis in your hands</h2>
+      <p class="note" data-i18n="tour_sub">One Android APK with Python 3.14 inside. Voice control, morning podcast briefing, and strict privacy controls.</p>
     </div>
-  </section>
-
-
-  <section class="wrap arch" aria-labelledby="arch-h">
-    <h2 id="arch-h" data-i18n="arch_h">How it works</h2>
-    <p class="note" data-i18n="arch_note">One picture for developers. Everything below the dashed line runs on the phone: there is no Clovis server anywhere.</p>
-    <div class="adiag">
-      <div class="zone cloudz"><span class="zl"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg><span data-i18n="arch_cloud_z">Internet, only what you choose</span></span>
-        <div class="row">
-          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div><h4 data-i18n="arch_ai_h">Your AI model</h4><ul><li data-i18n="arch_ai_1">DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter</li><li data-i18n="arch_ai_2">or your own server</li><li data-i18n="arch_ai_3">your key, sent from the phone</li></ul></div>
-          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9a4.5 4.5 0 0 0 1 9z"/></svg></div><h4 data-i18n="arch_srv_h">Optional services</h4><ul><li data-i18n="arch_srv_1">Google Calendar, Tasks, Drive (OAuth)</li><li data-i18n="arch_srv_2">Open-Meteo weather</li><li data-i18n="arch_srv_3">Gemini voices for the briefing</li></ul></div>
+    <div class="tour-grid">
+      <article class="tour-card">
+        <div class="tour-shot"><img src="img/screen-topo.png" alt="Morning podcast briefing screen in Pixel smartphone frame" loading="lazy" width="540" height="1136"></div>
+        <div class="tour-copy">
+          <h3 data-i18n="tour_1_h">Morning podcast briefing</h3>
+          <p data-i18n="tour_1_t">Calendar, weather, targeted news, and filtered important emails discussed by a lively two-voice duo.</p>
+          <a class="tour-link" href="features.html#topo" data-i18n="tour_1_a">Explore features</a>
         </div>
-      </div>
-      <div class="wire" aria-hidden="true"><span data-i18n="arch_wire">HTTPS, from the phone only</span></div>
-      <div class="zone phonez"><span class="zl"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg><span data-i18n="arch_phone_z">On your phone, one APK</span></span>
-        <div class="row three">
-          <div class="ab hot"><div class="ai"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><h4 data-i18n="arch_and_h">Android app · Java</h4><ul><li data-i18n="arch_and_1">Wake word: openWakeWord + our own Java spectrogram</li><li data-i18n="arch_and_2">Voice check (is it you?) and on-device dictation</li><li data-i18n="arch_and_3">Foreground services, widget, notifications</li></ul></div>
-          <div class="link" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span><span data-i18n="arch_bridge">signed bridge</span><br>127.0.0.1</span></div>
-          <div class="ab hot"><div class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg></div><h4 data-i18n="arch_py_h">Python server inside the APK</h4><ul><li data-i18n="arch_py_1">Official CPython 3.14 for Android, standard library only</li><li data-i18n="arch_py_2">Agent loop, tools, approval cards, memory</li><li data-i18n="arch_py_3">Learns your writing tone, plans the day</li></ul></div>
+      </article>
+      <article class="tour-card">
+        <div class="tour-shot"><img src="img/screen-privacy.png" alt="On-device privacy screen in Pixel smartphone frame" loading="lazy" width="540" height="1136"></div>
+        <div class="tour-copy">
+          <h3 data-i18n="tour_2_h">Zero Clovis cloud server</h3>
+          <p data-i18n="tour_2_t">Memory, notes, keys, and voice checks stay on 127.0.0.1. Sensitive mail never leaves your phone to the writer.</p>
+          <a class="tour-link" href="architecture.html" data-i18n="tour_2_a">Read privacy architecture</a>
         </div>
-        <div class="row three">
-          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v6m0-1a2 2 0 0 1 4 0v3m0-1a2 2 0 0 1 3 1v3a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-4l-2-4a2 2 0 0 1 3-2l2 2"/></svg></div><h4 data-i18n="arch_a11y_h">Accessibility service</h4><ul><li data-i18n="arch_a11y_1">Reads the screen, taps, types</li><li data-i18n="arch_a11y_2">opens apps, calls, sends messages</li></ul></div>
-          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><h4 data-i18n="arch_ui_h">Web UI in a WebView</h4><ul><li data-i18n="arch_ui_1">Chat, settings, onboarding</li><li data-i18n="arch_ui_2">10 languages</li></ul></div>
-          <div class="ab "><div class="ai"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h4 data-i18n="arch_data_h">Local data</h4><ul><li data-i18n="arch_data_1">Memory, routines, reminders, briefing</li><li data-i18n="arch_data_2">stays on the phone</li></ul></div>
+      </article>
+      <article class="tour-card">
+        <div class="tour-shot"><img src="img/screen-voice.png" alt="Voice and settings screen in Pixel smartphone frame" loading="lazy" width="540" height="1136"></div>
+        <div class="tour-copy">
+          <h3 data-i18n="tour_3_h">Studio butler voice &amp; self-config</h3>
+          <p data-i18n="tour_3_t">Free-tier Chirp 3 HD Charon voice (FR/EN-GB), targeted Google News, and voice-adjustable settings.</p>
+          <a class="tour-link" href="install.html" data-i18n="tour_3_a">Install in 4 steps</a>
         </div>
-      </div>
+      </article>
     </div>
-    <ul class="inno">
-      <li><b data-i18n="arch_i1_b">No backend.</b> <span data-i18n="arch_i1_t">A full Python agent runs inside the APK, next to the Java app.</span></li>
-      <li><b data-i18n="arch_i2_b">Hands, not just a voice.</b> <span data-i18n="arch_i2_t">It acts in any app through accessibility, behind server-side approval rules.</span></li>
-      <li><b data-i18n="arch_i3_b">Bring your own brain.</b> <span data-i18n="arch_i3_t">Any model, any provider, switched in settings.</span></li>
-    </ul>
-  </section>
-
-  <section class="wrap does">
-    <h2 data-i18n="does_h"></h2>
-    <ol class="list">
-      <li><b data-i18n="d1_b"></b> <span data-i18n="d1_t"></span></li>
-      <li><b data-i18n="d2_b"></b> <span data-i18n="d2_t"></span></li>
-      <li><b data-i18n="d3_b"></b> <span data-i18n="d3_t"></span></li>
-      <li><b data-i18n="d4_b"></b> <span data-i18n="d4_t"></span></li>
-      <li><b data-i18n="d5_b"></b> <span data-i18n="d5_t"></span></li>
-    </ol>
-    <p class="note" data-i18n="note"></p>
   </section>
 
   <section class="live" id="live">
@@ -183,31 +174,6 @@
     </div>
   </section>
 
-  <section class="wrap log" aria-labelledby="log-h">
-    <div class="log-head">
-      <div>
-        <h2 id="log-h" data-i18n="log_h"></h2>
-        <p class="note" data-i18n="log_t"></p>
-      </div>
-      <span class="log-badge" id="log-count"></span>
-    </div>
-    <div class="log-bar">
-      <div class="log-tabs" id="log-tabs" role="tablist"></div>
-      <input class="log-search" id="log-search" type="search" placeholder="Filter releases…" data-i18n-placeholder="log_search" aria-label="Filter releases" data-i18n-aria="log_search">
-    </div>
-    <div class="log-box" id="changelog"></div>
-  </section>
-
-  <section class="wrap faq" aria-labelledby="faq-h">
-    <h2 id="faq-h" data-i18n="faq_h">Frequently asked questions</h2>
-    <div class="faq-list">
-      <details open><summary data-i18n="faq1_q">Does Clovis send my data to a Clovis server?</summary><p data-i18n="faq1_a">No. There is no Clovis server anywhere. Memory, notes, routines, reminders, and keys stay on your phone; HTTPS calls go directly from your device only to the AI provider and optional services you enable.</p></details>
-      <details><summary data-i18n="faq2_q">Which AI models can I use?</summary><p data-i18n="faq2_a">DeepSeek, Claude, Mistral, Gemini, OpenAI, Groq, OpenRouter, or any custom OpenAI-compatible server. You can switch providers anytime in Settings.</p></details>
-      <details><summary data-i18n="faq3_q">How does Clovis stop prompt injections and accidental actions?</summary><p data-i18n="faq3_a">Text read from emails, messages, web pages, notifications, or Drive is fenced as untrusted data. Server-side provenance rules require your Yes/No approval card before sending, calling, deleting, or opening links.</p></details>
-      <details><summary data-i18n="faq4_q">Which phones work with Clovis?</summary><p data-i18n="faq4_a">Any arm64 phone running Android 11 or newer. It is experimental and free under Apache 2.0 — test reports on Samsung, Xiaomi, OnePlus, and other brands help everyone.</p></details>
-    </div>
-  </section>
-
   <section class="wrap help">
     <h2 data-i18n="help_h"></h2>
     <div class="cols">
@@ -218,7 +184,7 @@
   </section>
 </main>
 
-<footer class="foot"><div class="wrap"><p data-i18n="foot_1"></p><p data-i18n="foot_2"></p><p><a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a> · <a href="terms.html" data-i18n="foot_terms">Terms of Service</a></p></div></footer>
+<footer class="foot"><div class="wrap"><p data-i18n="foot_1"></p><p data-i18n="foot_2"></p><p><a href="features.html" data-i18n="nav_features">Features</a> · <a href="architecture.html" data-i18n="nav_arch">Privacy</a> · <a href="install.html" data-i18n="nav_install">Install &amp; FAQ</a> · <a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a> · <a href="terms.html" data-i18n="foot_terms">Terms of Service</a></p></div></footer>
 
 <script src="js/mascot.js"></script>
 <script src="js/site.js"></script>

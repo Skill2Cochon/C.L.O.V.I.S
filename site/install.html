@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title data-i18n="inst_title">Install, Changelog &amp; FAQ — C.L.O.V.I.S.</title>
+<meta name="description" content="Download and install C.L.O.V.I.S. v2.9 APK for Android 11+ arm64, verify SHA-256 checksums, read release notes, and browse answers to common questions.">
+<meta name="theme-color" content="#f7d58b">
+<link rel="icon" href="img/icon-512.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,750&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<nav class="site-nav" aria-label="Main navigation">
+  <div class="wrap site-nav-in">
+    <a class="nav-brand" href="index.html"><img src="img/icon-512.png" alt="">C.L.O.V.I.S.</a>
+    <div class="nav-links">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="features.html" data-i18n="nav_features">Features</a>
+      <a href="architecture.html" data-i18n="nav_arch">Privacy</a>
+      <a href="install.html" aria-current="page" data-i18n="nav_install">Install &amp; FAQ</a>
+    </div>
+    <div class="nav-tools">
+      <label class="langs-inline"><span class="sr" data-i18n="lang_label">Language</span><select id="lang" aria-label="Language" data-i18n-aria="lang_label">
+        <option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="de">Deutsch</option><option value="pt-BR">Português</option><option value="ru">Русский</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="ja">日本語</option><option value="zh-CN">中文</option>
+      </select></label>
+      <a class="btn btn-main nav-dl" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest" data-i18n="nav_cta">Download APK</a>
+    </div>
+  </div>
+</nav>
+
+<header class="page-hero">
+  <div class="wrap">
+    <h1 data-i18n="inst_h">Install Clovis on Android in four steps</h1>
+    <p data-i18n="inst_sub">Free, Apache-2.0 open source for Android 11+ (arm64). Official APK embeds Python 3.14 with zero Termux setup required.</p>
+    <div class="cta" style="margin-top:24px;">
+      <a class="btn btn-main" href="https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest"><span data-i18n="dl">Download APK</span> <span id="dl-v" class="ver">v2.9</span></a>
+      <a class="btn" href="https://discord.gg/HxCMQZFzDc">Discord #install-help</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap">
+    <div class="steps-grid">
+      <article class="step-card"><h3 data-i18n="inst_s1_h">1. Download &amp; verify the APK</h3><p data-i18n="inst_s1_t">Grab the latest release from GitHub Releases and verify its SHA-256 checksum before installing.</p></article>
+      <article class="step-card"><h3 data-i18n="inst_s2_h">2. Choose your AI brain</h3><p data-i18n="inst_s2_t">Paste a DeepSeek, Claude, Gemini, Mistral, OpenAI, or Groq API key — or point to a local on-device server on 127.0.0.1.</p></article>
+      <article class="step-card"><h3 data-i18n="inst_s3_h">3. Enable mic &amp; notifications</h3><p data-i18n="inst_s3_t">Grant Microphone and Notification listener permissions so Clovis can hear you and read incoming messages locally.</p></article>
+      <article class="step-card"><h3 data-i18n="inst_s4_h">4. Activate Accessibility &amp; Google (optional)</h3><p data-i18n="inst_s4_t">Turn on Clovis Accessibility so it can tap and type in your apps, then optionally connect Google Calendar, Tasks, and Gmail via OAuth.</p></article>
+    </div>
+    <div class="sha-box">
+      <strong data-i18n="inst_sha_h">Verify SHA-256 integrity</strong>
+      <code data-i18n="inst_sha_t">Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.9.apk SHA256</code>
+    </div>
+  </section>
+
+  <section class="wrap log" aria-labelledby="log-h">
+    <div class="log-head">
+      <div>
+        <h2 id="log-h" data-i18n="log_h">Everything that changed</h2>
+        <p class="note" data-i18n="log_t">From the first version to today, release by release.</p>
+      </div>
+      <span class="log-badge" id="log-count"></span>
+    </div>
+    <div class="log-bar">
+      <div class="log-tabs" id="log-tabs" role="tablist"></div>
+      <input class="log-search" id="log-search" type="search" placeholder="Filter releases…" data-i18n-placeholder="log_search" aria-label="Filter releases" data-i18n-aria="log_search">
+    </div>
+    <div class="log-box" id="changelog"></div>
+  </section>
+
+  <section class="wrap faq" aria-labelledby="faq-h">
+    <h2 id="faq-h" data-i18n="faq_h">Frequently asked questions</h2>
+    <div class="faq-list">
+      <details open><summary data-i18n="faq1_q"></summary><p data-i18n="faq1_a"></p></details>
+      <details><summary data-i18n="faq2_q"></summary><p data-i18n="faq2_a"></p></details>
+      <details><summary data-i18n="faq3_q"></summary><p data-i18n="faq3_a"></p></details>
+      <details><summary data-i18n="faq4_q"></summary><p data-i18n="faq4_a"></p></details>
+      <details><summary data-i18n="faq5_q"></summary><p data-i18n="faq5_a"></p></details>
+      <details><summary data-i18n="faq6_q"></summary><p data-i18n="faq6_a"></p></details>
+    </div>
+  </section>
+
+  <section class="wrap help">
+    <h2 data-i18n="help_h"></h2>
+    <div class="cols">
+      <div><h3 data-i18n="h1_h"></h3><p data-i18n="h1_t"></p><a href="https://github.com/Skill2Cochon/C.L.O.V.I.S/issues/new/choose" data-i18n="h1_a"></a></div>
+      <div><h3 data-i18n="h2_h"></h3><p data-i18n="h2_t"></p><a href="https://github.com/Skill2Cochon/C.L.O.V.I.S" data-i18n="h2_a"></a></div>
+      <div><h3 data-i18n="h3_h"></h3><p data-i18n="h3_t"></p><a href="https://discord.gg/HxCMQZFzDc" data-i18n="h3_a"></a></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><div class="wrap"><p data-i18n="foot_1"></p><p data-i18n="foot_2"></p><p><a href="index.html" data-i18n="nav_home">Home</a> · <a href="features.html" data-i18n="nav_features">Features</a> · <a href="architecture.html" data-i18n="nav_arch">Privacy</a> · <a href="privacy.html" data-i18n="foot_privacy">Privacy Policy</a> · <a href="terms.html" data-i18n="foot_terms">Terms of Service</a></p></div></footer>
+
+<script src="js/mascot.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

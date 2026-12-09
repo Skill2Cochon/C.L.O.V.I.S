@@ -16,7 +16,7 @@ from typing import Iterable
 from . import gcal, gtasks, notif_levels, policy, topo_formats
 from .copilot_analysis import neutralize
 from .google_auth import GoogleAuth
-from .topo_extract import Brief, starts_with_order, strip_tokens
+from .topo_extract import Brief, has_order, leaks, sentences, starts_with_order, strip_tokens
 from .topo_mail import MailBatch, RawMail
 from .topo_weather import WeatherDay
 
@@ -82,6 +82,7 @@ class MailPlan:
     lines: tuple[MailLine, ...] = ()
     sensibles: int = 0
     newsletters: tuple[RawMail, ...] = ()   # candidates à l'extraction : déjà filtrées, jamais personnelles
+    excerpts: tuple[str, ...] = ()          # extraits locaux sûrs (alignés 1-à-1 avec `lines`), jamais envoyés au modèle
 
 
 @dataclass(frozen=True)
@@ -206,19 +207,65 @@ def collect_tasks(auth: GoogleAuth, excluded: Iterable[str] = ()) -> tuple[TaskI
 
 
 # ------------------------------------------------------------------ mails du jour
+_QUOTED_LINE_RE = re.compile(r"^(?:>|On .+ wrote:|Le .+ a écrit\s*:|From:|De\s*:|--\s*$)", re.I)
+
+
+def _safe_excerpt(body: str, subject: str = "", excluded: Iterable[str] = ()) -> str:
+    """Extrait bref et sûr d'un mail non sensible (jamais envoyé au LLM) ; vide s'il est redondant, impératif ou à risque."""
+    if not body:
+        return ""
+    kept_lines: list[str] = []
+    for raw_line in body.splitlines():
+        s = raw_line.strip()
+        if not s:
+            if kept_lines:
+                break
+            continue
+        if _QUOTED_LINE_RE.match(s):
+            break
+        kept_lines.append(s)
+    text = " ".join(kept_lines)
+    if not text:
+        return ""
+    picked: list[str] = []
+    for part in sentences(text):
+        clean = strip_tokens(neutralize(part, 140, one_line=True))
+        if not clean or len(clean.split()) < 4:
+            continue
+        if leaks(clean) or has_order(clean, strict=True) or starts_with_order(clean) or is_sensitive(clean, excluded=excluded):
+            continue
+        picked.append(clean)
+        if len(picked) >= 2 or len(" ".join(picked)) >= 110:
+            break
+    out = strip_tokens(neutralize(" ".join(picked), 140, one_line=True)).strip()
+    if len(out.split()) < 4:
+        return ""
+    if subject and policy.normalize_words(out) == policy.normalize_words(subject):
+        return ""
+    return out
+
+
 def split_mails(batch: MailBatch, excluded: Iterable[str] = ()) -> MailPlan:
     """Sépare les mails lus : phrases du code (jamais envoyées au modèle), nombre de sensibles, newsletters candidates."""
     excluded = tuple(excluded)
-    lines, sensibles = [], 0
-    for mail in batch.personal:
+    candidates: list[tuple[int, bool, MailLine, str]] = []
+    sensibles = 0
+    for idx, mail in enumerate(batch.personal):
         if is_sensitive(mail.subject, mail.body, sender=mail.sender, excluded=excluded):
             sensibles += 1
-        elif len(lines) < MAIL_LINES_MAX:
+        else:
             subject = strip_tokens(neutralize(mail.subject, 120, one_line=True))
-            lines.append(MailLine(display_name(mail.sender) or "un expéditeur", subject))
+            line = MailLine(display_name(mail.sender) or "un expéditeur", subject)
+            excerpt = _safe_excerpt(mail.body, subject, excluded=excluded)
+            candidates.append((idx, bool(getattr(mail, "important", False)), line, excerpt))
+    if len(candidates) > MAIL_LINES_MAX:
+        top = sorted(candidates, key=lambda item: (-int(item[1]), item[0]))[:MAIL_LINES_MAX]
+        candidates = sorted(top, key=lambda item: item[0])
+    lines = tuple(item[2] for item in candidates)
+    excerpts = tuple(item[3] for item in candidates)
     letters = tuple(m for m in batch.newsletters
                     if not is_sensitive(m.subject, m.body, sender=m.sender, excluded=excluded))
-    return MailPlan(tuple(lines), sensibles, letters)
+    return MailPlan(lines, sensibles, letters, excerpts)
 
 
 def compose_mails(plan: MailPlan, mode: str, lang: str = "fr") -> tuple[Replique, ...]:
@@ -244,6 +291,59 @@ def compose_mails(plan: MailPlan, mode: str, lang: str = "fr") -> tuple[Replique
             if mode == "duo":
                 said.append(("B", "Compris."))
     return tuple(Replique(0, "mails", who, text) for who, text in said)
+
+
+def compose_important_mails(plan: MailPlan, mode: str, lang: str = "fr") -> tuple[Replique, ...]:
+    """Partie « mails importants » du topo oral (FR/EN, duo naturel ou solo, zéro fuite vers le LLM)."""
+    if not plan.lines and not plan.sensibles:
+        return ()
+    is_en = str(lang or "").lower().startswith("en")
+    is_solo = mode == "solo"
+    rows: list[tuple[str, str, str]] = []
+    if plan.lines:
+        if is_en:
+            intro = ("On the email front, one important message stood out." if len(plan.lines) == 1
+                     else "On the email front, here is the important inbox activity from the last 24 hours.")
+        else:
+            intro = ("Côté boîte mail, un message important a retenu notre attention." if len(plan.lines) == 1
+                     else "Côté boîte mail, voici l'activité importante des dernières 24 heures.")
+        rows.append(("A", intro, "chaleureux"))
+        for idx, line in enumerate(plan.lines):
+            who = "A" if (is_solo or idx % 2 == 0) else "B"
+            ton = "neutre" if who == "A" else "curieux"
+            spoken = "" if starts_with_order(line.objet) else line.objet
+            excerpt = plan.excerpts[idx] if idx < len(plan.excerpts) else ""
+            if is_en:
+                if spoken and excerpt:
+                    text = f"From {line.de}, regarding {spoken}: {excerpt}"
+                elif spoken:
+                    text = f"From {line.de}, regarding {spoken}."
+                else:
+                    text = f"A message from {line.de}."
+            else:
+                if spoken and excerpt:
+                    text = f"De {line.de}, à propos de {spoken} : {excerpt}"
+                elif spoken:
+                    text = f"De {line.de}, au sujet de {spoken}."
+                else:
+                    text = f"Un message de {line.de}."
+            rows.append((who, text, ton))
+    if plan.sensibles > 0:
+        if is_en:
+            msg = ("Also worth noting: one confidential email awaits you in Gmail, kept private off-air."
+                   if plan.sensibles == 1
+                   else f"Also worth noting: {plan.sensibles} confidential emails await you in Gmail, kept private off-air.")
+        else:
+            msg = ("À noter aussi : un autre message confidentiel t'attend dans Gmail, je ne le détaille pas à l'oral."
+                   if plan.sensibles == 1
+                   else f"À noter aussi : {plan.sensibles} autres messages confidentiels t'attendent dans Gmail, je ne les détaille pas à l'oral.")
+        rows.append(("A", msg, "serieux"))
+    if plan.lines:
+        closer_who = "A" if is_solo else ("B" if rows[-1][0] == "A" else "A")
+        closer = ("Just ask if you'd like me to read any of them in full or draft a reply." if is_en
+                  else "Demande-moi si tu veux en lire un en entier ou y répondre.")
+        rows.append((closer_who, closer, "chaleureux"))
+    return tuple(Replique(0, "mails_spoken", who, text, ton) for who, text, ton in rows)
 
 
 # ------------------------------------------------------------------ faits et longueur

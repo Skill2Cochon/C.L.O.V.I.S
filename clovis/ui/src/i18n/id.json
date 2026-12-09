@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "Suara studio Charon (Google Cloud)",
   "sf_voice_cloud_off": "Suara ponsel (lokal, gratis)",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — gratis 1 jt karakter/bln)",
-  "sf_voice_cloud_hint": "Memakai kunci Google/Gemini di Cloud Text-to-Speech. Batas keras 900.000 karakter/bulan ($0) dengan fallback cepat ke suara lokal."
+  "sf_voice_cloud_hint": "Memakai kunci Google/Gemini di Cloud Text-to-Speech. Batas keras 900.000 karakter/bulan ($0) dengan fallback cepat ke suara lokal.",
+  "set_topo_mails_h": "Email penting dalam ringkasan",
+  "set_topo_mails_hint": "Menyertakan email pribadi penting 24 jam terakhir (iklan, notifikasi, dan email sensitif disaring)."
 }

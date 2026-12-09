@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "スタジオ音声 Charon (Google Cloud)",
   "sf_voice_cloud_off": "端末の音声（ローカル・無料）",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 月100万文字まで無料)",
-  "sf_voice_cloud_hint": "Google/Gemini キーで Cloud Text-to-Speech を利用。月90万文字の上限（$0）で端末音声に自動切替します。"
+  "sf_voice_cloud_hint": "Google/Gemini キーで Cloud Text-to-Speech を利用。月90万文字の上限（$0）で端末音声に自動切替します。",
+  "set_topo_mails_h": "ブリーフィングに重要メールを含める",
+  "set_topo_mails_hint": "過去24時間の重要な個人メールを含めます（広告・通知・機密メールは除外）。"
 }

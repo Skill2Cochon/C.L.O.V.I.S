@@ -420,4 +420,6 @@
     <string name="widget_bubble_morning">早安！今天也随时待命。</string>
     <string name="widget_bubble_happy">嗨！很高兴见到你。</string>
     <string name="widget_bubble_evening">晚上好！需要帮忙吗？</string>
+    <string name="use_builtin_server">使用内置服务器</string>
+    <string name="use_builtin_requested">正在切换到内置服务器。</string>
 </resources>

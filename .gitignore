@@ -55,6 +55,10 @@ sauvegardes/
 *.mp3
 *.ogg
 
+# --- Vidéos promo / exports (HyperFrames) ---
+videos/
+*.mp4
+
 # --- tools/ : on garde les scripts, on exclut SDK, modèles et binaires téléchargés ---
 tools/android-sdk/
 tools/sdk-dl/

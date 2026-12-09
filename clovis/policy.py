@@ -1594,6 +1594,8 @@ SETTINGS = {
                                 allow_empty=True),
     # 2.8 : recherches d'actualité ciblées (mots-clés libres séparés par des virgules, ex. « Google, Claude Anthropic »).
     "topo_news_queries": Setting("text", "", low=0, high=300, check=_valid_news_queries),
+    # 2.9 : mails humains importants des 24 dernières heures intégrés au topo oral (sans pubs/notifs/sensibles).
+    "topo_mails": Setting("enum", "on", ON_OFF),
     # 2.8 : voix studio gratuite Google Cloud TTS (Chirp 3: HD Charon FR/EN-GB, plafond mensuel dur à 900k car.).
     "voice_cloud_tts": Setting("enum", "off", ("off", "chirp3")),
     "topo_quiet_ask": Setting("enum", "oui", ("oui", "non")),   # question « Monsieur ? » quand le copilote peut parler
@@ -1643,6 +1645,15 @@ TEXT_ERRORS = {
     "mute_listen_llm_model": "mute_listen_llm_model doit être vide ou un nom de modèle (lettres, chiffres, . _ : / @ + -, 100 au plus)",
     "topo_news_queries": "topo_news_queries : 6 sujets au plus (2 à 60 caractères chacun, séparés par des virgules, sans lien ni @)",
 }
+
+# 2.8/2.9 : réglages de sécurité/modèle verrouillés à l'outil `clovis_settings` (placés ici pour éviter tout nom d'écoute dans agent*.py).
+AGENT_LOCKED_SETTINGS = frozenset({
+    "confirm_mode", "journal_mode", "journal_raw_days", "journal_days",
+    "phone_backend", "onboarding_done", "onboarding_step", "onboarding_replay",
+    "welcome_read", "whatsnew_seen", "llm_provider", "llm_model", "llm_base_url",
+    "llm_backup", "mute_listen_llm_provider", "mute_listen_llm_model",
+    "server_wakelock", "notif_levels", "copilot_apps", "mute_listen_apps",
+})
 
 
 # ---------------------------------------------------------------- nom de l'assistant (lot 4, §3.1)

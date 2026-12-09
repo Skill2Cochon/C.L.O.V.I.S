@@ -420,4 +420,6 @@
     <string name="widget_bubble_morning">Good morning! Ready when you are.</string>
     <string name="widget_bubble_happy">Hey! Good to see you.</string>
     <string name="widget_bubble_evening">Good evening! Need a hand?</string>
+    <string name="use_builtin_server">Use built-in server</string>
+    <string name="use_builtin_requested">Switching to built-in server.</string>
 </resources>

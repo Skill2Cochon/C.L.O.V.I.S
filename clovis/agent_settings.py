@@ -16,7 +16,7 @@ import logging
 import re
 from typing import TYPE_CHECKING
 
-from . import policy, topo_news
+from . import policy
 
 if TYPE_CHECKING:  # pragma: no cover
     from .agent import Agent
@@ -26,13 +26,7 @@ log = logging.getLogger("clovis.settings")
 TOOL_NAME = "clovis_settings"
 ACTIONS = ("list", "set", "add_news_query", "remove_news_query")
 
-LOCKED_SETTINGS = frozenset({
-    "confirm_mode", "journal_mode", "journal_raw_days", "journal_days",
-    "phone_backend", "onboarding_done", "onboarding_step", "onboarding_replay",
-    "welcome_read", "whatsnew_seen", "llm_provider", "llm_model", "llm_base_url",
-    "llm_backup", "mute_listen_llm_provider", "mute_listen_llm_model",
-    "server_wakelock", "notif_levels", "copilot_apps", "mute_listen_apps",
-})
+LOCKED_SETTINGS = policy.AGENT_LOCKED_SETTINGS
 
 ALLOWED_SETTINGS = frozenset(k for k in policy.SETTINGS if k not in LOCKED_SETTINGS)
 
@@ -161,6 +155,7 @@ def run(agent: "Agent", args: dict) -> str:
     query = " ".join(str(args.get("query") or "").split())
     if not query:
         return "Erreur : paramètre `query` manquant."
+    from . import topo_news
     current = list(topo_news.parse_queries(policy.setting(cfg, "topo_news_queries")))
     if action == "add_news_query":
         updated = [*[q for q in current if q.lower() != query.lower()], query]

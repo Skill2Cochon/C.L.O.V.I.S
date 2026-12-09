@@ -1,5 +1,72 @@
 [
  {
+  "version": "2.9",
+  "date": "2026-12-09",
+  "items": [
+   "Fixed cold-start circular import in agent_settings.py that prevented the embedded Python 3.14 server from booting in v2.8.",
+   "Added a 1-tap 'Use built-in server' recovery button (translated into 10 languages) on the Android waiting screen if Termux fails or lacks clovis-server.",
+   "Integrated important human Gmail messages from the last 24h directly into the bilingual FR/EN morning podcast briefing while filtering out no-reply, notifications, bulk mail, promos, and shielding sensitive emails from the LLM."
+  ]
+ },
+ {
+  "version": "2.8",
+  "date": "2026-12-09",
+  "items": [
+   "Post-topo interactive debate: ask Clovis to discuss or expand on topics heard in your morning briefing (`topo` read action with prompt-injection fencing).",
+   "Custom targeted morning news queries (`topo_news_queries`, up to 6 topics fetched via Google News RSS without extra API keys) and self-configuration tool (`clovis_settings`) with locked security guards.",
+   "British butler personality across assistant & morning briefing with full FR/EN parity, plus optional free-tier Google Cloud TTS Chirp 3 HD Charon studio voice (`fr-FR` / `en-GB`, 900k chars/mo hard cap)."
+  ]
+ },
+ {
+  "version": "2.7",
+  "date": "2026-12-09",
+  "items": [
+   "Asymmetric anti-parrot podcast duo for the morning briefing (analytical strategist A vs brisk pragmatic sidekick B) with expressive Gemini voice tones."
+  ]
+ },
+ {
+  "version": "2.6",
+  "date": "2026-12-08",
+  "items": [
+   "Explicit source & date context cues across Calendar, Google Tasks, Open-Meteo, newsletters, and RSS news feeds plus a 'Regenerate briefing' button."
+  ]
+ },
+ {
+  "version": "2.5",
+  "date": "2026-12-08",
+  "items": [
+   "Automatic solo male voice fallback for the morning briefing when Gemini is unavailable, strict respect for disabled approval cards, and sensor-reactive live mascot."
+  ]
+ },
+ {
+  "version": "2.4",
+  "date": "2026-12-07",
+  "items": [
+   "Wake-word phrase training directly from Settings, improved local speaker enrollment, and morning briefing quality refinements."
+  ]
+ },
+ {
+  "version": "2.3",
+  "date": "2026-12-06",
+  "items": [
+   "Streamlined Google Drive briefing sync toggle when drive.file scope is already granted and cold-launch resync for silent meeting recording widget."
+  ]
+ },
+ {
+  "version": "2.2",
+  "date": "2026-12-05",
+  "items": [
+   "Redesigned 4x2 Companion Android widget (Speak / Silent Meeting / Silence in 10 languages) and direct digital assistant role shortcut."
+  ]
+ },
+ {
+  "version": "2.1",
+  "date": "2026-12-04",
+  "items": [
+   "Pocket Companion visual redesign: translucent ruby 3D-morphing mascot, comic-bubble onboarding, 3 native widgets, ambient noise meter, and unified voice enrollment."
+  ]
+ },
+ {
   "version": "2.0",
   "date": "2026-12-03",
   "items": [

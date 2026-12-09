@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "Charon स्टूडियो आवाज़ (Google Cloud)",
   "sf_voice_cloud_off": "फ़ोन की आवाज़ (स्थानीय, मुफ़्त)",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 10 लाख अक्षर/माह मुफ़्त)",
-  "sf_voice_cloud_hint": "Cloud Text-to-Speech पर आपकी Google/Gemini कुंजी उपयोग करता है। 9 लाख अक्षर/माह की कठोर सीमा ($0) और तुरंत स्थानीय फ़ॉलबैक."
+  "sf_voice_cloud_hint": "Cloud Text-to-Speech पर आपकी Google/Gemini कुंजी उपयोग करता है। 9 लाख अक्षर/माह की कठोर सीमा ($0) और तुरंत स्थानीय फ़ॉलबैक.",
+  "set_topo_mails_h": "ब्रीफिंग में महत्वपूर्ण ईमेल",
+  "set_topo_mails_hint": "पिछले 24 घंटों के महत्वपूर्ण व्यक्तिगत ईमेल शामिल करता है (विज्ञापन, सूचनाएँ और संवेदनशील ईमेल फ़िल्टर किए जाते हैं)।"
 }

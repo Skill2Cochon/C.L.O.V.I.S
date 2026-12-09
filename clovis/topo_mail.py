@@ -36,7 +36,8 @@ PERSONAL_MAX = 10       # mails de personnes examinés
 NEWSLETTER_MAX = 6      # newsletters candidates lues
 GET_MAX = 40            # lectures au total (en-têtes puis corps), plafond d'appels
 BODY_MAX = 60000        # caractères de corps gardés (lecture locale)
-WANTED = ("From", "Subject", "Date", "List-Unsubscribe", "List-Id", "In-Reply-To", "References")
+WANTED = ("From", "Subject", "Date", "List-Unsubscribe", "List-Id", "In-Reply-To", "References",
+          "Auto-Submitted", "Precedence")
 LETTER_CATEGORIES = frozenset({"CATEGORY_PROMOTIONS", "CATEGORY_UPDATES", "CATEGORY_SOCIAL", "CATEGORY_FORUMS"})
 HISTORY_LISTS_MAX = 2 * NEWSLETTER_MAX   # 6 candidates x 2 listes Gmail au plus
 REPLY_SUBJECT = re.compile(r"^\s*(?:re|tr|fwd?|antw|aw|wg|rv|sv|vs|ref|réf)\s*(?:\[\d+\])?\s*:", re.I)
@@ -44,6 +45,13 @@ EXCLUDED_LABELS = frozenset({"SENT", "DRAFT", "SPAM", "TRASH"})
 SKIP_CATEGORIES = frozenset({"CATEGORY_PROMOTIONS", *gmail.NOTICE_CATEGORIES})
 RECEIPT_WORDS = frozenset({"recu", "recus", "facture", "factures", "factuur", "invoice", "receipt", "commande", "commandes",
                            "bestelling", "order", "livraison", "bevestiging", "paiement", "payment", "betaling"})
+AUTOMATED_LOCAL_RE = re.compile(
+    r"^(?:no[-_.]?reply|do[-_.]?not[-_.]?reply|ne[-_.]?pas[-_.]?repondre|nepasrepondre|mailer-daemon|postmaster|"
+    r"notifications?|notify|alerts?|newsletters?|marketing|promo(?:tions?)?|updates?|digest|bounces?|automated|"
+    r"auto[-_.]?reply|billing)(?:[._+-].*)?$",
+    re.I,
+)
+AUTOMATED_PRECEDENCE = frozenset({"bulk", "list", "junk", "auto_reply"})
 
 
 @dataclass(frozen=True)
@@ -55,6 +63,7 @@ class RawMail:
     body: str
     date_ms: int
     kind: str   # perso | newsletter
+    important: bool = False
 
 
 @dataclass(frozen=True)
@@ -83,6 +92,22 @@ def _is_receipt(sender: str, subject: str) -> bool:
     return bool(RECEIPT_WORDS.intersection(policy.normalize_words(f"{sender} {subject}")))
 
 
+def _sender_local(sender: str) -> str:
+    found = re.search(r"([A-Za-z0-9_.+-]+)@", sender or "")
+    return found.group(1) if found else ""
+
+
+def _is_automated(sender: str, head: dict[str, str]) -> bool:
+    auto_submitted = (head.get("auto-submitted") or "").strip().lower()
+    if auto_submitted and auto_submitted != "no":
+        return True
+    precedence = (head.get("precedence") or "").strip().lower()
+    if precedence in AUTOMATED_PRECEDENCE:
+        return True
+    local = _sender_local(sender)
+    return bool(local and AUTOMATED_LOCAL_RE.match(local))
+
+
 def contacts_readable(contacts_ok: "bool | Callable[[], bool]") -> bool:
     """Le carnet est-il lisible MAINTENANT ? (booléen fixe, ou fonction évaluée à chaque question ; erreur = non)."""
     try:
@@ -109,6 +134,8 @@ def classify(message: dict, known_sender: Callable[[str], bool], contacts_ok: "b
     head = gmail.headers(message)
     if "list-id" in head or "list-unsubscribe" in head:
         return "newsletter" if contacts_readable(contacts_ok) and _letter_shape(head, mail.subject, labels, pub_label) else ""
+    if _is_automated(mail.sender, head):
+        return ""
     if "INBOX" in labels and not labels & SKIP_CATEGORIES:
         return "perso"
     return ""
@@ -148,13 +175,13 @@ def body_text(message: dict) -> str:
     return neutralize(text, BODY_MAX)
 
 
-def _raw(message: dict, kind: str, body: str) -> RawMail:
+def _raw(message: dict, kind: str, body: str, important: bool = False) -> RawMail:
     mail = gmail.item(message, kind)
     try:
         date_ms = int(message.get("internalDate", 0))
     except (TypeError, ValueError):
         date_ms = 0
-    return RawMail(mail.id, mail.sender, mail.subject, body, date_ms, kind)
+    return RawMail(mail.id, mail.sender, mail.subject, body, date_ms, kind, important=important)
 
 
 def read_mails(auth: GoogleAuth, known_sender: Callable[[str], bool], contacts_ok: "bool | Callable[[], bool]",
@@ -195,7 +222,11 @@ def read_mails(auth: GoogleAuth, known_sender: Callable[[str], bool], contacts_o
                 break
             _, full = _get(auth, f"/messages/{urllib.parse.quote(mid, safe='')}", [("format", "full")])
             calls += 1
-            raw = _raw({**metas[mid], **full}, kind, body_text(full))
+            merged = {**metas[mid], **full}
+            labels = {x for x in (merged.get("labelIds") or ()) if isinstance(x, str)}
+            mail_obj = gmail.item(merged, kind)
+            important = kind == "perso" and (known_sender(mail_obj.sender) or bool(labels & {"IMPORTANT", "STARRED"}))
+            raw = _raw(merged, kind, body_text(full), important=important)
             if kind == "newsletter" and not _proven_letter(raw, full, history, sensitive, contacts_ok):
                 continue
             rows.append(raw)

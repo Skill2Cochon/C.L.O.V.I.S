@@ -1142,5 +1142,7 @@
   "sf_voice_cloud": "Studiostimme Charon (Google Cloud)",
   "sf_voice_cloud_off": "Telefonstimme (lokal, kostenlos)",
   "sf_voice_cloud_chirp3": "Charon HD (Chirp 3 — 1 Mio. Zeichen/Monat frei)",
-  "sf_voice_cloud_hint": "Nutzt deinen Google/Gemini-Schlüssel für Cloud Text-to-Speech. Harte Grenze bei 900.000 Zeichen/Monat (0 $) mit sofortigem Fallback."
+  "sf_voice_cloud_hint": "Nutzt deinen Google/Gemini-Schlüssel für Cloud Text-to-Speech. Harte Grenze bei 900.000 Zeichen/Monat (0 $) mit sofortigem Fallback.",
+  "set_topo_mails_h": "Wichtige E-Mails im Briefing",
+  "set_topo_mails_hint": "Bezieht wichtige persönliche E-Mails der letzten 24 Std. ein (Werbung, Benachrichtigungen und vertrauliche Mails gefiltert)."
 }

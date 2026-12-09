@@ -420,4 +420,6 @@
     <string name="widget_bubble_morning">Доброе утро! Готов к делам.</string>
     <string name="widget_bubble_happy">Привет! Рад тебя видеть.</string>
     <string name="widget_bubble_evening">Добрый вечер! Чем помочь?</string>
+    <string name="use_builtin_server">Использовать встроенный сервер</string>
+    <string name="use_builtin_requested">Переключение на встроенный сервер.</string>
 </resources>
