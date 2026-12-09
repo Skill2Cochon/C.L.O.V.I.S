@@ -36,6 +36,7 @@ class AudioResult:
     jetons: int
     dollars: float
     blocs: int
+    chunks: tuple[tuple[int, float], ...] = ()   # 2.12 : (nb répliques, durée réelle s) par bloc audio pour ancrer les cartes
 
 
 class EngineError(Exception):

@@ -15,12 +15,12 @@ import urllib.parse
 from datetime import date as Date, timedelta
 from typing import Iterable, Sequence
 
-CARDS_MAX = 8
+CARDS_MAX = 10
 ITEMS_MAX = 5
-NEWS_MAX = 3
+NEWS_MAX = 5
 MAX_URL = 512
 SAY_WORDS_PER_S = 2.6   # rythme de parole moyen : sert seulement à répartir le temps entre les cartes
-PAUSE_S = 0.35
+PAUSE_S = 0.24
 
 # Libellés météo de `topo_weather.WMO` (français) -> anglais.
 WMO_EN = {"ciel dégagé": "clear sky", "plutôt dégagé": "mostly clear", "partiellement nuageux": "partly cloudy",
@@ -39,6 +39,14 @@ CALENDAR_WORDS = ("agenda", "rendez-vous", "rendez vous", "rdv", "reunion", "mee
                   "calendrier", "event", "evenement")
 TASK_WORDS = ("tache", "taches", "task", "tasks", "todo", "a faire", "to do", "rappel", "reminder")
 MAIL_WORDS = ("mail", "mails", "email", "emails", "message", "messages", "courriel", "inbox", "boite")
+STOPWORDS = frozenset(
+    "pour dans avec plus tout tous toute toutes cette sont mais faire fait comme aussi bien etre avoir sans entre "
+    "apres avant jour jours demain matin soir hier aujourd etait sera chez vers dont tres peut faut cela notre votre "
+    "leur leurs autre autres meme quand alors donc depuis pendant encore juste vraiment choses chose reste voir "
+    "this that with from have your they them will just more also about today tomorrow morning evening what when "
+    "where which there their been were into over some very really thing things make could would should than then "
+    "only still well here much even back good next last".split()
+)
 
 
 def _is_en(lang: object) -> bool:
@@ -63,7 +71,7 @@ def _clip(text: object, limit: int) -> str:
 
 
 def _words(text: object) -> set[str]:
-    return {w for w in re.findall(r"[a-z0-9]{4,}", _norm(text))}
+    return {w for w in re.findall(r"[a-z0-9]{4,}", _norm(text)) if w not in STOPWORDS}
 
 
 def _hits(flat: str, tokens: set[str], keys: Iterable[str]) -> int:
@@ -266,24 +274,83 @@ def snapshot_from_collected(day: Date, facts: object, plan: object, lang: object
 
 
 # ------------------------------------------------------------------ segments (qui parle de quelle carte, et quand)
-def spoken_rows(script: object, include_mails: bool) -> list[tuple[str, str]]:
-    """(partie, texte) dans l'ordre exact de `topo_script.spoken_lines` : la voix et la page ne se décalent jamais."""
+def spoken_tagged(script: object, include_mails: bool) -> list[tuple[str, str, str]]:
+    """(partie, texte, sujet) dans l'ordre exact de `topo_script.spoken_lines` pour caler chaque réplique sur sa carte."""
     from .topo_script import mails_sentence   # import tardif : topo_script importe beaucoup
     said = [r for r in script.repliques if r.partie != "mails"]
-    rows = [(r.partie, r.texte) for r in said]
+    rows = [(r.partie, r.texte, getattr(r, "sujet", "") or "") for r in said]
     spots = [i for i, r in enumerate(said) if r.partie == "ouverture"]
     at = spots[-1] + 1 if spots else 0
     if include_mails and getattr(script, "mail_lines", ()):
         for offset, rep in enumerate(script.mail_lines):
-            rows.insert(at + offset, ("mails", rep.texte))
+            rows.insert(at + offset, ("mails", rep.texte, "mails"))
     elif script.mails > 0:
-        rows.insert(at, ("mails", mails_sentence(script.mails, getattr(script, "lang", "fr"))))
+        rows.insert(at, ("mails", mails_sentence(script.mails, getattr(script, "lang", "fr")), "mails"))
     return rows
+
+
+def spoken_rows(script: object, include_mails: bool) -> list[tuple[str, str]]:
+    """(partie, texte) dans l'ordre exact de `topo_script.spoken_lines` : la voix et la page ne se décalent jamais."""
+    return [(part, text) for part, text, _ in spoken_tagged(script, include_mails)]
+
+
+def _pool_for_part(part: str, ids: Sequence[str]) -> list[str]:
+    """Cartes autorisées pour cette partie : empêche un mot banal d'allumer une actu pendant l'ouverture ou inversement."""
+    if part == "mails":
+        return ["mails"] if "mails" in ids else []
+    if part == "discussion2":
+        news = [cid for cid in ids if cid.startswith("news-")]
+        return news or list(ids)
+    if part in ("discussion1", "rappel"):
+        plan = [cid for cid in ("calendar", "tasks") if cid in ids]
+        return plan or (["weather"] if "weather" in ids else [cid for cid in ids if cid != "mails"] or list(ids))
+    if part in ("ouverture", "liens"):
+        core = [cid for cid in ("weather", "calendar", "tasks") if cid in ids]
+        return core or [cid for cid in ids if cid != "mails"] or list(ids)
+    return list(ids)
+
+
+def _row_weight(text: str) -> float:
+    words = len(re.findall(r"\S+", text))
+    pauses = len(re.findall(r"[.!?…]+", text)) * 0.22 + text.count(",") * 0.10
+    return max(0.55, words / SAY_WORDS_PER_S + pauses + PAUSE_S)
+
+
+def _allocate_times(weights: Sequence[float], total: float,
+                    chunks: Sequence[tuple[int, float]]) -> list[tuple[float, float]]:
+    """Répartit [0, total] sur chaque réplique ; quand les durées réelles des blocs Gemini sont connues, ancre chaque bloc."""
+    valid_chunks = (
+        bool(chunks)
+        and sum(int(n) for n, _ in chunks) == len(weights)
+        and all(int(n) > 0 and float(s) > 0 for n, s in chunks)
+    )
+    out: list[tuple[float, float]] = []
+    if valid_chunks:
+        raw_total = sum(float(s) for _, s in chunks) or 1.0
+        chunk_scale = total / raw_total
+        idx, cursor = 0, 0.0
+        for count, sec in chunks:
+            block_dur = float(sec) * chunk_scale
+            sub = weights[idx:idx + int(count)]
+            idx += int(count)
+            sub_scale = block_dur / (sum(sub) or 1.0)
+            for w in sub:
+                end = cursor + w * sub_scale
+                out.append((cursor, end))
+                cursor = end
+        return out
+    scale = total / (sum(weights) or 1.0)
+    cursor = 0.0
+    for w in weights:
+        end = cursor + w * scale
+        out.append((cursor, end))
+        cursor = end
+    return out
 
 
 def _default_card(part: str, ids: Sequence[str]) -> str:
     order = {"ouverture": ("weather", "calendar", "tasks"), "discussion1": ("calendar", "tasks", "weather"),
-             "liens": ("calendar", "tasks", "news-0"), "discussion2": ("news-0", "news-1", "news-2"),
+             "liens": ("calendar", "tasks", "news-0"), "discussion2": ("news-0", "news-1", "news-2", "news-3", "news-4"),
              "rappel": ("tasks", "calendar", "weather"), "mails": ("mails",)}.get(part, ())
     for cid in order:
         if cid in ids:
@@ -291,59 +358,75 @@ def _default_card(part: str, ids: Sequence[str]) -> str:
     return ids[0] if ids else ""
 
 
-def build_segments(rows: Sequence[tuple[str, str]], cards: Sequence[dict], duration_s: float) -> list[dict]:
+def build_segments(rows: Sequence[tuple], cards: Sequence[dict], duration_s: float,
+                   chunks: Sequence[tuple[int, float]] = ()) -> list[dict]:
     """Tranches `{card_id, start_s, end_s, partie}` couvrant [0, durée] : chaque réplique va à la carte dont elle parle."""
     ids = [c["id"] for c in cards]
     if not ids or not rows:
         return []
+    tagged = [(row[0], row[1], row[2] if len(row) > 2 else "") for row in rows]
     keys = {c["id"]: tuple(c.get("keywords") or ()) for c in cards}
-    weights = [max(1.2, len(re.findall(r"\S+", text)) / SAY_WORDS_PER_S) + PAUSE_S for _, text in rows]
+    weights = [_row_weight(text) for _, text, _ in tagged]
     total = max(1.0, float(duration_s))
-    scale = total / sum(weights)
-    out: list[dict] = []
-    cursor, prev_card, prev_part, news_turn = 0.0, "", "", -1
-    for (part, text), weight in zip(rows, weights):
-        flat = _norm(text)
-        tokens = set(re.findall(r"[a-z0-9]+", flat))
-        if part == "mails" and "mails" in ids:
-            pick = "mails"
+    spans = _allocate_times(weights, total, chunks)
+    picks: list[str] = []
+    locked: list[bool] = []
+    prev_card, prev_part, news_turn = "", "", -1
+    for part, text, sujet in tagged:
+        if sujet and sujet in ids:
+            pick, is_locked = sujet, True
+        elif part == "mails" and "mails" in ids:
+            pick, is_locked = "mails", True
         else:
-            scores = {cid: _hits(flat, tokens, ks) for cid, ks in keys.items() if cid != "mails" or part == "mails"}
-            if part == "discussion2":   # une brève par discussion : on avance d'une carte d'actualité à chaque nouvelle brève
-                news = [cid for cid in ids if cid.startswith("news-")]
-                best = max(news, key=lambda cid: scores.get(cid, 0), default="")
+            is_locked = False
+            flat = _norm(text)
+            tokens = set(re.findall(r"[a-z0-9]+", flat))
+            pool = _pool_for_part(part, ids)
+            scores = {cid: _hits(flat, tokens, keys.get(cid, ())) for cid in pool}
+            if part == "discussion2":
+                best = max(pool, key=lambda cid: scores.get(cid, 0), default="")
                 if best and scores.get(best, 0) > 0:
                     pick = best
-                elif prev_part == "discussion2" and prev_card:
+                elif prev_part == "discussion2" and prev_card in pool:
                     pick = prev_card
                 else:
                     news_turn += 1
-                    pick = news[min(news_turn, len(news) - 1)] if news else _default_card(part, ids)
+                    pick = pool[min(news_turn, len(pool) - 1)] if pool else _default_card(part, ids)
             else:
-                best = max(scores, key=lambda cid: scores[cid], default="")
-                if best and scores[best] > 0:
+                best = max(pool, key=lambda cid: (scores.get(cid, 0), cid == prev_card), default="")
+                top = scores.get(best, 0) if best else 0
+                cur = scores.get(prev_card, 0) if prev_card in pool else 0
+                if top > 0 and (prev_card not in pool or top > cur):
                     pick = best
-                elif part == prev_part and prev_card and prev_card != "mails":
+                elif top > 0 and prev_card in pool:
+                    pick = prev_card
+                elif part == prev_part and prev_card in pool:
                     pick = prev_card
                 else:
-                    pick = _default_card(part, ids)
-        start, end = cursor, cursor + weight * scale
-        cursor = end
+                    pick = _default_card(part, pool)
+        picks.append(pick)
+        locked.append(is_locked)
+        prev_card, prev_part = pick, part
+    for i in range(1, len(picks) - 1):   # lisse un saut isolé sur une seule réplique libre (jamais sur un sujet fixe)
+        if not locked[i] and tagged[i - 1][0] == tagged[i][0] == tagged[i + 1][0] and picks[i - 1] == picks[i + 1] != picks[i]:
+            picks[i] = picks[i - 1]
+    out: list[dict] = []
+    for (part, _, _), pick, (start, end) in zip(tagged, picks, spans):
         if out and out[-1]["card_id"] == pick:
             out[-1]["end_s"] = round(end, 1)
         else:
             out.append({"card_id": pick, "start_s": round(start, 1), "end_s": round(end, 1), "partie": part})
-        prev_card, prev_part = pick, part
     if out:
         out[0]["start_s"] = 0.0
         out[-1]["end_s"] = round(total, 1)
     return out
 
 
-def finalize_brief(snapshot: dict, script: object, include_mails: bool, duration_s: float) -> dict:
+def finalize_brief(snapshot: dict, script: object, include_mails: bool, duration_s: float,
+                   chunks: Sequence[tuple[int, float]] = ()) -> dict:
     """Brouillon + script + durée réelle de l'audio -> fichier du jour (sans les mots-clés internes)."""
     cards = [dict(c) for c in snapshot.get("cards", [])]
-    segments = build_segments(spoken_rows(script, include_mails), cards, duration_s)
+    segments = build_segments(spoken_tagged(script, include_mails), cards, duration_s, chunks=chunks)
     for card in cards:
         card.pop("keywords", None)
     return {"date": snapshot.get("date", ""), "window_from": snapshot.get("window_from", ""),

@@ -53,29 +53,29 @@ _IN_TOKENS = ("total_input_tokens", "input_tokens", "prompt_token_count")
 
 # Les 10 tons fermés (§ 19.2) -> consigne de style FIXE, en français.
 TONS = {
-    "neutre": "Parle d'un ton naturel, fluide et rythmé, comme un animateur de podcast à l'aise.",
-    "chaleureux": "Parle avec une complicité chaleureuse et vivante, avec un vrai sourire dans la voix.",
-    "curieux": "Parle avec une curiosité vive et malicieuse, comme quelqu'un qui creuse un angle inattendu.",
-    "pensif": "Parle d'un ton analytique et posé, légèrement ralenti, comme en formulant une déduction fine.",
+    "neutre": "Parle d'un ton naturel, vif et direct, comme dans une vraie discussion autour d'un café.",
+    "chaleureux": "Parle avec une complicité chaleureuse, simple et vivante, avec le sourire dans la voix.",
+    "curieux": "Parle avec une curiosité spontanée et vive, comme quelqu'un qui relance une idée sur le vif.",
+    "pensif": "Parle d'un ton posé mais vif et naturel, comme en réfléchissant tout haut avec un ami.",
     "amuse": "Parle d'un ton pince-sans-rire et taquin, avec une pointe d'ironie légère et le sourire en coin.",
     "surpris": "Parle avec une surprise franche et spontanée, un rythme plus vif et une intonation qui monte.",
-    "sceptique": "Parle d'un ton dubitatif, malicieux et un peu piquant, comme en jouant l'avocat du diable.",
-    "enthousiaste": "Parle avec de l'allant, du relief et une énergie communicative de podcast, sans crier.",
-    "rassurant": "Parle d'un ton calme, lucide et apaisant, avec une assurance tranquille.",
-    "serieux": "Parle d'un ton net, incisif et concentré, en allant droit au but sans lourdeur.",
+    "sceptique": "Parle d'un ton dubitatif, malicieux et un peu piquant, en jouant le contradicteur sans lourdeur.",
+    "enthousiaste": "Parle avec de l'allant, du relief et une énergie naturelle de conversation, sans crier.",
+    "rassurant": "Parle d'un ton calme, simple et rassurant, sans faire de discours.",
+    "serieux": "Parle d'un ton net, franc et direct, en allant droit au fait sans lourdeur.",
 }
 
 TONS_EN = {
-    "neutre": "Speak in a natural, fluid and well-paced British podcast tone.",
-    "chaleureux": "Speak with warm, lively camaraderie and a genuine smile in the voice.",
-    "curieux": "Speak with sharp, playful curiosity, probing an unexpected angle.",
-    "pensif": "Speak in an analytical, measured tone, slightly unhurried as if forming a crisp deduction.",
+    "neutre": "Speak in a natural, crisp and conversational British tone, as if chatting over coffee.",
+    "chaleureux": "Speak with warm, relaxed camaraderie and a genuine smile in the voice.",
+    "curieux": "Speak with sharp, spontaneous curiosity, throwing out an idea on the spot.",
+    "pensif": "Speak in a thoughtful yet natural, brisk tone, thinking aloud with a friend.",
     "amuse": "Speak in a dry, deadpan, gently teasing tone with subtle irony and a wry smile.",
     "surpris": "Speak with genuine, spontaneous surprise, quicker pace and rising intonation.",
-    "sceptique": "Speak in a doubtful, witty and slightly pointed tone, playing devil's advocate.",
-    "enthousiaste": "Speak with upbeat drive, energy and crisp podcast momentum without shouting.",
-    "rassurant": "Speak in a calm, lucid and reassuring tone with quiet poise.",
-    "serieux": "Speak in a crisp, incisive and focused tone, cutting straight to the point.",
+    "sceptique": "Speak in a doubtful, witty and slightly pointed tone, pushing back casually.",
+    "enthousiaste": "Speak with upbeat drive, energy and crisp momentum without sounding rehearsed.",
+    "rassurant": "Speak in a calm, simple and reassuring tone without lecturing.",
+    "serieux": "Speak in a crisp, candid and direct tone, cutting straight to the point.",
 }
 
 Transport = Callable[[str, dict, bytes, float], "tuple[int, bytes]"]
@@ -297,6 +297,7 @@ class GeminiEngine:
             privacy.private_dir(workdir)
             stats = {"jetons": 0, "micro": 0}
             datas: list[bytes] = []
+            chunks: list[tuple[int, float]] = []
             fmt = "mp3"
             for index, block in enumerate(parts):
                 if index == 0:
@@ -309,6 +310,10 @@ class GeminiEngine:
                 else:
                     audio, _ = self._fetch(block, fmt, key, today, stats, workdir, False, lang=lang)
                 datas.append(audio)
+                try:
+                    chunks.append((len(block), float(topo_audio.assemble([audio])[2])))
+                except ValueError:
+                    chunks.append((len(block), max(1.0, sum(_words(line.texte) for line in block) / WORDS_PER_SECOND)))
                 done = index + 1
             try:
                 data, kind, seconds = topo_audio.assemble(datas)
@@ -329,7 +334,8 @@ class GeminiEngine:
                     path.unlink()
                 except OSError:
                     pass
-        return AudioResult(out_path, kind, int(round(seconds)), len(data), stats["jetons"], stats["micro"] / 1_000_000, len(parts))
+        return AudioResult(out_path, kind, int(round(seconds)), len(data), stats["jetons"], stats["micro"] / 1_000_000,
+                           len(parts), tuple(chunks))
 
 
 _MEMORY_BOOK = topo_cost.CostBook(None)

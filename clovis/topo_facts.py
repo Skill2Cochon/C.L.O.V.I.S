@@ -54,6 +54,7 @@ class Replique:
     qui: str
     texte: str
     ton: str = "neutre"
+    sujet: str = ""   # 2.12 : carte cible exacte (ex. "news-0", "mails", "calendar", "tasks") pour une synchro fidèle à l'écran
 
 
 @dataclass(frozen=True)
@@ -360,7 +361,7 @@ def compose_important_mails(plan: MailPlan, mode: str, lang: str = "fr") -> tupl
         closer = ("Just ask if you'd like me to read any of them in full or draft a reply." if is_en
                   else "Demande-moi si tu veux en lire un en entier ou y répondre.")
         rows.append((closer_who, closer, "chaleureux"))
-    return tuple(Replique(0, "mails_spoken", who, text, ton) for who, text, ton in rows)
+    return tuple(Replique(0, "mails_spoken", who, text, ton, sujet="mails") for who, text, ton in rows)
 
 
 # ------------------------------------------------------------------ faits et longueur

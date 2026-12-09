@@ -173,14 +173,16 @@ def test_news_prefix_and_play_now_force_regenerate(tmp_path, monkeypatch):
 
 
 def test_asymmetric_duo_anti_parrot_prompts_and_expressive_tones():
-    from clovis import topo_gemini, topo_prompts
+    from clovis import topo_facts, topo_gemini, topo_prompts
     assert "anti-perroquet" in topo_prompts.SYSTEM.lower()
     assert "ne répète" in topo_prompts.SYSTEM.lower()
-    assert "stratège" in topo_prompts.VOICES["duo"] and "taquine" in topo_prompts.VOICES["duo"]
-    assert "brève" in topo_prompts.PART_TEXT["discussion2"].lower() and "concis" in topo_prompts.PART_TEXT["discussion2"].lower()
+    assert "brainstorment" in topo_prompts.VOICES["duo"] and "taquine" in topo_prompts.VOICES["duo"]
+    assert "pompeux" in topo_prompts.SYSTEM.lower() and "pompeux" in topo_prompts.PART_TEXT["discussion2"].lower()
+    assert "brève" in topo_prompts.PART_TEXT["discussion2"].lower() and "ping-pong" in topo_prompts.SYSTEM.lower()
     assert "\u2014" not in topo_prompts.SYSTEM
     for val in topo_gemini.TONS.values():
         assert len(val) > 10 and "\u2014" not in val and "<" not in val
+        assert not topo_facts.is_sensitive(val)
     assert "pince-sans-rire" in topo_gemini.TONS["amuse"]
 
 
@@ -199,7 +201,7 @@ def test_context_notes_include_duo_dynamic_only_for_duo_debates():
     plans_duo = topo_script.plan_parts(facts_duo)
     disc_duo = [p for p in plans_duo if p.name == "discussion1"][0]
     notes_duo = topo_script._context_notes(disc_duo, facts_duo)
-    assert "Dynamique duo" in notes_duo and "ne répète jamais" in notes_duo
+    assert "Réflexe brainstorming" in notes_duo and "zéro broderie" in notes_duo
     assert "chaleureux" not in notes_duo and "curieux" not in notes_duo
 
     facts_solo = topo_facts.build_facts(

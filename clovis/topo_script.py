@@ -92,6 +92,7 @@ class PartPlan:
     payload: dict
     source: str = ""
     brief: Brief | None = None   # la brève de cette partie (discussion2) : ses mots et nombres ne valent que là
+    sujet: str = ""              # 2.12 : carte visuelle associée (ex. "news-0", "calendar", "tasks")
 
 
 @dataclass(frozen=True)
@@ -161,28 +162,30 @@ def plan_parts(facts: Facts, mail_words: int = 0) -> list[PartPlan]:
     linked = {key: base[key] for key in LINK_MATTERS if base[key]}
     has_links = has_plan and len(linked) >= 2
     base_words = facts.matiere_mots - sum(words_of(f"{b.titre} {b.resume}") for b in facts.breves)
-    pending: list[tuple[str, float, dict, str, Brief | None]] = []
+    pending: list[tuple[str, float, dict, str, Brief | None, str]] = []
+    d1_sujet = "calendar" if facts.agenda and not facts.taches else ("tasks" if facts.taches and not facts.agenda else "")
     if base_words > 0:
         shares = ((OPENING_SHARE, DISCUSS_SHARE, LINKS_SHARE) if has_links else (0.5, 0.5, 0.0)) if has_plan else (1.0, 0.0, 0.0)
         pending.append(("ouverture", base_words * shares[0], {**plain, "meteo": base["meteo"], "agenda": base["agenda"],
-                                                              "taches": base["taches"]}, "", None))
+                                                              "taches": base["taches"]}, "", None, ""))
         if has_plan:
-            pending.append(("discussion1", base_words * shares[1], {"agenda": base["agenda"], "taches": base["taches"]}, "", None))
+            pending.append(("discussion1", base_words * shares[1], {"agenda": base["agenda"], "taches": base["taches"]}, "", None, d1_sujet))
         if has_links:
-            pending.append(("liens", base_words * shares[2], linked, "", None))
-    for brief in facts.breves:
+            pending.append(("liens", base_words * shares[2], linked, "", None, ""))
+    for idx, brief in enumerate(facts.breves):
         pending.append(("discussion2", float(words_of(f"{brief.titre} {brief.resume}")),
-                        {"breve": {"titre": brief.titre, "resume": brief.resume}}, brief.source, brief))
+                        {"breve": {"titre": brief.titre, "resume": brief.resume}}, brief.source, brief, f"news-{idx}"))
     musts = [a for a in base["agenda"] if a["jour"] == facts.date]
     dues = [t for t in base["taches"] if t["echeance"] and t["echeance"] <= facts.date]
     if pending and (musts or dues):
-        pending.append(("rappel", 0.0, {"agenda_aujourdhui": musts, "taches_du_jour": dues}, "", None))
+        r_sujet = "calendar" if musts and not dues else ("tasks" if dues and not musts else "")
+        pending.append(("rappel", 0.0, {"agenda_aujourdhui": musts, "taches_du_jour": dues}, "", None, r_sujet))
     total_target = max(0, facts.cible_mots)
-    weights = sum(w for _, w, _, _, _ in pending) or 1.0
+    weights = sum(w for _, w, _, _, _, _ in pending) or 1.0
     plans = []
-    for name, weight, payload, source, brief in pending:
+    for name, weight, payload, source, brief, sujet in pending:
         target = total_target * RAPPEL_SHARE if name == "rappel" else total_target * (1 - RAPPEL_SHARE) * weight / weights
-        plans.append(PartPlan(name, max(MIN_PART_WORDS, round(target)), payload, source, brief))
+        plans.append(PartPlan(name, max(MIN_PART_WORDS, round(target)), payload, source, brief, sujet))
     return plans
 
 
@@ -267,7 +270,7 @@ def _context_notes(plan: PartPlan, facts: Facts) -> str:
         if "breve" in keys:
             notes.append("`breve` = external brief (news or newsletter, separate from the personal calendar).")
         if facts.mode == "duo" and plan.name in ("discussion1", "liens", "discussion2"):
-            notes.append("Duo rule: A analyses coolly, B challenges with pragmatic wit; never repeat what the other just said and stay brief.")
+            notes.append("Brainstorming rule: A throws out one crisp point or hunch, B jumps straight in to test or counter it; fast 1-2 sentence turns, zero lecturing, zero filler.")
         return "Context cues:\n- " + "\n- ".join(notes)
     notes = [
         f"Date du jour : {facts.jour} {facts.date} ; demain : {facts.JOURS[tomorrow.weekday()] if hasattr(facts, 'JOURS') else ['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'][tomorrow.weekday()]} {tomorrow.isoformat()}."
@@ -284,7 +287,7 @@ def _context_notes(plan: PartPlan, facts: Facts) -> str:
     if "breve" in keys:
         notes.append("`breve` = information externe (actualité ou newsletter, distincte de l'agenda personnel).")
     if facts.mode == "duo" and plan.name in ("discussion1", "liens", "discussion2"):
-        notes.append("Dynamique duo : A analyse avec sang-froid, B bouscule ou pique avec pragmatisme ; ne répète jamais ce que l'autre vient de dire et reste bref.")
+        notes.append("Réflexe brainstorming : A lance une info nette ou une piste concrète, B rebondit au quart de tour avec un doute, un exemple ou une parade ; échanges courts (1 à 2 phrases), zéro exposé récité, zéro broderie.")
     return "Repères de contexte :\n- " + "\n- ".join(notes)
 
 
@@ -359,16 +362,16 @@ def _write_part(plan: PartPlan, facts: Facts, allowed: Allowed, chat: Chat, conf
     return None, removed
 
 
-def _spoken_words(parts: list[tuple[str, list[Row]]]) -> int:
+def _spoken_words(parts: Sequence[tuple]) -> int:
     """Mots dits : la partie « mails » n'est pas dite, elle ne compte pas."""
-    return sum(words_of(t) for name, rows in parts if name != "mails" for _, t, _ in rows)
+    return sum(words_of(t) for _, rows, *_ in parts if _ != "mails" for _, t, _ in rows)
 
 
-def _trim(parts: list[tuple[str, list[Row]]], limit: int) -> int:
+def _trim(parts: list[tuple], limit: int) -> int:
     """Coupe les dernières répliques (dernière discussion2, puis liens, discussion1, ouverture) ; `rappel` et `mails` restent."""
     cut = 0
     for target in ("discussion2", "liens", "discussion1", "ouverture"):
-        for name, rows in reversed(parts):
+        for name, rows, *_ in reversed(parts):
             while name == target and len(rows) > 1 and _spoken_words(parts) > limit:
                 rows.pop()
                 cut += 1
@@ -385,7 +388,7 @@ def write(facts: Facts, mails: tuple[Replique, ...], chat: Chat, config: dict, b
     if not plans and not mails:
         return WriteResult(None, stats, "vide")
     allowed, context, done = allowed_for(facts), [], []
-    written: list[tuple[str, list[Row]]] = []
+    written: list[tuple[str, list[Row], str]] = []
     kept_mails: list[Row] = [(r.qui, r.texte, r.ton) for r in mails]
     retirees = 0
     try:
@@ -394,24 +397,24 @@ def write(facts: Facts, mails: tuple[Replique, ...], chat: Chat, config: dict, b
             retirees += removed
             if rows is None:
                 continue
-            written.append((plan.name, rows))
+            written.append((plan.name, rows, plan.sujet))
             context = (context + rows)[-CONTEXT_REPLIES:]
             done.append(plan.name if not plan.source else "brève")
             if plan.name == "ouverture" and mails:
-                written.append(("mails", kept_mails))
+                written.append(("mails", kept_mails, "mails"))
     except TopoModelError as error:
         return WriteResult(None, replace(stats, appels=budget.write, retirees=retirees), error.code)
-    if plans and not any(name != "mails" for name, _ in written):
+    if plans and not any(name != "mails" for name, _, _ in written):
         return WriteResult(None, replace(stats, appels=budget.write, retirees=retirees), "ecriture")
-    if mails and not any(name == "mails" for name, _ in written):
-        written.insert(0, ("mails", kept_mails))
+    if mails and not any(name == "mails" for name, _, _ in written):
+        written.insert(0, ("mails", kept_mails, "mails"))
     retirees += _trim(written, int(facts.cible_mots * OVER))
     out, order = [], []
-    for name, rows in written:
+    for name, rows, sujet in written:
         if name not in order:
             order.append(name)
         for who, text, tone in rows:
-            out.append(Replique(len(out) + 1, name, who, text, tone))
+            out.append(Replique(len(out) + 1, name, who, text, tone, sujet=sujet))
     total = sum(words_of(r.texte) for r in out if r.partie != "mails")
     stats = replace(stats, appels=budget.write, mots=total, retirees=retirees, repliques=len(out))
     log.info("topo auto : ecriture (appels %d, mots %d, cible %d, retirees %d)", stats.appels, stats.mots, stats.cible, stats.retirees)

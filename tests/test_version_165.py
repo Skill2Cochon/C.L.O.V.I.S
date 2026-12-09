@@ -22,7 +22,7 @@ def test_version_file_is_one_well_formed_line():
     raw = VERSION_FILE.read_bytes()
     assert raw.endswith(b"\n") and b"\r" not in raw and raw.count(b"\n") == 1
     assert re.fullmatch(r"[0-9]+\.[0-9]+", raw.decode().strip())
-    assert version.VERSION == raw.decode().strip() == "2.11"
+    assert version.VERSION == raw.decode().strip() == "2.12"
 
 
 def test_version_code_formula_and_growth():
@@ -40,6 +40,7 @@ def test_version_code_formula_and_growth():
     assert version.version_code("2.9") == 1009
     assert version.version_code("2.10") == 1010
     assert version.version_code("2.11") == 1011
+    assert version.version_code("2.12") == 1012
     assert version.version_code("1.61") == 61
     order = ["1.9", "1.10", "1.65", "1.99", "2.0", "2.1", "10.0"]
     codes = [version.version_code(v) for v in order]

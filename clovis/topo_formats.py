@@ -32,23 +32,23 @@ def style(fmt: str, part: str | None = None, mode: str = "duo", lang: str = "fr"
                 return "Critique: lucid solo monologue questioning the day's schedule and the strength of each news item, never judging a person."
             if fmt == "debat":
                 return "Debate: nuanced solo monologue weighing pros and cons of THIS item, every point anchored to a fact in the data."
-            return "Analysis: crisp, incisive and analytical solo podcast, brief facts first then sharp insight without filler."
+            return "Analysis: direct, candid solo voice note, facts first then practical insight without fluff."
         if fmt == "critique":
             return "Critique: B challenges the day's organisation and the strength of the news items, never judging a person."
         if fmt == "debat":
             return "Debate: A and B argue two opposing readings of THIS item, every argument tied to a named fact."
-        return "Analysis: asymmetric, witty and intelligent duo where the two hosts play complementary roles (A analytical strategist, B sharp, pragmatic and teasing sidekick); brief facts first, real debate next, zero repetition between A and B."
+        return "Analysis: live, candid brainstorming duo where the two hosts bounce quick ideas off each other; bare facts first, short natural ping-pong next, zero pompous tone and zero repetition between A and B."
     if mode == "solo":
         if fmt == "critique":
             return "Critique : monologue lucide qui questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."
         if fmt == "debat":
             return "Débat : monologue nuancé qui pèse le pour et le contre de CETTE brève, chaque argument rattaché à un fait des données."
-        return "Analyse : format podcast solo concis, vif et analytique, infos brèves puis éclairage pertinent sans remplissage."
+        return "Analyse : format solo vif, direct et naturel, infos sèches d'abord puis réflexion concrète sans remplissage."
     if fmt == "critique":
         return "Critique : B questionne l'organisation de la journée et la solidité des brèves, jamais de jugement sur une personne."
     if fmt == "debat":
         return "Débat : A et B défendent deux lectures opposées de CETTE brève, chaque argument rattaché à un fait des données."
-    return "Analyse : duo asymétrique vif et intelligent où les deux hôtes jouent des rôles complémentaires (A stratège et analytique, B complice pragmatique et taquine) ; infos brèves d'abord, vrai débat pertinent ensuite, zéro répétition entre A et B."
+    return "Analyse : vrai brainstorming vif et naturel où les deux hôtes réfléchissent à voix haute (A direct et concret, B vive et taquine) ; infos brutes d'abord, ping-pong court ensuite, zéro ton pompeux ni répétition entre A et B."
 
 
 def mode_of(fmt: str) -> str:

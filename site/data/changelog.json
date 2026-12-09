@@ -1,5 +1,13 @@
 [
  {
+  "version": "2.12",
+  "date": "2026-12-09",
+  "items": [
+   "Exact Morning Brief card-to-voice sync: expanded news cards to all 5 items (`news-0..4`), tagged each spoken block with its exact target subject, anchored segment timing to actual per-chunk Gemini audio durations, and added stopword/hysteresis smoothing against off-topic jumps.",
+   "Reworked FR/EN podcast prompts and voice tones into brisk, natural, zero-fluff live brainstorming instead of scripted corporate summaries."
+  ]
+ },
+ {
   "version": "2.11",
   "date": "2026-12-09",
   "items": [

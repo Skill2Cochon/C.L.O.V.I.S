@@ -439,3 +439,57 @@ def test_play_now_recovers_after_budget_failure_and_brief_view_exposes_error(tmp
 def test_error_text_helper_of_the_page():
     out = run_js("""return ["budget", "quota", "cle_refusee", "inconnu", null].map(tbErrorText);""")
     assert out == ["tb_err_budget", "topo_auto_quota", "topo_auto_badkey", "topo_auto_other", "topo_auto_other"]
+
+
+# ---------------------------------------------------------------- synchro exacte (2.12)
+def test_five_news_briefs_produce_five_news_cards():
+    five = tuple(Brief(f"Source {i}", f"Sujet {i}", f"Résumé détaillé {i} sur un événement précis.") for i in range(5))
+    snap = topo_brief.snapshot_from_collected(DAY, facts(breves=five), MailPlan(), "fr")
+    ids = [c["id"] for c in snap["cards"]]
+    assert ids == ["weather", "calendar", "tasks", "news-0", "news-1", "news-2", "news-3", "news-4"]
+
+
+def test_stopwords_do_not_jump_from_personal_section_to_news():
+    five = tuple(Brief("Média", f"Programme pour demain jour {i}", "Plusieurs choses demain.") for i in range(5))
+    snap = topo_brief.snapshot_from_collected(DAY, facts(breves=five), MailPlan(), "fr")
+    rows = [("ouverture", "Bonjour, demain pour la pluie il fait frais."),
+            ("discussion1", "Avec les tâches pour aujourd'hui, rien de compliqué.")]
+    segs = topo_brief.build_segments(rows, snap["cards"], 40)
+    assert all(not s["card_id"].startswith("news-") for s in segs)
+
+
+def test_write_tags_sujet_and_finalize_brief_locks_each_news_card_with_chunks():
+    from clovis.topo_extract import CallBudget
+    from tests.topo_auto_harness import FakeModel
+    five = tuple(Brief(f"Presse {i}", f"Titre {i}", f"Fait marquant numéro {i} sans ambiguïté.") for i in range(5))
+    f = facts(agenda=(), taches=(TaskItem("Payer facture", "2026-12-09"),), breves=five)
+    built_facts = topo_facts.build_facts(DAY, f.meteo, f.agenda, f.taches, f.breves, "duo")
+    result = topo_script.write(built_facts, (), FakeModel(), {}, CallBudget(lambda: 0.0))
+    assert result.script is not None
+    tagged_news = [r.sujet for r in result.script.repliques if r.partie == "discussion2"]
+    assert all(s.startswith("news-") for s in tagged_news)
+    for idx in range(5):
+        assert f"news-{idx}" in tagged_news
+    snap = topo_brief.snapshot_from_collected(DAY, f, MailPlan(), "fr")
+    brief = topo_brief.finalize_brief(snap, result.script, False, 120.0)
+    segs = brief["segments"]
+    assert [s["card_id"] for s in segs if s["card_id"].startswith("news-")] == [f"news-{i}" for i in range(5)]
+    assert abs(sum(s["end_s"] - s["start_s"] for s in segs) - 120.0) <= 0.2
+
+    chunk_rows = [("ouverture", "Mot un", "weather"), ("discussion2", "Actu deux.", "news-0"), ("discussion2", "Actu trois.", "news-1")]
+    chunk_segs = topo_brief.build_segments(chunk_rows, snap["cards"], 120.0, chunks=((1, 40.0), (2, 80.0)))
+    assert [s["end_s"] for s in chunk_segs] == [40.0, 80.0, 120.0]
+
+
+def test_smoothing_removes_isolated_single_reply_hop_and_gemini_fills_chunks(tmp_path):
+    cards = [{"id": "weather", "keywords": ["pluie"]}, {"id": "tasks", "keywords": ["pain"]}]
+    rows = [("ouverture", "Il y a de la pluie aujourd'hui.", ""),
+            ("ouverture", "Acheter du pain semble secondaire.", ""),
+            ("ouverture", "Bref, prends ton manteau pour la pluie.", "")]
+    segs = topo_brief.build_segments(rows, cards, 30)
+    assert [s["card_id"] for s in segs] == ["weather"]
+
+    from tests.test_topo_gemini import answer, long_lines, make, mp3, run
+    engine, _, _, work, out = make(tmp_path, answer(mp3(1)), answer(mp3(2, 20)))
+    res = run(engine, long_lines(), out, work)
+    assert len(res.chunks) == 2 and [c[0] for c in res.chunks] == [1, 1] and all(c[1] > 0 for c in res.chunks)

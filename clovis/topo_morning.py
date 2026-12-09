@@ -329,16 +329,17 @@ class TopoMorning:
         log.info("topo auto : audio (moteur %s, genre %s, blocs %d, duree_s %d, octets %d, jetons %d, millimes %d)",
                  re.sub(r"[^a-z0-9_]", "", str(getattr(job["engine"], "name", "")).lower())[:20],
                  result.kind, result.blocs, result.seconds, result.octets, result.jetons, round(result.dollars * 1000))
-        self._save_brief(today, job["maker"], script, include_mails, result.seconds)
+        self._save_brief(today, job["maker"], script, include_mails, result.seconds, getattr(result, "chunks", ()))
         self._settle(result, today)
 
-    def _save_brief(self, today: str, maker: object, script: object, include_mails: bool, seconds: object) -> None:
+    def _save_brief(self, today: str, maker: object, script: object, include_mails: bool, seconds: object,
+                    chunks: tuple = ()) -> None:
         """Cartes visuelles + tranches de temps du jour (fichier privé 0600). Un échec ne coûte jamais le topo ; rien n'est journalisé."""
         try:
             draft = maker.brief_of(today)
             if not isinstance(draft, dict):
                 return
-            payload = topo_brief.finalize_brief(draft, script, include_mails, float(seconds or 0))
+            payload = topo_brief.finalize_brief(draft, script, include_mails, float(seconds or 0), chunks=chunks)
             privacy.write_atomic(self._dir / f"topo-{today}{BRIEF_SUFFIX}", json.dumps(payload, ensure_ascii=False))
         except Exception as error:  # noqa: BLE001
             log.warning("topo auto : cartes non écrites (%s)", type(error).__name__)

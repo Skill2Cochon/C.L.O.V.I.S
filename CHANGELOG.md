@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.12 (09/12/2026)
+
+- **Synchronisation exacte cartes / voix du topo (`topo_brief.py`, `topo_script.py`, `topo_facts.py`, `topo_gemini.py`, `topo_engine.py`, `topo_morning.py`)** :
+  - `NEWS_MAX` relevé à `5` (`CARDS_MAX = 10`) pour afficher les 5 actualités (`news-0` à `news-4`) sans carte manquante.
+  - Chaque réplique écrite porte désormais son `sujet` cible (`news-0..4`, `mails`, `calendar` / `tasks`) ; `build_segments()` verrouille les parties ciblées sur leur carte exacte, isole le vocabulaire perso vs actus par section, filtre les mots banals (`STOPWORDS`), lisse les sauts isolés et ancre le minutage sur la durée réelle de chaque bloc audio Gemini (`AudioResult.chunks`).
+- **Brainstorming naturel sans ton pompeux (`topo_prompts.py`, `topo_formats.py`, `topo_gemini.py`)** :
+  - Refonte FR / EN des consignes et tons vocaux autour d'un vrai brainstorming spontané à deux : échanges courts et directs en ping-pong, bannissement des formules ampoulées et de la broderie.
+
 ## 2.11 (09/12/2026)
 
 - **Relance manuelle du topo matinal (`topo_quota.py`, `topo_morning.py`, `topo.py`)** :

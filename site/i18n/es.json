@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Activa Accesibilidad y Google (opcional)",
   "inst_s4_t": "Activa Accesibilidad para actuar en tus apps y conecta Google por OAuth.",
   "inst_sha_h": "Verificar SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.11.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.12.apk SHA256",
   "faq5_q": "¿Cómo protege mi privacidad el filtro de correos del resumen?",
   "faq5_a": "Los correos automáticos, notificaciones y anuncios se descartan localmente; los correos sensibles nunca salen hacia la IA.",
   "faq6_q": "¿Necesito Termux para usar Clovis?",
