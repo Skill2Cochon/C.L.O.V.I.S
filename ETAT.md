@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.10)
+## 3. Jalons livrés (1.65 → 2.11)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -63,6 +63,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.8** : (`versionCode=1008`) débat post-topo (`topo read`), sujets de veille ciblés personnalisés (`topo_news_queries`), outil d'auto-configuration `clovis_settings`, personnalité majordome anglais FR/EN (assistant + topo bilingue) et voix studio gratuite Google Cloud TTS Chirp 3 HD `Charon` (`fr-FR` / `en-GB`, plafond dur 900 000 car./mois).
 - **2.9** : (`versionCode=1009`) correctif import circulaire au démarrage de `:serveur` (`agent_settings.py`), bouton natif **Utiliser le serveur intégré** sur l'écran d'attente Termux (`MainActivity`, `ServerGate`, 10 langues) et intégration filtrée des mails humains importants dans le topo matinal FR/EN (`topo_mail.py`, `topo_facts.py`, `topo_script.py`, réglage `topo_mails`, zéro fuite vers le LLM).
 - **2.10** : (`versionCode=1010`) **Topo matinal en cartes** (`topo_brief.py`, `GET /api/topo/brief`, `topo-brief.js`) : lecteur avec égaliseur vocal réel (`Visualizer` / frontières de mots, source `topo`), plage de dates, décompte, blocs météo / agenda / tâches / mails / actualités synchronisés avec la voix, liens vers la source de chaque sujet (Google Agenda, Tasks, Gmail, articles ; jamais envoyés au modèle) et bouton « En parler ».
+- **2.11** : (`versionCode=1011`) **Correctif relance manuelle du topo & pastille d'état** (`topo_quota.py`, `topo_morning.py`, `topo.py`, `topo-brief.js`, 10 langues) : marge manuelle bornée (`grant_manual`), relance propre après échec/plafond, exposition réelle de `error`/`error_code` dans `/api/topo/brief` et pastille neutre/erreur claire avec bouton **Réessayer**.
 
 ---
 

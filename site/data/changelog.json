@@ -1,5 +1,13 @@
 [
  {
+  "version": "2.11",
+  "date": "2026-12-09",
+  "items": [
+   "Fixed manual Morning Brief generation and regeneration after automatic attempts or daily call budget exhaustion (`grant_manual` bounded margin, brief file purge, zero premature empty flash).",
+   "Exposed real `error` state and `error_code` in `/api/topo/brief`, keeping the status pill neutral when empty and showing actionable Retry feedback on failure."
+  ]
+ },
+ {
   "version": "2.10",
   "date": "2026-12-09",
   "items": [

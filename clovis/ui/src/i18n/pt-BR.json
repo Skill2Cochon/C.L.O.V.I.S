@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ Seu resumo da manhã está pronto",
   "tb_home_pill_live": "♪ Resumo tocando: abrir",
   "tb_open_source": "Abrir a fonte",
-  "tb_discuss": "Conversar"
+  "tb_discuss": "Conversar",
+  "tb_status_error": "Falhou",
+  "tb_retry": "Tentar novamente",
+  "tb_err_budget": "Limite diário de geração do resumo atingido. Tente novamente amanhã."
 }

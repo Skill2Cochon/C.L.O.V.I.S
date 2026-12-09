@@ -166,8 +166,16 @@ class TopoMorning:
         with self._lock:
             return self._st["date"] == today and self._st["etat"] == "pret" and self._st["kind"] == "script"
 
-    def reset_for_upgrade(self, today: str) -> None:
-        """Remet l'état du jour à zéro pour remplacer un secours local solo par un vrai topo Gemini duo."""
+    def reset_for_upgrade(self, today: str, manual_quota: bool = False) -> bool:
+        """Remet l'état du jour à zéro pour relancer (secours local -> Gemini, ou relance manuelle). Retourne Faux si bloqué."""
+        if self.making():
+            return False
+        maker = self._maker_of()
+        if manual_quota:
+            quota = getattr(maker, "_quota", None)
+            if quota is not None and hasattr(quota, "grant_manual") and not quota.grant_manual():
+                self._set(etat="echec", code="budget")
+                return False
         with self._lock:
             self._st = dict(NO_STATE, date=today, folders=self._st["folders"])
             self._last_try = None
@@ -175,9 +183,10 @@ class TopoMorning:
         self._unlink(self._copy(today, "part"))
         self._unlink(self._copy(today))
         self._unlink(self._dir / f"topo-{today}{SCRIPT_SUFFIX}")
-        maker = self._maker_of()
+        self._unlink(self._dir / f"topo-{today}{BRIEF_SUFFIX}")
         if hasattr(maker, "forget"):
             maker.forget(today)
+        return True
 
     def making(self) -> bool:
         """Une fabrication tourne depuis moins de 15 minutes. Sans verrou : lu par le bureau sous son verrou."""

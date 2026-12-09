@@ -396,8 +396,13 @@
   .tb-wrap { width: 100%; max-width: 520px; margin: 0 auto; flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 14px; }
   .tb-top { display: flex; align-items: center; gap: 10px; padding: 10px 0; flex: none; }
   .tb-brand { font-family: var(--serif); font-weight: 800; font-size: 19px; flex: 1; min-width: 0; }
-  #tb-status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; background: var(--sunk); border: 2px solid var(--ink); font-size: 13.5px; font-weight: 800; }
+  #tb-status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 13px; border-radius: 999px; background: var(--surface); border: 2px solid var(--ink); font-size: 13.5px; font-weight: 800; }
+  #tb-status-pill.ready #tb-status-dot { background: var(--ok); }
   #tb-status-pill.playing { background: var(--ok-soft); }
+  #tb-status-pill.preparing { background: var(--gold-soft); }
+  #tb-status-pill.preparing #tb-status-dot { background: var(--gold); }
+  #tb-status-pill.error { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  #tb-status-pill.error #tb-status-dot { background: var(--danger); }
   #tb-status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); }
   #tb-status-pill.playing #tb-status-dot { background: var(--accent); }
   .tb-player { background: var(--surface); border: 2.5px solid var(--ink); border-radius: 20px; box-shadow: 0 4px 0 var(--ink); padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; flex: none; }
@@ -414,6 +419,7 @@
   .tb-controls { margin-top: 0; }
   .tb-controls .btn[hidden] { display: none; }
   #tb-note { font-size: 13px; color: var(--muted); }
+  #tb-note.error { color: var(--danger); font-weight: 600; }
   #tb-note:empty { display: none; }
   #tb-cards { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 14px 4px 18px; overscroll-behavior: contain; }
   .tb-card { display: flex; align-items: flex-start; gap: 13px; padding: 14px 15px; border-radius: 20px; background: var(--surface); border: 2.5px solid var(--ink); box-shadow: 0 4px 0 var(--ink); cursor: pointer;

@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Aktifkan Aksesibilitas & Google",
   "inst_s4_t": "Aktifkan aksesibilitas dan opsional sambungkan Google OAuth.",
   "inst_sha_h": "Verifikasi SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.10.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.11.apk SHA256",
   "faq5_q": "Bagaimana privasi email di ringkasan pagi dijaga?",
   "faq5_a": "Email otomatis dan iklan dibuang lokal; email sensitif tidak pernah dikirim ke model AI.",
   "faq6_q": "Apakah saya butuh Termux?",

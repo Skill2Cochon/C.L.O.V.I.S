@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ Your Morning Brief is ready",
   "tb_home_pill_live": "♪ Brief playing: open",
   "tb_open_source": "Open source",
-  "tb_discuss": "Discuss"
+  "tb_discuss": "Discuss",
+  "tb_status_error": "Failed",
+  "tb_retry": "Retry",
+  "tb_err_budget": "Daily generation limit reached for the morning brief. Try again tomorrow."
 }

@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ Dein Morgen-Briefing ist bereit",
   "tb_home_pill_live": "♪ Briefing läuft: öffnen",
   "tb_open_source": "Quelle öffnen",
-  "tb_discuss": "Besprechen"
+  "tb_discuss": "Besprechen",
+  "tb_status_error": "Fehlgeschlagen",
+  "tb_retry": "Erneut versuchen",
+  "tb_err_budget": "Tageslimit für das Morgenbriefing erreicht. Versuche es morgen erneut."
 }

@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ Ringkasan paginya sudah siap",
   "tb_home_pill_live": "♪ Ringkasan sedang diputar: buka",
   "tb_open_source": "Buka sumber",
-  "tb_discuss": "Bahas"
+  "tb_discuss": "Bahas",
+  "tb_status_error": "Gagal",
+  "tb_retry": "Coba lagi",
+  "tb_err_budget": "Batas harian pembuatan ringkasan pagi tercapai. Coba lagi besok."
 }

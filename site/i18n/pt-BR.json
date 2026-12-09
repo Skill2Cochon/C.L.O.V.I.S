@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Acessibilidade e Google (opcional)",
   "inst_s4_t": "Ative a acessibilidade e conecte Agenda, Tarefas e Gmail via OAuth.",
   "inst_sha_h": "Verificar SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.10.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.11.apk SHA256",
   "faq5_q": "Como os e-mails do resumo matinal são filtrados?",
   "faq5_a": "Envios automáticos e anúncios são descartados localmente; e-mails sensíveis nunca vão ao modelo.",
   "faq6_q": "Preciso do Termux?",

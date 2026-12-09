@@ -182,7 +182,8 @@ def test_brief_route_states(env):  # noqa: F811
     (auto / f"topo-{today}-brief.json").write_text(json.dumps(full, ensure_ascii=False), encoding="utf-8")
     body = harness.call("/api/topo/brief")[1]
     assert body["cards"][0]["id"] == "weather" and body["duration_s"] == 100 and body["segments"][-1]["end_s"] == 100
-    assert set(body) == {"available", "status", "date", "window_from", "window_to", "lang", "duration_s", "audio", "cards", "segments", "can_play"}
+    assert set(body) == {"available", "status", "error_code", "date", "window_from", "window_to", "lang", "duration_s", "audio", "cards", "segments", "can_play"}
+    assert body["error_code"] == ""
     world.desk.audio_state = lambda: {"date": today, "state": "paused", "position_s": 12, "age_s": 1.5, "duration_s": 100}
     body = harness.call("/api/topo/brief")[1]
     assert body["status"] == "paused" and body["audio"] == {"id": "topo:" + today, "state": "paused", "position_s": 12, "age_s": 1.5, "duration_s": 100}
@@ -362,3 +363,79 @@ def test_safe_url_helper_of_the_page():
 def test_cards_render_links_without_trusting_them():
     assert "a.target = \"_blank\"" in JS and "a.rel = \"noopener noreferrer\"" in JS and "tbSafeUrl(card.url)" in JS
     assert "ev.stopPropagation()" in JS and "source.click()" in JS and JS.count("innerHTML") == 1
+
+
+# ---------------------------------------------------------------- correctif relance et erreur (2.11)
+def test_manual_quota_and_reset_for_upgrade_purges_brief(tmp_path):
+    from clovis import topo_quota
+    from tests.test_topo_morning import Rig
+    qpath = tmp_path / "topo-auto-jour.json"
+    quota = topo_quota.DayQuota(qpath)
+    for _ in range(topo_quota.DAY_CAP):
+        assert quota.reserve() is True
+    assert quota.reserve() is False and quota.remaining() == 0
+    for grant_idx in range(topo_quota.MANUAL_MAX_GRANTS):
+        assert quota.grant_manual() is True, grant_idx
+        assert quota.remaining() == topo_quota.MANUAL_GRANT
+        saved = json.loads(qpath.read_text(encoding="utf-8"))
+        assert set(saved) == {"date", "n"}
+        for _ in range(topo_quota.MANUAL_GRANT):
+            assert quota.reserve() is True
+        assert quota.reserve() is False
+    assert quota.grant_manual() is False
+    qpath.write_text("{corrompu", encoding="utf-8")
+    assert topo_quota.DayQuota(qpath).grant_manual() is False
+
+    rig = Rig(tmp_path / "rig")
+    day = rig.auto._today()
+    brief_path = rig.dir / f"topo-{day}-brief.json"
+    brief_path.write_text('{"cards": []}', encoding="utf-8")
+    rig.auto._making_since = rig.auto._mono()
+    assert rig.auto.reset_for_upgrade(day, manual_quota=True) is False
+    assert brief_path.exists()
+    rig.auto._making_since = None
+    assert rig.auto.reset_for_upgrade(day, manual_quota=True) is True
+    assert not brief_path.exists() and rig.st["tentatives"] == 0
+
+
+def test_play_now_recovers_after_budget_failure_and_brief_view_exposes_error(tmp_path):
+    from clovis import topo_quota
+    from tests.test_topo_morning import Rig, AUDIO
+    from clovis.topo_engine import AudioResult
+    rig = Rig(tmp_path)
+    day = rig.auto._today()
+    quota = topo_quota.DayQuota(rig.w.desk.dir / "topo-auto-jour.json")
+    for _ in range(topo_quota.DAY_CAP):
+        quota.reserve()
+    rig.maker._quota = quota
+    rig.auto._set(date=day, etat="echec", code="budget", tentatives=2)
+
+    view_err = rig.w.desk.brief_view()
+    assert view_err["status"] == "error" and view_err["error_code"] == "budget"
+
+    class FakeStudio:
+        name = "gemini"
+        def ready(self, cfg):
+            return ""
+        def render(self, lines, out_path, cfg, workdir, today):
+            out_path.write_bytes(AUDIO)
+            return AudioResult(out_path, "mp3", 180, len(AUDIO), 500, 0.0, 1)
+
+    rig.auto._engine_of = lambda _cfg: FakeStudio()
+    rig.maker.brief_of = lambda key: topo_brief.snapshot_from_collected(date.fromisoformat(day), facts(), PLAN, "fr")
+    status, body = rig.w.desk.play_now()
+    assert status == 202 and body == {"ok": True, "state": "preparing"}
+    rig.auto.join(10)
+    assert rig.st["etat"] == "pret" and rig.w.desk._day(day)["card"] is not None
+    assert rig.w.desk.brief_view()["status"] == "ready"
+
+    # Si le quota manuel est épuisé, refaire ne détruit JAMAIS le topo existant
+    quota.grant_manual = lambda *a, **k: False
+    s_refused, b_refused = rig.w.desk.play_now(force=True)
+    assert s_refused == 409 and b_refused == {"ok": False, "state": "error", "error": "budget"}
+    assert rig.w.desk._day(day)["card"] is not None
+
+
+def test_error_text_helper_of_the_page():
+    out = run_js("""return ["budget", "quota", "cle_refusee", "inconnu", null].map(tbErrorText);""")
+    assert out == ["tb_err_budget", "topo_auto_quota", "topo_auto_badkey", "topo_auto_other", "topo_auto_other"]

@@ -174,7 +174,7 @@
   "inst_s4_h": "4. ユーザー補助と Google 連携",
   "inst_s4_t": "アプリ操作のためユーザー補助を有効化し、任意で Google OAuth を連携します。",
   "inst_sha_h": "SHA-256 の検証方法",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.10.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.11.apk SHA256",
   "faq5_q": "朝ブリーフィングのメールはどのように保護されますか？",
   "faq5_a": "自動通知や広告は端末内で除外され、機密メールは AI モデルへ送信されません。",
   "faq6_q": "Termux は必要ですか？",

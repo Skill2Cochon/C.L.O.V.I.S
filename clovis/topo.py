@@ -976,6 +976,10 @@ class TopoDesk(PcFetch, ArrivalMixin):
         reason = self.inactive_reason()
         if reason:
             return 503, {"ok": False, "error": reason}
+        if self.auto is not None and hasattr(self.auto, "making") and self.auto.making():
+            return 202, {"ok": True, "state": "preparing"}
+        today = self._now_local().date().isoformat()
+        need_reset = False
         with self._lock:
             self._expire_playing()
             today = self._now_local().date().isoformat()
@@ -995,13 +999,33 @@ class TopoDesk(PcFetch, ArrivalMixin):
                     pos = 0 if day["finished"] else day["position_s"]
                     self._command_set("play", "page", today, pos, PAGE_COMMAND_TTL_S)
                     return 200, {"ok": True, "state": "playing"}
-                day.update(card=None, taken=False, playing=False, paused=False, finished=False, position_s=0)
+                need_reset = True
+        if self.auto is not None and hasattr(self.auto, "reset_for_upgrade"):
+            auto_state = self.auto.view().get("etat") if hasattr(self.auto, "view") else ""
+            if need_reset or force or auto_state in ("echec", "attente"):
+                ok = self.auto.reset_for_upgrade(today, manual_quota=True)
+                if ok is False:
+                    code = str(self.auto.view().get("code") or "budget") if hasattr(self.auto, "view") else "budget"
+                    return 409, {"ok": False, "state": "error", "error": code}
+        with self._lock:
+            if need_reset:
+                day = self._day(today)
+                if day is not None:
+                    day.update(card=None, taken=False, playing=False, paused=False, finished=False, position_s=0)
                 self._unlink(self._file(today))
                 self._touch()
-                if self.auto is not None and hasattr(self.auto, "reset_for_upgrade"):
-                    self.auto.reset_for_upgrade(today)
             self._bonjour_wait = {"until": self._mono() + BONJOUR_WAIT_S, "source": "topo", "deferred": False, "check": None}
         self._kick_auto("manuel")
+        if self.auto is not None and hasattr(self.auto, "view"):
+            av = self.auto.view()
+            making = bool(hasattr(self.auto, "making") and self.auto.making())
+            with self._lock:
+                d_now = self._day(today)
+                card_ready = d_now is not None and Card.from_dict(d_now["card"]) is not None
+            if not making and av.get("etat") not in ("ecriture", "audio", "pret") and not card_ready:
+                code = str(av.get("code") or "indisponible")
+                status_code = 503 if code in ("non_relie", "pas_de_modele", "pas_de_cle") else 409
+                return status_code, {"ok": False, "state": "error", "error": code}
         return 202, {"ok": True, "state": "preparing"}
 
     def _locked_gate(self, check: object, locked_hint: bool = False) -> tuple[bool, str]:
@@ -1252,18 +1276,22 @@ class TopoDesk(PcFetch, ArrivalMixin):
                 payload = topo_brief.fallback_brief_from_script(today, rows, card_s, lang)
         cards = payload.get("cards", []) if payload else []
         auto = state.get("auto") if isinstance(state, dict) and isinstance(state.get("auto"), dict) else {}
+        making = bool(self.auto is not None and hasattr(self.auto, "making") and self.auto.making())
         if audio is not None:
             status = audio["state"]
-        elif auto.get("etat") in ("ecriture", "audio"):
+        elif making or auto.get("etat") in ("ecriture", "audio"):
             status = "preparing"
         elif card is not None or cards:
             status = "ready"
+        elif auto.get("etat") == "echec":
+            status = "error"
         else:
             status = "empty"
         duration = int((payload or {}).get("duration_s") or 0) or card_s or (int(audio["duration_s"] or 0) if audio else 0)
         live = None if audio is None else {"id": "topo:" + audio["date"], "state": audio["state"], "position_s": audio["position_s"],
                                            "age_s": audio["age_s"], "duration_s": audio["duration_s"]}
-        return {"available": bool(cards), "status": status, "date": today,
+        error_code = str(auto.get("code") or "") if status == "error" else ""
+        return {"available": bool(cards), "status": status, "error_code": error_code, "date": today,
                 "window_from": (payload or {}).get("window_from", today), "window_to": (payload or {}).get("window_to", today),
                 "lang": (payload or {}).get("lang", "fr"), "duration_s": duration, "audio": live, "cards": cards,
                 "segments": (payload or {}).get("segments", []), "can_play": bool(isinstance(state, dict) and state.get("enabled"))}

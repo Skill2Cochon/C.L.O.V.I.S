@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ Ton topo du matin est prêt",
   "tb_home_pill_live": "♪ Topo en cours : ouvrir",
   "tb_open_source": "Ouvrir la source",
-  "tb_discuss": "En parler"
+  "tb_discuss": "En parler",
+  "tb_status_error": "Échec",
+  "tb_retry": "Réessayer",
+  "tb_err_budget": "Plafond quotidien d'appels atteint pour le topo. Réessaie demain."
 }

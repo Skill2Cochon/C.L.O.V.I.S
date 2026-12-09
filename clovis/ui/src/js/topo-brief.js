@@ -12,9 +12,9 @@
     news: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',
     script: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   };
-  const TB_STATUS = { ready: t("tb_status_ready"), playing: t("tb_status_playing"), paused: t("tb_status_paused"), preparing: t("tb_status_preparing"), empty: t("tb_status_empty") };
+  const TB_STATUS = { ready: t("tb_status_ready"), playing: t("tb_status_playing"), paused: t("tb_status_paused"), preparing: t("tb_status_preparing"), error: t("tb_status_error"), empty: t("tb_status_empty") };
   const tb = { data: null, open: false, audio: null, audioAt: 0, tick: 0, prep: 0, ticket: 0, hist: [0, 0, 0, 0, 0], levelAt: -Infinity,
-    cardsKey: "", activeId: "", note: "", busy: false };
+    cardsKey: "", activeId: "", note: "", busy: false, err: false };
 
   // --- fonctions pures (testées sous node)
   function tbPad(n) { return n < 10 ? "0" + n : String(n); }
@@ -70,6 +70,19 @@
     if (u.protocol !== "https:" || u.username || u.password || !host || host === "localhost" || host.endsWith(".local")
         || host.indexOf(".") < 0 || /^[\d.]+$/.test(host) || host.indexOf(":") >= 0 || (u.port && u.port !== "443")) return "";
     return u.href;
+  }
+
+  const TB_ERRORS = {
+    budget: t("tb_err_budget"),
+    plafond: t("topo_auto_cap"),
+    quota: t("topo_auto_quota"),
+    cle_refusee: t("topo_auto_badkey"),
+    pas_de_modele: t("topo_auto_nomodel"),
+    pas_de_cle: t("topo_auto_nokey"),
+    non_relie: t("topo_need_google"),
+  };
+  function tbErrorText(code) {
+    return typeof code === "string" && Object.prototype.hasOwnProperty.call(TB_ERRORS, code) ? TB_ERRORS[code] : t("topo_auto_other");
   }
 
   // --- affichage
@@ -135,14 +148,18 @@
     node.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); } };
     return node;
   }
-  function tbRenderCards(cards) {
+  function tbRenderCards(cards, status, errorCode) {
     const box = $("tb-cards");
-    const key = cards.map((c) => [c.id, c.meta, c.title, c.url, c.query, (c.items || []).map((x) => (typeof x === "string" ? x : x.text + "@" + x.url)).join("|")].join("~")).join("§");
+    const key = cards.length
+      ? cards.map((c) => [c.id, c.meta, c.title, c.url, c.query, (c.items || []).map((x) => (typeof x === "string" ? x : x.text + "@" + x.url)).join("|")].join("~")).join("§")
+      : "@empty:" + (status || "") + ":" + (errorCode || "");
     if (key === tb.cardsKey) return;
     tb.cardsKey = key; tb.activeId = "";
     box.replaceChildren();
     if (!cards.length) {
-      const empty = document.createElement("p"); empty.className = "tb-empty"; empty.textContent = t("tb_note_empty"); box.appendChild(empty);
+      const empty = document.createElement("p"); empty.className = "tb-empty";
+      empty.textContent = status === "preparing" ? t("tb_note_preparing") : status === "error" ? tbErrorText(errorCode) : t("tb_note_empty");
+      box.appendChild(empty);
       return;
     }
     for (const card of cards) box.appendChild(tbBuildCard(card));
@@ -164,9 +181,13 @@
     const sheet = $("topo-brief-sheet");
     if (!sheet || sheet.hidden) return;
     const data = tb.data || {}, audio = tbAudioNow(), active = !!audio, playing = !!audio && audio.state === "playing";
-    const status = audio ? audio.state : (tb.busy ? "preparing" : (data.status || "empty"));
+    const status = audio ? audio.state : (tb.busy ? "preparing" : (tb.err && (!data.status || data.status === "empty") ? "error" : (data.status || "empty")));
+    const errCode = status === "error" ? (data.error_code || "") : "";
     const pill = $("tb-status-pill");
     pill.classList.toggle("playing", playing);
+    pill.classList.toggle("ready", !playing && status === "ready");
+    pill.classList.toggle("preparing", !playing && status === "preparing");
+    pill.classList.toggle("error", status === "error");
     $("tb-status-text").textContent = TB_STATUS[status] || TB_STATUS.empty;
     const uiLang = (window.clovisI18n && window.clovisI18n.lang) || "en", locale = uiLang === "fr" ? "fr-BE" : uiLang;
     $("tb-date").textContent = tbFormatDateRange(data.date, data.window_from, data.window_to, locale);
@@ -183,12 +204,14 @@
     }
     const pending = !!audioBar.pending, canPlay = data.can_play === true;
     const play = $("tb-play");
-    play.textContent = playing ? t("tb_pause") : active ? t("tb_resume") : t("tb_play");
+    play.textContent = playing ? t("tb_pause") : active ? t("tb_resume") : status === "error" ? t("tb_retry") : t("tb_play");
     play.disabled = pending || tb.busy || status === "preparing" || (!active && !canPlay);
     $("tb-stop").hidden = !active; $("tb-stop").disabled = pending;
     $("tb-redo").hidden = active || !(data.available && canPlay); $("tb-redo").disabled = tb.busy || status === "preparing";
-    $("tb-note").textContent = tb.note || audioBar.error || (pending ? audioNote().text : "") || (status === "preparing" ? t("tb_note_preparing") : "");
-    tbRenderCards(Array.isArray(data.cards) ? data.cards : []);
+    const noteEl = $("tb-note");
+    noteEl.textContent = tb.note || audioBar.error || (pending ? audioNote().text : "") || (status === "preparing" ? t("tb_note_preparing") : status === "error" ? tbErrorText(errCode) : "");
+    noteEl.classList.toggle("error", status === "error" || tb.err);
+    tbRenderCards(Array.isArray(data.cards) ? data.cards : [], status, errCode);
     tbPaintActive(tbActiveCardId(data.segments, position, active));
     if (!playing || performance.now() - tb.levelAt > TB_STALE_MS) tbPaintEq(0);   // pause, silence ou niveau perdu : barres à plat
   }
@@ -246,28 +269,31 @@
     if (tb.open) tbPaintEq(Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0);
   }
   async function tbPlayNow(force) {
-    tb.busy = true; tb.note = t("tb_note_preparing"); tbRender();
+    tb.busy = true; tb.err = false; tb.note = t("tb_note_preparing"); tbRender();
     try {
       if (serverSettings && serverSettings.topo_auto !== "on") {
         await api("/api/config", { topo_auto: "on" });
         serverSettings.topo_auto = "on";
       }
       const data = await api("/api/topo/play_now", force ? { force: true } : {});
-      tb.note = data && data.ok ? "" : t("topo_auto_other");
+      if (data && data.ok) { tb.note = ""; tb.err = false; }
+      else { tb.note = tbErrorText(data && data.error); tb.err = true; }
     } catch (error) {
       tb.note = error && error.message === "unpaired" ? unpaired() : t("topo_auto_other");
+      tb.err = true;
     }
-    tb.busy = false;
     await topoBriefLoad();
+    tb.busy = false;
     tbRender();
   }
-  function topoBriefOpen() {
+  function topoBriefOpen(preparing) {
     const sheet = $("topo-brief-sheet");
     if (!sheet || tb.open) return;
-    tb.open = true; tb.hist = [0, 0, 0, 0, 0]; tb.cardsKey = ""; tb.activeId = ""; tb.note = "";
+    tb.open = true; tb.hist = [0, 0, 0, 0, 0]; tb.cardsKey = ""; tb.activeId = ""; tb.note = ""; tb.err = false;
+    if (preparing) tb.busy = true;
     sheet.hidden = false; sheet.classList.add("open");
     tbRender();
-    topoBriefLoad();
+    topoBriefLoad().then(() => { if (preparing) { tb.busy = false; tbRender(); } });
     clearInterval(tb.tick); tb.tick = setInterval(tbRender, TB_TICK_MS);
     try { $("tb-close").focus({ preventScroll: true }); } catch (error) { /* sans focus */ }
   }
@@ -282,7 +308,8 @@
   $("tb-close").onclick = topoBriefClose;
   $("tb-play").onclick = () => {
     const audio = tbAudioNow();
-    if (audio) audioPress(audio.state === "playing" ? "pause" : "resume"); else tbPlayNow(false);
+    if (audio) audioPress(audio.state === "playing" ? "pause" : "resume");
+    else tbPlayNow(Boolean((tb.data && tb.data.status === "error") || tb.err));
   };
   $("tb-stop").onclick = () => audioPress("stop");
   $("tb-redo").onclick = () => tbPlayNow(true);

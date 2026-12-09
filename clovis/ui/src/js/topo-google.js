@@ -152,13 +152,15 @@
       }
       const data = await api("/api/topo/play_now", force ? { force: true } : {});
       if (data && data.ok) {
-        if (typeof topoBriefOpen === "function") { closeSheet(); topoBriefOpen(); }   // 2.10 : on arrive directement sur le topo en cartes
+        if (typeof topoBriefOpen === "function") { closeSheet(); topoBriefOpen(data.state === "preparing"); }   // 2.10 : on arrive directement sur le topo en cartes
         $("topo-state").textContent = data.state === "playing"
           ? (_topoT ? t("topo_btn_playing") : "Lecture du topo lancée.")
           : (_topoT ? t("topo_btn_preparing") : "Préparation du topo en cours…");
         setTimeout(topoLoad, 4000);
       } else {
-        topo.error = _topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.";
+        topo.error = (typeof tbErrorText === "function" && data && data.error)
+          ? tbErrorText(data.error)
+          : (_topoT ? t("topo_auto_other") : "Le topo de Clovis n'a pas pu être lancé.");
         renderTopo();
       }
     } catch (e) {

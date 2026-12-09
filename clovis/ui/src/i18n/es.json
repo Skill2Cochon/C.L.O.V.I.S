@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ Tu resumen matinal está listo",
   "tb_home_pill_live": "♪ Resumen en curso: abrir",
   "tb_open_source": "Abrir la fuente",
-  "tb_discuss": "Comentar"
+  "tb_discuss": "Comentar",
+  "tb_status_error": "Error",
+  "tb_retry": "Reintentar",
+  "tb_err_budget": "Límite diario de generación alcanzado para el resumen. Inténtalo mañana."
 }

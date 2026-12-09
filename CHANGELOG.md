@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.11 (09/12/2026)
+
+- **Relance manuelle du topo matinal (`topo_quota.py`, `topo_morning.py`, `topo.py`)** :
+  - Correction du blocage silencieux lorsque les tentatives automatiques ou le plafond d'appels du jour sont atteints : `play_now` réinitialise l'état d'échec/attente et accorde une marge manuelle bornée (`grant_manual`) avant d'effacer la carte précédente.
+  - `reset_for_upgrade` purge aussi le fichier privé `topo-*-brief.json` et ne touche à rien si une fabrication tourne déjà.
+  - `GET /api/topo/brief` expose désormais l'état réel `error` et son `error_code` au lieu de masquer un échec sous `empty`.
+- **Écran Topo matinal (`page.html`, `topo-brief.js`, `topo-google.js`, 10 langues)** :
+  - La pastille d'état reste neutre sur « Pas de topo » (vert uniquement sur « Prêt », doré sur « En préparation », rouge sur « Échec ») et affiche un message d'erreur explicite avec le bouton **Réessayer**.
+  - Ouverture directe en état « En préparation » depuis **Écouter mon topo maintenant** / **Refaire le topo** sans retour prématuré sur l'état vide.
+
 ## 2.10 (09/12/2026)
 
 - **Topo matinal en cartes (`topo_brief.py`, `GET /api/topo/brief`, `topo-brief.js`, 10 langues)** :

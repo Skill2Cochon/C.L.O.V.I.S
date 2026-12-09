@@ -25,6 +25,8 @@ from . import privacy
 log = logging.getLogger("clovis.topo")
 
 DAY_CAP = 40
+MANUAL_GRANT = 16
+MANUAL_MAX_GRANTS = 4
 FILE_NAME = "topo-auto-jour.json"
 _SHARED: dict[str, "DayQuota"] = {}
 _SHARED_LOCK = threading.Lock()
@@ -38,6 +40,7 @@ class DayQuota:
         self._lock = threading.Lock()
         self._memory: tuple[str, int] = ("", 0)
         self._blocked = ""   # jour pour lequel l'écriture a échoué : plafond atteint, seulement en mémoire
+        self._manual_grants: tuple[str, int] = ("", 0)
 
     def _today(self) -> str:
         return Date.fromtimestamp(self._clock()).isoformat()
@@ -80,6 +83,30 @@ class DayQuota:
             today = self._today()
             count = self._read(today)
             return self._cap if count is None or self._blocked == today else count
+
+    def remaining(self) -> int:
+        """Appels encore disponibles aujourd'hui sur le plafond courant."""
+        return max(0, self._cap - self.used())
+
+    def grant_manual(self, extra: int = MANUAL_GRANT) -> bool:
+        """Accorde une marge d'appels pour une relance manuelle depuis l'interface, bornée à `MANUAL_MAX_GRANTS` fois/jour."""
+        need = max(1, min(self._cap, int(extra)))
+        with self._lock:
+            today = self._today()
+            if self._blocked == today:
+                return False
+            count = self._read(today)
+            if count is None:
+                return False
+            if self._cap - count >= need:
+                return True
+            grants = self._manual_grants[1] if self._manual_grants[0] == today else 0
+            if grants >= MANUAL_MAX_GRANTS:
+                return False
+            if not self._write(today, max(0, self._cap - need)):
+                return False
+            self._manual_grants = (today, grants + 1)
+            return True
 
     def reserve(self) -> bool:
         """Réserve un appel. Faux = plafond atteint, fichier illisible ou écriture impossible (aucun appel ne doit partir)."""

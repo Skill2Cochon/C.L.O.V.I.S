@@ -1166,5 +1166,8 @@
   "tb_home_pill": "☀ 朝のブリーフの準備ができました",
   "tb_home_pill_live": "♪ ブリーフ再生中: 開く",
   "tb_open_source": "情報源を開く",
-  "tb_discuss": "相談する"
+  "tb_discuss": "相談する",
+  "tb_status_error": "失敗",
+  "tb_retry": "再試行",
+  "tb_err_budget": "モーニングブリーフの1日の生成上限に達しました。明日もう一度お試しください。"
 }
