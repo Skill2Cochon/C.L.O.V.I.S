@@ -12,10 +12,17 @@
     catch (error) { return fallback; }
   };
   const writeLocal = catalog ? catalog.writeLocal : (name, value) => { try { localStorage.setItem(name, value); } catch (error) { /* sans stockage */ } };
-  const THEMES = ["auto", "light", "dark"], ORB_STYLES = ["D", "A", "B", "C", "E"];
+  const THEMES = ["auto", "light", "dark"], ORB_STYLES = ["D", "A", "B", "C", "E", "F", "G", "H"];
+  const ORB_VARIANT = { D: "clovis", A: "neko", B: "kumo", C: "owl", E: "butler", F: "usagi", G: "luma", H: "kuma" };
+  const ORB_TINTS = ["ruby", "amber", "emerald", "amethyst"];
   const THEME_LABELS = { auto: t("theme_auto"), light: t("theme_light"), dark: t("theme_dark") };
-  const ORB_NAMES = { D: t("orb_d"), A: t("orb_a"), B: t("orb_b"), C: t("orb_c"), E: t("orb_e") };
-  const display = { theme: readLocal("clovisTheme", THEMES, "auto"), orb: readLocal("clovisOrb", ORB_STYLES, "D"), sound: readLocal("clovisOrbSound", ["on", "off"], "on") };
+  const ORB_NAMES = { D: t("orb_d"), A: t("orb_a"), B: t("orb_b"), C: t("orb_c"), E: t("orb_e"), F: t("orb_f"), G: t("orb_g"), H: t("orb_h") };
+  const TINT_NAMES = { ruby: t("tint_ruby"), amber: t("tint_amber"), emerald: t("tint_emerald"), amethyst: t("tint_amethyst") };
+  const display = { theme: readLocal("clovisTheme", THEMES, "auto"), orb: readLocal("clovisOrb", ORB_STYLES, "D"),
+    tint: readLocal("clovisOrbTint", ORB_TINTS, "ruby"), sound: readLocal("clovisOrbSound", ["on", "off"], "on") };
+  if (window.clovisMascot && window.clovisMascot.setStyle) {
+    window.clovisMascot.setStyle(ORB_VARIANT[display.orb] || "clovis", display.tint);
+  }
   const darkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   function applyTheme() {
@@ -29,85 +36,12 @@
   // --- le rond : cinq styles dessinés sur un canevas ; il suit setState (repos, écoute, réflexion, parole)
   const orbView = (() => {
     const TAU = Math.PI * 2, STATES = ["repos", "ecoute", "reflexion", "parole"];
-    const REST_FRAME_MS = 1000 / 12, REDUCED_FRAME_MS = 1000 / 12;
+    const REST_FRAME_MS = 1000 / 18, REDUCED_FRAME_MS = 1000 / 12;
     const canvas = $("orb-canvas"), ctx = canvas.getContext("2d");
     const o = { concept: display.orb, state: "repos", m: { repos: 1, ecoute: 0, reflexion: 0, parole: 0 }, phase: 3, t: 3, w: 0 };
-    let C = {}, raf = 0, timer = null, last = 0;
+    let C = {}, raf = 0, timer = null, last = 0, weatherTimer = 0;
     const W = (m, a, b, c, d) => m.repos * a + m.ecoute * b + m.reflexion * c + m.parole * d;
-    const ring = (x, cx, cy, r) => { x.beginPath(); x.arc(cx, cy, r, 0, TAU); };
     const reduced = () => !!motionQuery && motionQuery.matches;
-
-    function drawA(x, s, l) { /* Astrolabe */
-      // Écoute et parole : instrument resserré de 6 % pour que le son ait la place de pousser les graduations au bord.
-      const w = s.w, c = w / 2, m = s.m, p = s.phase, R = w * 0.44 * (1 - 0.06 * (m.ecoute + m.parole));
-      x.lineCap = "round";
-      x.save(); x.translate(c, c); x.rotate(p * 0.06);
-      // Graduations en vumètre : le son les allonge vers l'extérieur (écoute : vagues tournantes ; parole : deux lobes).
-      const live = (m.ecoute + m.parole) * l, sw = 0.5 + 0.5 * Math.sin(s.t * 9);
-      for (let i = 0; i < 120; i++) {
-        const a = i / 120 * TAU, major = i % 10 === 0, len = major ? R * 0.07 : R * 0.035;
-        const wave = m.ecoute * (0.5 + 0.5 * Math.sin(i * 1.7 + s.t * 5)) + m.parole * Math.abs(Math.sin(a)) * (0.6 + 0.4 * sw);
-        const lift = live * R * 0.12 * (0.4 + 0.6 * wave), out = live * R * 0.18 * (0.45 + 0.55 * wave);
-        x.strokeStyle = major ? C.ink : C.muted; x.globalAlpha = major ? 0.85 : 0.4 + 0.3 * live; x.lineWidth = major ? 1.4 : 1;
-        x.beginPath(); x.moveTo(Math.cos(a) * (R + out), Math.sin(a) * (R + out)); x.lineTo(Math.cos(a) * (R - len - lift), Math.sin(a) * (R - len - lift)); x.stroke();
-      }
-      x.restore();
-      const r2 = R * 0.78; x.save(); x.translate(c, c); x.rotate(-p * 0.18);
-      x.globalAlpha = 0.25; x.strokeStyle = C.muted; x.lineWidth = 1; ring(x, 0, 0, r2); x.stroke();
-      const arc = W(m, 0.5, 0.9 + l * 1.2, 0.6 + 2.2 * (0.5 + 0.5 * Math.sin(s.t * 1.6)), 1.2 + l * 2.5);
-      x.globalAlpha = 1; x.strokeStyle = C.accent; x.lineWidth = 2.5; x.beginPath(); x.arc(0, 0, r2, -arc / 2, arc / 2); x.stroke();
-      x.fillStyle = C.accent; x.beginPath(); x.arc(-r2, 0, 2.5, 0, TAU); x.fill();
-      x.restore();
-      const r3 = R * (0.58 + m.ecoute * l * 0.1 + m.parole * l * 0.09);
-      x.save(); x.translate(c, c); x.rotate(p * 0.35); x.setLineDash([2, 6]); x.strokeStyle = C.ink; x.globalAlpha = 0.5; x.lineWidth = 1.2; ring(x, 0, 0, r3); x.stroke(); x.setLineDash([]); x.restore();
-      const r4 = R * (0.4 + (m.ecoute + m.parole) * l * 0.08); x.save(); x.translate(c, c); x.rotate(-p * 0.6); x.strokeStyle = C.muted; x.globalAlpha = 0.7; x.lineWidth = 1;
-      for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(0, 0, r4, i * 2.094, i * 2.094 + 1.2); x.stroke(); }
-      x.restore();
-      const cr = R * (0.06 + m.parole * l * 0.1 + m.ecoute * (0.02 + l * 0.05) + m.repos * 0.012 * Math.sin(s.t * 1.3));
-      x.globalAlpha = 1; x.fillStyle = C.accent; x.beginPath(); x.arc(c, c, Math.max(2, cr), 0, TAU); x.fill();
-    }
-    function drawB(x, s, l) { /* Galet */
-      const w = s.w, c = w / 2, R = w * 0.3, m = s.m, t = s.t, p = s.phase;
-      // Écoute : 0,18 (et non 0,12) pour que le galet grossisse nettement avec la voix à toute taille (banc : 180 px et 132 px).
-      const breathe = 1 + 0.045 * Math.sin(t * 1.1) * (m.repos + m.reflexion) + m.ecoute * l * 0.18 + m.parole * l * 0.14;
-      const amp = W(m, 0.035, 0.05 + l * 0.1, 0.08, 0.05 + l * 0.12);
-      for (let layer = 1; layer >= 0; layer--) {
-        x.beginPath();
-        for (let i = 0; i <= 120; i++) {
-          const a = i / 120 * TAU;
-          const d = Math.sin(a * 2 + p * 0.7 + layer) * 0.5 + Math.sin(a * 3 - p * 0.9) * 0.3 + Math.sin(a * 5 + p * 1.3 + layer * 2) * 0.2 * (m.ecoute + m.parole) + Math.sin(a * 7 + t * 6) * 0.15 * m.parole * l;
-          const r = Math.min(w * 0.49, R * breathe * (layer ? 1.18 : 1) * (1 + amp * d * (layer ? 1.4 : 1)));
-          const px = c + Math.cos(a) * r, py = c + Math.sin(a) * r;
-          if (i) x.lineTo(px, py); else x.moveTo(px, py);
-        }
-        x.closePath();
-        if (layer === 0) {
-          const g = x.createRadialGradient(c - R * 0.3, c - R * 0.35, R * 0.1, c, c, R * 1.2);
-          g.addColorStop(0, C.accent2); g.addColorStop(1, C.accent);
-          x.fillStyle = g; x.globalAlpha = 1; x.fill();
-        } else { x.globalAlpha = 0.35; x.strokeStyle = C.accent; x.lineWidth = 1.2; x.stroke(); }
-      }
-      x.globalAlpha = 1;
-    }
-    const PTS = (() => { const n = 320, a = [], g = Math.PI * (3 - Math.sqrt(5));
-      for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), th = g * i; a.push([Math.cos(th) * r, y, Math.sin(th) * r]); } return a; })();
-    function drawC(x, s, l) { /* Essaim */
-      const w = s.w, c = w / 2, R = w * 0.34, m = s.m, t = s.t, rot = s.phase * 0.35;
-      const cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(0.35), st = Math.sin(0.35);
-      for (let i = 0; i < PTS.length; i++) {
-        let px = PTS[i][0], py = PTS[i][1], pz = PTS[i][2];
-        const band = Math.round(py * 3) / 3; py = py + (band - py) * m.reflexion * 0.85;
-        const rr = Math.sqrt(Math.max(0, 1 - py * py)), nr = Math.hypot(px, pz) || 1, k = 1 + (rr / nr - 1) * m.reflexion;
-        px *= k; pz *= k;
-        const sc = 1 + m.ecoute * l * 0.18 * Math.sin(i * 0.37 + t * 4) + m.parole * l * 0.14 + m.repos * 0.02 * Math.sin(t * 1.2);
-        px *= sc; py *= sc; pz *= sc;
-        const x1 = px * cr - pz * sr, z1 = px * sr + pz * cr, y2 = py * ct - z1 * st, z2 = py * st + z1 * ct;
-        const depth = Math.min(1, Math.max(0, (z2 + 1.3) / 2.6));
-        x.globalAlpha = 0.18 + depth * 0.82; x.fillStyle = depth > 0.55 ? C.accent : C.muted;
-        x.beginPath(); x.arc(c + x1 * R, c + y2 * R, (0.6 + depth * 1.8) * Math.max(0.5, w / 240), 0, TAU); x.fill();
-      }
-      x.globalAlpha = 1;
-    }
     let mascotFlash = { mood: "", until: 0 };
     const motion = { fx: 0, fy: 0, tx: 0, ty: 0, at: 0, petClickUntil: 0, noteTimer: 0 };
     let dizzyIdx = 0, petIdx = 0;
@@ -150,7 +84,7 @@
       motion.petClickUntil = 0;
       return ok;
     }
-    function drawD(x, s, l) { /* Mascotte C.L.O.V.I.S. 2.0 (sphère rubis Fresnel + nœuds dorés internes) */
+    function drawCompanion(variant, x, s, l) { /* 8 compagnons C.L.O.V.I.S. 2.17 + 4 teintes pierres précieuses */
       if (window.clovisMascot) {
         const m = s.m || { repos: 1, ecoute: 0, reflexion: 0, parole: 0 };
         const nowMs = performance.now();
@@ -161,7 +95,6 @@
             : (hour >= 23 || hour < 6) && m.repos > 0.9 ? "sleep" : "rest");
         const blinkCycle = (s.t || 0) % 4.4;
         const blink = !reduced() && mood === "rest" && blinkCycle > 4.22 ? Math.sin(((blinkCycle - 4.22) / 0.18) * Math.PI) : 0;
-        // Regard : suit le gyroscope/accéléromètre, ou fait de doux coups d'œil curieux au repos si posé à plat
         let gx = motion.fx, gy = motion.fy;
         if (!reduced() && mood === "rest" && (nowMs - motion.at > 2500 || (Math.abs(gx) < 0.08 && Math.abs(gy) < 0.08))) {
           const glance = (s.t || 0) % 7.5;
@@ -172,12 +105,13 @@
           }
         }
         window.clovisMascot.paint(x, s.w, {
+          variant: variant || "clovis", tint: display.tint,
           mood, t: s.t || 0, yaw: 0.62 + (s.phase || 0) * 0.42, level: l || 0,
           fx: gx, fy: gy, blink, still: reduced(), shadow: s.w >= 72,
         });
         return;
       }
-      const w = s.w, c = w / 2, R0 = w * 0.24, m = s.m, t = s.t, N = 90, head = s.phase * 0.8;
+      const w = s.w, c = w / 2, R0 = w * 0.24, m = s.m, N = 90;
       x.lineCap = "round"; x.lineWidth = Math.max(1.4, w * 0.009);
       for (let i = 0; i < N; i++) {
         const a = i / N * TAU - Math.PI / 2;
@@ -186,23 +120,16 @@
         x.strokeStyle = C.accent; x.beginPath(); x.moveTo(c + Math.cos(a) * R0, c + Math.sin(a) * R0); x.lineTo(c + Math.cos(a) * r2, c + Math.sin(a) * r2); x.stroke();
       }
     }
-    function drawE(x, s, l) { /* Trait */
-      const w = s.w, c = w / 2, R = w * 0.3, m = s.m, t = s.t;
-      const sc = Math.max(0.35, w / 240);
-      x.lineCap = "round";
-      x.globalAlpha = 0.12; x.strokeStyle = C.ink; x.lineWidth = 1; ring(x, c, c, R); x.stroke();
-      const len = Math.min(TAU - 0.25, W(m, 0.25 + 0.05 * Math.sin(t * 1.1), 0.6 + l * 1.8, 1.5, 4.6 + l * 1.2));
-      const head = -Math.PI / 2 + s.phase * 0.9;
-      const lw = W(m, 2.5, 3, 3, 3 + l * 5) * sc * (w < 60 ? 1.6 : 1), seg = 24;
-      for (let k = 0; k < seg; k++) {
-        const a0 = head - len * (k + 1) / seg, a1 = head - len * k / seg;
-        x.globalAlpha = Math.pow(1 - k / seg, 1.2) * 0.95; x.strokeStyle = C.accent; x.lineWidth = lw * (1 - k / seg * 0.6);
-        x.beginPath(); x.arc(c, c, R, a0, a1 + 0.01); x.stroke();
-      }
-      x.globalAlpha = 1; x.fillStyle = C.accent; x.beginPath(); x.arc(c + Math.cos(head) * R, c + Math.sin(head) * R, lw * 0.9 + sc, 0, TAU); x.fill();
-      x.globalAlpha = 0.55 * (m.repos + m.reflexion * 0.5); x.beginPath(); x.arc(c, c, 1.6 * sc + 0.4, 0, TAU); x.fill(); x.globalAlpha = 1;
-    }
-    const DRAW = { A: drawA, B: drawB, C: drawC, D: drawD, E: drawE };
+    const DRAW = {
+      D: (x, s, l) => drawCompanion("clovis", x, s, l),
+      A: (x, s, l) => drawCompanion("neko", x, s, l),
+      B: (x, s, l) => drawCompanion("kumo", x, s, l),
+      C: (x, s, l) => drawCompanion("owl", x, s, l),
+      E: (x, s, l) => drawCompanion("butler", x, s, l),
+      F: (x, s, l) => drawCompanion("usagi", x, s, l),
+      G: (x, s, l) => drawCompanion("luma", x, s, l),
+      H: (x, s, l) => drawCompanion("kuma", x, s, l),
+    };
     // Niveau réel reçu de l'app (onAudioLevel) : un nombre seulement, jamais de son. `sm` = niveau lissé pour le dessin.
     const AUDIO_STALE_MS = 400, SHIVER_MIX = 0.22;
     // Un niveau et une heure par source : un « mic » reçu pendant la parole n'écrase pas la voix (et inversement).
@@ -303,13 +230,34 @@
       o.state = next; wake();
     }
     function resize() { o.w = fit(canvas, ctx); paint(); }
-    function setConcept(concept) { o.concept = DRAW[concept] ? concept : "D"; paint(); wake(); }
+    function setConcept(concept) {
+      o.concept = DRAW[concept] ? concept : "D";
+      if (window.clovisMascot && window.clovisMascot.setStyle) window.clovisMascot.setStyle(ORB_VARIANT[o.concept], display.tint);
+      paint(); wake();
+    }
+    function setTint(tint) {
+      display.tint = ORB_TINTS.includes(tint) ? tint : "ruby";
+      if (window.clovisMascot && window.clovisMascot.setStyle) window.clovisMascot.setStyle(ORB_VARIANT[o.concept], display.tint);
+      paint(); wake();
+    }
+    function setWeather(info) {
+      if (window.clovisMascot && window.clovisMascot.setWeather) window.clovisMascot.setWeather(info);
+      paint(); wake();
+    }
     function refreshColors() { readColors(); paint(); }
     // Vignette fixe des réglages : une seule image, aucune boucle.
     function thumb(target, concept) {
       const context = target.getContext("2d"), w = fit(target, context);
       if (!w || !DRAW[concept]) return;
       context.clearRect(0, 0, w, w);
+      if (window.clovisMascot) {
+        window.clovisMascot.paint(context, w, {
+          variant: ORB_VARIANT[concept] || "clovis", tint: display.tint,
+          mood: "rest", t: concept === "B" ? 1.8 : 0.4, level: 0, still: true, shadow: false,
+          weather: concept === "B" ? { kind: "partly", day: true } : undefined,
+        });
+        return;
+      }
       DRAW[concept](context, { w, m: { repos: 0, ecoute: 1, reflexion: 0, parole: 0 }, phase: 2.2, t: 1.7 }, 0.55);
     }
     // Accueil (lot 4, P1) : un style dessiné par ce même code dans un autre canevas, avec l'état et le niveau donnés.
@@ -322,6 +270,11 @@
     if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", () => { if (document.hidden) halt(); else wake(); });
     if (motionQuery && motionQuery.addEventListener) motionQuery.addEventListener("change", wake);
+    if (!weatherTimer) {
+      weatherTimer = setInterval(() => {
+        if (o.concept === "B" && typeof topoBriefLoad === "function" && !document.hidden) topoBriefLoad();
+      }, 20 * 60 * 1000);
+    }
     // Caresses directes sur la mascotte (glisser le doigt sur #orb >= 14..28 px -> cœur & joues roses, sans ouvrir le micro)
     let petDrag = null;
     const petTarget = $("orb") || canvas;
@@ -339,7 +292,7 @@
     petTarget.addEventListener("pointerup", endPet);
     petTarget.addEventListener("pointercancel", endPet);
     resize(); wake();
-    return { setMode, setConcept, refreshColors, thumb, wake, setAudioLevel, paintWith, flashMood, setMotion, consumePetClick };
+    return { setMode, setConcept, setTint, setWeather, refreshColors, thumb, wake, setAudioLevel, paintWith, flashMood, setMotion, consumePetClick };
   })();
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", () => { if (display.theme === "auto") { applyTheme(); orbView.refreshColors(); drawThumbs(); } });
 

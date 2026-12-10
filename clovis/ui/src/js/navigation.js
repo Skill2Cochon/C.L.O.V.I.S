@@ -41,7 +41,7 @@
   function setSummary(name, text) { $("sum-" + name).textContent = text; }
   function renderSummaries() {
     const srv = serverSettings || {}, app = appSettings || {};
-    setSummary("apparence", THEME_LABELS[display.theme] + " · " + ORB_NAMES[display.orb]);
+    setSummary("apparence", THEME_LABELS[display.theme] + " · " + ORB_NAMES[display.orb] + " · " + TINT_NAMES[display.tint]);
     const form = srv.address_form !== undefined ? srv.address_form : app.address_form;
     const parts = [assistantName];
     if (form !== undefined) parts.push(choiceLabel("address_form", form));
@@ -72,6 +72,7 @@
   function syncDisplayControls() {
     for (const radio of document.querySelectorAll('input[name="theme"]')) radio.checked = radio.value === display.theme;
     for (const radio of document.querySelectorAll('input[name="orb-style"]')) radio.checked = radio.value === display.orb;
+    for (const radio of document.querySelectorAll('input[name="orb-tint"]')) radio.checked = radio.value === display.tint;
     for (const radio of document.querySelectorAll('input[name="orb-sound"]')) radio.checked = radio.value === display.sound;
   }
   function drawThumbs() {
@@ -89,6 +90,13 @@
       if (!radio.checked) return;
       display.orb = radio.value; writeLocal("clovisOrb", display.orb);
       orbView.setConcept(display.orb); renderSummaries();
+    };
+  }
+  for (const radio of document.querySelectorAll('input[name="orb-tint"]')) {
+    radio.onchange = () => {
+      if (!radio.checked) return;
+      display.tint = radio.value; writeLocal("clovisOrbTint", display.tint);
+      orbView.setTint(display.tint); drawThumbs(); renderSummaries();
     };
   }
   for (const radio of document.querySelectorAll('input[name="orb-sound"]')) {

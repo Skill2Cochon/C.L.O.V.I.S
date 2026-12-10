@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 
-from . import google_drive, policy, privacy, topo_brief, topo_rules
+from . import google_drive, policy, privacy, topo_brief, topo_rules, topo_weather, topo_zone
 from .google_auth import GoogleError
 from .i18n import lang_of
 from .topo_arrival import ArrivalMixin
@@ -159,6 +159,8 @@ class TopoDesk(PcFetch, ArrivalMixin):
         self.listening: Callable[[], bool] | None = None   # 1.71 : écoute muette ouverte ? absent = non
         self.busy: Callable[[], bool] | None = None     # agent occupé (tour ou carte d'accord) ? absent = libre
         self.routine_owns_bonjour: Callable[[], bool] | None = None   # 1.53 : faux = « bonjour » n'est plus servi ici (routine r1)
+        self._weather_now: tuple[float, dict] | None = None
+        self._weather_fetching = False
 
     # ------------------------------------------------------------------ état
     def _load(self) -> dict:
@@ -1294,7 +1296,39 @@ class TopoDesk(PcFetch, ArrivalMixin):
         return {"available": bool(cards), "status": status, "error_code": error_code, "date": today,
                 "window_from": (payload or {}).get("window_from", today), "window_to": (payload or {}).get("window_to", today),
                 "lang": (payload or {}).get("lang", "fr"), "duration_s": duration, "audio": live, "cards": cards,
-                "segments": (payload or {}).get("segments", []), "can_play": bool(isinstance(state, dict) and state.get("enabled"))}
+                "segments": (payload or {}).get("segments", []), "can_play": bool(isinstance(state, dict) and state.get("enabled")),
+                "weather_now": self._weather_now_view(cards)}
+
+    def _weather_now_view(self, cards: list) -> dict | None:
+        """2.17 : météo courante mise en cache (rafraîchie sans bloquer en arrière-plan ; repli sur la carte météo du jour)."""
+        now_m = self._mono()
+        cached = getattr(self, "_weather_now", None)
+        if cached and now_m - cached[0] < 1500.0:
+            return dict(cached[1])
+        if not getattr(self, "_weather_fetching", False) and not os.environ.get("PYTEST_CURRENT_TEST"):
+            self._weather_fetching = True
+            cfg = self._config()
+            city = topo_weather.valid_city(policy.setting(cfg, "topo_weather")) or topo_weather.valid_city(topo_zone.city_of(topo_zone.zone()))
+            lang = "en" if lang_of(cfg).startswith("en") else "fr"
+
+            def _fetch() -> None:
+                try:
+                    cur = topo_weather.current(city, lang=lang) if city else None
+                    if cur:
+                        self._weather_now = (self._mono(), cur)
+                except Exception:  # noqa: BLE001
+                    pass
+                finally:
+                    self._weather_fetching = False
+
+            threading.Thread(target=_fetch, name="clovis-kumo-weather", daemon=True).start()
+        if cached:
+            return dict(cached[1])
+        w_card = next((c for c in (cards or ()) if isinstance(c, dict) and c.get("kind") == "weather"), None)
+        if w_card:
+            hour = self._now_local().hour
+            return {"kind": topo_weather.kind_from_summary(w_card.get("title")), "day": 6 <= hour < 21}
+        return None
 
     def read_today_script(self, max_chars: int = 4500) -> str:
         """Script du topo du jour (fichier privé 0600 d'auto-fabrication), tronqué proprement, ou « »."""

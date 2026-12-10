@@ -245,6 +245,21 @@
     try { data = await api("/api/topo/brief"); } catch (error) { data = null; }
     if (ticket !== tb.ticket) return;
     tb.data = data && typeof data === "object" && Array.isArray(data.cards) ? data : null;
+    if (tb.data && typeof orbView !== "undefined" && typeof orbView.setWeather === "function") {
+      if (tb.data.weather_now && typeof tb.data.weather_now === "object") {
+        orbView.setWeather(tb.data.weather_now);
+      } else {
+        const wCard = tb.data.cards.find((c) => c && c.kind === "weather");
+        if (wCard && wCard.title) {
+          const s = String(wCard.title).toLowerCase();
+          const kind = /orage|storm|thunder/.test(s) ? "storm" : /neige|snow/.test(s) ? "snow"
+            : /pluie|bruine|averse|rain|drizzle/.test(s) ? "rain" : /brouillard|brume|fog|mist/.test(s) ? "fog"
+              : /partiel|partly|éclairc/.test(s) ? "partly" : /dégag|soleil|clear|sun/.test(s) ? "sun" : "cloudy";
+          const h = new Date().getHours();
+          orbView.setWeather({ kind, day: h >= 6 && h < 21 });
+        }
+      }
+    }
     const button = $("open-brief");
     if (button) button.hidden = !(tb.data && (tb.data.available === true || tb.data.can_play === true));
     tbSyncHome();

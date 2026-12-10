@@ -182,7 +182,7 @@ def test_brief_route_states(env):  # noqa: F811
     (auto / f"topo-{today}-brief.json").write_text(json.dumps(full, ensure_ascii=False), encoding="utf-8")
     body = harness.call("/api/topo/brief")[1]
     assert body["cards"][0]["id"] == "weather" and body["duration_s"] == 100 and body["segments"][-1]["end_s"] == 100
-    assert set(body) == {"available", "status", "error_code", "date", "window_from", "window_to", "lang", "duration_s", "audio", "cards", "segments", "can_play"}
+    assert set(body) == {"available", "status", "error_code", "date", "window_from", "window_to", "lang", "duration_s", "audio", "cards", "segments", "can_play", "weather_now"}
     assert body["error_code"] == ""
     world.desk.audio_state = lambda: {"date": today, "state": "paused", "position_s": 12, "age_s": 1.5, "duration_s": 100}
     body = harness.call("/api/topo/brief")[1]

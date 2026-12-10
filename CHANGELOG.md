@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.17 (10/12/2026)
+
+- **8 compagnons animés « Tamagotchi inversé » & 4 teintes gemmes (`mascotte.js`, `base-apparence.js`, `navigation.js`, `topo_weather.py`, `topo.py`, `topo-brief.js`, `page.html`, 10 langues)** :
+  - Remplacement des 4 anciennes formes géométriques par **7 nouveaux compagnons en verre translucide à treillis doré interne** aux côtés d'**Original** (`D`) : **Neko** (`A` — chaton à oreilles, fines moustaches dorées, pelote de laine et poursuite de queue), **Kumo** (`B` — nuage kawaii synchronisé en temps réel sur la météo locale via Open-Meteo : soleil radieux, lune nocturne, éclaircie, brume, pluie, flocons, éclair et arc-en-ciel au câlin), **Veilleur** (`C` — hibou à lunettes dorées, étirement d'ailes et rotation de tête à 180°), **Majordome** (`E` — chapeau melon saluant, moustache d'apparat, nœud papillon, monocle à chaînette et tasse de thé fumante), **Usagi** (`F` — lapin sautant à doubles bonds et oreille rabattue), **Luma** (`G` — méduse bioluminescente entourée de lucioles) et **Kuma** (`H` — ourson câlin aux siestes `zZz`).
+  - Sélecteur de **4 teintes gemmes** dans *Réglages → Apparence* (*Rubis*, *Ambre*, *Émeraude*, *Améthyste*) harmonisé sur toute la palette, avec réactivité sonore vérifiée sur les 8 compagnons (`tools/orb-level-check.cjs`).
+  - Finition **Pop-Art / Manga pointilliste (années 70-80)** sur toute la plateforme (`mascotte.js`, `page.html`, `site/css/site.css`, visuels) : croissant d'ombre en trame Ben-Day à l'intérieur des compagnons cristal et sous leur ombre au sol, papier tramé et ombres BD obliques sur les cartes, bulles et boutons de l'application comme du site web.
+  - Mise à jour complète des visuels statiques Android et site web (`ic_launcher_foreground.png`, `ic_widget_mascot.png`, `icon-512.png`, `clovis-oauth-logo.png`, `clovis-banner.png`, `screen-home.png`) alignés sur la nouvelle direction artistique 3D translucide + fil d'or + trames Ben-Day.
+
 ## 2.16 (10/12/2026)
 
 - **Correctif OAuth Gmail isolé, portées fantômes & lecture directe des brouillons (`google_auth.py`, `gmail.py`, `topo_mail.py`, `google_wiring.py`, `agent_gmail.py`, `agent_drive.py`)** :

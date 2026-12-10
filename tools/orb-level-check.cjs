@@ -30,13 +30,25 @@
 "use strict";
 const path = require("path");
 const { pathToFileURL } = require("url");
-const { chromium } = require("node_modules/playwright");
+const fs = require("fs");
+let playwrightPkg = null;
+for (const cand of [
+  path.join(__dirname, "..", "node_modules", "playwright"),
+  path.join(__dirname, "..", "..", "playwright", "node_modules", "playwright"),
+  "playwright",
+]) {
+  try {
+    if (cand === "playwright" || fs.existsSync(cand)) { playwrightPkg = require(cand); break; }
+  } catch (_) {}
+}
+if (!playwrightPkg) throw new Error("Playwright introuvable");
+const { chromium } = playwrightPkg;
 
 const PAGE_FILE = path.join(__dirname, "..", "clovis", "ui", "index.html");
 const PAGE = pathToFileURL(PAGE_FILE).href;
 const OB_ORIGIN = "http://clovis-banc.test";
-const STYLES = ["D", "A", "B", "C", "E"];
-const NAMES = { D: "Couronne", A: "Astrolabe", B: "Galet", C: "Essaim", E: "Trait" };
+const STYLES = ["D", "A", "B", "C", "E", "F", "G", "H"];
+const NAMES = { D: "Original", A: "Neko", B: "Kumo", C: "Veilleur", E: "Majordome", F: "Usagi", G: "Luma", H: "Kuma" };
 const STATES = [{ id: "ecoute", source: "mic" }, { id: "parole", source: "voice" }];
 const LEVELS = [0, 0.5, 1];
 const SAMPLES = 6, SAMPLE_GAP_MS = 170, SETTLE_MS = 1500;

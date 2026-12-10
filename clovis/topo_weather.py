@@ -158,3 +158,74 @@ def forecast(city: str, transport: Transport | None = None, lang: str = "fr") ->
         days.append(WeatherDay(date, name, round(tmin), round(tmax), pct, WMO.get(code, "temps variable")
                                if isinstance(code, int) and not isinstance(code, bool) else "temps variable"))
     return tuple(days) or None
+
+
+def weather_kind(code: object) -> str:
+    """2.17 : catégorie visuelle simple du code WMO pour le compagnon Kumo (`sun`, `partly`, `cloudy`, `fog`, `rain`, `snow`, `storm`)."""
+    if not isinstance(code, int) or isinstance(code, bool):
+        return "cloudy"
+    if code in (0, 1):
+        return "sun"
+    if code == 2:
+        return "partly"
+    if code in (45, 48):
+        return "fog"
+    if code in (95, 96, 99):
+        return "storm"
+    if code in (71, 73, 75, 77, 85, 86):
+        return "snow"
+    if 51 <= code <= 67 or 80 <= code <= 82:
+        return "rain"
+    return "cloudy"
+
+
+def kind_from_summary(text: object) -> str:
+    """2.17 : déduit `weather_kind` depuis un libellé météo FR/EN de carte (repli hors ligne)."""
+    s = str(text or "").strip().lower()
+    if not s:
+        return "cloudy"
+    if any(w in s for w in ("orage", "grêle", "grele", "storm", "thunder", "lightning")):
+        return "storm"
+    if any(w in s for w in ("neige", "snow", "sleet")):
+        return "snow"
+    if any(w in s for w in ("pluie", "bruine", "averse", "rain", "drizzle", "shower")):
+        return "rain"
+    if any(w in s for w in ("brouillard", "brume", "fog", "mist")):
+        return "fog"
+    if any(w in s for w in ("partiellement", "partly", "éclairc", "eclairc")):
+        return "partly"
+    if any(w in s for w in ("dégagé", "degage", "soleil", "ensoleil", "clear", "sun")):
+        return "sun"
+    return "cloudy"
+
+
+def current(city: str, transport: Transport | None = None, lang: str = "fr") -> dict | None:
+    """2.17 : météo instantanée Open-Meteo pour la synchronisation visuelle du compagnon Kumo (`kind`, `wmo`, `temp`, `day`, `label`)."""
+    send = transport or http_get
+    place = geocode(city, send, lang)
+    if place is None:
+        return None
+    _, lat, lon = place
+    query = urllib.parse.urlencode({
+        "latitude": f"{lat:.2f}", "longitude": f"{lon:.2f}", "timezone": "auto",
+        "current": "weather_code,temperature_2m,is_day",
+    })
+    try:
+        data = _json(*send(f"https://{FORECAST_HOST}/v1/forecast?{query}", TIMEOUT_S, MAX_BYTES))
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+    cur = data.get("current") if data else None
+    if not isinstance(cur, dict):
+        return None
+    raw_code = cur.get("weather_code")
+    code = raw_code if isinstance(raw_code, int) and not isinstance(raw_code, bool) else -1
+    temp = _number(cur.get("temperature_2m"))
+    is_day = cur.get("is_day")
+    day = bool(is_day) if isinstance(is_day, (int, bool)) else True
+    return {
+        "kind": weather_kind(code),
+        "wmo": code,
+        "temp": round(temp) if temp is not None else None,
+        "day": day,
+        "label": WMO.get(code, "temps variable"),
+    }

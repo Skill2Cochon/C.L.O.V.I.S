@@ -16,9 +16,15 @@ import pytest
 
 ROOT = Path(__file__).parent.parent
 BENCH = ROOT / "tools" / "orb-level-check.cjs"
-PLAYWRIGHT = Path("node_modules/playwright")
+PLAYWRIGHT = next(
+    (p for p in (ROOT / "node_modules" / "playwright", ROOT.parent / "playwright" / "node_modules" / "playwright") if p.is_dir()),
+    ROOT / "node_modules" / "playwright",
+)
 NODE = shutil.which("node")
-LETTERS = {"Couronne": "D", "Astrolabe": "A", "Galet": "B", "Essaim": "C", "Trait": "E"}
+LETTERS = {
+    "Original": "D", "Neko": "A", "Kumo": "B", "Veilleur": "C",
+    "Majordome": "E", "Usagi": "F", "Luma": "G", "Kuma": "H",
+}
 OK_LINE = "Tous les styles réagissent au son."
 
 
@@ -28,7 +34,7 @@ def run_bench(*args: str) -> subprocess.CompletedProcess:
 
 
 def failed_styles(stdout: str) -> list[str]:
-    names = re.findall(r"^- (Couronne|Astrolabe|Galet|Essaim|Trait) ", stdout, flags=re.MULTILINE)
+    names = re.findall(r"^- (Original|Neko|Kumo|Veilleur|Majordome|Usagi|Luma|Kuma) ", stdout, flags=re.MULTILINE)
     return sorted({LETTERS[name] for name in names})
 
 

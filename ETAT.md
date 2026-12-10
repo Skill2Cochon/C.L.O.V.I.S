@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.16)
+## 3. Jalons livrés (1.65 → 2.17)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -69,6 +69,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.14** : (`versionCode=1014`) **OAuth Google modulaire à la carte (+ Gmail) & Google Home / TV Cast gratuit** (`google_auth.py`, `google_wiring.py`, `topo-google.js`, `CastRecords.java`, `CastDiscovery.java`, `cast_local.py`, `agent_home.py`, `home-cast.js`, 10 langues) : connexion légère (`profile`), 6 connecteurs indépendants avec ajout/retrait par service (dont Agenda regroupé et Gmail visible), découverte Cast locale RFC 1918 + contrôle CastV2 gratuit (Netflix/YouTube/Spotify/volume/pause) et pilotage des lampes via l'application Google Home.
 - **2.15** : (`versionCode=1015`) **Halo de contrôle à l'écran (« aura »), réglages Apparence, priorité utilisateur & notification Stop 1-tap** (`AuraSpec`, `ControlState`, `AuraPrefs`, `ControlAuraView`, `ControlAuraOverlay`, `ControlNotifier`, `ControlActionReceiver`, `ControlSession`, `WaitWatcher`, `agent.py`/`server.py`, `page.html`/`navigation.js`, 10 langues) : dégradé coloré sur les 4 bords à centre transparent (`TYPE_ACCESSIBILITY_OVERLAY`, `FLAG_NOT_TOUCHABLE`), choix couleur/intensité + aperçu 3 s, icône active barre d'état + notification non regroupée à bouton **Stop** direct dès le 1er glissement, et arrêt immédiat sur reprise tactile de l'utilisateur.
 - **2.16** : (`versionCode=1016`) **Correctif OAuth Gmail isolé, portées fantômes & lecture directe des brouillons** (`google_auth.py`, `gmail.py`, `topo_mail.py`, `google_wiring.py`, `agent_gmail.py`, `agent_drive.py`) : jeton dédié Gmail dans `ISOLATED_EXTRA_SERVICES`, réconciliation des portées fantômes au refresh, retrait automatique sur `403 portee` / `revoked`, et ajout de `gmail(action="drafts")` + en-tête `To` dans `read_message`.
+- **2.17** : (`versionCode=1017`) **8 compagnons animés « Tamagotchi inversé », 4 teintes gemmes, Kumo météo-synchronisé & finition Pop-Art / Manga pointilliste** (`mascotte.js`, `base-apparence.js`, `navigation.js`, `topo_weather.py`, `topo.py`, `topo-brief.js`, `page.html`, `site/css/site.css`, 10 langues) : galerie 4×2 de compagnons en verre Fresnel à treillis doré interne (*Original*, *Neko*, *Kumo*, *Veilleur*, *Majordome*, *Usagi*, *Luma*, *Kuma*) avec animations propres à chaque espèce (rotation 180° du hibou, pelote & queue du chaton, salut du chapeau/monocle/thé du majordome, météo Open-Meteo temps réel sur *Kumo*), sélecteur de 4 teintes gemmes, trames pointillistes Ben-Day + ombres BD obliques sur les compagnons, l'app et le site web, et rafraîchissement complet des icônes Android & captures.
 
 ---
 
