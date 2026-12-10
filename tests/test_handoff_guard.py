@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CLOVIS = ROOT / "clovis"
-SERVER_LINES_BEFORE = 1859 + 50   # 1.76 (sécurité des envois) : carte fidèle et preuve du « oui » vocal
+SERVER_LINES_BEFORE = 1994   # 2.14 : routes modulaires + /api/home/cast/*
 
 
 def _imports_handoff(tree: ast.AST) -> bool:
@@ -86,7 +86,7 @@ def test_hooks_come_before_the_authorization():
 def test_manifest_still_18_permissions():
     manifest = (ROOT / "android" / "AndroidManifest.xml").read_text(encoding="utf-8")
     perms = re.findall(r'<uses-permission\b[^>]*android:name="([^"]+)"', manifest)
-    assert len(perms) == 15   # 2.0 Play Store : READ_SMS, SEND_SMS, READ_CALL_LOG retirées
+    assert len(perms) == 17   # 2.0 : -3 SMS/CallLog -> 15 ; 2.14 : +2 Wi-Fi Cast (ACCESS_WIFI_STATE, CHANGE_WIFI_MULTICAST_STATE)
     for restricted in ("READ_SMS", "SEND_SMS", "READ_CALL_LOG"):
         assert f"android.permission.{restricted}" not in perms, restricted
 

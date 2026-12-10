@@ -316,7 +316,8 @@
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && tb.open) { ev.preventDefault(); topoBriefClose(); } });
   const tbAudioLabel = $("audio-label");
   if (tbAudioLabel) {   // un appui sur le titre du mini-lecteur ouvre le topo en cartes (seulement pour le topo)
-    tbAudioLabel.setAttribute("role", "button"); tbAudioLabel.tabIndex = 0;
+    if (typeof tbAudioLabel.setAttribute === "function") { tbAudioLabel.setAttribute("role", "button"); }
+    tbAudioLabel.tabIndex = 0;
     tbAudioLabel.onclick = () => { if (tbIsTopoAudio(audioBar.cur)) topoBriefOpen(); };
     tbAudioLabel.onkeydown = (ev) => { if ((ev.key === "Enter" || ev.key === " ") && tbIsTopoAudio(audioBar.cur)) { ev.preventDefault(); topoBriefOpen(); } };
   }

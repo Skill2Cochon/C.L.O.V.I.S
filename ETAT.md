@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.13)
+## 3. Jalons livrés (1.65 → 2.14)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -66,6 +66,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.11** : (`versionCode=1011`) **Correctif relance manuelle du topo & pastille d'état** (`topo_quota.py`, `topo_morning.py`, `topo.py`, `topo-brief.js`, 10 langues) : marge manuelle bornée (`grant_manual`), relance propre après échec/plafond, exposition réelle de `error`/`error_code` dans `/api/topo/brief` et pastille neutre/erreur claire avec bouton **Réessayer**.
 - **2.12** : (`versionCode=1012`) **Synchro exacte cartes/voix & brainstorming naturel du topo** (`topo_brief.py`, `topo_script.py`, `topo_gemini.py`, `topo_prompts.py`, `topo_formats.py`) : 5 actus (`NEWS_MAX=5`), étiquetage `Replique.sujet`, ancrage temporel par bloc audio (`AudioResult.chunks`), filtrage stopwords + hystérésis anti-saut, et consignes FR/EN de vrai brainstorming court sans ton pompeux.
 - **2.13** : (`versionCode=1013`) **Sonogramme PCM RMS, cartes « Aucune » respectées, pièces jointes Gmail & connecteur Tasks** (`TopoEnvelope.java`, `TopoPlayer.java`, `policy.py`, `agent_provenance.py`, `acces.js`, `attachments.py`, `gmail.py`, `agent_gmail.py`, `agent_tasks.py`, `agent_connector.py`, `agent_loop.py`) : enveloppe audio 70 ms indépendante du offload matériel, `CONFIRM_NEVER` effectif sans relâcher Drive/pièces jointes/SMS non ordonnés, lecture PDF/DOCX Gmail en stdlib pure, et utilisation directe de Google Tasks après `list`/`lists` ou contenu lu.
+- **2.14** : (`versionCode=1014`) **OAuth Google modulaire à la carte (+ Gmail) & Google Home / TV Cast gratuit** (`google_auth.py`, `google_wiring.py`, `topo-google.js`, `CastRecords.java`, `CastDiscovery.java`, `cast_local.py`, `agent_home.py`, `home-cast.js`, 10 langues) : connexion légère (`profile`), 6 connecteurs indépendants avec ajout/retrait par service (dont Agenda regroupé et Gmail visible), découverte Cast locale RFC 1918 + contrôle CastV2 gratuit (Netflix/YouTube/Spotify/volume/pause) et pilotage des lampes via l'application Google Home.
 
 ---
 

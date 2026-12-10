@@ -140,7 +140,10 @@
     if (list.some((s) => /gmail/.test(s))) names.push("Gmail");
     if (list.some((s) => /calendar/.test(s))) names.push((_gT ? t("gscope_calendar") : "Agenda"));
     if (list.some((s) => /tasks/.test(s))) names.push((_gT ? t("gscope_tasks") : "Tâches"));
-    if (list.some((s) => /drive/.test(s))) names.push((_gT ? t("gscope_drive") : "Drive (lecture seule)"));
+    if (list.some((s) => /contacts/.test(s))) names.push((_gT ? t("google_conn_contacts") : "Contacts"));
+    if (list.some((s) => /drive\.file/.test(s))) names.push((_gT ? t("google_conn_drivefile") : "Docs & Sheets"));
+    else if (list.some((s) => /drive/.test(s))) names.push((_gT ? t("gscope_drive") : "Drive (lecture seule)"));
+    if (list.some((s) => /youtube/.test(s))) names.push("YouTube");
     return names.join(", ");
   }
   function googleLogLabel(action) { return action === "pub_archive" ? (_gT ? t("glog_promo") : "Publicité rangée") : (_gT ? t("glog_mail") : "Mail rangé"); }

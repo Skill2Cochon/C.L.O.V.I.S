@@ -174,7 +174,7 @@
   "inst_s4_h": "4. 开启无障碍与 Google（可选）",
   "inst_s4_t": "开启无障碍以便操控应用，并可按需授权 Google OAuth。",
   "inst_sha_h": "校验 SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.13.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.14.apk SHA256",
   "faq5_q": "晨间简报如何过滤并保护我的邮件隐私？",
   "faq5_a": "自动通知、广告与系统邮件会在本地被丢弃；敏感邮件永不发送给 AI 模型。",
   "faq6_q": "运行 Clovis 需要 Termux 吗？",

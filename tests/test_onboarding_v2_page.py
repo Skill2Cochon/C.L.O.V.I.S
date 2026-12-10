@@ -34,9 +34,10 @@ noteServerLastId openAppDetails openNotificationAccess previewVoice requestPhone
 setEnrollTarget setHighPrecision setSpeech setVoice setWakeSensitivity setWakeWord speak speakEvent speakerEnrollCancel
 speakerEnrollFinish speakerEnrollRecord speakerEnrollStart startEnroll startSttDownload stopListening stopSpeaking
 sttDownloadState""".split())
-APIS_NEW = {"/api/lang", "/api/google/drivefile/connect", "/api/google/profile", "/api/google/extra/connect",
+APIS_NEW = {"/api/lang", "/api/google/drivefile/connect", "/api/google/profile", "/api/google/extra/connect", "/api/google/extra/disconnect",
+            "/api/home/cast/devices", "/api/home/cast/scan",
             "/api/intro", "/api/intro/shown", "/api/intro/decide", "/api/intro/ask", "/api/intro/reduced_later",
-            "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes", "/api/topo/play_now", "/api/topo/brief"}   # 2.10 : topo en cartes ; 1.63 : /api/style/forget ; 1.72 : /api/listen/notes ; 2.0 : profile & extra/connect ; 2.4 : topo play_now
+            "/api/onboarding/trial", "/api/style/forget", "/api/listen/notes", "/api/topo/play_now", "/api/topo/brief"}   # 2.14 : extra/disconnect, home/cast/* ; 2.10 : topo en cartes ; 1.63 : /api/style/forget ; 1.72 : /api/listen/notes ; 2.0 : profile & extra/connect ; 2.4 : topo play_now
 
 
 def apis(text: str) -> set:

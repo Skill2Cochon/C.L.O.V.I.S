@@ -615,6 +615,7 @@ public final class MainActivity extends Activity {
         WakeBus.pageForeground();
         notifyPhoneAccess();
         AccessReporter.changed(this);       // lot 4 : le serveur relit GET /v1/access (retour d'une page Android)
+        CastDiscovery.maybeScan(this);      // 2.14 : découverte Wi-Fi locale Chromecast / Google TV / Nest (gratuite)
         if (motionFeel == null) {
             motionFeel = new MotionFeel(this, args -> callbacks.callIfReady("onMotion", args));
         }

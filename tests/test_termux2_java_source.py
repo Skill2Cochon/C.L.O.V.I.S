@@ -54,7 +54,7 @@ def test_server_host_activity_not_exported():
 
 def test_still_eighteen_permissions():
     manifest = MANIFEST.read_text(encoding="utf-8")
-    assert len(re.findall(r"<uses-permission\b", manifest)) == 15   # 2.0 Play Store : READ_SMS, SEND_SMS, READ_CALL_LOG retirées
+    assert len(re.findall(r"<uses-permission\b", manifest)) == 17   # 2.0 : 15 ; 2.14 : +2 Wi-Fi Cast
 
 
 def test_no_log_line_carries_a_key_or_secret():

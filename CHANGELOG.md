@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.14 (10/12/2026)
+
+- **Connexions Google OAuth modulaires à la carte (`google_auth.py`, `google_wiring.py`, `topo-google.js`, `notifs.js`, 10 langues)** :
+  - La connexion initiale du client intégré ne demande que le profil de base (`INITIAL_SERVICES = ("profile",)`).
+  - Réglages → Connexions propose désormais **6 connecteurs indépendants** (avec état + boutons *Connecter* / *Retirer* individuels, en mode intégré ou client perso) : **Google Agenda** (`agenda` regroupant événements et liste des agendas), **Google Tasks**, **Google Contacts**, **Google Drive, Docs & Sheets**, **YouTube / YouTube Music** et **Gmail** (enfin visible et connectable d'un clic).
+- **Google Home et TV Cast 100 % gratuit (`CastRecords.java`, `CastDiscovery.java`, `cast_local.py`, `agent_home.py`, `home-cast.js`)** :
+  - Découverte Wi-Fi locale (`NsdManager` `_googlecast._tcp.` + sonde mDNS UDP de secours + IP manuelle) des projecteurs Android, TV Chromecast, Google Hub et enceintes Nest, avec garde SSRF RFC 1918 stricte.
+  - Protocole CastV2 pur Python stdlib (`smart_home`) pour lancer Netflix / YouTube / Spotify / Disney+ / Prime Video et piloter lecture, pause, arrêt et volume sur le Wi-Fi local, complété par le pilotage gratuit de l'application Google Home sur le téléphone pour les lampes connectées.
+
 ## 2.13 (10/12/2026)
 
 - **Sonogramme du topo réactif (`TopoEnvelope.java`, `TopoPlayer.java`)** :

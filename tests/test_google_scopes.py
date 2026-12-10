@@ -72,7 +72,7 @@ def test_registry_keeps_the_first_connection_scopes_unchanged():
         "gmail", "calendar", "tasks", "drive", "drivefile", "profile", "contacts", "youtube", "calendar_list",
     }
     assert google_auth.SCOPES_BY_SERVICE["drivefile"] == (DRIVEFILE,)
-    assert {"drive", "drivefile", "profile", "contacts", "youtube", "calendar_list"} == set(google_auth.EXTRA_SERVICES)
+    assert {"gmail", "calendar", "calendar_list", "agenda", "tasks", "drive", "drivefile", "profile", "contacts", "youtube"} == set(google_auth.EXTRA_SERVICES)
     # 2.0 : les portées vérifiables gratuitement sans audit CASA n'incluent jamais gmail ni drive.readonly
     assert all(google_auth.SCOPE_TIERS[s] != "restricted" for s in google_auth.VERIFIED_SERVICES)
     assert "gmail" not in google_auth.VERIFIED_SERVICES and "drive" not in google_auth.VERIFIED_SERVICES
@@ -148,7 +148,7 @@ def test_begin_extra_needs_the_builtin_scheme_client(tmp_path):
 
 def test_begin_extra_refuses_an_unknown_service_or_another_client(linked):
     auth, *_ = linked
-    for service, client in (("gmail", ANDROID_ID), ("drive", PASTED_ID)):
+    for service, client in (("inconnu", ANDROID_ID), ("drive", PASTED_ID)):
         with pytest.raises(GoogleError) as error:
             auth.begin_extra(service, client, SCHEME_URI)
         assert error.value.code == "bad_client"

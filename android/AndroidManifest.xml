@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.clovis.pocket"
-    android:versionCode="1013"
-    android:versionName="2.13">
+    android:versionCode="1014"
+    android:versionName="2.14">
 
     <uses-sdk
         android:minSdkVersion="30"
         android:targetSdkVersion="35" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Visualizer en mode mesure sur la session audio de la voix de Clovis (niveau de la Couronne) -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

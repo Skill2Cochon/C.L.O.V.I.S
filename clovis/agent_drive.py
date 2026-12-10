@@ -90,7 +90,11 @@ REFUSALS = {
 READ_ONLY_TOOLS = frozenset({TOOL_NAME, "read_screen", "list_notifications", "find_contact", "recall", "wait",
                              policy.ESTIMATE_TOOL, "notes", "calendar", "notifications",
                              "listen_kept", "google_contacts", "youtube"})   # 1.72 : listen_kept ; 2.0 : google_contacts, youtube (lecture seule)
-READ_ONLY_ACTIONS = {"device": "battery", "media": "now", "gmail": ("search", "read", "attachment"), "google_docs": "list"}
+READ_ONLY_ACTIONS = {
+    "device": "battery", "media": "now",
+    "gmail": ("search", "read", "attachment"), "google_docs": "list",
+    "smart_home": ("discover", "status", "google_home"),
+}
 
 
 def _hub(agent: "Agent"):

@@ -180,7 +180,11 @@
     return $("sheet").classList.contains("open") && !!view && !view.hidden;
   }
   function googleStopPolling() { clearTimeout(google.timer); google.timer = 0; }
-  function googleOpened() { googleStopPolling(); google.error = ""; google.notice = ""; google.own = false; google.until = 0; googleLoad(); }
+  function googleOpened() {
+    googleStopPolling(); google.error = ""; google.notice = ""; google.own = false; google.until = 0;
+    googleLoad();
+    if (typeof homeCastLoad === "function") homeCastLoad();
+  }
   function googleWatchStart() { google.until = Date.now() + GOOGLE_WATCH_MS; }
   function googleWatching() { return google.until > Date.now(); }
   function renderGoogle() {
@@ -208,26 +212,66 @@
     else renderGoogleExtras(st);
     if (typeof renderTopo === "function") renderTopo();   // 1.51 : le bloc du topo suit le compte
   }
-  const GOOGLE_EXTRA_SPECS = [
-    ["profile", t("google_extra_profile")],
-    ["contacts", t("google_extra_contacts")],
-    ["drivefile", t("google_extra_drivefile")],
-    ["youtube", t("google_extra_youtube")],
-    ["calendar_list", t("google_extra_calendar_list")],
-  ];
+  function googleModuleSpecs() {
+    return [
+      { id: "agenda", label: t("google_conn_agenda"), hint: t("google_conn_agenda_hint"), check: (sv) => sv.calendar === true && sv.calendar_list === true, any: (sv) => sv.calendar === true || sv.calendar_list === true },
+      { id: "tasks", label: t("google_conn_tasks"), hint: t("google_conn_tasks_hint"), check: (sv) => sv.tasks === true },
+      { id: "contacts", label: t("google_conn_contacts"), hint: t("google_conn_contacts_hint"), check: (sv) => sv.contacts === true },
+      { id: "drivefile", label: t("google_conn_drivefile"), hint: t("google_conn_drivefile_hint"), check: (sv) => sv.drivefile === true || sv.drive === true },
+      { id: "youtube", label: t("google_conn_youtube"), hint: t("google_conn_youtube_hint"), check: (sv) => sv.youtube === true },
+      { id: "gmail", label: t("google_conn_gmail"), hint: t("google_conn_gmail_hint"), check: (sv) => sv.gmail === true },
+    ];
+  }
   function renderGoogleExtras(st) {
     const box = $("google-extras"), list = $("google-extras-list");
-    if (!box || !list) return;
+    if (!box || !list || typeof list.replaceChildren !== "function") return;
+    if (!st || st.connected !== true) { box.hidden = true; return; }
     const sv = st && st.services && typeof st.services === "object" ? st.services : {};
-    if (!st || st.connected !== true || st.builtin !== true || st.redirect !== "scheme") { box.hidden = true; return; }
-    const missing = GOOGLE_EXTRA_SPECS.filter(([id]) => sv[id] !== true);
-    box.hidden = missing.length === 0;
-    if (box.hidden) return;
-    list.replaceChildren(...missing.map(([id, label]) => {
-      const btn = el("button", "btn", label); btn.type = "button";
-      btn.onclick = () => googleConnectExtraService(btn, id);
-      return btn;
-    }));
+    box.hidden = false;
+    const rows = googleModuleSpecs().map((spec) => {
+      const on = spec.check(sv);
+      const hasAny = spec.any ? spec.any(sv) : on;
+      const pending = st.extra_pending === spec.id;
+      const row = el("div", "perm");
+      const top = el("div", "perm-top");
+      top.append(
+        el("span", "perm-name", spec.label),
+        el("span", "perm-state", pending ? t("google_conn_pending") : (on ? t("google_conn_on") : t("google_conn_off"))),
+      );
+      row.appendChild(top);
+      row.appendChild(el("div", "hint", spec.hint));
+      const actions = el("div", "row");
+      if (!on) {
+        const addBtn = el("button", "btn yes", t(pending ? "topo_btn_retry" : "set_google_connect"));
+        addBtn.type = "button";
+        addBtn.onclick = () => googleConnectExtraService(addBtn, spec.id);
+        actions.appendChild(addBtn);
+      }
+      if (hasAny) {
+        const rmBtn = el("button", "btn", t("google_conn_remove"));
+        rmBtn.type = "button";
+        rmBtn.onclick = () => googleDisconnectExtraService(rmBtn, spec.id);
+        actions.appendChild(rmBtn);
+      }
+      row.appendChild(actions);
+      return row;
+    });
+    list.replaceChildren(...rows);
+  }
+  async function googleDisconnectExtraService(button, service) {
+    google.error = ""; google.notice = "";
+    button.disabled = true;
+    let data = null;
+    try { data = await api("/api/google/extra/disconnect", { service }); }
+    catch (error) { data = { error: error.message === "unpaired" ? "unpaired" : "reseau" }; }
+    button.disabled = false;
+    if (!data || data.ok !== true) {
+      const code = data && typeof data.error === "string" ? data.error : "";
+      google.error = code === "unpaired" ? unpaired() : t("u8_088");
+      renderGoogle();
+      return;
+    }
+    googleLoad();
   }
   async function googleConnectExtraService(button, service) {
     google.error = ""; google.notice = "";

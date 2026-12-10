@@ -10,7 +10,7 @@ import time
 from typing import TYPE_CHECKING
 
 from . import (agent_access, agent_briefing, agent_budget, agent_calendar, agent_cards, agent_connector, agent_contacts,
-               agent_drive, agent_gmail, agent_kept, agent_media, agent_notifs, agent_provenance, agent_reply,
+               agent_drive, agent_gmail, agent_home, agent_kept, agent_media, agent_notifs, agent_provenance, agent_reply,
                agent_routines, agent_settings, agent_style, agent_tasks, agent_topo, agent_weather, agent_web, agent_workspace,
                agent_youtube, copilot_rules, notes, notif_levels, phone, policy, trace)
 from .agent_text import _find_contacts
@@ -103,6 +103,7 @@ def execute(agent: "Agent", call: dict, config: dict) -> str:
     shown = agent_gmail.public_args(args) if name == agent_gmail.TOOL_NAME else shown   # 2.0 : jamais un objet/dest
     shown = agent_workspace.public_args(args) if name == agent_workspace.TOOL_NAME else shown   # 2.0 : jamais un titre
     shown = agent_youtube.public_args(args) if name == agent_youtube.TOOL_NAME else shown   # 2.0 : l'action seulement
+    shown = agent_home.public_args(args) if name == agent_home.TOOL_NAME else shown   # 2.14 : l'action seulement
     shown = agent_media.disk_args(name, args) if name in agent_media.PRIVATE_ARG_TOOLS else shown   # 1.52 : ni titre ni lieu
     agent._emit("step", {"tool": name, "args": {key: str(value)[:80] for key, value in shown.items()}})
     try:
@@ -415,6 +416,9 @@ def dispatch(agent: "Agent", name: str, args: dict, token: str) -> str:
 
     if name == agent_youtube.TOOL_NAME and agent_youtube.offered(agent):   # 2.0 : YouTube (lecture seule)
         return agent_youtube.run(agent, args)
+
+    if name == agent_home.TOOL_NAME and agent_home.offered(agent):   # 2.14 : Google Home & TV Cast (Wi-Fi local)
+        return agent_home.run(agent, args)
 
     if name == agent_settings.TOOL_NAME and agent_settings.offered(agent):   # 2.8 : réglages modifiables à la demande
         return agent_settings.run(agent, args)

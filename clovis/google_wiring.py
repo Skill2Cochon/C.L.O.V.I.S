@@ -139,10 +139,13 @@ class GoogleHub:
         if self.connected():
             return 409, {"error": "deja"}
         log.info("google : connexion avec %s", source)
-        verified_only = (bool(body.get("verified")) if isinstance(body, dict) else False) or (
-            source == "le client intégré" and bool(getattr(self._client_mod, "VERIFIED_ONLY", False))
-        )
-        services = self._auth_mod.VERIFIED_SERVICES if verified_only else None
+        explicit_verified = bool(body.get("verified")) if isinstance(body, dict) else False
+        if explicit_verified:
+            services = self._auth_mod.VERIFIED_SERVICES
+        elif source == "le client intégré" and bool(getattr(self._client_mod, "VERIFIED_ONLY", False)):
+            services = self._auth_mod.INITIAL_SERVICES
+        else:
+            services = None
         kw = {"services": services} if services is not None else {}
         try:
             if source == "le client intégré":   # le fichier ne garde pas le secret intégré (relu dans le code)
@@ -166,6 +169,8 @@ class GoogleHub:
             return self.connect_drive(body, path.split("/")[3])
         if path == "/api/google/extra/connect":
             return self.connect_drive(body, str(body.get("service") or "") if isinstance(body, dict) else "")
+        if path == "/api/google/extra/disconnect":
+            return self.disconnect_extra(body)
         return self.mail_undo(body.get("id"))
 
     def profile_status(self) -> tuple[int, dict]:
@@ -178,9 +183,8 @@ class GoogleHub:
             return 200, {"connected": True, "profile": {}, "error": self.error_code(error)}
 
     def connect_drive(self, body: dict, service: str = "drive") -> tuple[int, dict]:
-        """1.51 : consentement supplémentaire pour le Drive (« drive » : lecture seule ; « drivefile » : ses propres
-        fichiers, 19.5). 200 {auth_url, expires_s} | 409 non_relie | 409 deja (portée déjà là) | 503. Le client est
-        l'intégré en mode « scheme » ; sinon 503."""
+        """1.51 / 2.14 : consentement supplémentaire à la carte (`agenda`, `tasks`, `contacts`, `drivefile`, `youtube`,
+        `gmail`, `drive`). 200 {auth_url, expires_s} | 409 non_relie | 409 deja | 503. Supporte scheme (intégré) & loopback (collé)."""
         if self.auth is None:
             return 503, {"error": "google indisponible"}
         if not self.connected():
@@ -189,15 +193,36 @@ class GoogleHub:
             service = "drivefile"   # 2.2 : le client officiel zéro CASA utilise drive.file, jamais drive.readonly (CASA)
         if service not in self._auth_mod.EXTRA_SERVICES:
             return 503, {"error": "google indisponible"}
-        if self.has_scope(service):
+        targets = self._auth_mod.expand_service(service)
+        if targets and all(self.has_scope(t) for t in targets):
             return 409, {"error": "deja"}
-        builtin = self._builtin()
-        if builtin is None or self._redirect_mode() != "scheme":
-            return 503, {"error": "google indisponible"}
+        data = self.auth._load()
+        if data.get("client_source") == "builtin":
+            builtin = self._builtin()
+            if builtin is None or self._redirect_mode() != "scheme":
+                return 503, {"error": "google indisponible"}
+            client_id, redirect, secret = builtin[0], self._client_mod.redirect_uri(builtin[0]), ""
+        else:
+            client_id = str(data.get("client_id") or "")
+            if not client_id:
+                return 503, {"error": "google indisponible"}
+            redirect, secret = None, str(body.get("client_secret") or "") if isinstance(body, dict) else ""
         try:
-            return 200, self.auth.begin_extra(service, builtin[0], self._client_mod.redirect_uri(builtin[0]))
+            return 200, self.auth.begin_extra(service, client_id, redirect, secret)
         except self._auth_mod.GoogleError as error:
             return (409, {"error": "non_relie"}) if error.code == "not_connected" else (503, {"error": "google"})
+
+    def disconnect_extra(self, body: dict) -> tuple[int, dict]:
+        """2.14 : retire un service Google modulaire sans déconnecter le compte."""
+        if self.auth is None:
+            return 503, {"error": "google indisponible"}
+        if not self.connected():
+            return 409, {"error": "non_relie"}
+        service = str(body.get("service") or "") if isinstance(body, dict) else ""
+        if service not in self._auth_mod.EXTRA_SERVICES:
+            return 400, {"error": "service invalide"}
+        removed = bool(self.auth.disconnect_service(service))
+        return 200, {"ok": True, "removed": removed}
 
     def _redirect_mode(self) -> str:
         """Mode de retour du client intégré : "scheme" ou "loopback" (un module sans la constante = loopback, comme en 1.49)."""

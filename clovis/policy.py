@@ -1488,6 +1488,12 @@ def _valid_news_queries(text: str) -> bool:
     return True
 
 
+def _valid_cast_manual(text: str) -> bool:
+    if any(bad in text.lower() for bad in ("<", ">", "http://", "https://")):
+        return False
+    return len(text) <= 300
+
+
 def _valid_package(text: str) -> bool:
     return bool(_PACKAGE_RE.fullmatch(text))
 
@@ -1633,6 +1639,9 @@ SETTINGS = {
     "volume_ring_zero": Setting("enum", "refuse", ("refuse", "allow")),
     "clock_skip_ui": Setting("enum", "on", ON_OFF),
     "maps_mode": Setting("enum", "d", ("d", "w", "b", "l")),
+    # 2.14 : Google Home & TV Cast (100 % gratuit, Wi-Fi local).
+    "home_mode": Setting("enum", "on", ON_OFF),
+    "home_cast_manual": Setting("text", "", low=0, high=300, check=_valid_cast_manual),
 }
 
 
@@ -1655,15 +1664,17 @@ TEXT_ERRORS = {
     "whatsnew_seen": "whatsnew_seen doit avoir la forme 1.N (N de 1 à 3 chiffres)",
     "mute_listen_llm_model": "mute_listen_llm_model doit être vide ou un nom de modèle (lettres, chiffres, . _ : / @ + -, 100 au plus)",
     "topo_news_queries": "topo_news_queries : 6 sujets au plus (2 à 60 caractères chacun, séparés par des virgules, sans lien ni @)",
+    "home_cast_manual": "home_cast_manual : IP locales (ex. Salon=192.168.1.50), 300 caractères au plus",
 }
 
-# 2.8/2.9 : réglages de sécurité/modèle verrouillés à l'outil `clovis_settings` (placés ici pour éviter tout nom d'écoute dans agent*.py).
+# 2.8/2.9/2.14 : réglages de sécurité/modèle/réseau verrouillés à l'outil `clovis_settings`.
 AGENT_LOCKED_SETTINGS = frozenset({
     "confirm_mode", "journal_mode", "journal_raw_days", "journal_days",
     "phone_backend", "onboarding_done", "onboarding_step", "onboarding_replay",
     "welcome_read", "whatsnew_seen", "llm_provider", "llm_model", "llm_base_url",
     "llm_backup", "mute_listen_llm_provider", "mute_listen_llm_model",
     "server_wakelock", "notif_levels", "copilot_apps", "mute_listen_apps",
+    "home_cast_manual",
 })
 
 

@@ -61,15 +61,27 @@ SCOPE_TIERS: dict[str, str] = {
     "gmail": "restricted",
     "drive": "restricted",
 }
+INITIAL_SERVICES: tuple[str, ...] = ("profile",)
+SERVICE_GROUPS: dict[str, tuple[str, ...]] = {"agenda": ("calendar", "calendar_list")}
 BASE_SERVICES: tuple[str, ...] = ("gmail", "calendar", "tasks")
 # Google interdit de demander `drive.file` et `youtube.readonly` dans une même requête OAuth
 # (« scopes that cannot be requested together ») : YouTube s'ajoute séparément avec un jeton isolé.
 VERIFIED_SERVICES: tuple[str, ...] = ("profile", "calendar", "calendar_list", "tasks", "drivefile", "contacts")
 ISOLATED_EXTRA_SERVICES: frozenset[str] = frozenset({"youtube"})
-EXTRA_SERVICES: tuple[str, ...] = ("drive", "drivefile", "profile", "contacts", "youtube", "calendar_list")
+EXTRA_SERVICES: tuple[str, ...] = (
+    "gmail", "calendar", "calendar_list", "agenda", "tasks",
+    "drive", "drivefile", "profile", "contacts", "youtube",
+)
 SCOPES: tuple[str, ...] = tuple(scope for service in BASE_SERVICES for scope in SCOPES_BY_SERVICE[service])   # INCHANGÉ
 VERIFIED_SCOPES: tuple[str, ...] = tuple(scope for service in VERIFIED_SERVICES for scope in SCOPES_BY_SERVICE[service])
 KNOWN_SCOPES: tuple[str, ...] = tuple(scope for scopes in SCOPES_BY_SERVICE.values() for scope in scopes)
+
+
+def expand_service(service: str) -> tuple[str, ...]:
+    """Développe un nom de service ou de groupe modulaire (ex. `agenda` -> `calendar` + `calendar_list`)."""
+    if service in SERVICE_GROUPS:
+        return SERVICE_GROUPS[service]
+    return (service,) if service in SCOPES_BY_SERVICE else ()
 ALLOWED_HOSTS = frozenset({
     "accounts.google.com", "oauth2.googleapis.com", "openidconnect.googleapis.com",
     "gmail.googleapis.com", "www.googleapis.com", "tasks.googleapis.com",
@@ -362,32 +374,50 @@ class GoogleAuth:
             log.info("google : connexion commencée (%s)", port_note)
             return {"auth_url": f"{AUTH_URL}?{query}", "expires_s": PENDING_S}
 
-    def begin_extra(self, service: str, client_id: str, redirect: str) -> dict:
-        """1.51 : consentement supplémentaire (Drive) pour un compte DÉJÀ relié par le client intégré en mode « scheme ».
-        Même attente que `begin` (state, PKCE S256, 600 s) ; `scope` = les portées de ce service seules, que Google ajoute
-        aux anciennes (`include_granted_scopes`). Rien n'est écrit dans le fichier avant le retour."""
-        if service not in EXTRA_SERVICES or not isinstance(redirect, str) or not redirect:
+    def begin_extra(self, service: str, client_id: str, redirect: str | None = None,
+                    client_secret: str = "") -> dict:
+        """1.51 / 2.14 : consentement supplémentaire pour un compte déjà relié (client intégré « scheme » ou collé
+        « loopback »). Supporte les services unitaires et les groupes (`agenda`)."""
+        if service not in EXTRA_SERVICES:
             raise GoogleError("bad_client")
         if not isinstance(client_id, str) or not CLIENT_ID_RE.match(client_id):
+            raise GoogleError("bad_client")
+        if not isinstance(client_secret, str) or not CLIENT_SECRET_RE.match(client_secret):
+            raise GoogleError("bad_client")
+        scheme = redirect is not None
+        if scheme and not isinstance(redirect, str):
             raise GoogleError("bad_client")
         with self._lock:
             data = self._load()
             if not data.get("refresh_token"):
                 raise GoogleError("not_connected")
-            if (data.get("client_source") != "builtin" or data.get("redirect_mode") != "scheme"
-                    or data.get("client_id") != client_id):
+            if data.get("client_id") != client_id:
                 raise GoogleError("bad_client")
+            if scheme:
+                if data.get("client_source") != "builtin" or data.get("redirect_mode") != "scheme" or not redirect:
+                    raise GoogleError("bad_client")
             self._close_listener()
             self._expired_state = self._expired_extra = ""
             verifier = secrets.token_urlsafe(64)
             state = secrets.token_urlsafe(32)
-            self._start_timer()
+            if scheme:
+                self._start_timer()
+                used_redirect = redirect
+                used_secret = ""
+            else:
+                server = self._open_listener()
+                port = server.server_address[1]
+                used_redirect = f"http://127.0.0.1:{port}/oauth"
+                used_secret = client_secret or self._refresh_secret(data)
             self._pending = {
-                "state": state, "verifier": verifier, "client_id": client_id, "client_secret": "", "redirect": redirect,
-                "expires": self.clock() + PENDING_S, "builtin": True, "scheme": True, "state_logged": False,
+                "state": state, "verifier": verifier, "client_id": client_id, "client_secret": used_secret,
+                "redirect": used_redirect, "expires": self.clock() + PENDING_S,
+                "builtin": data.get("client_source") == "builtin", "scheme": scheme, "state_logged": False,
                 "extra": service,
             }
             self._extra_error = ""
+            targets = expand_service(service)
+            wanted_new = [scope for target in targets for scope in SCOPES_BY_SERVICE[target]]
             isolated = service in ISOLATED_EXTRA_SERVICES
             isolated_scopes = {s for name in ISOLATED_EXTRA_SERVICES for s in SCOPES_BY_SERVICE.get(name, ())}
             existing = [s for s in (data.get("scopes") if isinstance(data.get("scopes"), list) else []) if isinstance(s, str)]
@@ -395,19 +425,19 @@ class GoogleAuth:
             if not isolated and has_isolated:
                 # Évite que Google fusionne une portée isolée (ex. youtube.readonly) avec drive/drivefile via include_granted_scopes.
                 wanted: list[str] = [s for s in existing if s not in isolated_scopes]
-                for s in SCOPES_BY_SERVICE[service]:
+                for s in wanted_new:
                     if s not in wanted:
                         wanted.append(s)
                 params = {
-                    "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
+                    "client_id": client_id, "redirect_uri": used_redirect, "response_type": "code",
                     "scope": " ".join(wanted), "state": state,
                     "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
                     "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
                 }
             else:
                 params = {
-                    "client_id": client_id, "redirect_uri": redirect, "response_type": "code",
-                    "scope": " ".join(SCOPES_BY_SERVICE[service]), "state": state,
+                    "client_id": client_id, "redirect_uri": used_redirect, "response_type": "code",
+                    "scope": " ".join(wanted_new), "state": state,
                     "code_challenge": _b64url(hashlib.sha256(verifier.encode("ascii")).digest()),
                     "code_challenge_method": "S256", "access_type": "offline", "prompt": "consent",
                 }
@@ -416,6 +446,35 @@ class GoogleAuth:
             query = urllib.parse.urlencode(params)
             log.info("google : accès supplémentaire commencé (%s)", service)
             return {"auth_url": f"{AUTH_URL}?{query}", "expires_s": PENDING_S}
+
+    def disconnect_service(self, service: str) -> bool:
+        """2.14 : retire localement (et révoque le jeton isolé s'il existe) un connecteur ou groupe sans déconnecter le compte."""
+        targets = expand_service(service)
+        if not targets:
+            return False
+        with self._lock:
+            data = self._load()
+            if not data.get("refresh_token"):
+                return False
+            scopes = data.get("scopes") if isinstance(data.get("scopes"), list) else []
+            to_drop = {s for target in targets for s in SCOPES_BY_SERVICE.get(target, ())}
+            extra_tokens = data.get("extra_tokens") if isinstance(data.get("extra_tokens"), dict) else {}
+            changed = any(s in to_drop for s in scopes)
+            for target in targets:
+                entry = extra_tokens.get(target)
+                if isinstance(entry, dict):
+                    changed = True
+                    tok = entry.get("refresh_token") or entry.get("access_token")
+                    if tok:
+                        try:
+                            self.fetch(
+                                "POST", REVOKE_URL, {"Content-Type": "application/x-www-form-urlencoded"},
+                                urllib.parse.urlencode({"token": tok}).encode("ascii"), HTTP_TIMEOUT_S)
+                        except Exception:  # noqa: BLE001
+                            pass
+            for target in targets:
+                self.drop_scope(target)
+            return changed
 
     def _open_listener(self) -> ThreadingHTTPServer:
         auth = self
@@ -570,7 +629,8 @@ class GoogleAuth:
             return self._refuse_extra(service, "not_connected")
         granted = {s for s in str(tokens.get("scope", "")).split() if s in KNOWN_SCOPES}
         old = data.get("scopes") if isinstance(data.get("scopes"), list) else []
-        if not all(scope in granted or scope in old for scope in SCOPES_BY_SERVICE[service]):
+        needed = [scope for target in expand_service(service) for scope in SCOPES_BY_SERVICE[target]]
+        if not all(scope in granted or scope in old for scope in needed):
             return self._refuse_extra(service, "denied")   # case décochée chez Google : l'accès n'a pas été donné
         data["scopes"] = [s for s in KNOWN_SCOPES if s in granted or s in old]
         expires = int(self.clock()) + _lifetime(tokens.get("expires_in"))

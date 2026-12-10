@@ -1045,8 +1045,9 @@
             <div class="row"><button class="btn yes" id="google-connect" type="button" data-i18n="set_google_connect">Connecter</button></div>
           </div>
           <div id="google-extras" hidden>
-            <label data-i18n="google_extra_title">Services Google supplémentaires</label>
-            <div class="row" id="google-extras-list" style="flex-wrap:wrap;gap:8px"></div>
+            <label data-i18n="google_extra_title">Connecteurs Google à la carte</label>
+            <div class="hint" data-i18n="google_extra_hint">Active ou retire chaque service Google séparément selon tes besoins.</div>
+            <div id="google-extras-list"></div>
           </div>
           <div class="row"><button class="btn" id="google-disconnect" type="button" hidden data-i18n="set_google_disconnect">Déconnecter</button></div>
           <div class="hint field-error" id="google-error" hidden></div>
@@ -1054,6 +1055,24 @@
             <label data-i18n="set_google_log">Rangement des mails</label>
             <div class="hint" data-i18n="set_google_log_hint">Seules les publicités sont rangées, jamais à la corbeille. Tu peux annuler chaque rangement.</div>
             <div id="google-log"></div>
+          </div>
+        </div>
+        <div class="pane" id="home-cast-box" hidden>
+          <div class="switch-row">
+            <div>
+              <label for="home-cast-on" data-i18n="home_cast_title">Google Home et TV (gratuit)</label>
+              <div class="hint" data-i18n="home_cast_hint">Découvre tes Chromecast, Google TV, projecteurs et Google Nest sur ton Wi-Fi sans abonnement, et ouvre Google Home pour piloter tes lampes.</div>
+            </div>
+            <input class="switch" id="home-cast-on" type="checkbox">
+          </div>
+          <div class="hint" id="home-cast-status" role="status"></div>
+          <div class="row"><button class="btn yes" id="home-cast-scan" type="button" data-i18n="home_cast_scan">Rechercher sur le Wi-Fi</button></div>
+          <div id="home-cast-list"></div>
+          <button class="linkbtn" id="home-cast-manual-toggle" type="button" data-i18n="home_cast_manual_link">Ajouter une IP locale à la main</button>
+          <div id="home-cast-manual-wrap" hidden>
+            <div class="hint" data-i18n="home_cast_manual_hint">Format : Nom=IP (séparés par des virgules), ex. Projecteur=192.168.1.50, Hub=192.168.1.51</div>
+            <input id="home-cast-manual" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Projecteur=192.168.1.50">
+            <div class="row"><button class="btn" id="home-cast-save" type="button" data-i18n="home_cast_save">Enregistrer</button></div>
           </div>
         </div>
         <div class="pane" id="topo-box" hidden>
@@ -1189,6 +1208,7 @@ window.clovisOnboarding = (() => {
 <!-- @inclure js/topo-google.js -->
 <!-- @inclure js/topo-brief.js -->
 <!-- @inclure js/locuteur.js -->
+<!-- @inclure js/home-cast.js -->
 <!-- @inclure js/intro-capacites.js -->
 <!-- @inclure js/ux-malin.js -->
 <!-- @inclure js/lancement.js -->

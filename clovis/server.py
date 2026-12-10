@@ -33,6 +33,7 @@ from . import key_health, llm_failover   # 1.62 : état des clés, fournisseur d
 from . import audio_now, cloud_tts   # 1.60 : mini-lecteur ; 2.8 : voix studio gratuite Chirp 3 HD Charon
 from . import lock_check   # 1.58 : preuve du déverrouillage par l'écran (topo)
 from . import routine_routes, routines   # 1.53 : moteur de routines (serveur seul)
+from . import cast_local   # 2.14 : découverte et commande Google Cast Wi-Fi locale (gratuite)
 from .agent import Agent, current_context
 from .copilot import Briefing, Copilot
 from .memory import Memory
@@ -531,6 +532,7 @@ class ClovisHandler(BaseHTTPRequestHandler):
     topo_desk: topo.TopoDesk | None = None   # 1.51 : topo audio du matin (MP3 privé, jamais au modèle)
     routine_desk: routines.RoutineDesk | None = None   # 1.53 : routines (fichier privé, phrase entière sans modèle)
     cloud_tts_client: cloud_tts.CloudTts | None = None   # 2.8 : synthèse Google Cloud TTS Chirp 3 HD Charon
+    cast_store: tuple[Path, cast_local.CastRegistry] | None = None   # 2.14 : registre Cast local
     notif_watcher: "NotificationWatcher | None" = None
     packages_cache: tuple[float, list[dict]] | None = None
     packages_attempt: float = float("-inf")
@@ -648,6 +650,9 @@ class ClovisHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/voice/cloud_status":
             self._json(200, self._cloud_tts().status(load_config()))
+            return
+        if path == "/api/home/cast/devices":
+            self._home_cast_devices()
             return
         if path == "/api/settings":
             config = load_config()
@@ -1024,6 +1029,37 @@ class ClovisHandler(BaseHTTPRequestHandler):
             self._json(503, {"error": "google indisponible"})
             return
         self._json(*self.google.post(path, body))
+
+    @classmethod
+    def _cast_registry(cls) -> cast_local.CastRegistry:
+        if cls.cast_store is None or cls.cast_store[0] != CONFIG_DIR:
+            cls.cast_store = (CONFIG_DIR, cast_local.CastRegistry(CONFIG_DIR))
+        return cls.cast_store[1]
+
+    def _home_cast_devices(self) -> None:
+        config = load_config()
+        enabled = policy.setting(config, "home_mode") == "on"
+        manual = policy.setting(config, "home_cast_manual")
+        reg = self._cast_registry()
+        devices = [d.to_dict() for d in reg.list_devices(manual)]
+        self._json(200, {"enabled": enabled, "devices": devices, "manual": manual})
+
+    def _home_cast_scan(self) -> None:
+        config = load_config()
+        reg = self._cast_registry()
+        probed = cast_local.probe_mdns()
+        if probed:
+            reg.report_devices(probed, source="wifi")
+        devices = [d.to_dict() for d in reg.list_devices(policy.setting(config, "home_cast_manual"))]
+        self._json(200, {"ok": True, "devices": devices})
+
+    def _home_cast_report(self, body: dict) -> None:
+        raw = body.get("devices") if isinstance(body, dict) else None
+        if not isinstance(raw, list):
+            self._json(400, {"error": "corps invalide"})
+            return
+        count = self._cast_registry().report_devices(raw, source="wifi")
+        self._json(200, {"ok": True, "count": count})
 
     def _copilot_deliver(self, body: dict) -> None:
         """« parle » : livre le dossier prêt à voix haute. Les statuts sont ceux du contrat (§1.2)."""
@@ -1739,8 +1775,13 @@ class ClovisHandler(BaseHTTPRequestHandler):
         elif path == "/api/device/power":
             self._device_power(body)
         elif path in ("/api/google/connect", "/api/google/disconnect", "/api/google/mail/undo", "/api/google/callback",
-                      "/api/google/drive/connect", "/api/google/drivefile/connect", "/api/google/extra/connect"):
+                      "/api/google/drive/connect", "/api/google/drivefile/connect", "/api/google/extra/connect",
+                      "/api/google/extra/disconnect"):
             self._google_post(path, body)
+        elif path == "/api/home/cast/scan":
+            self._home_cast_scan()
+        elif path == "/api/home/cast/report":
+            self._home_cast_report(body)
         elif path == "/api/access/changed":
             self._access_changed(body)
         elif path == "/api/said":
@@ -1793,6 +1834,7 @@ def build_agent(bus: EventBus) -> tuple[Agent, journal.Journal]:
     agent_obj.self_accounts = self_accounts.SelfAccounts(CONFIG_DIR / self_accounts.FILE_NAME)   # fiche « Moi » : 600
     agent_obj._style = style_store.StyleStore(CONFIG_DIR / style.FILE_NAME, load_config)   # 1.35 : style d'écriture, 600
     agent_obj._reminders = reminders.Reminders(CONFIG_DIR / reminders.FILE_NAME, load_config)   # rappels datés : 600
+    agent_obj._cast = ClovisHandler._cast_registry()   # 2.14 : appareils Cast Wi-Fi partagés avec l'API
     return agent_obj, journal_obj
 
 

@@ -1,5 +1,13 @@
 [
  {
+  "version": "2.14",
+  "date": "2026-12-10",
+  "items": [
+   "Modular Google OAuth connectors: sign-in now starts lightweight (`profile` only) and Settings → Connections shows 6 independent toggles/buttons (Calendar grouped with Calendar List, Tasks, Contacts, Drive/Docs/Sheets, YouTube, and Gmail now visible and connectable in one tap or removable individually).",
+   "Free local Google Home & TV Cast (`smart_home`, `cast_local.py`, `CastDiscovery.java`): zero-fee Wi-Fi discovery of Android TV projectors, Chromecasts, Google Hub, and Nest speakers (strict RFC 1918 SSRF guard), pure-Python CastV2 playback/app/volume control, plus on-device Google Home navigation for smart lights."
+  ]
+ },
+ {
   "version": "2.13",
   "date": "2026-12-10",
   "items": [

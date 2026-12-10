@@ -612,6 +612,12 @@ final class ClovisBridge {
         activity.runOnUiThread(speech::previewVoice);
     }
 
+    /** 2.14 : lance une recherche Wi-Fi locale (NsdManager _googlecast._tcp.) des appareils Cast/Google Hub/TV. */
+    @JavascriptInterface
+    public void scanCastDevices() {
+        CastDiscovery.scanNow(activity.getApplicationContext());
+    }
+
     /**
      * 1.71 : la phrase tapée (ou dictée à la page) est-elle un démarrage d'écoute muette ? Même grammaire que la voix.
      * Texte null, vide ou démesuré : faux. Le texte n'est JAMAIS écrit au journal, seulement le fait qu'il est reconnu.
