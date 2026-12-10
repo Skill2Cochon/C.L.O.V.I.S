@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.15)
+## 3. Jalons livrés (1.65 → 2.16)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -68,6 +68,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.13** : (`versionCode=1013`) **Sonogramme PCM RMS, cartes « Aucune » respectées, pièces jointes Gmail & connecteur Tasks** (`TopoEnvelope.java`, `TopoPlayer.java`, `policy.py`, `agent_provenance.py`, `acces.js`, `attachments.py`, `gmail.py`, `agent_gmail.py`, `agent_tasks.py`, `agent_connector.py`, `agent_loop.py`) : enveloppe audio 70 ms indépendante du offload matériel, `CONFIRM_NEVER` effectif sans relâcher Drive/pièces jointes/SMS non ordonnés, lecture PDF/DOCX Gmail en stdlib pure, et utilisation directe de Google Tasks après `list`/`lists` ou contenu lu.
 - **2.14** : (`versionCode=1014`) **OAuth Google modulaire à la carte (+ Gmail) & Google Home / TV Cast gratuit** (`google_auth.py`, `google_wiring.py`, `topo-google.js`, `CastRecords.java`, `CastDiscovery.java`, `cast_local.py`, `agent_home.py`, `home-cast.js`, 10 langues) : connexion légère (`profile`), 6 connecteurs indépendants avec ajout/retrait par service (dont Agenda regroupé et Gmail visible), découverte Cast locale RFC 1918 + contrôle CastV2 gratuit (Netflix/YouTube/Spotify/volume/pause) et pilotage des lampes via l'application Google Home.
 - **2.15** : (`versionCode=1015`) **Halo de contrôle à l'écran (« aura »), réglages Apparence, priorité utilisateur & notification Stop 1-tap** (`AuraSpec`, `ControlState`, `AuraPrefs`, `ControlAuraView`, `ControlAuraOverlay`, `ControlNotifier`, `ControlActionReceiver`, `ControlSession`, `WaitWatcher`, `agent.py`/`server.py`, `page.html`/`navigation.js`, 10 langues) : dégradé coloré sur les 4 bords à centre transparent (`TYPE_ACCESSIBILITY_OVERLAY`, `FLAG_NOT_TOUCHABLE`), choix couleur/intensité + aperçu 3 s, icône active barre d'état + notification non regroupée à bouton **Stop** direct dès le 1er glissement, et arrêt immédiat sur reprise tactile de l'utilisateur.
+- **2.16** : (`versionCode=1016`) **Correctif OAuth Gmail isolé, portées fantômes & lecture directe des brouillons** (`google_auth.py`, `gmail.py`, `topo_mail.py`, `google_wiring.py`, `agent_gmail.py`, `agent_drive.py`) : jeton dédié Gmail dans `ISOLATED_EXTRA_SERVICES`, réconciliation des portées fantômes au refresh, retrait automatique sur `403 portee` / `revoked`, et ajout de `gmail(action="drafts")` + en-tête `To` dans `read_message`.
 
 ---
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.16 (10/12/2026)
+
+- **Correctif OAuth Gmail isolé, portées fantômes & lecture directe des brouillons (`google_auth.py`, `gmail.py`, `topo_mail.py`, `google_wiring.py`, `agent_gmail.py`, `agent_drive.py`)** :
+  - Isolation de Gmail (`"gmail"` ajouté à `ISOLATED_EXTRA_SERVICES`) avec son propre `refresh_token` dans `extra_tokens["gmail"]` utilisé systématiquement par `gmail.py` et `topo_mail.py` (avec repli transparent pour les comptes hérités), évitant qu'un renouvellement du jeton principal fasse retomber sur un ancien jeton dépourvu de `gmail.modify`.
+  - Réconciliation stricte des portées lors du consentement supplémentaire (`_finish_extra`) et des rafraîchissements (`_refresh_unlocked` / `_refresh_extra_unlocked`), et retrait automatique de la portée `gmail` dès qu'un appel ou synchronisation reçoit `403 insufficientPermissions` (`portee`) afin de resynchroniser immédiatement l'état affiché dans Réglages → Connexions.
+  - Ajout de l'action `drafts` à l'outil `gmail` (`GET /drafts` en lecture seule soumise à la barrière Drive) et exposition du destinataire `To` (`À :`) lors de la lecture d'un mail ou d'un brouillon.
+
 ## 2.15 (10/12/2026)
 
 - **Halo de contrôle à l'écran (« aura ») et réglages Apparence (`AuraSpec.java`, `AuraPrefs.java`, `ControlAuraView.java`, `ControlAuraOverlay.java`, `page.html`, `navigation.js`, 10 langues)** :

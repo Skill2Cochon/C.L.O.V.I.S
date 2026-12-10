@@ -58,6 +58,12 @@ class SyncResult:
     error: str
 
 
+def gmail_auth(auth: GoogleAuth):
+    """Vue d'authentification isolée pour Gmail (repli transparent sur le jeton principal si legacy)."""
+    scoped = getattr(auth, "scoped_auth", None)
+    return scoped("gmail") if callable(scoped) else auth
+
+
 def _empty(error: str = "") -> SyncResult:
     return SyncResult((), (), 0, 0, error)
 
@@ -115,11 +121,12 @@ def _ensure_label(auth: GoogleAuth, state: dict) -> str:
     label = state.get("label_id")
     if isinstance(label, str) and label:
         return label
-    _, listing = api_json(auth, "GET", f"{BASE}/labels")
+    gauth = gmail_auth(auth)
+    _, listing = api_json(gauth, "GET", f"{BASE}/labels")
     for entry in listing.get("labels") or []:
         if isinstance(entry, dict) and entry.get("name") == LABEL_NAME and entry.get("id"):
             return str(entry["id"])
-    _, created = api_json(auth, "POST", f"{BASE}/labels", {
+    _, created = api_json(gauth, "POST", f"{BASE}/labels", {
         "name": LABEL_NAME, "labelListVisibility": "labelShow", "messageListVisibility": "show"})
     if not created.get("id"):
         raise GoogleError("http_502")
@@ -128,7 +135,7 @@ def _ensure_label(auth: GoogleAuth, state: dict) -> str:
 
 def _modify(auth: GoogleAuth, message_id: str, add: list[str], remove: list[str]) -> None:
     quoted = urllib.parse.quote(message_id, safe="")
-    api_json(auth, "POST", f"{BASE}/messages/{quoted}/modify", {"addLabelIds": add, "removeLabelIds": remove})
+    api_json(gmail_auth(auth), "POST", f"{BASE}/messages/{quoted}/modify", {"addLabelIds": add, "removeLabelIds": remove})
 
 
 def _new_ids(auth: GoogleAuth, history_id: str) -> tuple[list[str], str, bool]:
@@ -136,11 +143,12 @@ def _new_ids(auth: GoogleAuth, history_id: str) -> tuple[list[str], str, bool]:
     ids: list[str] = []
     newest = history_id
     token = ""
+    gauth = gmail_auth(auth)
     for _ in range(PAGES_MAX):
         query = {"startHistoryId": history_id, "historyTypes": "messageAdded", "labelId": "INBOX", "maxResults": "100"}
         if token:
             query["pageToken"] = token
-        status, reply = api_json(auth, "GET", f"{BASE}/history?{urllib.parse.urlencode(query)}", allow=(404,))
+        status, reply = api_json(gauth, "GET", f"{BASE}/history?{urllib.parse.urlencode(query)}", allow=(404,))
         if status == 404:
             return [], "", True
         newest = str(reply.get("historyId") or newest)
@@ -156,7 +164,7 @@ def _new_ids(auth: GoogleAuth, history_id: str) -> tuple[list[str], str, bool]:
 
 
 def _current_point(auth: GoogleAuth) -> str:
-    _, profile = api_json(auth, "GET", f"{BASE}/profile")
+    _, profile = api_json(gmail_auth(auth), "GET", f"{BASE}/profile")
     return str(profile.get("historyId") or "")
 
 
@@ -195,9 +203,10 @@ def sync(auth: GoogleAuth, known_sender: Callable[[str], bool], classify_doubt: 
             state = {**state, "history_id": _current_point(auth)}
             auth.save_gmail_state(state)
             return _empty()
+        gauth = gmail_auth(auth)
         for message_id in ids:
             query = urllib.parse.urlencode([("format", "metadata"), ("metadataHeaders", "From"), ("metadataHeaders", "Subject")])
-            status, message = api_json(auth, "GET", f"{BASE}/messages/{urllib.parse.quote(message_id, safe='')}?{query}", allow=(404,))
+            status, message = api_json(gauth, "GET", f"{BASE}/messages/{urllib.parse.quote(message_id, safe='')}?{query}", allow=(404,))
             if status == 404:
                 continue
             labels = [x for x in (message.get("labelIds") or []) if isinstance(x, str)]
@@ -326,8 +335,9 @@ def search_messages(auth: GoogleAuth, query: str, limit: int = 8) -> list[dict]:
     if not clean:
         raise GoogleError("http_400")
     size = max(1, min(int(limit), 10))
+    gauth = gmail_auth(auth)
     params = urllib.parse.urlencode({"q": f"{clean} -in:spam -in:trash", "maxResults": str(size)})
-    _, listing = api_json(auth, "GET", f"{BASE}/messages?{params}")
+    _, listing = api_json(gauth, "GET", f"{BASE}/messages?{params}")
     meta_q = urllib.parse.urlencode([("format", "metadata"), ("metadataHeaders", "From"),
                                      ("metadataHeaders", "Subject"), ("metadataHeaders", "Date")])
     rows: list[dict] = []
@@ -335,7 +345,7 @@ def search_messages(auth: GoogleAuth, query: str, limit: int = 8) -> list[dict]:
         mid = str(ref.get("id", "")) if isinstance(ref, dict) else ""
         if not _MSG_ID_RE.fullmatch(mid):
             continue
-        status, msg = api_json(auth, "GET", f"{BASE}/messages/{mid}?{meta_q}", allow=(404,))
+        status, msg = api_json(gauth, "GET", f"{BASE}/messages/{mid}?{meta_q}", allow=(404,))
         if status == 404 or not isinstance(msg, dict):
             continue
         head = headers(msg)
@@ -347,6 +357,36 @@ def search_messages(auth: GoogleAuth, query: str, limit: int = 8) -> list[dict]:
             "snippet": str(msg.get("snippet", ""))[:SNIPPET_MAX],
         })
     log.info("gmail : %d messages trouvés", len(rows))
+    return rows
+
+
+def list_drafts(auth: GoogleAuth, limit: int = 8) -> list[dict]:
+    """2.16 : liste bornée des brouillons Gmail (GET /drafts). Lecture seule."""
+    size = max(1, min(int(limit), 10))
+    gauth = gmail_auth(auth)
+    _, listing = api_json(gauth, "GET", f"{BASE}/drafts?{urllib.parse.urlencode({'maxResults': str(size)})}")
+    rows: list[dict] = []
+    for ref in (listing.get("drafts") or [])[:size]:
+        did = str(ref.get("id", "")) if isinstance(ref, dict) else ""
+        if not _MSG_ID_RE.fullmatch(did):
+            continue
+        status, draft = api_json(gauth, "GET", f"{BASE}/drafts/{did}?format=metadata", allow=(404,))
+        if status == 404 or not isinstance(draft, dict):
+            continue
+        msg = draft.get("message") if isinstance(draft.get("message"), dict) else {}
+        mid = str(msg.get("id", ""))
+        if not _MSG_ID_RE.fullmatch(mid):
+            continue
+        head = headers(msg)
+        rows.append({
+            "draft_id": did,
+            "id": mid,
+            "to": _decode(head.get("to", ""))[:SENDER_MAX],
+            "subject": _decode(head.get("subject", ""))[:SUBJECT_MAX],
+            "date": str(head.get("date", ""))[:40],
+            "snippet": str(msg.get("snippet", ""))[:SNIPPET_MAX],
+        })
+    log.info("gmail : %d brouillons trouvés", len(rows))
     return rows
 
 
@@ -377,7 +417,7 @@ def read_message(auth: GoogleAuth, message_id: str) -> dict:
     """2.0 / 2.13 : lit un message Gmail complet en texte brut borné (4 000 car. max) + liste ses pièces jointes."""
     if not isinstance(message_id, str) or not _MSG_ID_RE.fullmatch(message_id):
         raise GoogleError("http_400")
-    status, msg = api_json(auth, "GET", f"{BASE}/messages/{message_id}?format=full", allow=(404,))
+    status, msg = api_json(gmail_auth(auth), "GET", f"{BASE}/messages/{message_id}?format=full", allow=(404,))
     if status == 404 or not isinstance(msg, dict):
         raise GoogleError("http_404")
     head = headers(msg)
@@ -388,6 +428,7 @@ def read_message(auth: GoogleAuth, message_id: str) -> dict:
     return {
         "id": message_id,
         "sender": _decode(head.get("from", ""))[:SENDER_MAX],
+        "to": _decode(head.get("to", ""))[:SENDER_MAX],
         "subject": _decode(head.get("subject", ""))[:SUBJECT_MAX],
         "date": str(head.get("date", ""))[:40],
         "body": body[:BODY_TEXT_MAX],
@@ -412,7 +453,7 @@ def read_attachment(auth: GoogleAuth, message_id: str, attachment_id: str, filen
             or not isinstance(attachment_id, str) or not _ATTACH_ID_RE.fullmatch(attachment_id)):
         raise GoogleError("http_400")
     url = f"{BASE}/messages/{urllib.parse.quote(message_id, safe='')}/attachments/{urllib.parse.quote(attachment_id, safe='')}"
-    status, reply = api_json(auth, "GET", url, allow=(404,))
+    status, reply = api_json(gmail_auth(auth), "GET", url, allow=(404,))
     if status == 404 or not isinstance(reply, dict):
         raise GoogleError("http_404")
     data = reply.get("data")
@@ -470,7 +511,7 @@ def create_draft(auth: GoogleAuth, to: str, subject: str, body: str) -> dict:
         f"{text}\r\n"
     ).encode("utf-8")
     raw = base64.urlsafe_b64encode(mime_msg).decode("ascii")
-    _, created = api_json(auth, "POST", f"{BASE}/drafts", {"message": {"raw": raw}})
+    _, created = api_json(gmail_auth(auth), "POST", f"{BASE}/drafts", {"message": {"raw": raw}})
     did = str(created.get("id", "")) if isinstance(created, dict) else ""
     if not did:
         raise GoogleError("http_502")

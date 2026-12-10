@@ -368,17 +368,30 @@ class GoogleHub:
         except Exception:  # noqa: BLE001
             return frozenset()
 
+    def _gmail_call(self, name: str, *args, **kwargs):
+        if self._mail_mod is None or self.auth is None:
+            raise self._auth_mod.GoogleError("network") if self._auth_mod is not None else OSError("gmail")
+        try:
+            return getattr(self._mail_mod, name)(self.auth, *args, **kwargs)
+        except Exception as error:
+            if getattr(error, "code", "") == "portee":
+                self.drop_scope("gmail")
+            raise
+
     def gmail_search(self, query: str, limit: int = 8) -> list[dict]:
-        return self._mail_mod.search_messages(self.auth, query, limit)
+        return self._gmail_call("search_messages", query, limit)
+
+    def gmail_drafts(self, limit: int = 8) -> list[dict]:
+        return self._gmail_call("list_drafts", limit)
 
     def gmail_read(self, message_id: str) -> dict:
-        return self._mail_mod.read_message(self.auth, message_id)
+        return self._gmail_call("read_message", message_id)
 
     def gmail_attachment(self, message_id: str, attachment_id: str, filename: str = "", mime: str = "") -> dict:
-        return self._mail_mod.read_attachment(self.auth, message_id, attachment_id, filename=filename, mime=mime)
+        return self._gmail_call("read_attachment", message_id, attachment_id, filename=filename, mime=mime)
 
     def gmail_draft(self, to: str, subject: str, body: str) -> dict:
-        return self._mail_mod.create_draft(self.auth, to, subject, body)
+        return self._gmail_call("create_draft", to, subject, body)
 
     def workspace_list(self, kind: str = "", limit: int = 15) -> list[dict]:
         return self._workspace_mod.list_app_files(self.auth, kind, limit)
@@ -466,6 +479,8 @@ class GoogleHub:
     def _sync_once(self) -> None:
         result = self._mail_mod.sync(self.auth, self._known_sender, self.classify_doubt)
         if result.error:
+            if result.error == "portee":
+                self.drop_scope("gmail")
             return
         self._say_ads(result.ads)
         level = notif_levels.level(self._get_config(), GMAIL)

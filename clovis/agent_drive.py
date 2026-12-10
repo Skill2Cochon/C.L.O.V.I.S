@@ -92,7 +92,7 @@ READ_ONLY_TOOLS = frozenset({TOOL_NAME, "read_screen", "list_notifications", "fi
                              "listen_kept", "google_contacts", "youtube"})   # 1.72 : listen_kept ; 2.0 : google_contacts, youtube (lecture seule)
 READ_ONLY_ACTIONS = {
     "device": "battery", "media": "now",
-    "gmail": ("search", "read", "attachment"), "google_docs": "list",
+    "gmail": ("search", "drafts", "read", "attachment"), "google_docs": "list",
     "smart_home": ("discover", "status", "google_home"),
 }
 

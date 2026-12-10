@@ -67,7 +67,7 @@ BASE_SERVICES: tuple[str, ...] = ("gmail", "calendar", "tasks")
 # Google interdit de demander `drive.file` et `youtube.readonly` dans une même requête OAuth
 # (« scopes that cannot be requested together ») : YouTube s'ajoute séparément avec un jeton isolé.
 VERIFIED_SERVICES: tuple[str, ...] = ("profile", "calendar", "calendar_list", "tasks", "drivefile", "contacts")
-ISOLATED_EXTRA_SERVICES: frozenset[str] = frozenset({"youtube"})
+ISOLATED_EXTRA_SERVICES: frozenset[str] = frozenset({"youtube", "gmail"})
 EXTRA_SERVICES: tuple[str, ...] = (
     "gmail", "calendar", "calendar_list", "agenda", "tasks",
     "drive", "drivefile", "profile", "contacts", "youtube",
@@ -241,6 +241,17 @@ class GoogleAuth:
         scopes = data.get("scopes") if isinstance(data.get("scopes"), list) else []
         linked = bool(data.get("refresh_token"))
         return {name: linked and all(scope in scopes for scope in needed) for name, needed in SCOPES_BY_SERVICE.items()}
+
+    @staticmethod
+    def _isolated_held_scopes(data: dict) -> set[str]:
+        """Portées des services isolés effectivement tenues via un jeton dédié dans `extra_tokens`."""
+        extra_tokens = data.get("extra_tokens") if isinstance(data.get("extra_tokens"), dict) else {}
+        return {
+            s
+            for name in ISOLATED_EXTRA_SERVICES
+            if isinstance(extra_tokens.get(name), dict) and extra_tokens[name].get("refresh_token")
+            for s in SCOPES_BY_SERVICE.get(name, ())
+        }
 
     def drop_scope(self, service: str) -> None:
         """Oublie les portées d'un service refusées par Google (accès retiré chez lui). Les autres portées et le jeton
@@ -419,12 +430,12 @@ class GoogleAuth:
             targets = expand_service(service)
             wanted_new = [scope for target in targets for scope in SCOPES_BY_SERVICE[target]]
             isolated = service in ISOLATED_EXTRA_SERVICES
-            isolated_scopes = {s for name in ISOLATED_EXTRA_SERVICES for s in SCOPES_BY_SERVICE.get(name, ())}
+            isolated_held = self._isolated_held_scopes(data)
             existing = [s for s in (data.get("scopes") if isinstance(data.get("scopes"), list) else []) if isinstance(s, str)]
-            has_isolated = any(s in isolated_scopes for s in existing)
+            has_isolated = bool(isolated_held)
             if not isolated and has_isolated:
-                # Évite que Google fusionne une portée isolée (ex. youtube.readonly) avec drive/drivefile via include_granted_scopes.
-                wanted: list[str] = [s for s in existing if s not in isolated_scopes]
+                # Évite que Google fusionne une portée isolée (ex. youtube.readonly, gmail.modify) via include_granted_scopes.
+                wanted: list[str] = [s for s in existing if s not in isolated_held]
                 for s in wanted_new:
                     if s not in wanted:
                         wanted.append(s)
@@ -630,12 +641,12 @@ class GoogleAuth:
         granted = {s for s in str(tokens.get("scope", "")).split() if s in KNOWN_SCOPES}
         old = data.get("scopes") if isinstance(data.get("scopes"), list) else []
         needed = [scope for target in expand_service(service) for scope in SCOPES_BY_SERVICE[target]]
-        if not all(scope in granted or scope in old for scope in needed):
+        if not all(scope in granted for scope in needed):
             return self._refuse_extra(service, "denied")   # case décochée chez Google : l'accès n'a pas été donné
-        data["scopes"] = [s for s in KNOWN_SCOPES if s in granted or s in old]
         expires = int(self.clock()) + _lifetime(tokens.get("expires_in"))
         if isolated:
-            # Service isolé (ex. YouTube) : jeton propre sans jamais écraser le jeton principal (Agenda/Drive/Tâches).
+            # Service isolé (ex. YouTube, Gmail) : jeton propre sans jamais écraser le jeton principal.
+            data["scopes"] = [s for s in KNOWN_SCOPES if s in granted or s in old]
             extra_tokens = data.get("extra_tokens") if isinstance(data.get("extra_tokens"), dict) else {}
             entry = dict(extra_tokens.get(service)) if isinstance(extra_tokens.get(service), dict) else {}
             entry["access_token"] = tokens["access_token"]
@@ -645,6 +656,8 @@ class GoogleAuth:
             extra_tokens[service] = entry
             data["extra_tokens"] = extra_tokens
         else:
+            isolated_held = self._isolated_held_scopes(data)
+            data["scopes"] = [s for s in KNOWN_SCOPES if s in granted or s in isolated_held]
             data["access_token"] = tokens["access_token"]
             data["access_expires"] = expires
             if tokens.get("refresh_token"):
@@ -771,6 +784,12 @@ class GoogleAuth:
                     raise GoogleError("not_connected")   # déconnecté ou reconnecté pendant l'appel : rien n'est réécrit
                 latest["access_token"] = reply["access_token"]
                 latest["access_expires"] = int(self.clock()) + lifetime
+                refreshed_raw = str(reply.get("scope") or "").strip()
+                if refreshed_raw:
+                    refreshed = {s for s in refreshed_raw.split() if s in KNOWN_SCOPES}
+                    if refreshed:
+                        isolated_held = self._isolated_held_scopes(latest)
+                        latest["scopes"] = [s for s in KNOWN_SCOPES if s in refreshed or s in isolated_held]
                 self._save(latest)
                 self._error = ""
                 self._dead = None
@@ -817,7 +836,16 @@ class GoogleAuth:
                 code = "revoked" if reply.get("error") == "invalid_grant" else (
                     "bad_client" if reply.get("error") == "invalid_client" else _error_code(status, body))
                 log.warning("google : appel %s en échec (%s)", service, code)
+                if code == "revoked":
+                    self.drop_scope(service)
                 raise GoogleError(code)
+            refreshed_raw = str(reply.get("scope") or "").strip()
+            if refreshed_raw:
+                refreshed = {s for s in refreshed_raw.split() if s in KNOWN_SCOPES}
+                needed = [scope for target in expand_service(service) for scope in SCOPES_BY_SERVICE[target]]
+                if not all(scope in refreshed for scope in needed):
+                    self.drop_scope(service)
+                    raise GoogleError("portee")
             lifetime = _lifetime(reply.get("expires_in"))
             with self._lock:
                 latest = self._load()

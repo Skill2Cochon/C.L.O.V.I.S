@@ -78,7 +78,7 @@ class MailBatch:
 
 def _get(auth: GoogleAuth, path: str, query: list[tuple[str, str]], allow: tuple[int, ...] = ()) -> tuple[int, dict]:
     url = f"{gmail.BASE}{path}?{urllib.parse.urlencode(query)}"
-    return api_json(auth, "GET", url, None, allow)   # GET seulement : aucun autre verbe dans ce module
+    return api_json(gmail.gmail_auth(auth), "GET", url, None, allow)   # GET seulement : aucun autre verbe dans ce module
 
 
 def _label_id(auth: GoogleAuth) -> str:
