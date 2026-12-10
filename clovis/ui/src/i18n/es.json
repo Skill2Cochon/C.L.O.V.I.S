@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "Manual",
   "home_cast_manual_link": "Añadir una IP local manualmente",
   "home_cast_manual_hint": "Formato: Nombre=IP (separados por comas), ej. Proyector=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "Guardar"
+  "home_cast_save": "Guardar",
+  "aura_title": "Halo de control en pantalla",
+  "aura_enable": "Mostrar halo en los bordes",
+  "aura_color": "Color del halo",
+  "aura_custom_color": "Elegir un color personalizado",
+  "aura_intensity": "Intensidad",
+  "aura_preview": "Probar el halo",
+  "aura_preview_no_a11y": "Activa primero la accesibilidad en Conexiones para mostrar el halo en todo el teléfono.",
+  "p_aura_hint": "Ilumina los bordes cuando {name} actúa en tu teléfono; el centro sigue transparente y siempre tienes el control."
 }

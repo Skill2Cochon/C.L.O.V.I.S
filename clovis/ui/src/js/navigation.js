@@ -2,7 +2,7 @@
   function showView(name) {
     for (const view of document.querySelectorAll("#sheet .view")) view.hidden = view.dataset.view !== name;
     $("sheet-scroll").scrollTop = 0;
-    if (name === "apparence") { syncDisplayControls(); drawThumbs(); }
+    if (name === "apparence") { syncDisplayControls(); syncAuraControls(); drawThumbs(); }
     if (name === "assistant" && typeof uxRenderAssistantCard === "function") uxRenderAssistantCard();
     if (name === "main") renderSummaries();
     if (name === "savoir") renderCapabilities();
@@ -96,6 +96,104 @@
       if (!radio.checked) return;
       display.sound = radio.value; writeLocal("clovisOrbSound", display.sound);
       orbView.wake();
+    };
+  }
+
+  // --- 2.15 : halo de bord d'écran (« aura ») : couleur, intensité, aperçu
+  const AURA_COLOR_RE = /^#[0-9A-Fa-f]{6}$/;
+  const normAuraColor = (raw) => (typeof raw === "string" && AURA_COLOR_RE.test(raw.trim()) ? raw.trim().toUpperCase() : "#E87B45");
+  const clampAuraIntensity = (raw) => {
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(15, Math.min(100, Math.round(n))) : 65;
+  };
+  let auraDemoTimer = 0;
+  function readAuraPrefs() {
+    const nativeAura = nativeJson("getAuraSettings", null);
+    if (nativeAura && typeof nativeAura === "object") {
+      return {
+        enabled: nativeAura.enabled !== false,
+        color: normAuraColor(nativeAura.color),
+        intensity: clampAuraIntensity(nativeAura.intensity),
+      };
+    }
+    let enabled = true, color = "#E87B45", intensity = 65;
+    try {
+      enabled = localStorage.getItem("clovisAuraEnabled") !== "0";
+      color = normAuraColor(localStorage.getItem("clovisAuraColor"));
+      intensity = clampAuraIntensity(localStorage.getItem("clovisAuraIntensity") || 65);
+    } catch (e) { /* sans stockage */ }
+    return { enabled, color, intensity };
+  }
+  const auraState = readAuraPrefs();
+  function saveAuraPrefs() {
+    auraState.color = normAuraColor(auraState.color);
+    auraState.intensity = clampAuraIntensity(auraState.intensity);
+    try {
+      localStorage.setItem("clovisAuraEnabled", auraState.enabled ? "1" : "0");
+      localStorage.setItem("clovisAuraColor", auraState.color);
+      localStorage.setItem("clovisAuraIntensity", String(auraState.intensity));
+    } catch (e) { /* sans stockage */ }
+    nativeCall("setAuraSettings", !!auraState.enabled, auraState.color, auraState.intensity);
+  }
+  function syncAuraControls() {
+    const toggle = $("aura-on"), slider = $("aura-intensity"), val = $("aura-intensity-val"), custom = $("aura-custom");
+    if (!toggle || !slider || !val || !custom) return;
+    toggle.checked = !!auraState.enabled;
+    slider.value = String(auraState.intensity);
+    val.textContent = auraState.intensity + " %";
+    custom.value = auraState.color.toLowerCase();
+    document.querySelectorAll("#aura-swatches .aura-swatch").forEach((btn) => {
+      const active = normAuraColor(btn.dataset.auraColor) === auraState.color;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+  function runCssAuraDemo() {
+    const spread = Math.round(18 + ((auraState.intensity - 15) / 85) * 34);
+    const alpha = (0.35 + ((auraState.intensity - 15) / 85) * 0.55).toFixed(2);
+    document.body.style.setProperty("--aura-color", auraState.color);
+    document.body.style.setProperty("--aura-spread", spread + "px");
+    document.body.style.setProperty("--aura-alpha", alpha);
+    document.body.classList.add("aura-demo");
+    clearTimeout(auraDemoTimer);
+    auraDemoTimer = setTimeout(() => document.body.classList.remove("aura-demo"), 2500);
+  }
+  if ($("aura-on")) {
+    $("aura-on").onchange = () => { auraState.enabled = $("aura-on").checked; saveAuraPrefs(); };
+  }
+  for (const btn of document.querySelectorAll("#aura-swatches .aura-swatch")) {
+    btn.onclick = () => {
+      auraState.color = normAuraColor(btn.dataset.auraColor);
+      saveAuraPrefs();
+      syncAuraControls();
+    };
+  }
+  if ($("aura-custom")) {
+    $("aura-custom").oninput = () => {
+      auraState.color = normAuraColor($("aura-custom").value);
+      saveAuraPrefs();
+      syncAuraControls();
+    };
+  }
+  if ($("aura-intensity")) {
+    $("aura-intensity").oninput = () => {
+      auraState.intensity = clampAuraIntensity($("aura-intensity").value);
+      if ($("aura-intensity-val")) $("aura-intensity-val").textContent = auraState.intensity + " %";
+      saveAuraPrefs();
+    };
+  }
+  if ($("aura-preview")) {
+    $("aura-preview").onclick = () => {
+      saveAuraPrefs();
+      const shownNative = nativeCall("previewAura");
+      if (shownNative === true) {
+        if ($("aura-hint")) $("aura-hint").textContent = t("p_aura_hint", { name: assistantName });
+        return;
+      }
+      runCssAuraDemo();
+      if (native && $("aura-hint")) {
+        $("aura-hint").textContent = t("aura_preview_no_a11y");
+      }
     };
   }
 

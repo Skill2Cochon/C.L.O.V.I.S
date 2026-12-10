@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">Selamat malam! Butuh bantuan?</string>
     <string name="use_builtin_server">Gunakan server bawaan</string>
     <string name="use_builtin_requested">Beralih ke server bawaan.</string>
+    <string name="control_channel_name">Kontrol aktif Clovis</string>
+    <string name="control_notif_screen_title">Clovis mengendalikan layar</string>
+    <string name="control_notif_work_title">Clovis sedang aktif</string>
+    <string name="control_notif_sub">Ketuk Stop untuk mengambil alih</string>
+    <string name="control_stop_btn">Stop</string>
+    <string name="control_stop_desc">Hentikan Clovis segera</string>
+    <string name="err_user_takeover">Kamu mengambil alih: tindakan dihentikan.</string>
 </resources>

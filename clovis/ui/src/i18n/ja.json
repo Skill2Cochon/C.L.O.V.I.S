@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "手動",
   "home_cast_manual_link": "ローカルIPを手動追加",
   "home_cast_manual_hint": "形式: 名前=IP（カンマ区切り）例: Projector=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "保存"
+  "home_cast_save": "保存",
+  "aura_title": "画面操作のエッジ発光",
+  "aura_enable": "画面端のグローを表示",
+  "aura_color": "発光色",
+  "aura_custom_color": "カスタム色を選ぶ",
+  "aura_intensity": "強さ",
+  "aura_preview": "グローを試す",
+  "aura_preview_no_a11y": "端末全体に表示するには、先に「接続」でユーザー補助を有効にしてください。",
+  "p_aura_hint": "{name}が画面を操作している間、画面の縁を光らせます。中央は透明で、操作はいつでもあなたが優先されます。"
 }

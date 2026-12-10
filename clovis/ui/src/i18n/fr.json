@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "Manuel",
   "home_cast_manual_link": "Ajouter une IP locale à la main",
   "home_cast_manual_hint": "Format : Nom=IP (séparés par des virgules), ex. Projecteur=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "Enregistrer"
+  "home_cast_save": "Enregistrer",
+  "aura_title": "Halo de contrôle à l'écran",
+  "aura_enable": "Afficher le halo de bord d'écran",
+  "aura_color": "Couleur du halo",
+  "aura_custom_color": "Choisir une couleur libre",
+  "aura_intensity": "Intensité",
+  "aura_preview": "Tester le halo",
+  "aura_preview_no_a11y": "Active d'abord l'accessibilité dans Connexions pour afficher le halo partout sur le téléphone.",
+  "p_aura_hint": "Entoure l'écran d'un halo lumineux quand {name} agit dessus ; le centre reste transparent et tu gardes toujours la main."
 }

@@ -110,6 +110,7 @@ def confirm(agent: "Agent", reason: str, summary: str, disk_summary: str | None 
             answered = agent._confirm_event.is_set()
             agent._awaiting_confirmation = False
             agent._confirm_nonce = ""
+        agent.bump_work("")
     if agent._abandon == ABANDON_REPLACED:
         agent._log("carte", summary=logged, answer="remplacee")
         return REFUSED

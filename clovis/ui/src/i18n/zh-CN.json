@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "手动",
   "home_cast_manual_link": "手动添加局域网 IP",
   "home_cast_manual_hint": "格式：名称=IP（逗号分隔），例如 Projector=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "保存"
+  "home_cast_save": "保存",
+  "aura_title": "屏幕控制边缘光晕",
+  "aura_enable": "显示屏幕边缘光晕",
+  "aura_color": "光晕颜色",
+  "aura_custom_color": "自选颜色",
+  "aura_intensity": "强度",
+  "aura_preview": "测试光晕",
+  "aura_preview_no_a11y": "请先在“连接”中开启无障碍服务，以在全手机范围显示边缘光晕。",
+  "p_aura_hint": "{name} 操作屏幕时会点亮屏幕四周；中心完全透明，你的触控始终优先。"
 }

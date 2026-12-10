@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.15 (10/12/2026)
+
+- **Halo de contrôle à l'écran (« aura ») et réglages Apparence (`AuraSpec.java`, `AuraPrefs.java`, `ControlAuraView.java`, `ControlAuraOverlay.java`, `page.html`, `navigation.js`, 10 langues)** :
+  - Contours lumineux en dégradé autour des 4 bords de l'écran dès que Clovis agit sur le téléphone (centre 100 % transparent), affichés via `TYPE_ACCESSIBILITY_OVERLAY` sans bloquer aucun toucher utilisateur (`FLAG_NOT_TOUCHABLE | FLAG_NOT_FOCUSABLE`) et sans nouvelle permission Android.
+  - Nouveau panneau dans **Réglages → Apparence** pour activer/couper le halo, choisir sa couleur (6 pastilles + sélecteur libre), ajuster son intensité (`15 %` à `100 %`) et lancer un aperçu en direct de 3 s.
+- **Icône de statut active, notification Stop 1-tap & priorité utilisateur (`ControlNotifier.java`, `ControlActionReceiver.java`, `ControlSession.java`, `ControlState.java`, `WaitWatcher.java`, `agent.py`, `server.py`)** :
+  - Nouveau pictogramme distinctif dans la barre d'état (`ic_stat_clovis_busy`), notification silencieuse isolée dans son propre groupe (`clovis_control_solo`, jamais fusionnée sous des chevrons imbriqués avec les notifications de service) avec un bouton direct **Stop** accessible dès le premier glissement vers le bas.
+  - Priorité absolue à l'utilisateur : toute interruption tactile d'un geste ou appui sur **Stop** coupe immédiatement l'aura, la voix et l'action côté serveur avec une barrière anti-rebond de 3 s.
+
 ## 2.14 (10/12/2026)
 
 - **Connexions Google OAuth modulaires à la carte (`google_auth.py`, `google_wiring.py`, `topo-google.js`, `notifs.js`, 10 langues)** :

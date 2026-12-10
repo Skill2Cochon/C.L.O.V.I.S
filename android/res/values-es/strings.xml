@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">¡Buenas noches! ¿Te ayudo?</string>
     <string name="use_builtin_server">Usar el servidor integrado</string>
     <string name="use_builtin_requested">Cambiando al servidor integrado.</string>
+    <string name="control_channel_name">Control activo de Clovis</string>
+    <string name="control_notif_screen_title">Clovis controla la pantalla</string>
+    <string name="control_notif_work_title">Clovis está activo</string>
+    <string name="control_notif_sub">Toca Stop para retomar el control</string>
+    <string name="control_stop_btn">Stop</string>
+    <string name="control_stop_desc">Detener a Clovis de inmediato</string>
+    <string name="err_user_takeover">Has retomado el control: acción detenida.</string>
 </resources>

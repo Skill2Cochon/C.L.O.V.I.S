@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "Manual",
   "home_cast_manual_link": "Tambah IP lokal secara manual",
   "home_cast_manual_hint": "Format: Nama=IP (pisahkan dengan koma), mis. Proyektor=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "Simpan"
+  "home_cast_save": "Simpan",
+  "aura_title": "Kilau tepi kontrol layar",
+  "aura_enable": "Tampilkan kilau tepi layar",
+  "aura_color": "Warna kilau",
+  "aura_custom_color": "Pilih warna bebas",
+  "aura_intensity": "Intensitas",
+  "aura_preview": "Uji kilau",
+  "aura_preview_no_a11y": "Aktifkan aksesibilitas di Koneksi terlebih dahulu agar kilau tampil di seluruh ponsel.",
+  "p_aura_hint": "Menyalakan tepi layar saat {name} bekerja; bagian tengah tetap bening dan kamu selalu memegang kendali."
 }

@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">Добрый вечер! Чем помочь?</string>
     <string name="use_builtin_server">Использовать встроенный сервер</string>
     <string name="use_builtin_requested">Переключение на встроенный сервер.</string>
+    <string name="control_channel_name">Активное управление Clovis</string>
+    <string name="control_notif_screen_title">Clovis управляет экраном</string>
+    <string name="control_notif_work_title">Clovis работает</string>
+    <string name="control_notif_sub">Нажми «Стоп», чтобы перехватить</string>
+    <string name="control_stop_btn">Стоп</string>
+    <string name="control_stop_desc">Остановить Clovis немедленно</string>
+    <string name="err_user_takeover">Ты перехватил управление: действие остановлено.</string>
 </resources>

@@ -618,6 +618,26 @@ final class ClovisBridge {
         CastDiscovery.scanNow(activity.getApplicationContext());
     }
 
+    /** 2.15 : réglages du halo de bord d'écran (« aura ») quand Clovis contrôle le téléphone. */
+    @JavascriptInterface
+    public String getAuraSettings() {
+        return AuraPrefs.json(activity, ClovisAccessibilityService.connected());
+    }
+
+    /** 2.15 : enregistre activation, couleur (#RRGGBB) et intensité (15..100) et rafraîchit l'aura en direct. */
+    @JavascriptInterface
+    public boolean setAuraSettings(boolean enabled, String colorHex, int intensity) {
+        AuraPrefs.save(activity, enabled, colorHex, intensity);
+        ControlAuraOverlay.refreshStyle(activity);
+        return true;
+    }
+
+    /** 2.15 : affiche un aperçu du halo de bord d'écran pendant 3 secondes (false si accessibilité coupée). */
+    @JavascriptInterface
+    public boolean previewAura() {
+        return ControlSession.preview(activity);
+    }
+
     /**
      * 1.71 : la phrase tapée (ou dictée à la page) est-elle un démarrage d'écoute muette ? Même grammaire que la voix.
      * Texte null, vide ou démesuré : faux. Le texte n'est JAMAIS écrit au journal, seulement le fait qu'il est reconnu.

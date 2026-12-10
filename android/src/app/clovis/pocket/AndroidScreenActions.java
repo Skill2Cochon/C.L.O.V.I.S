@@ -62,6 +62,7 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public State readScreen() throws PhoneActions.Failure {
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.STATE);
         ClovisAccessibilityService service = service();
         return service.onWorker(() -> {
             String pkg = service.activeWindowPackage();
@@ -84,22 +85,30 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public void tap(int x, int y) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.TAP);
         service().stroke(ScreenRoutes.TAP, x, y, x, y, ScreenRules.TAP_MS);
     }
 
     @Override
     public void swipe(int startX, int startY, int endX, int endY, int durationMs) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.SWIPE);
         service().stroke(ScreenRoutes.SWIPE, startX, startY, endX, endY, durationMs);
     }
 
     @Override
     public void typeText(String text, boolean clear) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.TEXT);
         ClovisAccessibilityService service = service();
         service.onWorker(() -> service.typeText(text, clear), ScreenRules.NODE_WAIT_MS);
     }
 
     @Override
     public void globalAction(int action) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.GLOBAL);
         ClovisAccessibilityService service = service();
         Boolean done = service.onWorker(() -> service.globalAction(action), ScreenRules.NODE_WAIT_MS);
         if (!Boolean.TRUE.equals(done)) {
@@ -109,6 +118,8 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public void key(String key) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.KEY);
         ClovisAccessibilityService service = service();
         service.onWorker(() -> service.key(key), ScreenRules.NODE_WAIT_MS);
     }
@@ -147,6 +158,8 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public void openApp(String packageName) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.APP);
         Intent intent = context.getPackageManager().getLaunchIntentForPackage(packageName);
         if (intent == null) {
             throw new PhoneActions.Failure("not_found", AppLocale.t(R.string.err_app_not_found));
@@ -156,6 +169,8 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public void openLink(String link) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.LINK);
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
         if (opensBlockedApp(intent)) {
             throw new PhoneActions.Failure("blocked", ScreenRoutes.BLOCKED_TEXT);
@@ -187,6 +202,8 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public void call(String number) throws PhoneActions.Failure {
+        ControlSession.checkUserPriority(context);
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.CALL);
         if (context.checkSelfPermission(Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
             throw new PhoneActions.Failure("permission", AppLocale.t(R.string.access_phone), PhoneAccessState.CALL);
         }
@@ -209,6 +226,7 @@ final class AndroidScreenActions implements ScreenActions {
 
     @Override
     public Shot screenshot() throws PhoneActions.Failure {
+        ControlSession.onBridgeScreenAction(context, ScreenRoutes.SCREENSHOT);
         ClovisAccessibilityService service = service();
         String before = service.onWorker(service::activeWindowPackage, ScreenRules.NODE_WAIT_MS);
         if (ScreenRules.capture(before, before) != ScreenRules.Capture.OK) {

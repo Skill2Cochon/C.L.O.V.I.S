@@ -1,5 +1,13 @@
 [
  {
+  "version": "2.15",
+  "date": "2026-12-10",
+  "items": [
+   "Screen control edge glow ('aura') & Appearance settings (`AuraSpec`, `ControlAuraOverlay`, `page.html`, 10 languages): smooth 4-edge gradient with a 100% transparent center via `TYPE_ACCESSIBILITY_OVERLAY` (`FLAG_NOT_TOUCHABLE`, zero extra permissions), plus live color presets/custom picker, intensity slider (`15%..100%`), and 3-second preview.",
+   "Active status-bar icon, direct 1-tap Stop notification & user touch priority (`ControlNotifier`, `ControlActionReceiver`, `ControlSession`, `WaitWatcher`): dedicated silent high-visibility notification (`clovis_control_solo`, never nested in service groups) exposing a prominent Stop button on the very first swipe down, plus instant cancellation whenever the user touches to take back control."
+  ]
+ },
+ {
   "version": "2.14",
   "date": "2026-12-10",
   "items": [

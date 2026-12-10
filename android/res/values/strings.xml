@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">Good evening! Need a hand?</string>
     <string name="use_builtin_server">Use built-in server</string>
     <string name="use_builtin_requested">Switching to built-in server.</string>
+    <string name="control_channel_name">Clovis active control</string>
+    <string name="control_notif_screen_title">Clovis is controlling the screen</string>
+    <string name="control_notif_work_title">Clovis is working</string>
+    <string name="control_notif_sub">Tap Stop to take back control</string>
+    <string name="control_stop_btn">Stop</string>
+    <string name="control_stop_desc">Stop Clovis immediately</string>
+    <string name="err_user_takeover">You took back control: action stopped.</string>
 </resources>

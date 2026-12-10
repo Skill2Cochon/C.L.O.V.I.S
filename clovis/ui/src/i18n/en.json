@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "Manual",
   "home_cast_manual_link": "Add a local IP manually",
   "home_cast_manual_hint": "Format: Name=IP (comma-separated), e.g. Projector=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "Save"
+  "home_cast_save": "Save",
+  "aura_title": "Screen control edge glow",
+  "aura_enable": "Show edge glow overlay",
+  "aura_color": "Glow color",
+  "aura_custom_color": "Pick a custom color",
+  "aura_intensity": "Intensity",
+  "aura_preview": "Test glow",
+  "aura_preview_no_a11y": "Turn on accessibility in Connections first to show the edge glow everywhere on the phone.",
+  "p_aura_hint": "Lights up the screen edges when {name} acts on your phone; the center stays transparent and you always keep priority."
 }

@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">Bonsoir ! Un coup de main ?</string>
     <string name="use_builtin_server">Utiliser le serveur intégré</string>
     <string name="use_builtin_requested">Passage au serveur intégré demandé.</string>
+    <string name="control_channel_name">Contrôle actif de Clovis</string>
+    <string name="control_notif_screen_title">Clovis contrôle l\'écran</string>
+    <string name="control_notif_work_title">Clovis est actif</string>
+    <string name="control_notif_sub">Touche Stop pour reprendre la main</string>
+    <string name="control_stop_btn">Stop</string>
+    <string name="control_stop_desc">Arrêter Clovis immédiatement</string>
+    <string name="err_user_takeover">Tu as repris la main : action arrêtée.</string>
 </resources>

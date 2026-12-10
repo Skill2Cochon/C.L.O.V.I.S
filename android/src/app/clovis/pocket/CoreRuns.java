@@ -102,6 +102,7 @@ final class CoreRuns {
      */
     void stopEverything(boolean measured) {
         if (measured) WakeStatsBook.onStop();
+        ControlSession.onUserStopped(app);
         CoreMicClient client = core.client();
         if (client != null) {
             client.breakGestureChain();

@@ -30,6 +30,8 @@ final class WaitWatcher {
     private volatile TopoCoordinator topo;
     /** 1.51 : révision de la partie « topo » de l'attente (envoyée dans {@code topo=}). */
     private int topoRev;
+    /** 2.15 : révision de l'état de travail du serveur (envoyée dans {@code work=}). */
+    private int workRev;
     private Thread thread;
 
     WaitWatcher(Context context, CopilotWatcher copilot, OutboxWatcher outbox) {
@@ -75,11 +77,12 @@ final class WaitWatcher {
             }
             ClovisHttp.Response response;
             try {
-                response = ClovisHttp.get(PATH + "?" + plan.query() + topoQuery(), key, plan.readTimeoutMs());
+                response = ClovisHttp.get(PATH + "?" + plan.query() + topoQuery() + workQuery(), key, plan.readTimeoutMs());
             } catch (IOException | RuntimeException e) {
                 long now = SystemClock.elapsedRealtime();
                 downSince = downSince == 0 ? now : downSince;
                 copilot.serverDown(now - downSince);
+                ControlSession.onServerWork(context, false, false, "");
                 afterError = true;
                 plan = WaitPlan.start();   // serveur peut-être redémarré (révisions à 0) : repartir par un premier appel sans attente
                 pause(WaitPlan.pauseMs(WaitPlan.Verdict.RETRY, backoff));
@@ -94,6 +97,7 @@ final class WaitWatcher {
             }
             if (verdict != WaitPlan.Verdict.OK) {
                 Log.i(TAG, "attente : statut " + response.status);
+                ControlSession.onServerWork(context, false, false, "");
                 afterError = true;
                 plan = WaitPlan.start();
                 pause(WaitPlan.pauseMs(verdict, backoff));
@@ -105,6 +109,7 @@ final class WaitWatcher {
                 json = new JSONObject(response.body);
             } catch (JSONException | RuntimeException e) {
                 Log.w(TAG, "attente : réponse illisible (" + e.getClass().getSimpleName() + ")");
+                ControlSession.onServerWork(context, false, false, "");
                 afterError = true;
                 plan = WaitPlan.start();
                 pause(WaitPlan.pauseMs(WaitPlan.Verdict.RETRY, backoff));
@@ -116,6 +121,8 @@ final class WaitWatcher {
             boolean newServer = plan.newServer(boot);
             if (newServer) {
                 topoRev = 0;   // serveur nouveau ou redémarré : ses révisions repartent de zéro
+                workRev = 0;
+                ControlSession.onServerWork(context, false, false, "");
             }
             plan = dispatch(plan, json, boot);
             if (newServer || afterError) {
@@ -155,12 +162,25 @@ final class WaitWatcher {
             levelsRev = levelsBody.optInt("rev", levelsRev);
             applyLevels(levelsBody.optJSONObject("apps"));
         }
+        JSONObject workBody = json.optJSONObject("work");
+        if (workBody != null) {
+            workRev = Math.max(0, workBody.optInt("rev", workRev));
+            ControlSession.onServerWork(context,
+                    workBody.optBoolean("busy", false),
+                    workBody.optBoolean("awaiting", false),
+                    workBody.optString("tool", ""));
+        }
         return plan.after(boot, copilotRev, outboxRev, levelsRev);
     }
 
     /** Paramètre facultatif : sans lui (app 1.50) le serveur ne compte pas le topo dans sa comparaison. */
     private String topoQuery() {
         return topo == null ? "" : "&topo=" + topoRev;
+    }
+
+    /** 2.15 : paramètre facultatif du suivi temps réel de l'état de travail du serveur. */
+    private String workQuery() {
+        return "&work=" + workRev;
     }
 
     private static void applyLevels(JSONObject apps) {

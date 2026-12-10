@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.clovis.pocket"
-    android:versionCode="1014"
-    android:versionName="2.14">
+    android:versionCode="1015"
+    android:versionName="2.15">
 
     <uses-sdk
         android:minSdkVersion="30"
@@ -310,6 +310,11 @@
              un composant, aucune permission ajoutée. -->
         <receiver
             android:name=".TopoActionReceiver"
+            android:exported="false" />
+
+        <!-- 2.15 : bouton direct Stop de la notification de contrôle actif. NON exporté. -->
+        <receiver
+            android:name=".ControlActionReceiver"
             android:exported="false" />
 
         <receiver

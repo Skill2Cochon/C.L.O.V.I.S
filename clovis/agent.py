@@ -109,7 +109,11 @@ class Agent:
         self._last_typed_clear = False
         self._get_config = get_config
         self._save_config = save_config
-        self._emit = emit
+        self._raw_emit = emit
+        self._emit = self._emit_tracked
+        self.waker: object | None = None
+        self._work_rev = 0
+        self._work_tool = ""
         self._history: list[dict] = memory.load_history() if memory is not None else []
         self._screen: phone.Screen | None = None
         self._busy = threading.Lock()
@@ -212,6 +216,29 @@ class Agent:
         self._stop.set()
         self._confirm_answer = False
         self._confirm_event.set()
+        self.bump_work("")
+
+    def bump_work(self, tool: str | None = None) -> None:
+        """2.15 : incrémente la révision d'activité et réveille `/api/wait` sans attendre la fin du sondage long."""
+        if tool is not None:
+            self._work_tool = tool
+        self._work_rev += 1
+        poke = getattr(self.waker, "poke", None)
+        if callable(poke):
+            poke()
+
+    def work_state(self) -> dict:
+        """2.15 : instantané léger d'activité pour l'overlay et la barre d'état Android."""
+        busy = bool(self.busy)
+        return {"rev": self._work_rev, "busy": busy, "awaiting": bool(self.awaiting_confirmation),
+                "tool": self._work_tool if busy else ""}
+
+    def _emit_tracked(self, kind: str, data: dict) -> None:
+        self._raw_emit(kind, data)
+        if kind == "step":
+            self.bump_work(str((data or {}).get("tool") or ""))
+        elif kind in ("user", "confirm", "idle"):
+            self.bump_work("")
 
     def answer_confirmation(self, confirm_id: int, accepted: bool) -> bool:
         return agent_cards.answer_confirmation(self, confirm_id, accepted)
@@ -256,6 +283,7 @@ class Agent:
         if not acquired:
             self._emit("error", {"text": "Je termine d'abord la demande en cours."})
             return
+        self.bump_work("")
         self._turn += 1
         started = time.perf_counter()
         self._trace = trace.TurnTrace()
@@ -309,6 +337,7 @@ class Agent:
             with self._state_lock:
                 self._settle_stop()
             self._busy.release()
+            self.bump_work("")
             if not getattr(self._thread_state, "in_queue", False):
                 self._emit("idle", {})
 

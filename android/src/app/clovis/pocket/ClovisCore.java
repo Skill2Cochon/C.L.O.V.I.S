@@ -154,6 +154,7 @@ final class ClovisCore {
         if (vosk != null) {
             vosk.closeNow();
         }
+        ControlSession.resetAll(context);
         main.removeCallbacksAndMessages(null);
         if (WakeBus.coreHook instanceof CoreHook) {
             WakeBus.coreHook = null;

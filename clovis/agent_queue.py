@@ -102,6 +102,7 @@ def submit(agent: "Agent", text: str, attachment_ids: tuple[str, ...] | list[str
                 agent._emit("idle", {})
                 return
             agent._starting = True
+            agent.bump_work("")
             threading.Thread(target=agent._drain, args=(request,), daemon=True).start()
             return
         if order is not None:

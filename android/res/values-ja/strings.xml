@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">こんばんは！何か手伝おうか？</string>
     <string name="use_builtin_server">内蔵サーバーを使う</string>
     <string name="use_builtin_requested">内蔵サーバーに切り替えています。</string>
+    <string name="control_channel_name">Clovis アクティブ操作</string>
+    <string name="control_notif_screen_title">Clovis が画面を操作中</string>
+    <string name="control_notif_work_title">Clovis が稼働中</string>
+    <string name="control_notif_sub">「停止」で操作をすぐ止められます</string>
+    <string name="control_stop_btn">停止</string>
+    <string name="control_stop_desc">Clovis を今すぐ停止</string>
+    <string name="err_user_takeover">操作を取り戻しました：処理を停止しました。</string>
 </resources>

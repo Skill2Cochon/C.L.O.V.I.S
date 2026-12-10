@@ -70,6 +70,7 @@ final class WakeNotifier {
                 .setContentIntent(openApp(context))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setGroup("clovis_bg")
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.mute), stopIntent).build())
                 .build();
@@ -116,6 +117,7 @@ final class WakeNotifier {
                 .setContentIntent(openApp(context))
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setGroup("clovis_bg")
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .build();
     }

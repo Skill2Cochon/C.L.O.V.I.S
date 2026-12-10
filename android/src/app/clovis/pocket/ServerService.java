@@ -328,6 +328,7 @@ public final class ServerService extends Service {
                     .setContentTitle(AppLocale.t(R.string.server_notif_title))
                     .setContentText(AppLocale.t(R.string.server_notif_text))
                     .setOngoing(true)
+                    .setGroup("clovis_bg")
                     .setCategory(Notification.CATEGORY_SERVICE)
                     .build();
             if (Build.VERSION.SDK_INT >= 34) {

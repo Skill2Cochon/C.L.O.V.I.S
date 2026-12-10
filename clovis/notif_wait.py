@@ -54,6 +54,8 @@ def parse(params: dict) -> tuple[dict[str, int], float] | None:
             revs[key] = int(raw)
         if "topo" in params:   # 1.51 : facultatif ; absent, la partie n'entre pas dans la comparaison (l'app 1.50 garde son rythme)
             revs["topo"] = int((params.get("topo") or [str(NO_REV)])[0])
+        if "work" in params:   # 2.15 : état de travail temps réel pour l'aura et la barre d'état
+            revs["work"] = int((params.get("work") or [str(NO_REV)])[0])
         wait_s = float((params.get("wait") or ["0"])[0])
     except ValueError:
         return None

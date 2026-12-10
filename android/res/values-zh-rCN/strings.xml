@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">晚上好！需要帮忙吗？</string>
     <string name="use_builtin_server">使用内置服务器</string>
     <string name="use_builtin_requested">正在切换到内置服务器。</string>
+    <string name="control_channel_name">Clovis 活动控制</string>
+    <string name="control_notif_screen_title">Clovis 正在控制屏幕</string>
+    <string name="control_notif_work_title">Clovis 正在运行</string>
+    <string name="control_notif_sub">点按“停止”立即接管</string>
+    <string name="control_stop_btn">停止</string>
+    <string name="control_stop_desc">立即停止 Clovis</string>
+    <string name="err_user_takeover">你已接管控制：操作已停止。</string>
 </resources>

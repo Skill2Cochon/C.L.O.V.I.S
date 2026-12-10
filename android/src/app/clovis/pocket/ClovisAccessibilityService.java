@@ -108,6 +108,7 @@ public final class ClovisAccessibilityService extends AccessibilityService {
         Log.i(TAG, "accessibilité reliée");
         AccessReporter.changed(this);
         ListenHub.pokeCalls();
+        ControlSession.onAccessibilityConnected(this);
     }
 
     @Override
@@ -117,8 +118,9 @@ public final class ClovisAccessibilityService extends AccessibilityService {
         }
         CharSequence pkg = event.getPackageName();
         CharSequence cls = event.getClassName();
-        if (CallOverlay.owns(pkg, cls, getPackageName())) {
-            return;     // nos propres fenêtres d'appel (pastille, rond, anneau) ne faussent ni lastPackage ni lastClass
+        if (CallOverlay.owns(pkg, cls, getPackageName())
+                || ControlAuraOverlay.owns(pkg, cls, getPackageName())) {
+            return;     // nos propres fenêtres (appel, halo) ne faussent ni lastPackage ni lastClass
         }
         lastPackage = pkg == null ? "" : pkg.toString();
         lastClass = cls == null ? "" : cls.toString();
@@ -129,6 +131,7 @@ public final class ClovisAccessibilityService extends AccessibilityService {
     public void onConfigurationChanged(android.content.res.Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         CallOverlay.relayout();     // rotation, taille de police : pastille, rond et anneau se reposent
+        ControlAuraOverlay.relayout();
     }
 
     @Override
@@ -150,6 +153,7 @@ public final class ClovisAccessibilityService extends AccessibilityService {
 
     private void release() {
         CallOverlay.detachAll();    // aucune fenêtre d'appel oubliée à la déconnexion ou à la destruction
+        ControlAuraOverlay.detachAll();
         if (instance == this) {
             instance = null;
             Log.i(TAG, "accessibilité déliée");
@@ -439,6 +443,7 @@ public final class ClovisAccessibilityService extends AccessibilityService {
             throw new PhoneActions.Failure("timeout", ScreenRules.timeoutText(false));     // geste déjà parti
         }
         if (!Boolean.TRUE.equals(completed.get())) {
+            ControlSession.onUserTakeover(this);
             throw new PhoneActions.Failure("internal", AppLocale.t(R.string.err_gesture_cancelled));
         }
     }

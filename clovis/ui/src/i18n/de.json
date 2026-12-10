@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "Manuell",
   "home_cast_manual_link": "Lokale IP manuell hinzufügen",
   "home_cast_manual_hint": "Format: Name=IP (kommagetrennt), z. B. Beamer=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "Speichern"
+  "home_cast_save": "Speichern",
+  "aura_title": "Leuchtrand bei Bildschirmsteuerung",
+  "aura_enable": "Leuchtrand anzeigen",
+  "aura_color": "Farbe des Rands",
+  "aura_custom_color": "Eigene Farbe wählen",
+  "aura_intensity": "Intensität",
+  "aura_preview": "Leuchtrand testen",
+  "aura_preview_no_a11y": "Aktiviere zuerst die Bedienungshilfe unter Verbindungen, um den Leuchtrand überall anzuzeigen.",
+  "p_aura_hint": "Leuchtet am Bildschirmrand, wenn {name} auf dem Handy arbeitet; die Mitte bleibt klar und du behältst immer die Kontrolle."
 }

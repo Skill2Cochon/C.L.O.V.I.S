@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">शुभ संध्या! क्या मदद करूँ?</string>
     <string name="use_builtin_server">अंतर्निहित सर्वर का उपयोग करें</string>
     <string name="use_builtin_requested">अंतर्निहित सर्वर पर स्विच किया जा रहा है।</string>
+    <string name="control_channel_name">Clovis सक्रिय नियंत्रण</string>
+    <string name="control_notif_screen_title">Clovis स्क्रीन नियंत्रित कर रहा है</string>
+    <string name="control_notif_work_title">Clovis सक्रिय है</string>
+    <string name="control_notif_sub">नियंत्रण लेने के लिए स्टॉप दबाएँ</string>
+    <string name="control_stop_btn">स्टॉप</string>
+    <string name="control_stop_desc">Clovis को तुरंत रोकें</string>
+    <string name="err_user_takeover">आपने नियंत्रण वापस ले लिया: क्रिया रोकी गई।</string>
 </resources>

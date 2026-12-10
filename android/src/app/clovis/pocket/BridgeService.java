@@ -260,6 +260,7 @@ public final class BridgeService extends Service {
                 .setContentIntent(open)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
+                .setGroup("clovis_bg")
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .addAction(new Notification.Action.Builder(null, AppLocale.t(R.string.restart_server), restart).build());
         if (ServerLauncher.MODE_APP.equals(mode)) {

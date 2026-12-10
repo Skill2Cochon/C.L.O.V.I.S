@@ -1193,5 +1193,13 @@
   "home_cast_src_manual": "Manual",
   "home_cast_manual_link": "Adicionar IP local manualmente",
   "home_cast_manual_hint": "Formato: Nome=IP (separados por vírgula), ex.: Projetor=192.168.1.50, Hub=192.168.1.51",
-  "home_cast_save": "Salvar"
+  "home_cast_save": "Salvar",
+  "aura_title": "Halo de controle na tela",
+  "aura_enable": "Mostrar halo nas bordas",
+  "aura_color": "Cor do halo",
+  "aura_custom_color": "Escolher cor personalizada",
+  "aura_intensity": "Intensidade",
+  "aura_preview": "Testar o halo",
+  "aura_preview_no_a11y": "Ative primeiro a acessibilidade em Conexões para mostrar o halo em todo o aparelho.",
+  "p_aura_hint": "Ilumina as bordas quando {name} age na tela; o centro fica transparente e você mantém o controle a qualquer momento."
 }

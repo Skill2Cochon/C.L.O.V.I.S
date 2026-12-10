@@ -326,6 +326,16 @@
   .styles label:has(input:checked) { background: var(--accent-soft); color: var(--accent); border-color: var(--ink); }
   .styles label:has(input:focus-visible) { outline: 2px solid var(--accent); }
 
+  /* Halo de bord d'écran (2.15 : réglage couleur, intensité et aperçu dans Apparence) */
+  .aura-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .aura-swatch { width: 44px; height: 44px; padding: 0; border-radius: 50%; background: var(--surface); border: 2px solid var(--line); display: grid; place-items: center; flex: none; }
+  .aura-swatch::before { content: ""; width: 26px; height: 26px; border-radius: 50%; background: var(--sw, #E87B45); border: 1.5px solid var(--ink); }
+  .aura-swatch.active { border-color: var(--ink); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+  .aura-custom { width: 44px; height: 44px; padding: 3px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); cursor: pointer; flex: none; }
+  .aura-custom::-webkit-color-swatch-wrapper { padding: 0; }
+  .aura-custom::-webkit-color-swatch { border: 0; border-radius: 50%; }
+  body.aura-demo::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 9999; box-shadow: inset 0 0 var(--aura-spread, 38px) var(--aura-color, #E87B45); opacity: var(--aura-alpha, .75); transition: opacity .2s ease; }
+
   #enroll { position: fixed; inset: 0; z-index: 10; background: var(--bg); display: none; flex-direction: column;
     justify-content: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
   #enroll.open { display: flex; }
@@ -864,6 +874,24 @@
             <label><input type="radio" name="orb-sound" value="off"><span data-i18n="no">Non</span></label>
           </div>
           <div class="hint" data-i18n-an="p_orb_audio_hint">Oui : le rond suit la voix que le micro entend et celle de <span data-an>Clovis</span>. Non : animation en boucle. Gardé sur ce téléphone.</div>
+        </div>
+        <div class="pane" id="aura-box">
+          <h3 data-i18n="aura_title">Halo de contrôle à l'écran</h3>
+          <div class="toggle"><span data-i18n="aura_enable">Afficher le halo de bord d'écran</span><input id="aura-on" type="checkbox" checked></div>
+          <label data-i18n="aura_color">Couleur du halo</label>
+          <div class="aura-swatches" id="aura-swatches">
+            <button class="aura-swatch" type="button" data-aura-color="#E87B45" style="--sw:#E87B45" aria-label="#E87B45"></button>
+            <button class="aura-swatch" type="button" data-aura-color="#D93860" style="--sw:#D93860" aria-label="#D93860"></button>
+            <button class="aura-swatch" type="button" data-aura-color="#2E86FF" style="--sw:#2E86FF" aria-label="#2E86FF"></button>
+            <button class="aura-swatch" type="button" data-aura-color="#22C57E" style="--sw:#22C57E" aria-label="#22C57E"></button>
+            <button class="aura-swatch" type="button" data-aura-color="#9B5CFF" style="--sw:#9B5CFF" aria-label="#9B5CFF"></button>
+            <button class="aura-swatch" type="button" data-aura-color="#06B6D4" style="--sw:#06B6D4" aria-label="#06B6D4"></button>
+            <input class="aura-custom" id="aura-custom" type="color" value="#E87B45" aria-label="Choisir une couleur libre" data-i18n-aria="aura_custom_color">
+          </div>
+          <label for="aura-intensity"><span data-i18n="aura_intensity">Intensité</span> : <span id="aura-intensity-val">65 %</span></label>
+          <input id="aura-intensity" type="range" min="15" max="100" step="5" value="65">
+          <div class="row"><button class="btn" id="aura-preview" type="button" data-i18n="aura_preview">Tester le halo</button></div>
+          <div class="hint" id="aura-hint" data-i18n-an="p_aura_hint">Entoure l'écran d'un halo lumineux quand <span data-an>Clovis</span> agit dessus ; le centre reste transparent et tu gardes toujours la main.</div>
         </div>
       </section>
 

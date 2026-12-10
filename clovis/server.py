@@ -903,12 +903,15 @@ class ClovisHandler(BaseHTTPRequestHandler):
         box = self.agent.desk.outbox
 
         desk = self.topo_desk if "topo" in given else None   # 1.51 : sans `topo=<rev>`, la partie n'entre pas dans la comparaison
+        work_watched = "work" in given
 
         def read() -> dict[str, int]:
             revs = {"copilot": self.copilot.rev, "outbox": box.rev,
                     "levels": notif_wait.levels_rev(notif_levels.active_apps(load_config()))}
             if desk is not None:
                 revs["topo"] = desk.rev
+            if work_watched:
+                revs["work"] = self.agent._work_rev
             return revs
 
         box.watch_begin()
@@ -922,6 +925,8 @@ class ClovisHandler(BaseHTTPRequestHandler):
                     "busy": self.agent.busy, "awaiting": self.agent.awaiting_confirmation}
             if desk is not None:
                 body["topo"] = desk.wait_part()
+            if work_watched:
+                body["work"] = self.agent.work_state()
         finally:
             box.watch_end()
         self._json(200, body)
@@ -1847,7 +1852,7 @@ def wire_notifications(watcher: Copilot, agent_obj: Agent, bus: EventBus) -> Non
     state, waker = power.PowerState(), notif_wait.Waker()
     ClovisHandler.ledger, ClovisHandler.power_state, ClovisHandler.waker = ledger, state, waker
     watcher.ledger, watcher.power, watcher.waker, watcher.label_of = ledger, state, waker, ClovisHandler.label_of
-    agent_obj.desk.outbox.waker = waker
+    agent_obj.desk.outbox.waker = agent_obj.waker = waker
     state.subscribe(lambda saver: None if saver else watcher.release_held())
     state.subscribe(lambda saver: waker.poke())
     hub = google_wiring.GoogleHub(CONFIG_DIR, load_config, watcher, ledger, watcher.cached_names,

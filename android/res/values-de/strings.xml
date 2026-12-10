@@ -422,4 +422,11 @@
     <string name="widget_bubble_evening">Guten Abend! Brauchst du Hilfe?</string>
     <string name="use_builtin_server">Integrierten Server nutzen</string>
     <string name="use_builtin_requested">Wechsle zum integrierten Server.</string>
+    <string name="control_channel_name">Aktive Clovis-Steuerung</string>
+    <string name="control_notif_screen_title">Clovis steuert den Bildschirm</string>
+    <string name="control_notif_work_title">Clovis ist aktiv</string>
+    <string name="control_notif_sub">Tippe auf Stopp, um zu übernehmen</string>
+    <string name="control_stop_btn">Stopp</string>
+    <string name="control_stop_desc">Clovis sofort anhalten</string>
+    <string name="err_user_takeover">Du hast übernommen: Aktion gestoppt.</string>
 </resources>
