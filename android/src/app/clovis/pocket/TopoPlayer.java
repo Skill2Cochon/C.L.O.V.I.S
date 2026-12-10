@@ -8,6 +8,9 @@ import android.media.AudioAttributes;
 import android.media.AudioDeviceInfo;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
+import android.media.MediaCodec;
+import android.media.MediaExtractor;
+import android.media.MediaFormat;
 import android.media.MediaPlayer;
 import android.media.audiofx.Visualizer;
 import android.os.Handler;
@@ -16,6 +19,8 @@ import android.util.Log;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Lecteur du topo (1.51) : {@link MediaPlayer} sur un fichier privé, flux MÉDIA (USAGE_MEDIA, CONTENT_TYPE_SPEECH), jamais
@@ -24,8 +29,8 @@ import java.io.IOException;
  */
 final class TopoPlayer {
     private static final String TAG = "ClovisTopo";
-    /** 2.10 : niveau de la voix du topo pour la page, relevé toutes les 65 ms (comme la voix de Clovis). */
-    private static final long LEVEL_POLL_MS = 65;
+    /** 2.10 / 2.13 : niveau de la voix du topo pour la page, relevé toutes les 70 ms (>= LevelMeter.MIN_INTERVAL_MS). */
+    private static final long LEVEL_POLL_MS = 70;
     private static final long LEVEL_IDLE_MS = 250;
 
     interface Listener {
@@ -53,6 +58,10 @@ final class TopoPlayer {
     private final Runnable levelPoll = this::pollLevel;
     private Visualizer visualizer;
     private boolean probing;
+    private volatile TopoEnvelope.Builder envelope;
+    private volatile boolean envelopeFailed;
+    private AtomicBoolean decodeCancel;
+    private boolean visualizerWarned;
     private final BroadcastReceiver noisy = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent intent) {
@@ -110,6 +119,7 @@ final class TopoPlayer {
             }
             mp.start();
             registerNoisy();
+            startEnvelopeDecode(file);
             startLevelProbe();
             return true;
         } catch (IOException | IllegalStateException | SecurityException e) {
@@ -216,6 +226,14 @@ final class TopoPlayer {
     /** Arrête, libère le lecteur, rend le focus. */
     void release() {
         stopLevelProbe();
+        AtomicBoolean cancel = decodeCancel;
+        decodeCancel = null;
+        if (cancel != null) {
+            cancel.set(true);
+        }
+        envelope = null;
+        envelopeFailed = false;
+        visualizerWarned = false;
         unregisterNoisy();
         TopoScriptPlayer sp = scriptPlayer;
         scriptPlayer = null;
@@ -252,6 +270,150 @@ final class TopoPlayer {
         levelChannel.finish();
     }
 
+    private void startEnvelopeDecode(File file) {
+        AtomicBoolean prev = decodeCancel;
+        if (prev != null) {
+            prev.set(true);
+        }
+        TopoEnvelope.Builder env = new TopoEnvelope.Builder();
+        AtomicBoolean cancel = new AtomicBoolean();
+        envelope = env;
+        envelopeFailed = false;
+        decodeCancel = cancel;
+        Thread worker = new Thread(() -> decodeEnvelope(file, env, cancel), "clovis-topo-env");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void decodeEnvelope(File file, TopoEnvelope.Builder env, AtomicBoolean cancel) {
+        MediaExtractor extractor = null;
+        MediaCodec codec = null;
+        try {
+            if (TopoEnvelope.fillFromWav(file, env, cancel)) {
+                if (!cancel.get()) {
+                    Log.i(TAG, "topo : enveloppe audio prête (" + env.bucketCount() + " tranches)");
+                }
+                return;
+            }
+            if (cancel.get()) {
+                return;
+            }
+            extractor = new MediaExtractor();
+            extractor.setDataSource(file.getPath());
+            int trackIndex = -1;
+            MediaFormat trackFormat = null;
+            String mime = "";
+            for (int i = 0; i < extractor.getTrackCount(); i++) {
+                MediaFormat fmt = extractor.getTrackFormat(i);
+                String m = fmt.getString(MediaFormat.KEY_MIME);
+                if (m != null && m.startsWith("audio/")) {
+                    trackIndex = i;
+                    trackFormat = fmt;
+                    mime = m;
+                    break;
+                }
+            }
+            if (trackIndex < 0 || trackFormat == null) {
+                envelopeFailed = true;
+                Log.i(TAG, "topo : enveloppe audio vide");
+                return;
+            }
+            extractor.selectTrack(trackIndex);
+            int sampleRate = trackFormat.containsKey(MediaFormat.KEY_SAMPLE_RATE)
+                    ? trackFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 24000;
+            int channels = trackFormat.containsKey(MediaFormat.KEY_CHANNEL_COUNT)
+                    ? trackFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 1;
+            codec = MediaCodec.createDecoderByType(mime);
+            codec.configure(trackFormat, null, null, 0);
+            codec.start();
+
+            MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
+            boolean inputDone = false;
+            boolean outputDone = false;
+            byte[] pcmBuf = new byte[16384];
+            while (!outputDone && !cancel.get() && env.bucketCount() < TopoEnvelope.MAX_BUCKETS) {
+                if (!inputDone) {
+                    int inIdx = codec.dequeueInputBuffer(10_000);
+                    if (inIdx >= 0) {
+                        ByteBuffer inBuf = codec.getInputBuffer(inIdx);
+                        if (inBuf == null) {
+                            codec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                            inputDone = true;
+                        } else {
+                            int sampleSize = extractor.readSampleData(inBuf, 0);
+                            if (sampleSize < 0) {
+                                codec.queueInputBuffer(inIdx, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
+                                inputDone = true;
+                            } else {
+                                codec.queueInputBuffer(inIdx, 0, sampleSize, Math.max(0L, extractor.getSampleTime()), 0);
+                                extractor.advance();
+                            }
+                        }
+                    }
+                }
+                int outIdx = codec.dequeueOutputBuffer(info, 10_000);
+                if (outIdx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    MediaFormat outFmt = codec.getOutputFormat();
+                    if (outFmt.containsKey(MediaFormat.KEY_SAMPLE_RATE)) {
+                        sampleRate = outFmt.getInteger(MediaFormat.KEY_SAMPLE_RATE);
+                    }
+                    if (outFmt.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
+                        channels = outFmt.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
+                    }
+                } else if (outIdx >= 0) {
+                    if (info.size > 0) {
+                        ByteBuffer outBuf = codec.getOutputBuffer(outIdx);
+                        if (outBuf != null) {
+                            if (pcmBuf.length < info.size) {
+                                pcmBuf = new byte[info.size];
+                            }
+                            outBuf.position(info.offset);
+                            outBuf.limit(info.offset + info.size);
+                            outBuf.get(pcmBuf, 0, info.size);
+                            env.appendPcm16(pcmBuf, 0, info.size, sampleRate, channels);
+                        }
+                    }
+                    codec.releaseOutputBuffer(outIdx, false);
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
+                        outputDone = true;
+                    }
+                }
+            }
+            env.flush();
+            if (env.bucketCount() == 0 && !cancel.get()) {
+                envelopeFailed = true;
+                Log.i(TAG, "topo : enveloppe audio vide");
+            } else if (!cancel.get()) {
+                Log.i(TAG, "topo : enveloppe audio prête (" + env.bucketCount() + " tranches)");
+            }
+        } catch (IOException | RuntimeException e) {
+            if (!cancel.get()) {
+                envelopeFailed = true;
+                Log.i(TAG, "topo : enveloppe audio ko (" + e.getClass().getSimpleName() + ")");
+            }
+        } finally {
+            if (codec != null) {
+                try {
+                    codec.stop();
+                } catch (RuntimeException ignored) {
+                    // déjà arrêté
+                }
+                try {
+                    codec.release();
+                } catch (RuntimeException ignored) {
+                    // déjà libéré
+                }
+            }
+            if (extractor != null) {
+                try {
+                    extractor.release();
+                } catch (RuntimeException ignored) {
+                    // déjà libéré
+                }
+            }
+        }
+    }
+
     private void pollLevel() {
         if (!probing || player == null) {
             return;
@@ -266,16 +428,28 @@ final class TopoPlayer {
             main.postDelayed(levelPoll, LEVEL_IDLE_MS);
             return;
         }
-        if (visualizer == null) {
-            openVisualizer();
+        TopoEnvelope.Builder env = envelope;
+        int posMs = 0;
+        try {
+            posMs = player.getCurrentPosition();
+        } catch (IllegalStateException ignored) {
+            posMs = 0;
         }
-        if (visualizer != null) {
-            try {
-                if (visualizer.getMeasurementPeakRms(measurement) == Visualizer.SUCCESS) {
-                    levelChannel.offer(LevelMeter.fromMillibels(measurement.mRms), SystemClock.elapsedRealtime());
+        if (env != null && env.readyAtMs(posMs)) {
+            closeVisualizer();
+            levelChannel.offer(env.levelAtMs(posMs), SystemClock.elapsedRealtime());
+        } else if (envelopeFailed) {
+            if (visualizer == null) {
+                openVisualizer();
+            }
+            if (visualizer != null) {
+                try {
+                    if (visualizer.getMeasurementPeakRms(measurement) == Visualizer.SUCCESS) {
+                        levelChannel.offer(LevelMeter.fromMillibels(measurement.mRms), SystemClock.elapsedRealtime());
+                    }
+                } catch (RuntimeException e) {
+                    closeVisualizer();   // mesure impossible : la page garde son lecteur, sans animation réelle
                 }
-            } catch (RuntimeException e) {
-                closeVisualizer();   // mesure impossible : la page garde son lecteur, sans animation réelle
             }
         }
         main.postDelayed(levelPoll, LEVEL_POLL_MS);
@@ -300,6 +474,10 @@ final class TopoPlayer {
             }
             visualizer = v;
         } catch (RuntimeException e) {
+            if (!visualizerWarned) {
+                visualizerWarned = true;
+                Log.i(TAG, "topo : Visualizer refusé (" + e.getClass().getSimpleName() + ")");
+            }
             if (v != null) {
                 try {
                     v.release();

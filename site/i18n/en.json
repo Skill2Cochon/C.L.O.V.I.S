@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Activate Accessibility & Google (optional)",
   "inst_s4_t": "Turn on Clovis Accessibility so it can tap and type in your apps, then optionally connect Google Calendar, Tasks, and Gmail via OAuth.",
   "inst_sha_h": "Verify SHA-256 integrity",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.12.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.13.apk SHA256",
   "faq5_q": "How are morning briefing emails filtered for privacy?",
   "faq5_a": "Automated senders (no-reply, bulk headers, notifications, promotions, receipts) are dropped locally. Sensitive emails (banking, health, legal, or contacts you exclude) are never sent to any AI model and only counted privately off-air.",
   "faq6_q": "Do I need Termux to run Clovis?",

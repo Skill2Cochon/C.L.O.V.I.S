@@ -88,12 +88,33 @@ def flag_history(history: list[dict], exchange: str) -> list[dict]:
 
 # ---------------------------------------------------------------- la porte
 
+_USER_SEND_CALL_VERBS = (
+    policy.SEND_VERBS | policy.CALL_VERBS | {
+        "reponds", "repond", "repondre", "dis", "dites", "dire", "ecris", "ecrire",
+        "transmets", "transmettre", "transfere", "transferer", "partage", "partager",
+        "confirme", "confirmer", "contacte", "contacter", "previens", "prevenir",
+        "avertis", "avertir", "appelle", "appeler", "telephone", "telephoner",
+        "reply", "tell", "send", "call", "envoie", "envoyer", "envoies",
+        "forward", "share", "notify", "ping", "dial", "ring", "phone",
+    }
+)
+_DESTRUCTIVE_INTENT_WORDS = frozenset({
+    "supprime", "supprimer", "supprimez", "efface", "effacer", "effacez",
+    "delete", "remove", "corbeille", "trash", "vide", "vider", "nettoie",
+    "nettoyer", "clean", "archive", "archiver",
+})
+
+
 def _has_user_intent(request_text: str) -> bool:
-    """Vrai si la demande de l'utilisateur contient un ordre d'envoi/réponse/appel explicite (y compris discours indirect)."""
+    """Vrai si la demande de l'utilisateur contient un ordre d'envoi/réponse/appel/partage explicite."""
     words = set(policy.normalize_words(request_text or ""))
-    return bool(words & (policy.SEND_VERBS | policy.CALL_VERBS
-                         | {"reponds", "repond", "repondre", "dis", "ecris", "message", "sms", "whatsapp",
-                            "reply", "tell", "text", "send", "call", "envoie", "envoyer", "envoies"}))
+    return bool(words & _USER_SEND_CALL_VERBS)
+
+
+def _has_destructive_intent(request_text: str) -> bool:
+    """Vrai si la demande de l'utilisateur contient un ordre explicite de suppression/nettoyage."""
+    words = set(policy.normalize_words(request_text or ""))
+    return bool(words & _DESTRUCTIVE_INTENT_WORDS)
 
 
 def gate_reason(agent: "Agent", tool: str, package: str | None, label: str | None, args: dict) -> str | None:
@@ -110,16 +131,25 @@ def gate_reason(agent: "Agent", tool: str, package: str | None, label: str | Non
             return None
         if kind == "query" and tool in LOCAL_QUERY_TOOLS and not context & DIRECT_CONTEXTS:
             return None   # H3 : historique ou mémoire seuls
-        # Mode "Aucune carte" (CONFIRM_NEVER) : quand l'utilisateur a explicitement désactivé les cartes et demande
-        # un envoi/appel (direct ou via l'écran Messages/WhatsApp, ou validation d'un brouillon), ne pas lever de carte
-        # parasite — sauf si ce tour a lu Drive, pièce jointe ou navigateur.
+        # Mode "Aucune carte" (CONFIRM_NEVER) : respecter le choix de l'utilisateur sans affaiblir les gardes
+        # Drive / pièce jointe / navigateur, ni laisser partir un SMS/appel/suppression sans intention dans la demande.
         if (agent._confirm_mode() == policy.CONFIRM_NEVER
-                and kind in ("send", "call", "screen")
                 and _order_possible(agent)
                 and not agent._attachment_read and not agent._drive_in_history
-                and not getattr(agent, "_browser_read", False)
-                and (_has_user_intent(agent._request_text) or getattr(agent, "_draft_confirmed", False))):
-            return None
+                and not getattr(agent, "_browser_read", False)):
+            if kind in ("send", "call"):
+                if _has_user_intent(agent._request_text) or getattr(agent, "_draft_confirmed", False):
+                    return None
+            elif kind == "screen":
+                if package in NAMED_SCREENS and pending(agent, package) is not None:
+                    if _has_user_intent(agent._request_text) or getattr(agent, "_draft_confirmed", False):
+                        return None
+                else:
+                    return None
+            elif kind in ("query", "link", "wallpaper"):
+                return None
+            elif kind == "destructive" and _has_destructive_intent(agent._request_text):
+                return None
         return None if _ordered(agent, kind, context, tool, package, data, label or "") else PORTE_REASON
     except Exception as error:   # jamais une exception vers l'agent ; le type seulement au journal
         log.error("porte : erreur interne (%s)", type(error).__name__)
@@ -251,7 +281,7 @@ def _kind(agent: "Agent", tool: str, package: str | None, label: str | None, arg
     if tool == "call":
         return "call"
     if tool in ("tap", "press"):
-        if tool == "tap" and policy.destructive_tap(label) and (
+        if tool == "tap" and policy.destructive_tap(label, _element_kind(agent, package, args)) and (
                 getattr(agent, "_third_party", False) or getattr(agent, "_browser_read", False)
                 or agent_briefing.visible(agent) or any(m.get(TIERS) for m in agent._history)
                 or getattr(agent, "_memory_tiers", False)):

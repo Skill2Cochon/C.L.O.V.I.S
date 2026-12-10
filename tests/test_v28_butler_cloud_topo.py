@@ -105,7 +105,7 @@ def test_butler_personality_and_bilingual_topo():
 
     facts_en = topo_facts.build_facts(date(2026, 12, 9), None, (), (), (), mode="duo", lang="en")
     assert facts_en.lang == "en" and facts_en.jour == "Wednesday"
-    assert "strategist" in topo_prompts.for_lang("en")["voices"]["duo"]
+    assert "brainstorming" in topo_prompts.for_lang("en")["voices"]["duo"]
     assert "British" in topo_gemini.TONS_EN["neutre"]
     assert len(topo_gemini.TONS_EN) == 10
     for val in topo_gemini.TONS_EN.values():
@@ -114,7 +114,7 @@ def test_butler_personality_and_bilingual_topo():
         "In the news, from BBC News, "
     )
     style_en = topo_formats.style("analyse", "discussion1", mode="duo", lang="en")
-    assert "strategist" in style_en and "pragmatic" in style_en
+    assert "brainstorming" in style_en and "zero pompous tone" in style_en
 
 
 def test_cloud_tts_chirp3_cap_cache_and_http_routes(tmp_path, monkeypatch):

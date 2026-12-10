@@ -405,6 +405,8 @@ def record(agent: "Agent", call: dict, result: str) -> None:
             and not agent_media.reads_nothing(name, args)
             and result not in FIXED_REFUSALS):   # 1.87 : un refus du serveur n'a rien lu (banc du 02/12, E09)
         agent._read_data = True   # lot L4 : tout autre outil peut rendre un contenu (écran, message, mémoire)
+        if not (name == agent_tasks.TOOL_NAME and args.get("action") in ("list", "lists")):
+            agent_connector.note_external_read(agent)
     disk = (agent_calendar.public_args(args) if name == agent_calendar.TOOL_NAME
             else agent_tasks.public_args(args) if name == agent_tasks.TOOL_NAME
             else agent_drive.public_args(args) if name == agent_drive.TOOL_NAME

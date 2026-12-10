@@ -349,6 +349,9 @@ class GoogleHub:
     def gmail_read(self, message_id: str) -> dict:
         return self._mail_mod.read_message(self.auth, message_id)
 
+    def gmail_attachment(self, message_id: str, attachment_id: str, filename: str = "", mime: str = "") -> dict:
+        return self._mail_mod.read_attachment(self.auth, message_id, attachment_id, filename=filename, mime=mime)
+
     def gmail_draft(self, to: str, subject: str, body: str) -> dict:
         return self._mail_mod.create_draft(self.auth, to, subject, body)
 

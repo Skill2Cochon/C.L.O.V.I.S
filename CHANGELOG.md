@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.13 (10/12/2026)
+
+- **Sonogramme du topo réactif (`TopoEnvelope.java`, `TopoPlayer.java`)** :
+  - Remplacement de la lecture `Visualizer` (souvent muette sur la sortie audio offloaded d'Android) par une enveloppe RMS 16 bits par tranches de 70 ms calculée directement depuis le flux WAV ou décodée par `MediaExtractor`/`MediaCodec`, avec `Visualizer` conservé en repli journalisé.
+- **Respect strict du réglage « Aucune carte » (`policy.py`, `agent_provenance.py`, `acces.js`)** :
+  - Le mode `CONFIRM_NEVER` honore désormais les appuis de navigation, liens, recherches locales et actions Tasks demandées (faux positifs de lignes longues Gmail/Tasks éliminés) tout en préservant les gardes stricts (Drive, pièces jointes, navigateur et SMS/appels/suppressions sans ordre explicite). Ajout d'un retour visuel et haptique lors de l'enregistrement.
+- **Lecture des pièces jointes Gmail (`attachments.py`, `gmail.py`, `agent_gmail.py`, `google_wiring.py`, `agent_drive.py`, `agent_prompt.py`)** :
+  - Listing des pièces jointes dans `gmail(action='read')`, nouvelle action bornée `gmail(action='attachment')` (5 Mo / 8 000 car. max) avec extracteurs PDF (brut + FlateDecode) et DOCX en bibliothèque standard pure (sans `pdftotext` sur Android) et maintien du blocage d'envoi/brouillon le même tour.
+- **Priorité connecteur Google Tasks (`agent_tasks.py`, `agent_connector.py`, `agent_loop.py`)** :
+  - `tasks(list/lists)` n'empoisonne plus `tasks(add)` dans le même tour (`tasks_self_read_only`), reconnaissance des formulations de création (`faire`, `fais`, `préparer`… hors `à faire`), et priorité au connecteur Google Tasks tant que l'écran n'est pas explicitement demandé.
+
 ## 2.12 (09/12/2026)
 
 - **Synchronisation exacte cartes / voix du topo (`topo_brief.py`, `topo_script.py`, `topo_facts.py`, `topo_gemini.py`, `topo_engine.py`, `topo_morning.py`)** :

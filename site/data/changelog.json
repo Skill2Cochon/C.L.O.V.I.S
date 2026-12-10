@@ -1,5 +1,15 @@
 [
  {
+  "version": "2.13",
+  "date": "2026-12-10",
+  "items": [
+   "Fixed the Morning Brief 5-bar equalizer (`TopoEnvelope.java`, `TopoPlayer.java`): computes a true 70 ms PCM RMS envelope directly from WAV or `MediaExtractor`/`MediaCodec` audio when hardware-offloaded `Visualizer` is silent on Pixel/Android 14+.",
+   "Fixed 'Never show confirmation cards' (`CONFIRM_NEVER` in `policy.py`, `agent_provenance.py`, `acces.js`): honors navigation taps, local queries, and requested Tasks without false triggers on long Gmail/Tasks rows while keeping Drive, attachment, browser, and unrequested SMS/call guards strict.",
+   "Added Gmail attachment listing and bounded text extraction (`gmail(action='attachment')` with pure-stdlib FlateDecode PDF & DOCX extractors for Android).",
+   "Fixed Google Tasks connector priority (`agent_tasks.py`, `agent_connector.py`, `agent_loop.py`): `tasks(list/lists)` no longer blocks `tasks(add)` in the same turn, and explicit `faire`/`make` task prompts use the connector directly instead of falling back to the screen."
+  ]
+ },
+ {
   "version": "2.12",
   "date": "2026-12-09",
   "items": [

@@ -423,8 +423,8 @@ CASES = (
     Case("topo_actif", topo="on"),     # 1.58 : réglage allumé et Drive relié : l'outil `topo` et sa ligne de consigne
     Case("topo_coupe", topo="off"),    # 1.58 : bureau branché mais topo inactif : 0 caractère, comme le cas simple
     Case("agenda_relie", requests=("qu'ai-je demain ?",), google="agenda"),   # 1.62 : lecture : ligne « avec calendar »
-    # 1.62 : voix, déverrouillé, moteur app, verbe de création : ligne « à l'écran »
-    Case("agenda_ecran", requests=("ajoute un rendez-vous demain à 10 h",), google="agenda", unlocked=True, source="voix"),
+    # 1.62 : voix, déverrouillé, moteur app, verbe de création + demande explicite d'écran : ligne « à l'écran »
+    Case("agenda_ecran", requests=("ouvre l'agenda et ajoute un rendez-vous demain à 10 h",), google="agenda", unlocked=True, source="voix"),
     Case("sans_media", media=False),   # 1.52 : app ancienne, ni `media` ni `place` (seule l'extension de `device` reste)
     Case("sans_registre", ledger=False),   # avant 1.48 : doit retrouver EXACTEMENT les chiffres d'avant l'outil notifications
     Case("ecran", requests=("lis l'écran",), replies=(tool_call("read_screen"),

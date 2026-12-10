@@ -1019,9 +1019,20 @@ DESTRUCTIVE_TAP_WORDS = frozenset({
 })
 
 
-def destructive_tap(label: str | None) -> bool:
+def _is_long_content_row(label: str | None, kind: str = "") -> bool:
+    """Vrai pour une ligne de liste ou carte de contenu (> 60 car., hors bouton/menu) : ouvrir un mail ne vaut pas Envoyer/Supprimer."""
+    clean = (label or "").strip()
+    if len(clean) <= 60:
+        return False
+    low_kind = (kind or "").lower()
+    return "button" not in low_kind and "menuitem" not in low_kind
+
+
+def destructive_tap(label: str | None, kind: str = "") -> bool:
     """Vrai si le libellé d'un bouton désigne une suppression (jamais auto-validé quand du contenu de tiers est en contexte)."""
-    return bool(label and DESTRUCTIVE_TAP_WORDS.intersection(normalize_words(label)))
+    if not label or _is_long_content_row(label, kind):
+        return False
+    return bool(DESTRUCTIVE_TAP_WORDS.intersection(normalize_words(label)))
 # Relecture H1 : navigateurs (liste de paquets) : avec un texte non dicté en attente, TOUT appui hors du champ de saisie
 # peut faire partir ce texte (suggestion, bouton « OK », page) : c'est un envoi.
 BROWSER_PACKAGES = frozenset({
@@ -1059,7 +1070,7 @@ def send_equivalent(tool: str, package: str | None, label: str | None, key: str 
         if not (label or "").strip():
             return typed_here
         words = normalize_words(label)
-        if SEND_EQUIVALENT_WORDS.intersection(words):
+        if not _is_long_content_row(label, kind) and SEND_EQUIVALENT_WORDS.intersection(words):
             return True
         if not undictated or " ".join(words) in BACK_LABELS or "EditText" in (kind or ""):
             return False

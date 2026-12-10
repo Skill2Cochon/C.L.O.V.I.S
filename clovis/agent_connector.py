@@ -24,6 +24,11 @@ if TYPE_CHECKING:  # pragma: no cover
 CALENDAR_PACKAGE = "com.google.android.calendar"
 TASKS_PACKAGE = "com.google.android.apps.tasks"   # nom du paquet : non vérifié sur le téléphone d'essai
 SCREEN_SOURCES = frozenset({"voix", "page"})
+# L'écran d'Agenda / Tasks n'est préféré au connecteur que si l'utilisateur demande explicitement de voir/ouvrir l'appli.
+EXPLICIT_SCREEN_WORDS = frozenset({
+    "ecran", "affiche", "afficher", "montre", "montrer", "ouvre", "ouvrir",
+    "screen", "show", "open", "display",
+})
 # « rendez-vous » seul n'est PAS un verbe : « qu'ai-je comme rendez-vous ? » est une lecture (C3).
 SCREEN_VERBS = frozenset({
     "ajoute", "ajouter", "cree", "creer", "mets", "mettre", "programme", "programmer", "deplace", "deplacer",
@@ -48,9 +53,29 @@ class TurnState:
     def __init__(self, exchange: object, read_at_start: bool) -> None:
         self.exchange = exchange
         self.read_at_start = read_at_start
+        self.external_read = bool(read_at_start)
+        self.tasks_listed = False
         self.tried: set[str] = set()      # `calendar` / `tasks` : l'écran de l'app a été ouvert dans ce tour
         self.refused: set[str] = set()    # première création refusée « à l'écran »
         self.listed: set[str] = set()     # identifiants de tâches lus dans ce tour (`done`)
+
+
+def note_external_read(agent: "Agent") -> None:
+    """Marque qu'un outil externe à `tasks` (écran, mail, notification, Drive, web) a lu du contenu dans ce tour."""
+    state(agent).external_read = True
+
+
+def tasks_self_read_only(agent: "Agent") -> bool:
+    """Vrai si les seuls contenus lus dans ce tour proviennent de `tasks(list/lists)` (ne doit jamais bloquer `tasks add`)."""
+    from . import agent_drive
+    turn = state(agent)
+    return (turn.tasks_listed
+            and not turn.external_read
+            and not getattr(agent, "_screen_read", False)
+            and not getattr(agent, "_attachment_read", False)
+            and not getattr(agent, "_recalled", False)
+            and not getattr(agent, "_browser_read", False)
+            and not agent_drive.marked(agent))
 
 
 def state(agent: "Agent") -> TurnState:
@@ -87,7 +112,10 @@ def screen_allowed(agent: "Agent") -> bool:
     listening: Callable[[], bool] | None = getattr(agent, "_listening", None)
     if agent._briefing_alive() or (callable(listening) and listening()):
         return False
-    return asks_creation(agent)
+    words = request_words(agent)
+    if not EXPLICIT_SCREEN_WORDS.intersection(words):
+        return False
+    return has_verb(words, SCREEN_VERBS)
 
 
 def system_extra(agent: "Agent") -> str:
@@ -127,7 +155,8 @@ def open_app_guard(agent: "Agent", wanted: str) -> str | None:
         return None
     if not agent._from_user:   # C4 : ce qui naît en arrière-plan ne passe jamais par l'écran
         return USE_TOOL % kind
-    if not asks_creation(agent):
+    creating = asks_creation(agent) or (kind == "tasks" and agent_tasks.ordered(request_words(agent), agent_tasks.ADD_VERBS))
+    if not creating:
         return None
     if not screen_allowed(agent):
         return USE_TOOL % kind

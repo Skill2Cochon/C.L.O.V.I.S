@@ -24,10 +24,16 @@ NOTES_MAX = 400
 LIST_MAX = 20
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 ID_RE = re.compile(r"[A-Za-z0-9_@.-]{1,128}")
-ADD_VERBS = frozenset({"ajoute", "ajouter", "cree", "creer", "mets", "mettre", "note", "noter", "inscris", "inscrire",
-                       "rappelle", "rappeler", "programme", "programmer", "planifie", "planifier",
-                       # 1.87 : demande en anglais (banc du 02/12, E09) ; « note » est commun aux deux langues
-                       "add", "create", "put", "write", "remind", "schedule", "plan"})
+ADD_VERBS = frozenset({
+    "ajoute", "ajouter", "ajoutez", "cree", "creer", "creez", "mets", "mettre", "mettez",
+    "note", "noter", "notez", "inscris", "inscrire", "inscrivez", "rappelle", "rappeler", "rappelez",
+    "programme", "programmer", "programmez", "planifie", "planifier", "planifiez",
+    "fais", "faites", "prepare", "preparer", "preparez", "etablis", "etablir", "dresse", "dresser",
+    "enregistre", "enregistrer", "enregistrez",
+    # 1.87 / 2.13 : anglais
+    "add", "create", "put", "write", "remind", "schedule", "plan", "make", "build", "prepare", "record", "log",
+})
+TASKS_INTENT_WORDS = frozenset({"tache", "taches", "task", "tasks", "todo", "liste", "list", "checklist"})
 DONE_VERBS = frozenset({"coche", "cocher", "termine", "terminer", "finis", "finir", "fait", "faite", "barre", "barrer",
                         "marque", "marquer", "valide", "valider", "complete", "completer", "retire", "enleve",
                         # 1.87 : anglais
@@ -96,6 +102,35 @@ def public_args(args: object) -> dict:
     return {"action": action if action in ACTIONS else "inconnue"}
 
 
+def _never_mode_task_order(agent: "Agent", words: list[str]) -> bool:
+    """En mode `confirm_mode == never` (sans navigateur ni Drive), un ordre explicite visant les tâches reste honoré."""
+    from . import agent_drive
+    mode_fn = getattr(agent, "_confirm_mode", None)
+    mode = mode_fn() if callable(mode_fn) else policy.DEFAULT_CONFIRM_MODE
+    if mode != policy.CONFIRM_NEVER or not getattr(agent, "_from_user", False):
+        return False
+    if agent._briefing_alive() or getattr(agent, "_browser_read", False) or agent_drive.marked(agent):
+        return False
+    return ordered(words, ADD_VERBS) and bool(TASKS_INTENT_WORDS.intersection(words))
+
+
+def _user_grounding_text(agent: "Agent") -> str:
+    """Texte fourni directement par l'utilisateur (demande actuelle + 2 derniers messages user non marqués `_tiers`)."""
+    from . import agent_provenance
+    chunks: list[str] = [str(getattr(agent, "_request_text", "") or "")]
+    history = getattr(agent, "_history", None) or []
+    user_texts = [
+        m.get("content") for m in history
+        if isinstance(m, dict) and m.get("role") == "user"
+        and not m.get(agent_provenance.TIERS)
+        and isinstance(m.get("content"), str)
+    ]
+    for item in user_texts[-2:]:
+        if item not in chunks:
+            chunks.append(item)
+    return "\n".join(chunks)
+
+
 def refusal(agent: "Agent", action: str, relaxed: bool = False) -> str | None:
     """`relaxed` : repli après un essai d'écran (voir `agent_connector.fallback_trusted`) ; il ne lève que le refus
     « lu » causé par la lecture de l'écran de l'app, jamais les autres."""
@@ -104,17 +139,27 @@ def refusal(agent: "Agent", action: str, relaxed: bool = False) -> str | None:
         return REFUSALS["systeme"]
     if agent._briefing_alive():
         return REFUSALS["copilote"]
-    if action in ("add", "create_list") and not relaxed and (agent._third_party or agent._read_data):
-        return REFUSALS["lu"]
+    words = agent_connector.request_words(agent)
     verbs = ADD_VERBS if action in ("add", "create_list") else (EDIT_VERBS if action == "update" else DONE_VERBS)
-    if not ordered(agent_connector.request_words(agent), verbs):
+    if action in ("add", "create_list") and not relaxed and (agent._third_party or agent._read_data):
+        if not agent_connector.tasks_self_read_only(agent) and not _never_mode_task_order(agent, words):
+            return REFUSALS["lu"]
+    if not ordered(words, verbs):
         return REFUSALS["demande"]
     return None
 
 
+def _is_add_verb(words: list[str], index: int, word: str, verbs: frozenset[str]) -> bool:
+    if word in verbs:
+        return True
+    if verbs is ADD_VERBS and word == "faire":
+        return not (index > 0 and words[index - 1] == "a")   # exclut « qu'ai-je à faire ? »
+    return False
+
+
 def ordered(words: list[str], verbs: frozenset[str]) -> bool:
     """Un verbe de la liste, ni nié en français (`policy._is_negated`) ni en anglais (`EN_NEGATION_BEFORE`)."""
-    return any(word in verbs and not policy._is_negated(words, index)
+    return any(_is_add_verb(words, index, word, verbs) and not policy._is_negated(words, index)
                and not EN_NEGATION_BEFORE.intersection(words[max(0, index - 3):index])
                for index, word in enumerate(words))
 
@@ -149,6 +194,7 @@ def _neutral(text: object, limit: int) -> str:
 def _list(agent: "Agent", hub: object, args: dict | None = None) -> str:
     from . import agent_connector
     turn = agent_connector.state(agent)
+    turn.tasks_listed = True
     list_id = args.get("list_id") if isinstance(args, dict) else None
     if isinstance(list_id, str) and list_id.strip() and list_id != "@default":
         rows = hub.tasks_list(LIST_MAX, tasklist_id=list_id.strip())[:LIST_MAX]
@@ -177,8 +223,10 @@ def _add(agent: "Agent", hub: object, args: dict) -> str:
     clean = " ".join(title.split()) if isinstance(title, str) else ""
     if not clean or len(clean) > TITLE_MAX or (due is not None and (not isinstance(due, str) or not DATE_RE.fullmatch(due))):
         return "Erreur : title (120 car. au plus), due AAAA-MM-JJ."
-    if agent_provenance.in_context(agent) and not agent_calendar._title_grounded(
-            clean, getattr(agent, "_request_text", "") or ""):
+    words = agent_connector.request_words(agent)
+    if (agent_provenance.in_context(agent)
+            and not _never_mode_task_order(agent, words)
+            and not agent_calendar._title_grounded(clean, _user_grounding_text(agent))):
         return REFUSALS["lu"]
     if notes_txt is not None or (list_id is not None and list_id != "@default"):
         task = hub.tasks_add(clean, due, notes=notes_txt, tasklist_id=list_id or "@default")
@@ -189,6 +237,8 @@ def _add(agent: "Agent", hub: object, args: dict) -> str:
 
 
 def _lists(agent: "Agent", hub: object) -> str:
+    from . import agent_connector
+    agent_connector.state(agent).tasks_listed = True
     rows = hub.tasks_lists(20)
     if not rows:
         return "Aucune liste de tâches."
@@ -199,15 +249,17 @@ def _lists(agent: "Agent", hub: object) -> str:
 
 
 def _create_list(agent: "Agent", hub: object, args: dict) -> str:
-    from . import agent_provenance
+    from . import agent_connector, agent_provenance
     refused = refusal(agent, "create_list")
     if refused:
         return refused
     title = " ".join(args["title"].split()) if isinstance(args.get("title"), str) else ""
     if not title or len(title) > TITLE_MAX:
         return "Erreur : title (120 car. au plus)."
-    if agent_provenance.in_context(agent) and not agent_calendar._title_grounded(
-            title, getattr(agent, "_request_text", "") or ""):
+    words = agent_connector.request_words(agent)
+    if (agent_provenance.in_context(agent)
+            and not _never_mode_task_order(agent, words)
+            and not agent_calendar._title_grounded(title, _user_grounding_text(agent))):
         return REFUSALS["lu"]
     created = hub.tasks_create_list(title)
     agent._emit("auto", {"summary": "Liste Google Tasks créée", "reason": "demande de l'utilisateur"})

@@ -5,6 +5,7 @@ fichier `<id>.json` qui garde le nom d'origine et le type MIME. Tout est purgé 
 """
 import base64
 import html
+import io
 import json
 import logging
 import os
@@ -14,6 +15,7 @@ import shutil
 import subprocess
 import time
 import zipfile
+import zlib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -163,20 +165,173 @@ def _clip(text: str) -> str:
     return text[:MAX_TEXT_CHARS] + "\n[… contenu tronqué à %d caractères]" % MAX_TEXT_CHARS
 
 
-def read_docx_text(path: Path) -> str:
-    """Texte d'un .docx : paragraphes séparés par des sauts de ligne, balises retirées."""
-    with zipfile.ZipFile(path) as archive, archive.open("word/document.xml") as member:
+def extract_docx_bytes(raw: bytes, max_chars: int = MAX_TEXT_CHARS) -> str:
+    """Texte d'un .docx depuis ses octets : paragraphes séparés par des sauts de ligne, balises retirées."""
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive, archive.open("word/document.xml") as member:
         xml = member.read(MAX_DOCX_XML_BYTES).decode("utf-8", errors="replace")
     xml = re.sub(r"</w:p>|<w:br\s*/>", "\n", xml)
     xml = re.sub(r"<w:tab\s*/>", "\t", xml)
-    return html.unescape(re.sub(r"<[^>]+>", "", xml)).strip()
+    return html.unescape(re.sub(r"<[^>]+>", "", xml)).strip()[:max_chars]
+
+
+def read_docx_text(path: Path) -> str:
+    """Texte d'un .docx : paragraphes séparés par des sauts de ligne, balises retirées."""
+    return extract_docx_bytes(path.read_bytes(), MAX_DOCX_XML_BYTES)
+
+
+_PDF_MAX_BYTES = 8 * 1024 * 1024
+_PDF_MAX_STREAMS = 200
+_PDF_MAX_DECOMPRESSED = 4 * 1024 * 1024
+_PDF_STREAM_RE = re.compile(rb"stream\r?\n(.*?)\r?\n?endstream", re.S)
+_PDF_BT_ET_RE = re.compile(rb"\bBT\b(.*?)\bET\b", re.S)
+
+
+def _decode_pdf_literal(chunk: bytes, pos: int) -> tuple[str, int]:
+    """Lit une chaîne littérale PDF `(...)` à partir de `(` ; rend (texte, index après `)`)."""
+    out = bytearray()
+    depth = 1
+    i = pos + 1
+    n = len(chunk)
+    escapes = {ord("n"): 10, ord("r"): 13, ord("t"): 9, ord("b"): 8, ord("f"): 12}
+    while i < n and depth > 0:
+        c = chunk[i]
+        if c == 0x5C:   # backslash
+            i += 1
+            if i >= n:
+                break
+            nxt = chunk[i]
+            if nxt in escapes:
+                out.append(escapes[nxt])
+                i += 1
+            elif nxt in (0x0A, 0x0D):
+                if nxt == 0x0D and i + 1 < n and chunk[i + 1] == 0x0A:
+                    i += 2
+                else:
+                    i += 1
+            elif 0x30 <= nxt <= 0x37:   # octal \ddd
+                oct_digits = bytes([nxt])
+                i += 1
+                for _ in range(2):
+                    if i < n and 0x30 <= chunk[i] <= 0x37:
+                        oct_digits += bytes([chunk[i]])
+                        i += 1
+                    else:
+                        break
+                out.append(int(oct_digits, 8) & 0xFF)
+            else:
+                out.append(nxt)
+                i += 1
+        elif c == 0x28:   # (
+            depth += 1
+            out.append(c)
+            i += 1
+        elif c == 0x29:   # )
+            depth -= 1
+            if depth > 0:
+                out.append(c)
+            i += 1
+        else:
+            out.append(c)
+            i += 1
+    return out.decode("latin-1", errors="replace"), i
+
+
+def _decode_pdf_hex(chunk: bytes, pos: int) -> tuple[str, int]:
+    """Lit une chaîne hexadécimale PDF `<...>` à partir de `<` ; rend (texte, index après `>`)."""
+    end = chunk.find(b">", pos + 1)
+    if end < 0:
+        return "", len(chunk)
+    raw_hex = re.sub(rb"\s+", b"", chunk[pos + 1:end])
+    if len(raw_hex) % 2:
+        raw_hex += b"0"
+    try:
+        data = bytes.fromhex(raw_hex.decode("ascii"))
+    except ValueError:
+        return "", end + 1
+    if data.startswith(b"\xfe\xff"):
+        return data[2:].decode("utf-16-be", errors="replace"), end + 1
+    return data.decode("latin-1", errors="replace"), end + 1
+
+
+def _extract_bt_text(bt_block: bytes) -> str:
+    """Extrait les chaînes textuelles (littérales et hexadécimales) d'un bloc `BT ... ET`."""
+    parts: list[str] = []
+    i = 0
+    n = len(bt_block)
+    while i < n:
+        c = bt_block[i]
+        if c == 0x28:   # (
+            txt, i = _decode_pdf_literal(bt_block, i)
+            if txt:
+                parts.append(txt)
+        elif c == 0x3C:   # < (mais pas <<)
+            if i + 1 < n and bt_block[i + 1] == 0x3C:
+                i += 2
+            else:
+                txt, i = _decode_pdf_hex(bt_block, i)
+                if txt:
+                    parts.append(txt)
+        elif bt_block[i:i + 2] in (b"T*", b"Td", b"TD") and parts and not parts[-1].endswith("\n"):
+            parts.append("\n")
+            i += 2
+        else:
+            i += 1
+    return "".join(parts)
+
+
+def extract_pdf_bytes(raw: bytes, max_chars: int = MAX_TEXT_CHARS) -> str:
+    """Extracteur PDF en bibliothèque standard pure (flux bruts ou FlateDecode) : fonctionne sur Android sans pdftotext."""
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) > _PDF_MAX_BYTES:
+        return ""
+    data = bytes(raw)
+    chunks: list[bytes] = [data]
+    decompressed_total = 0
+    for count, match in enumerate(_PDF_STREAM_RE.finditer(data)):
+        if count >= _PDF_MAX_STREAMS or decompressed_total >= _PDF_MAX_DECOMPRESSED:
+            break
+        body = match.group(1)
+        remaining = _PDF_MAX_DECOMPRESSED - decompressed_total
+        try:
+            decomp = zlib.decompressobj()
+            decoded = decomp.decompress(body, remaining)
+        except Exception:   # stream non compressé ou autre filtre
+            continue
+        decompressed_total += len(decoded)
+        chunks.append(decoded)
+    texts: list[str] = []
+    total_chars = 0
+    for chunk in chunks:
+        for bt in _PDF_BT_ET_RE.finditer(chunk):
+            piece = _extract_bt_text(bt.group(1)).strip()
+            if piece:
+                texts.append(piece)
+                total_chars += len(piece)
+                if total_chars >= max_chars:
+                    break
+        if total_chars >= max_chars:
+            break
+    joined = "\n".join(texts)
+    joined = re.sub(r"[ \t\r\f\v]+", " ", joined)
+    joined = re.sub(r" *\n *", "\n", joined)
+    joined = re.sub(r"\n{3,}", "\n\n", joined)
+    return joined.strip()[:max_chars]
 
 
 def read_pdf_text(path: Path) -> str:
+    if shutil.which("pdftotext") is not None:
+        try:
+            result = subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, timeout=PDF_TIMEOUT_S, check=True)
+            text = result.stdout.decode("utf-8", errors="replace").strip()
+            if text:
+                return text
+        except (OSError, subprocess.SubprocessError):
+            pass
+    extracted = extract_pdf_bytes(path.read_bytes())
+    if extracted:
+        return extracted
     if shutil.which("pdftotext") is None:
         raise FileNotFoundError("pdftotext")
-    result = subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, timeout=PDF_TIMEOUT_S, check=True)
-    return result.stdout.decode("utf-8", errors="replace").strip()
+    raise ValueError("pdf_illisible")
 
 
 def _text_part(text: str) -> dict:

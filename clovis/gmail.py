@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from email.header import decode_header, make_header
 from typing import Callable
 
+from . import attachments
 from .google_auth import GoogleAuth, GoogleError, api_json
 
 log = logging.getLogger("clovis.gmail")
@@ -279,9 +280,13 @@ def undo(auth: GoogleAuth, entry_id: str) -> int:
 
 # ---------------------------------------------------------------- 2.0 : recherche, lecture & brouillon (jamais d'envoi)
 _MSG_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+_ATTACH_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,512}$")
 _EMAIL_RE = re.compile(r"^[^@\s<>]{1,80}@[^@\s<>]{1,120}\.[^@\s<>]{2,24}$")
 _TAG_RE = re.compile(r"<[^>]+>")
 BODY_TEXT_MAX = 4000
+ATTACH_MAX_BYTES = 5 * 1024 * 1024
+ATTACH_TEXT_MAX = 8000
+ATTACH_LIST_MAX = 10
 
 
 def _extract_plain(payload: dict) -> str:
@@ -345,22 +350,106 @@ def search_messages(auth: GoogleAuth, query: str, limit: int = 8) -> list[dict]:
     return rows
 
 
+def _extract_attachments(payload: dict, depth: int = 0) -> list[dict]:
+    """Liste bornée des pièces jointes d'un message Gmail (sans les télécharger)."""
+    if not isinstance(payload, dict) or depth > 6:
+        return []
+    out: list[dict] = []
+    name = str(payload.get("filename") or "").strip()
+    mime = str(payload.get("mimeType") or "").split(";")[0].strip().lower()
+    body = payload.get("body") if isinstance(payload.get("body"), dict) else {}
+    att_id = body.get("attachmentId")
+    if name and isinstance(att_id, str) and att_id.strip():
+        try:
+            size = max(0, int(body.get("size") or 0))
+        except (TypeError, ValueError):
+            size = 0
+        out.append({"id": att_id.strip()[:512], "name": name[:120], "mime": mime[:80], "size": size})
+    for part in payload.get("parts") or []:
+        if len(out) >= ATTACH_LIST_MAX:
+            break
+        if isinstance(part, dict):
+            out.extend(_extract_attachments(part, depth + 1))
+    return out[:ATTACH_LIST_MAX]
+
+
 def read_message(auth: GoogleAuth, message_id: str) -> dict:
-    """2.0 : lit un message Gmail complet en texte brut borné (4 000 car. max). Lecture seule."""
+    """2.0 / 2.13 : lit un message Gmail complet en texte brut borné (4 000 car. max) + liste ses pièces jointes."""
     if not isinstance(message_id, str) or not _MSG_ID_RE.fullmatch(message_id):
         raise GoogleError("http_400")
     status, msg = api_json(auth, "GET", f"{BASE}/messages/{message_id}?format=full", allow=(404,))
     if status == 404 or not isinstance(msg, dict):
         raise GoogleError("http_404")
     head = headers(msg)
-    body = _extract_plain(msg.get("payload") or {}) or str(msg.get("snippet", ""))[:SNIPPET_MAX]
-    log.info("gmail : message lu (%d car.)", len(body))
+    payload = msg.get("payload") or {}
+    body = _extract_plain(payload) or str(msg.get("snippet", ""))[:SNIPPET_MAX]
+    found_attachments = _extract_attachments(payload)
+    log.info("gmail : message lu (%d car., %d pièces jointes)", len(body), len(found_attachments))
     return {
         "id": message_id,
         "sender": _decode(head.get("from", ""))[:SENDER_MAX],
         "subject": _decode(head.get("subject", ""))[:SUBJECT_MAX],
         "date": str(head.get("date", ""))[:40],
         "body": body[:BODY_TEXT_MAX],
+        "attachments": found_attachments,
+    }
+
+
+def _sniff_kind(mime: str, filename: str, raw: bytes) -> str:
+    kind = attachments.detect_kind(mime, filename)
+    if kind != "other":
+        return kind
+    if raw[:5] == b"%PDF-":
+        return "pdf"
+    if raw[:4] == b"PK\x03\x04" and b"word/document.xml" in raw[:4096]:
+        return "docx"
+    return kind
+
+
+def read_attachment(auth: GoogleAuth, message_id: str, attachment_id: str, filename: str = "", mime: str = "") -> dict:
+    """2.13 : télécharge une pièce jointe Gmail et extrait son texte borné (PDF/DOCX/texte). Lecture seule."""
+    if (not isinstance(message_id, str) or not _MSG_ID_RE.fullmatch(message_id)
+            or not isinstance(attachment_id, str) or not _ATTACH_ID_RE.fullmatch(attachment_id)):
+        raise GoogleError("http_400")
+    url = f"{BASE}/messages/{urllib.parse.quote(message_id, safe='')}/attachments/{urllib.parse.quote(attachment_id, safe='')}"
+    status, reply = api_json(auth, "GET", url, allow=(404,))
+    if status == 404 or not isinstance(reply, dict):
+        raise GoogleError("http_404")
+    data = reply.get("data")
+    if not isinstance(data, str) or not data:
+        raise GoogleError("http_404")
+    if len(data) * 3 // 4 > ATTACH_MAX_BYTES:
+        raise GoogleError("trop_gros")
+    pad = "=" * (-len(data) % 4)
+    try:
+        raw = base64.urlsafe_b64decode(data + pad)
+    except Exception:  # noqa: BLE001
+        raise GoogleError("http_502") from None
+    if len(raw) > ATTACH_MAX_BYTES:
+        raise GoogleError("trop_gros")
+    clean_name = attachments.display_name(filename or "piece_jointe")
+    clean_mime = str(mime or "").split(";")[0].strip().lower()[:80]
+    kind = _sniff_kind(clean_mime, clean_name, raw)
+    text = ""
+    if kind == "text":
+        text = raw.decode("utf-8", errors="replace")
+        if clean_mime == "text/html" or clean_name.lower().endswith((".html", ".htm")):
+            text = _html.unescape(_TAG_RE.sub(" ", text))
+        text = " ".join(text.split())
+    elif kind == "docx":
+        try:
+            text = attachments.extract_docx_bytes(raw, ATTACH_TEXT_MAX + 1)
+        except Exception:  # noqa: BLE001
+            text = ""
+    elif kind == "pdf":
+        text = attachments.extract_pdf_bytes(raw, ATTACH_TEXT_MAX + 1)
+    log.info("gmail : pièce jointe lue (%s, %d car.)", kind, len(text))
+    return {
+        "name": clean_name[:120],
+        "mime": clean_mime,
+        "kind": kind,
+        "text": text[:ATTACH_TEXT_MAX],
+        "clipped": len(text) > ATTACH_TEXT_MAX,
     }
 
 

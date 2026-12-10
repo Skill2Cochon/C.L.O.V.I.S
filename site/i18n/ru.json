@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Спецвозможности и Google (по желанию)",
   "inst_s4_t": "Включите Спецвозможности и подключите Google через OAuth.",
   "inst_sha_h": "Проверка SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.12.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.13.apk SHA256",
   "faq5_q": "Как фильтруются письма в утренней сводке?",
   "faq5_a": "Рассылки, реклама и боты отсеиваются локально; конфиденциальные письма не отправляются ИИ.",
   "faq6_q": "Нужен ли Termux?",

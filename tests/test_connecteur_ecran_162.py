@@ -7,8 +7,8 @@ import pytest
 from clovis import agent as agent_module
 from clovis import (agent_connector, agent_loop, agent_tasks, agent_tools, gtasks, listen, phone, policy)
 
-CREATE_REQUEST = "ajoute un rendez-vous demain à 10 h chez le dentiste"
-TASK_REQUEST = "ajoute une tâche acheter du lait"
+CREATE_REQUEST = "ouvre l'agenda et ajoute un rendez-vous demain à 10 h chez le dentiste"
+TASK_REQUEST = "ouvre tasks et ajoute une tâche acheter du lait"
 
 
 class GoogleError(Exception):
@@ -102,8 +102,18 @@ CREATE = dict(action="create", title="Dentiste", start="2026-12-02T10:00")
 # ------------------------------------------------------------------ C2 : screen_allowed
 def test_voice_unlocked_app_engine_and_a_creation_verb_allow_the_screen(agent):
     assert agent_connector.screen_allowed(agent) is True
-    set_request(agent, "mets une réunion jeudi à 9 h", source="page")
+    set_request(agent, "ouvre l'agenda et mets une réunion jeudi à 9 h", source="page")
     assert agent_connector.screen_allowed(agent) is True
+
+
+def test_normal_creation_without_explicit_screen_word_uses_connector_directly(agent):
+    set_request(agent, "ajoute un rendez-vous demain à 10 h chez le dentiste")
+    assert agent_connector.screen_allowed(agent) is False
+    assert calendar(agent, **CREATE).startswith("Événement créé")
+    set_request(agent, "fais ma liste de tâches : acheter du lait")
+    assert agent_connector.screen_allowed(agent) is False
+    assert tasks(agent, action="add", title="acheter du lait").startswith("Tâche ajoutée")
+    assert open_app(agent, "Tasks") == "Refusé : utilise l'outil tasks pour créer."
 
 
 @pytest.mark.parametrize("change", ["locked", "unknown", "termux", "copilot", "listening", "system", "source"])
@@ -326,7 +336,7 @@ def test_done_is_refused_for_the_server_and_the_copilot(agent):
 
 
 def test_the_fallback_after_a_tasks_screen_attempt_skips_a_duplicate(agent):
-    set_request(agent, "ajoute une tâche acheter du pain")
+    set_request(agent, "ouvre tasks et ajoute une tâche acheter du pain")
     open_app(agent, "Tasks")
     assert tasks(agent, action="add", title="acheter  du PAIN") == "Elle est déjà dans la liste."
     assert [c[0] for c in agent._google.calls] == ["tasks_list"]

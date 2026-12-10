@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Bedienungshilfen & Google (optional)",
   "inst_s4_t": "Bedienungshilfe für App-Steuerung einschalten und optional Google OAuth verbinden.",
   "inst_sha_h": "SHA-256 prüfen",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.12.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.13.apk SHA256",
   "faq5_q": "Wie werden E-Mails im Morgen-Briefing geschützt?",
   "faq5_a": "Automatisierte Mails, Werbung und Benachrichtigungen werden lokal entfernt; sensible E-Mails verlassen niemals das Gerät in Richtung KI.",
   "faq6_q": "Brauche ich Termux für Clovis?",

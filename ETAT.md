@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.12)
+## 3. Jalons livrés (1.65 → 2.13)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -65,6 +65,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.10** : (`versionCode=1010`) **Topo matinal en cartes** (`topo_brief.py`, `GET /api/topo/brief`, `topo-brief.js`) : lecteur avec égaliseur vocal réel (`Visualizer` / frontières de mots, source `topo`), plage de dates, décompte, blocs météo / agenda / tâches / mails / actualités synchronisés avec la voix, liens vers la source de chaque sujet (Google Agenda, Tasks, Gmail, articles ; jamais envoyés au modèle) et bouton « En parler ».
 - **2.11** : (`versionCode=1011`) **Correctif relance manuelle du topo & pastille d'état** (`topo_quota.py`, `topo_morning.py`, `topo.py`, `topo-brief.js`, 10 langues) : marge manuelle bornée (`grant_manual`), relance propre après échec/plafond, exposition réelle de `error`/`error_code` dans `/api/topo/brief` et pastille neutre/erreur claire avec bouton **Réessayer**.
 - **2.12** : (`versionCode=1012`) **Synchro exacte cartes/voix & brainstorming naturel du topo** (`topo_brief.py`, `topo_script.py`, `topo_gemini.py`, `topo_prompts.py`, `topo_formats.py`) : 5 actus (`NEWS_MAX=5`), étiquetage `Replique.sujet`, ancrage temporel par bloc audio (`AudioResult.chunks`), filtrage stopwords + hystérésis anti-saut, et consignes FR/EN de vrai brainstorming court sans ton pompeux.
+- **2.13** : (`versionCode=1013`) **Sonogramme PCM RMS, cartes « Aucune » respectées, pièces jointes Gmail & connecteur Tasks** (`TopoEnvelope.java`, `TopoPlayer.java`, `policy.py`, `agent_provenance.py`, `acces.js`, `attachments.py`, `gmail.py`, `agent_gmail.py`, `agent_tasks.py`, `agent_connector.py`, `agent_loop.py`) : enveloppe audio 70 ms indépendante du offload matériel, `CONFIRM_NEVER` effectif sans relâcher Drive/pièces jointes/SMS non ordonnés, lecture PDF/DOCX Gmail en stdlib pure, et utilisation directe de Google Tasks après `list`/`lists` ou contenu lu.
 
 ---
 

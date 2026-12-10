@@ -15,7 +15,10 @@
       const def = { where: "server", key };
       const node = $(errorId);
       showError(node, "");
-      writeSetting(def, valueOf()).then(renderSummaries, (error) => { showError(node, error.message); restore(); });
+      writeSetting(def, valueOf()).then(() => {
+        renderSummaries();
+        if (typeof uxToast === "function") { uxToast(t("ux_saved")); if (typeof uxBuzz === "function") uxBuzz(8); }
+      }, (error) => { showError(node, error.message); restore(); });
     };
   }
   bindLegacy("confirm-mode", "confirm_mode", "err-confirm", () => $("confirm-mode").value,
