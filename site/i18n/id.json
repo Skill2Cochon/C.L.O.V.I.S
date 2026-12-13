@@ -174,9 +174,17 @@
   "inst_s4_h": "4. Aktifkan Aksesibilitas & Google",
   "inst_s4_t": "Aktifkan aksesibilitas dan opsional sambungkan Google OAuth.",
   "inst_sha_h": "Verifikasi SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.15.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
   "faq5_q": "Bagaimana privasi email di ringkasan pagi dijaga?",
   "faq5_a": "Email otomatis dan iklan dibuang lokal; email sensitif tidak pernah dikirim ke model AI.",
   "faq6_q": "Apakah saya butuh Termux?",
-  "faq6_a": "Tidak. Python 3.14 tertanam langsung di dalam APK."
+  "faq6_a": "Tidak. Python 3.14 tertanam langsung di dalam APK.",
+  "inst_sam_badge": "Samsung Galaxy · One UI",
+  "inst_sam_h": "Pasang APK di Samsung tanpa kabel",
+  "inst_sam_sub": "Ponsel Samsung terbaru mengaktifkan Pemblokir Otomatis secara bawaan, membatasi pemasangan hanya dari Galaxy Store dan Play Store. Tiga langkah cepat membuka APK resmi:",
+  "inst_sam_1": "Matikan Pemblokir Otomatis: Pengaturan → Keamanan dan privasi → Pemblokir Otomatis → Nonaktif (konfirmasi dengan PIN atau sidik jari).",
+  "inst_sam_2": "Pasang APK yang diunduh: buka clovis-2.17.apk dari Chrome atau File Saya, izinkan “Instal aplikasi yang tidak dikenal”, lalu di Google Play Protect ketuk “Detail selengkapnya” → “Tetap instal”.",
+  "inst_sam_3": "Buka kunci Aksesibilitas & Notifikasi: Pengaturan → Aplikasi → Clovis → menu ⋮ kanan atas → “Izinkan setelan terbatas”, lalu aktifkan di dalam Clovis. Setelah itu Pemblokir Otomatis dapat diaktifkan lagi.",
+  "faq7_q": "Mengapa ponsel Samsung memblokir APK di luar Play Store?",
+  "faq7_a": "One UI mengaktifkan Pemblokir Otomatis secara bawaan pada perangkat Galaxy terbaru. Matikan sementara di Pengaturan → Keamanan dan privasi → Pemblokir Otomatis, pasang APK (ketuk “Detail selengkapnya → Tetap instal” jika Play Protect meminta), lalu di Pengaturan → Aplikasi → Clovis → ⋮ pilih “Izinkan setelan terbatas” agar Aksesibilitas bisa aktif tanpa kabel."
 }

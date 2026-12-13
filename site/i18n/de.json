@@ -174,9 +174,17 @@
   "inst_s4_h": "4. Bedienungshilfen & Google (optional)",
   "inst_s4_t": "Bedienungshilfe für App-Steuerung einschalten und optional Google OAuth verbinden.",
   "inst_sha_h": "SHA-256 prüfen",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.15.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
   "faq5_q": "Wie werden E-Mails im Morgen-Briefing geschützt?",
   "faq5_a": "Automatisierte Mails, Werbung und Benachrichtigungen werden lokal entfernt; sensible E-Mails verlassen niemals das Gerät in Richtung KI.",
   "faq6_q": "Brauche ich Termux für Clovis?",
-  "faq6_a": "Nein. Python 3.14 ist direkt in der APK enthalten."
+  "faq6_a": "Nein. Python 3.14 ist direkt in der APK enthalten.",
+  "inst_sam_badge": "Samsung Galaxy · One UI",
+  "inst_sam_h": "APK auf Samsung ohne Kabel installieren",
+  "inst_sam_sub": "Neuere Samsung-Geräte aktivieren standardmäßig die Automatische Sperre und erlauben nur Galaxy Store und Play Store. Mit drei Schritten installierst du die offizielle APK:",
+  "inst_sam_1": "Automatische Sperre deaktivieren: Einstellungen → Sicherheit und Datenschutz → Automatische Sperre → Aus (mit PIN oder Fingerabdruck bestätigen).",
+  "inst_sam_2": "Heruntergeladene APK installieren: clovis-2.17.apk über Chrome oder Eigene Dateien öffnen, „Unbekannte Apps installieren“ erlauben und bei Google Play Protect auf „Weitere Details“ → „Trotzdem installieren“ tippen.",
+  "inst_sam_3": "Bedienungshilfen & Benachrichtigungen freigeben: Einstellungen → Apps → Clovis → Menü ⋮ oben rechts → „Eingeschränkte Einstellungen zulassen“, dann in Clovis aktivieren. Danach kannst du die Automatische Sperre wieder einschalten.",
+  "faq7_q": "Warum blockiert mein Samsung-Handy die APK außerhalb des Play Store?",
+  "faq7_a": "One UI aktiviert auf neueren Galaxy-Modellen standardmäßig die Automatische Sperre. Schalte sie kurz unter Einstellungen → Sicherheit und Datenschutz → Automatische Sperre aus, installiere die APK (bei Play Protect auf „Weitere Details → Trotzdem installieren“) und wähle unter Einstellungen → Apps → Clovis → ⋮ „Eingeschränkte Einstellungen zulassen“, um die Bedienungshilfen kabellos zu aktivieren."
 }

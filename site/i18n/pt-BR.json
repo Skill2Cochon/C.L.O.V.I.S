@@ -174,9 +174,17 @@
   "inst_s4_h": "4. Acessibilidade e Google (opcional)",
   "inst_s4_t": "Ative a acessibilidade e conecte Agenda, Tarefas e Gmail via OAuth.",
   "inst_sha_h": "Verificar SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.15.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
   "faq5_q": "Como os e-mails do resumo matinal são filtrados?",
   "faq5_a": "Envios automáticos e anúncios são descartados localmente; e-mails sensíveis nunca vão ao modelo.",
   "faq6_q": "Preciso do Termux?",
-  "faq6_a": "Não. O Python 3.14 já vem embutido no APK."
+  "faq6_a": "Não. O Python 3.14 já vem embutido no APK.",
+  "inst_sam_badge": "Samsung Galaxy · One UI",
+  "inst_sam_h": "Instalar o APK no Samsung sem cabo",
+  "inst_sam_sub": "Os Samsung recentes ativam o Bloqueador automático por padrão, limitando instalações à Galaxy Store e Play Store. Três toques rápidos liberam o APK oficial:",
+  "inst_sam_1": "Desativar o Bloqueador automático: Configurações → Segurança e privacidade → Bloqueador automático → Desativado (confirme com PIN ou digital).",
+  "inst_sam_2": "Instalar o APK baixado: abra clovis-2.17.apk pelo Chrome ou Meus Arquivos, permita “Instalar apps desconhecidos” e no Google Play Protect toque em “Mais detalhes” → “Instalar mesmo assim”.",
+  "inst_sam_3": "Liberar Acessibilidade e Notificações: Configurações → Aplicativos → Clovis → menu ⋮ no topo direito → “Permitir configurações restritas” e ative dentro do Clovis. Depois você pode reativar o Bloqueador automático.",
+  "faq7_q": "Por que meu Samsung bloqueia o APK fora da Play Store?",
+  "faq7_a": "A One UI ativa por padrão o Bloqueador automático nos Galaxy recentes. Desative-o temporariamente em Configurações → Segurança e privacidade → Bloqueador automático, instale o APK (toque em “Mais detalhes → Instalar mesmo assim” se o Play Protect pedir) e em Configurações → Aplicativos → Clovis → ⋮ selecione “Permitir configurações restritas” para ativar a acessibilidade sem cabo."
 }

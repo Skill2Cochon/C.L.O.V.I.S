@@ -235,6 +235,18 @@ main{display:grid;gap:0}
 .step-card p{color:var(--muted);font-size:16px}
 .sha-box{margin-top:20px;background:var(--panel);border:2px solid var(--pop-border);box-shadow:4px 5px 0 var(--pop-shadow);border-radius:16px;padding:16px 20px;display:grid;gap:6px}
 .sha-box code{font-family:ui-monospace,Consolas,monospace;font-size:14px;word-break:break-word;color:var(--fg)}
+.brand-guide{position:relative;overflow:hidden;margin-top:24px;background:color-mix(in oklab,var(--stage-2) 55%,var(--panel));border:2px solid var(--pop-border);border-top:4px solid var(--red);box-shadow:4px 5px 0 var(--pop-shadow);border-radius:22px;padding:22px 24px;display:grid;gap:12px}
+.brand-guide::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(circle,var(--dot-ink) 1.2px,transparent 1.35px);background-size:8px 8px;-webkit-mask-image:linear-gradient(150deg,transparent 52%,#000 100%);mask-image:linear-gradient(150deg,transparent 52%,#000 100%)}
+.brand-guide>*{position:relative;z-index:1}
+.brand-guide-head{display:grid;gap:8px;justify-items:start}
+.brand-pill{font-size:12.5px;font-weight:750;text-transform:uppercase;letter-spacing:.06em;padding:4px 11px;border-radius:999px;background:var(--red);color:#fff;border:1.5px solid var(--ink)}
+.brand-guide h2{font-size:clamp(22px,2.8vw,28px)}
+.brand-guide-sub{color:var(--muted);font-size:16px;max-width:68ch}
+.brand-steps{margin:4px 0 0;padding:0;list-style:none;counter-reset:bs;display:grid;gap:10px}
+.brand-steps li{counter-increment:bs;position:relative;padding:12px 14px 12px 46px;background:var(--panel);border:1.5px solid var(--pop-border);border-radius:14px;font-size:15.5px;line-height:1.45}
+.brand-steps li::before{content:counter(bs);position:absolute;left:12px;top:11px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:750;background:var(--stage-2);color:var(--ink);border:1.5px solid var(--ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand-guide{background:color-mix(in oklab,var(--panel) 88%,#2b2416)}}
+:root[data-theme="dark"] .brand-guide{background:color-mix(in oklab,var(--panel) 88%,#2b2416)}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tour-link{color:#f08aa0}}
 :root[data-theme="dark"] .tour-link{color:#f08aa0}

@@ -67,7 +67,7 @@ CLOVIS_BUNDLETOOL_JAR=/chemin/vers/bundletool-all.jar \
 bash android/build_aab.sh
 ```
 
-Le fichier prêt à téléverser est produit dans `apk/clovis-2.0.aab`.
+Le fichier prêt à téléverser est produit dans `apk/clovis-<version>.aab` (par ex. `apk/clovis-2.17.aab`).
 
 ---
 
@@ -79,3 +79,32 @@ Le fichier prêt à téléverser est produit dans `apk/clovis-2.0.aab`.
 - **Service d'accessibilité (`BIND_ACCESSIBILITY_SERVICE`)** : fournir une courte vidéo montrant la divulgation visible avant activation et le pilotage d'écran à la voix uniquement sur demande.
 - **Permissions SMS / Journal d'appels** : **déjà retirées en 2.0** (`READ_SMS`, `SEND_SMS` et `READ_CALL_LOG` supprimées du manifeste — 15 permissions au total, aucune permission SMS/Call Log restreinte). Clovis passe par l'accès aux notifications, le service d'accessibilité et Google Contacts/Gmail.
 - **Test fermé obligatoire (compte personnel)** : 12 testeurs inscrits sur le lien de test fermé pendant 14 jours consécutifs avant le passage en Production publique.
+
+---
+
+## 5. Publier gratuitement sur le Samsung Galaxy Store (supprime le « Bloqueur automatique »)
+
+Sur les Samsung Galaxy récents (One UI 6.1.1 / 7 / 8+), le **Bloqueur automatique** (*Auto Blocker*) est activé par défaut et bloque tout APK hors Google Play Store et **Galaxy Store**. Publier l'APK signé sur le Galaxy Store rend l'installation directe possible en 1 clic sans câble ni manipulation de sécurité.
+
+- **Compte développeur Samsung** : [Samsung Galaxy Store Seller Portal](https://seller.samsungapps.com) — **100 % gratuit** pour les apps gratuites (aucun test fermé de 12 testeurs pendant 14 jours).
+- **Binaire & manifeste déjà prêts** : `apk/clovis-2.17.apk` (signé v3 par `clovis-release.jks`, `arm64-v8a`, `minSdkVersion 30`, `targetSdkVersion 35`, même signature que l'APK GitHub).
+- **Visuels & textes prêts dans le dépôt** :
+  - Icône 512×512 : `site/img/icon-512.png`
+  - Bannière promotionnelle : `site/img/clovis-banner.png`
+  - Capture d'écran mobile : `site/img/screen-home.png`
+  - Politique de confidentialité : `https://clovis-app.vercel.app/privacy.html`
+- **Note pour l'équipe de revue Samsung** : préciser que le serveur Python embarqué tourne en localhost (`127.0.0.1`), que le service d'Accessibilité et l'écoute de notifications sont optionnels et déclenchés uniquement par consentement explicite dans l'application, et que l'interface de configuration peut être testée librement (ou avec une clé API de test).
+
+---
+
+## 6. Vérification développeur Android (déploiement Europe / Belgique dès janvier 2027)
+
+À partir de janvier 2027 en Europe (dont la Belgique), les appareils Android certifiés Google imposent la **vérification d'identité du développeur** pour les applications distribuées hors Play Store ; à défaut, l'installation manuelle déclenche un mode avancé avec **redémarrage et délai obligatoire de 24 h**.
+
+- **Ce qu'il faut enregistrer (même sans publier sur le Play Store)** :
+  1. Ouvrir un compte **Android Developer Console / Google Play Console** (\$25 une seule fois) et finaliser la vérification d'identité.
+  2. Déclarer le nom de package `app.clovis.pocket` dans la console et l'associer à l'empreinte **SHA-256** du certificat de signature (`~/.clovis-signature/clovis-release.jks`) :
+     ```bash
+     keytool -list -v -keystore ~/.clovis-signature/clovis-release.jks -alias clovis
+     ```
+  3. L'APK distribué sur GitHub Releases ou `https://clovis-app.vercel.app/` reste ainsi installable librement et sans câble, sans blocage de 24 h.
