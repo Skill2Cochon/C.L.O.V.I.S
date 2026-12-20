@@ -126,6 +126,14 @@ final class SttLeasePlan {
         return action == Action.CLOSE_NOW && !anyLease;
     }
 
+    /**
+     * 2.18 : WakeService ne tient le bail WAKE (Parakeet ~1 Go) que quand le mot d'éveil est actif (hors économiseur)
+     * ou qu'une séance micro est réellement ouverte (appui manuel, écoute de suite, réponse en mode à la demande).
+     */
+    static boolean wakeWantsLease(boolean wakeWordActive, boolean standbyActive, boolean powerSaver) {
+        return standbyActive || (wakeWordActive && !powerSaver);
+    }
+
     boolean held(Owner who) {
         return leases.contains(who);
     }

@@ -69,6 +69,14 @@ public final class SttLeasePlanCheck {
         expect("rallumé : nouvel essai", f.switchOn() == Action.LOAD);
         expect("bail tenu lu", f.held(Owner.CALL) && f.held(Owner.WAKE) && !f.held(Owner.ROOM) && f.anyLease());
 
+        // 2.18 : WakeService ne tient le bail WAKE (Parakeet ~1 Go) qu'avec mot d'éveil actif ou séance micro ouverte.
+        expect("2.18 on_demand au repos : pas de bail", !SttLeasePlan.wakeWantsLease(false, false, false));
+        expect("2.18 on_demand séance active : bail", SttLeasePlan.wakeWantsLease(false, true, false));
+        expect("2.18 on_demand séance active sous économiseur : bail", SttLeasePlan.wakeWantsLease(false, true, true));
+        expect("2.18 continuous normal : bail", SttLeasePlan.wakeWantsLease(true, false, false));
+        expect("2.18 continuous sous économiseur au repos : pas de bail", !SttLeasePlan.wakeWantsLease(true, false, true));
+        expect("2.18 conditional verrouillé : pas de bail", !SttLeasePlan.wakeWantsLease(false, false, false));
+
         System.out.println(failures == 0 ? "SttLeasePlanCheck OK (" + cases + " cas)" : "SttLeasePlanCheck : " + failures + " échec(s)");
         System.exit(failures == 0 ? 0 : 1);
     }

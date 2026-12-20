@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Activa Accesibilidad y Google (opcional)",
   "inst_s4_t": "Activa Accesibilidad para actuar en tus apps y conecta Google por OAuth.",
   "inst_sha_h": "Verificar SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.18.apk SHA256",
   "faq5_q": "¿Cómo protege mi privacidad el filtro de correos del resumen?",
   "faq5_a": "Los correos automáticos, notificaciones y anuncios se descartan localmente; los correos sensibles nunca salen hacia la IA.",
   "faq6_q": "¿Necesito Termux para usar Clovis?",
@@ -183,7 +183,7 @@
   "inst_sam_h": "Instalar el APK en Samsung sin cable",
   "inst_sam_sub": "Los Samsung recientes activan el Bloqueador automático por defecto, limitando las descargas a Galaxy Store y Play Store. Tres pasos bastan para instalar el APK oficial:",
   "inst_sam_1": "Desactivar el Bloqueador automático: Ajustes → Seguridad y privacidad → Bloqueador automático → Desactivar (confirma con PIN o huella).",
-  "inst_sam_2": "Instalar el APK descargado: abre clovis-2.17.apk desde Chrome o Mis archivos, permite «Instalar aplicaciones desconocidas» y en Google Play Protect toca «Más detalles» → «Instalar de todos modos».",
+  "inst_sam_2": "Instalar el APK descargado: abre clovis-2.18.apk desde Chrome o Mis archivos, permite «Instalar aplicaciones desconocidas» y en Google Play Protect toca «Más detalles» → «Instalar de todos modos».",
   "inst_sam_3": "Desbloquear Accesibilidad y Notificaciones: Ajustes → Aplicaciones → Clovis → menú ⋮ arriba a la derecha → «Permitir ajustes restringidos» y actívalos en Clovis. Después puedes volver a activar el Bloqueador automático.",
   "faq7_q": "¿Por qué mi Samsung bloquea el APK fuera de Play Store?",
   "faq7_a": "One UI activa por defecto el Bloqueador automático en los Galaxy recientes. Desactívalo temporalmente en Ajustes → Seguridad y privacidad → Bloqueador automático, instala el APK (toca «Más detalles → Instalar de todos modos» si Play Protect pregunta) y en Ajustes → Aplicaciones → Clovis → ⋮ selecciona «Permitir ajustes restringidos» para activar la accesibilidad sin cable."

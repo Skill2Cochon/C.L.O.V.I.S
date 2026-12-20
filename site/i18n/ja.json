@@ -174,7 +174,7 @@
   "inst_s4_h": "4. ユーザー補助と Google 連携",
   "inst_s4_t": "アプリ操作のためユーザー補助を有効化し、任意で Google OAuth を連携します。",
   "inst_sha_h": "SHA-256 の検証方法",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.18.apk SHA256",
   "faq5_q": "朝ブリーフィングのメールはどのように保護されますか？",
   "faq5_a": "自動通知や広告は端末内で除外され、機密メールは AI モデルへ送信されません。",
   "faq6_q": "Termux は必要ですか？",
@@ -183,7 +183,7 @@
   "inst_sam_h": "ケーブルなしで Samsung に APK をインストールする",
   "inst_sam_sub": "最近の Samsung 端末では自動ブロッカーが既定で有効になっており、Galaxy Store と Play ストア以外からの導入が制限されます。次の3手順で公式 APK を導入できます。",
   "inst_sam_1": "自動ブロッカーをオフにする：設定 → セキュリティとプライバシー → 自動ブロッカー → オフ（PIN または指紋で確認）。",
-  "inst_sam_2": "ダウンロードした APK をインストール：Chrome またはマイファイルから clovis-2.17.apk を開き、「不明なアプリのインストール」を許可します。Google Play プロテクトが出たら「詳細」→「インストールする」をタップします。",
+  "inst_sam_2": "ダウンロードした APK をインストール：Chrome またはマイファイルから clovis-2.18.apk を開き、「不明なアプリのインストール」を許可します。Google Play プロテクトが出たら「詳細」→「インストールする」をタップします。",
   "inst_sam_3": "ユーザー補助と通知を許可する：設定 → アプリ → Clovis → 右上の ⋮ メニュー →「制限付き設定を許可」を選び、Clovis 内で有効にします。完了後に自動ブロッカーを再度オンにできます。",
   "faq7_q": "Samsung 端末で Play ストア以外の APK がブロックされるのはなぜですか？",
   "faq7_a": "最近の Galaxy の One UI では自動ブロッカーが既定でオンになっているためです。設定 → セキュリティとプライバシー → 自動ブロッカーを一時的にオフにして APK を入れ（Play プロテクトが出たら「詳細 → インストールする」）、設定 → アプリ → Clovis → ⋮ から「制限付き設定を許可」を選ぶとケーブルなしでユーザー補助を有効にできます。"

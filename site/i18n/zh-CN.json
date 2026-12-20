@@ -174,7 +174,7 @@
   "inst_s4_h": "4. 开启无障碍与 Google（可选）",
   "inst_s4_t": "开启无障碍以便操控应用，并可按需授权 Google OAuth。",
   "inst_sha_h": "校验 SHA-256",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.18.apk SHA256",
   "faq5_q": "晨间简报如何过滤并保护我的邮件隐私？",
   "faq5_a": "自动通知、广告与系统邮件会在本地被丢弃；敏感邮件永不发送给 AI 模型。",
   "faq6_q": "运行 Clovis 需要 Termux 吗？",
@@ -183,7 +183,7 @@
   "inst_sam_h": "无需数据线在三星手机上安装 APK",
   "inst_sam_sub": "新款三星手机默认开启「自动阻止程序」，仅允许从 Galaxy Store 和 Play 商店安装应用。只需三步即可安装官方 APK：",
   "inst_sam_1": "关闭自动阻止程序：设置 → 安全与隐私 → 自动阻止程序 → 关闭（使用 PIN 码或指纹确认）。",
-  "inst_sam_2": "安装已下载的 APK：在 Chrome 或「我的文件」中打开 clovis-2.17.apk，允许“安装未知应用”；若弹出 Google Play 保护机制，点击“更多详情” → “仍要安装”。",
+  "inst_sam_2": "安装已下载的 APK：在 Chrome 或「我的文件」中打开 clovis-2.18.apk，允许“安装未知应用”；若弹出 Google Play 保护机制，点击“更多详情” → “仍要安装”。",
   "inst_sam_3": "解锁无障碍与通知权限：设置 → 应用程序 → Clovis → 右上角 ⋮ 菜单 → “允许受限制的设置”，然后在 Clovis 内启用。完成后可重新开启自动阻止程序。",
   "faq7_q": "为什么我的三星手机会拦截 Play 商店以外的 APK？",
   "faq7_a": "One UI 在新款 Galaxy 上默认启用了「自动阻止程序」。请先在 设置 → 安全与隐私 → 自动阻止程序 中暂时关闭，安装 APK（如 Play 保护机制提示，点击“更多详情 → 仍要安装”），再到 设置 → 应用程序 → Clovis → ⋮ 点击“允许受限制的设置”，即可无需数据线启用无障碍服务。"

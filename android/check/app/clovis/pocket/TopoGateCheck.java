@@ -183,6 +183,11 @@ public final class TopoGateCheck {
                 "normal", false, false, false, false, false));
         expect("M2 sonnerie nulle : refus sans plantage", !TopoGate.mayAutoResumeAfter("focus", "normal", false, null,
                 false, false, false, false, false));
+        // 2.18 : libération du MediaPlayer après pause prolongée (5 min)
+        expect("2.18 pause 0 ms : conservé", !TopoGate.shouldReleasePaused(0));
+        expect("2.18 pause sous 5 min : conservé", !TopoGate.shouldReleasePaused(TopoGate.PAUSE_RELEASE_MS - 1));
+        expect("2.18 pause exactement 5 min : libéré", TopoGate.shouldReleasePaused(TopoGate.PAUSE_RELEASE_MS));
+        expect("2.18 pause au-delà de 5 min : libéré", TopoGate.shouldReleasePaused(TopoGate.PAUSE_RELEASE_MS + 1_000L));
         System.out.println(failures == 0 ? "TopoGateCheck OK (" + cases + " cas)"
                 : "TopoGateCheck : " + failures + " échec(s)");
         System.exit(failures == 0 ? 0 : 1);

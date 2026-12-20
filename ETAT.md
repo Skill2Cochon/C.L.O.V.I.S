@@ -31,7 +31,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 
 ---
 
-## 3. Jalons livrés (1.65 → 2.17)
+## 3. Jalons livrés (1.65 → 2.18)
 
 - **1.65 – 1.67** : numéro de version unique ; ordre de silence immédiat et muet ; découpage de la page web en fragments (`clovis/ui/src/`).
 - **1.68 – 1.74 & 1.78** : serveur indépendant de Termux, Python 3.14 embarqué dans l'APK, appairage autonome sans Termux, passation vérifiée des données.
@@ -70,6 +70,7 @@ Synthèse technique de référence pour reprendre et faire évoluer **Clovis** (
 - **2.15** : (`versionCode=1015`) **Halo de contrôle à l'écran (« aura »), réglages Apparence, priorité utilisateur & notification Stop 1-tap** (`AuraSpec`, `ControlState`, `AuraPrefs`, `ControlAuraView`, `ControlAuraOverlay`, `ControlNotifier`, `ControlActionReceiver`, `ControlSession`, `WaitWatcher`, `agent.py`/`server.py`, `page.html`/`navigation.js`, 10 langues) : dégradé coloré sur les 4 bords à centre transparent (`TYPE_ACCESSIBILITY_OVERLAY`, `FLAG_NOT_TOUCHABLE`), choix couleur/intensité + aperçu 3 s, icône active barre d'état + notification non regroupée à bouton **Stop** direct dès le 1er glissement, et arrêt immédiat sur reprise tactile de l'utilisateur.
 - **2.16** : (`versionCode=1016`) **Correctif OAuth Gmail isolé, portées fantômes & lecture directe des brouillons** (`google_auth.py`, `gmail.py`, `topo_mail.py`, `google_wiring.py`, `agent_gmail.py`, `agent_drive.py`) : jeton dédié Gmail dans `ISOLATED_EXTRA_SERVICES`, réconciliation des portées fantômes au refresh, retrait automatique sur `403 portee` / `revoked`, et ajout de `gmail(action="drafts")` + en-tête `To` dans `read_message`.
 - **2.17** : (`versionCode=1017`) **8 compagnons animés « Tamagotchi inversé », 4 teintes gemmes, Kumo météo-synchronisé & finition Pop-Art / Manga pointilliste** (`mascotte.js`, `base-apparence.js`, `navigation.js`, `topo_weather.py`, `topo.py`, `topo-brief.js`, `page.html`, `site/css/site.css`, 10 langues) : galerie 4×2 de compagnons en verre Fresnel à treillis doré interne (*Original*, *Neko*, *Kumo*, *Veilleur*, *Majordome*, *Usagi*, *Luma*, *Kuma*) avec animations propres à chaque espèce (rotation 180° du hibou, pelote & queue du chaton, salut du chapeau/monocle/thé du majordome, météo Open-Meteo temps réel sur *Kumo*), sélecteur de 4 teintes gemmes, trames pointillistes Ben-Day + ombres BD obliques sur les compagnons, l'app et le site web, et rafraîchissement complet des icônes Android & captures.
+- **2.18** : (`versionCode=1018`) **Libération mémoire Parakeet & pause audio TopoPlayer** (`SttLeasePlan.java`, `WakeService.java`, `TopoGate.java`, `TopoPlayer.java`, `SttLeasePlanCheck.java`, `TopoGateCheck.java`) : bail `WAKE` relâché quand le mot d'éveil est coupé (`on_demand`, `conditional` verrouillé ou économiseur) avec préchauffage immédiat au geste micro, et libération automatique du `MediaPlayer` du Topo après 5 min de pause avec réouverture transparente à la position sauvegardée.
 
 ---
 

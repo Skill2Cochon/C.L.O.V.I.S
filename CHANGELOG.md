@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.18 (20/12/2026)
+
+- **Libération de Parakeet (~1 Go RAM) au repos (`SttLeasePlan.java`, `WakeService.java`, `SttLeasePlanCheck.java`)** :
+  - `WakeService` ne détient désormais le bail `WAKE` (qui maintient Parakeet v3 ~1 Go chargé en mémoire) que lorsque le mot d'éveil est réellement actif (hors économiseur de batterie) ou qu'une séance micro est ouverte (`on_demand`, `conditional` verrouillé ou économiseur : modèle libéré après le délai de grâce de 30 s).
+  - Préchauffage immédiat dès un appui manuel sur le micro (`Hook.onManualRequested()`).
+- **Libération automatique du `MediaPlayer` du Topo après pause prolongée (`TopoGate.java`, `TopoPlayer.java`, `TopoGateCheck.java`)** :
+  - Au-delà de **5 minutes** en pause (`TopoGate.PAUSE_RELEASE_MS`), le `MediaPlayer` et le focus audio sont libérés proprement (`releaseIdlePlayer()`) tout en conservant `pausedFile` et `pausedPosS`, afin qu'une reprise ultérieure rouvre le fichier de façon transparente à la bonne position sans laisser de session audio figée.
+
 ## 2.17 (10/12/2026)
 
 - **8 compagnons animés « Tamagotchi inversé » & 4 teintes gemmes (`mascotte.js`, `base-apparence.js`, `navigation.js`, `topo_weather.py`, `topo.py`, `topo-brief.js`, `page.html`, 10 langues)** :

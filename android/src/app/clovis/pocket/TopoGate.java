@@ -24,6 +24,8 @@ final class TopoGate {
     static final long SAVE_EVERY_MS = 5_000L;
     static final long DEFER_MAX_MS = 30_000L;
     static final long CALL_RESUME_MAX_MS = 10L * 60_000L;
+    /** 2.18 : délai de pause au-delà duquel le MediaPlayer est libéré (5 min). */
+    static final long PAUSE_RELEASE_MS = 5L * 60_000L;
     static final long CLOVIS_RESUME_DELAY_MS = 1_000L;
     static final int CALL_REWIND_S = 3;
     /** 1.71 : attente au plus de la réponse de Clovis dite juste avant la commande (provisoire, à mesurer). */
@@ -248,5 +250,10 @@ final class TopoGate {
     static boolean verified(long readBytes, String readSha, long expectedBytes, String expectedSha) {
         return validSha(expectedSha) && expectedSha.equals(readSha) && readBytes == expectedBytes
                 && expectedBytes >= MIN_BYTES && expectedBytes <= MAX_BYTES;
+    }
+
+    /** 2.18 : libère le MediaPlayer en pause prolongée (>= 5 min) pour ne pas garder de session audio figée. */
+    static boolean shouldReleasePaused(long pausedMs) {
+        return pausedMs >= PAUSE_RELEASE_MS;
     }
 }

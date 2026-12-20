@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Activez l’accessibilité (et Google en option)",
   "inst_s4_t": "Activez le service d’accessibilité Clovis pour piloter vos applis, puis reliez Agenda, Tâches et Gmail via OAuth si souhaité.",
   "inst_sha_h": "Vérifier l’intégrité SHA-256",
-  "inst_sha_t": "Linux/macOS : sha256sum clovis-*.apk — Windows : certutil -hashfile clovis-2.17.apk SHA256",
+  "inst_sha_t": "Linux/macOS : sha256sum clovis-*.apk — Windows : certutil -hashfile clovis-2.18.apk SHA256",
   "faq5_q": "Comment les mails du topo matinal protègent-ils ma vie privée ?",
   "faq5_a": "Les expéditeurs automatisés (no-reply, en-têtes bulk, notifications, publicités, factures) sont écartés localement. Les mails sensibles (banque, santé, juridique ou contacts exclus) ne partent jamais vers le modèle d’IA.",
   "faq6_q": "Faut-il installer Termux pour faire tourner Clovis ?",
@@ -183,7 +183,7 @@
   "inst_sam_h": "Installer l’APK sur Samsung sans câble",
   "inst_sam_sub": "Les Samsung récents activent le Bloqueur automatique par défaut, limitant les installations au Galaxy Store et au Play Store. Trois gestes suffisent pour installer l’APK officiel :",
   "inst_sam_1": "Couper le Bloqueur automatique : Paramètres → Sécurité et confidentialité → Bloqueur automatique → Désactiver (confirmez avec PIN ou empreinte).",
-  "inst_sam_2": "Installer l’APK téléchargé : ouvrez clovis-2.17.apk depuis Chrome ou Mes fichiers, autorisez « Installer des applis inconnues », puis sur Google Play Protect touchez « Plus de détails » → « Installer quand même ».",
+  "inst_sam_2": "Installer l’APK téléchargé : ouvrez clovis-2.18.apk depuis Chrome ou Mes fichiers, autorisez « Installer des applis inconnues », puis sur Google Play Protect touchez « Plus de détails » → « Installer quand même ».",
   "inst_sam_3": "Débloquer Accessibilité et Notifications : Paramètres → Applications → Clovis → menu ⋮ en haut à droite → « Autoriser les paramètres restreints », puis activez-les dans Clovis. Vous pouvez réactiver le Bloqueur automatique ensuite.",
   "faq7_q": "Pourquoi mon Samsung bloque-t-il l’installation de l’APK ?",
   "faq7_a": "One UI active par défaut le Bloqueur automatique sur les Galaxy récents. Coupez-le un instant dans Paramètres → Sécurité et confidentialité → Bloqueur automatique, installez l’APK (touchez « Plus de détails → Installer quand même » si Play Protect le demande), puis dans Paramètres → Applications → Clovis → ⋮ touchez « Autoriser les paramètres restreints » pour activer l’accessibilité sans câble."

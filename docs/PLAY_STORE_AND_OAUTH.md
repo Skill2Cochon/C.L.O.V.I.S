@@ -67,7 +67,7 @@ CLOVIS_BUNDLETOOL_JAR=/chemin/vers/bundletool-all.jar \
 bash android/build_aab.sh
 ```
 
-Le fichier prêt à téléverser est produit dans `apk/clovis-<version>.aab` (par ex. `apk/clovis-2.17.aab`).
+Le fichier prêt à téléverser est produit dans `apk/clovis-<version>.aab` (par ex. `apk/clovis-2.18.aab`).
 
 ---
 
@@ -87,7 +87,7 @@ Le fichier prêt à téléverser est produit dans `apk/clovis-<version>.aab` (pa
 Sur les Samsung Galaxy récents (One UI 6.1.1 / 7 / 8+), le **Bloqueur automatique** (*Auto Blocker*) est activé par défaut et bloque tout APK hors Google Play Store et **Galaxy Store**. Publier l'APK signé sur le Galaxy Store rend l'installation directe possible en 1 clic sans câble ni manipulation de sécurité.
 
 - **Compte développeur Samsung** : [Samsung Galaxy Store Seller Portal](https://seller.samsungapps.com) — **100 % gratuit** pour les apps gratuites (aucun test fermé de 12 testeurs pendant 14 jours).
-- **Binaire & manifeste déjà prêts** : `apk/clovis-2.17.apk` (signé v3 par `clovis-release.jks`, `arm64-v8a`, `minSdkVersion 30`, `targetSdkVersion 35`, même signature que l'APK GitHub).
+- **Binaire & manifeste déjà prêts** : `apk/clovis-2.18.apk` (signé v3 par `clovis-release.jks`, `arm64-v8a`, `minSdkVersion 30`, `targetSdkVersion 35`, même signature que l'APK GitHub).
 - **Visuels & textes prêts dans le dépôt** :
   - Icône 512×512 : `site/img/icon-512.png`
   - Bannière promotionnelle : `site/img/clovis-banner.png`

@@ -256,7 +256,7 @@ public final class WakeService extends Service {
         WakeBus.pushToActivity(this);
         pool.execute(this::loadDetector);
         pool.execute(this::loadTranscriber);
-        stt.acquire(SttLeasePlan.Owner.WAKE);   // 1.48 (lot A) : charge Parakeet comme avant (bail tenu toute la vie du service)
+        syncSttLease();   // 2.18 : Parakeet (~1 Go) chargé seulement si le mot d'éveil est actif ou une séance micro s'ouvre
     }
 
     /**
@@ -749,6 +749,7 @@ public final class WakeService extends Service {
             stopStandby();
         }
         if (normal || hold || barge) {
+            if (stt != null) stt.acquire(SttLeasePlan.Owner.WAKE);
             if (hold) {
                 main.removeCallbacks(holdExpiryTask);
                 main.postDelayed(holdExpiryTask, FollowUpHold.ARM_MAX_MS + FOLLOW_UP_EXPIRY_MARGIN_MS);
@@ -789,9 +790,8 @@ public final class WakeService extends Service {
             if (!sessionBusy(base)) {
                 stopStandby();
             }
-            if (!destroyed && detector != null && transcriber != null && isPaused()) {
-                WakeBus.publish(this, MSG_PAUSED);
-            }
+            if (!destroyed && detector != null && transcriber != null && isPaused()) WakeBus.publish(this, MSG_PAUSED);
+        syncSttLease();
         }
     }
 
@@ -825,6 +825,12 @@ public final class WakeService extends Service {
             }
         }
         Log.i(TAG, "veille arrêtée");
+    }
+
+    private void syncSttLease() {
+        if (stt == null) return;
+        if (!destroyed && SttLeasePlan.wakeWantsLease(WakeBus.wakeWordActive, standby != null, PowerWatch.saver())) stt.acquire(SttLeasePlan.Owner.WAKE);
+        else stt.release(SttLeasePlan.Owner.WAKE);
     }
 
     private void updateModelsReady() {
@@ -865,6 +871,7 @@ public final class WakeService extends Service {
                 demandAt = now;
             }
             // La veille est peut-être en pause ou en redémarrage : on la relance sans attendre le délai de reprise.
+            if (!destroyed && stt != null) stt.acquire(SttLeasePlan.Owner.WAKE);
             if (!destroyed && standby == null && shouldStandby()) {
                 applyStandby();
             }

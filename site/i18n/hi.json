@@ -174,7 +174,7 @@
   "inst_s4_h": "4. एक्सेसिबिलिटी व Google जोड़ें",
   "inst_s4_t": "ऐप नियंत्रण चालू करें और चाहें तो Google OAuth जोड़ें।",
   "inst_sha_h": "SHA-256 सत्यापन",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.17.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.18.apk SHA256",
   "faq5_q": "मॉर्निंग ब्रीफिंग में ईमेल कैसे फ़िल्टर होते हैं?",
   "faq5_a": "विज्ञापन, बॉट और सूचनाएँ स्थानीय रूप से हटाई जाती हैं और संवेदनशील मेल कभी AI को नहीं भेजे जाते।",
   "faq6_q": "क्या Termux ज़रूरी है?",
@@ -183,7 +183,7 @@
   "inst_sam_h": "बिना केबल Samsung पर APK इंस्टॉल करें",
   "inst_sam_sub": "नए Samsung फ़ोनों में Auto Blocker डिफ़ॉल्ट रूप से चालू रहता है, जो केवल Galaxy Store और Play Store से इंस्टॉल करने देता है। आधिकारिक APK चलाने के लिए ये तीन चरण अपनाएँ:",
   "inst_sam_1": "Auto Blocker बंद करें: Settings → Security and privacy → Auto Blocker → Off (PIN या फ़िंगरप्रिंट से पुष्टि करें)।",
-  "inst_sam_2": "डाउनलोड किया गया APK इंस्टॉल करें: Chrome या My Files से clovis-2.17.apk खोलें, “Install unknown apps” की अनुमति दें और Google Play Protect पर “More details” → “Install anyway” दबाएँ।",
+  "inst_sam_2": "डाउनलोड किया गया APK इंस्टॉल करें: Chrome या My Files से clovis-2.18.apk खोलें, “Install unknown apps” की अनुमति दें और Google Play Protect पर “More details” → “Install anyway” दबाएँ।",
   "inst_sam_3": "Accessibility और Notifications अनलॉक करें: Settings → Apps → Clovis → ऊपर दाएँ ⋮ मेनू → “Allow restricted settings” चुनें, फिर Clovis में इन्हें चालू करें। इसके बाद आप Auto Blocker वापस चालू कर सकते हैं।",
   "faq7_q": "मेरा Samsung फ़ोन Play Store के बाहर से APK क्यों ब्लॉक करता है?",
   "faq7_a": "नए Galaxy फ़ोनों में One UI डिफ़ॉल्ट रूप से Auto Blocker चालू रखता है। Settings → Security and privacy → Auto Blocker में जाकर इसे अस्थायी रूप से बंद करें, APK इंस्टॉल करें (यदि Play Protect पूछे तो “More details → Install anyway” दबाएँ) और बिना केबल Accessibility चालू करने के लिए Settings → Apps → Clovis → ⋮ में “Allow restricted settings” चुनें।"

@@ -51,6 +51,9 @@ final class TopoPlayer {
     private final AudioManager audio;
     private MediaPlayer player;
     private TopoScriptPlayer scriptPlayer;
+    private File pausedFile;
+    private int pausedPosS;
+    private final Runnable pauseReleaseTask = this::releaseIdlePlayer;
     private AudioFocusRequest focus;
     private boolean noisyRegistered;
     private final AudioLevels.Channel levelChannel = new AudioLevels.Channel(AudioLevels.SOURCE_TOPO);
@@ -118,6 +121,8 @@ final class TopoPlayer {
                 mp.seekTo(from);
             }
             mp.start();
+            pausedFile = file;
+            pausedPosS = from / 1000;
             registerNoisy();
             startEnvelopeDecode(file);
             startLevelProbe();
@@ -137,6 +142,7 @@ final class TopoPlayer {
 
     /** Reprend à {@code fromS} ; faux si le focus est refusé. */
     boolean resume(int fromS) {
+        main.removeCallbacks(pauseReleaseTask);
         if (scriptPlayer != null) {
             if (!requestFocus()) {
                 return false;
@@ -147,11 +153,17 @@ final class TopoPlayer {
             }
             return false;
         }
-        if (player == null || !requestFocus()) {
+        if (player == null) {
+            File file = pausedFile;
+            return file != null && file.isFile() && start(file, fromS);
+        }
+        if (!requestFocus()) {
             return false;
         }
         try {
-            player.seekTo(Math.max(0, fromS) * 1000);
+            int safeFrom = Math.max(0, fromS);
+            pausedPosS = safeFrom;
+            player.seekTo(safeFrom * 1000);
             player.start();
             registerNoisy();
             startLevelProbe();
@@ -168,12 +180,41 @@ final class TopoPlayer {
             return;
         }
         if (player != null) {
+            pausedPosS = positionS();
             try {
                 player.pause();
             } catch (IllegalStateException ignored) {
                 // lecteur déjà arrêté
             }
+            main.removeCallbacks(pauseReleaseTask);
+            main.postDelayed(pauseReleaseTask, TopoGate.PAUSE_RELEASE_MS);
         }
+    }
+
+    /** 2.18 : libère le MediaPlayer après une pause prolongée sans oublier le fichier ni la position. */
+    private void releaseIdlePlayer() {
+        if (player == null || isPlaying()) {
+            return;
+        }
+        pausedPosS = positionS();
+        AtomicBoolean cancel = decodeCancel;
+        decodeCancel = null;
+        if (cancel != null) {
+            cancel.set(true);
+        }
+        envelope = null;
+        envelopeFailed = false;
+        unregisterNoisy();
+        MediaPlayer mp = player;
+        player = null;
+        try {
+            mp.stop();
+        } catch (IllegalStateException ignored) {
+            // déjà en pause ou arrêté
+        }
+        mp.release();
+        abandonFocus();
+        Log.i(TAG, "topo : lecteur libéré après pause prolongée (position " + pausedPosS + " s)");
     }
 
     boolean isPlaying() {
@@ -192,9 +233,9 @@ final class TopoPlayer {
             return scriptPlayer.positionS();
         }
         try {
-            return player == null ? 0 : player.getCurrentPosition() / 1000;
+            return player == null ? pausedPosS : player.getCurrentPosition() / 1000;
         } catch (IllegalStateException e) {
-            return 0;
+            return pausedPosS;
         }
     }
 
@@ -225,6 +266,9 @@ final class TopoPlayer {
 
     /** Arrête, libère le lecteur, rend le focus. */
     void release() {
+        main.removeCallbacks(pauseReleaseTask);
+        pausedFile = null;
+        pausedPosS = 0;
         stopLevelProbe();
         AtomicBoolean cancel = decodeCancel;
         decodeCancel = null;
