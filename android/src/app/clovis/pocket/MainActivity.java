@@ -156,6 +156,8 @@ public final class MainActivity extends Activity {
                 // D1 : en mode intégré l'intention PAIR (activité exportée) est ignorée
                 return ServerLauncher.isApp(this) ? null : intent.getStringExtra(Config.EXTRA_PAIR_KEY);
             case Intent.ACTION_ASSIST:
+            case Intent.ACTION_VOICE_COMMAND:
+            case BluetoothAssistPlan.ACTION_VOICE_ASSIST:
                 if (!silencedByAssist(intent)) {
                     WakeBus.noteAssist();
                     callbacks.call("onAssist", "");

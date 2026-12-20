@@ -46,7 +46,7 @@ Vote on what comes next in **#roadmap**, propose ideas in **#ideas-and-votes**.
 The app follows your phone's language (10 languages included). Names in quotes below are the English texts of the app.
 
 1. **Download** the APK from the [latest release](https://github.com/Skill2Cochon/C.L.O.V.I.S/releases/latest). Android 11 or later, arm64.
-2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-2.18.apk SHA256` (Windows). If they differ, delete the file.
+2. **Check it.** The release page lists the APK's SHA-256. Compare it with yours: `sha256sum clovis-*.apk` (Linux, macOS, Git Bash) or `certutil -hashfile clovis-2.19.apk SHA256` (Windows). If they differ, delete the file.
 3. **Allow the install (no cable needed).** Android asks to let the app you used (browser, Files) install unknown apps. Allow it, go back, then install.
    - **Samsung Galaxy (One UI):** turn off *Auto Blocker* first (*Settings → Security and privacy → Auto Blocker → Off*), tap *More details → Install anyway* on Play Protect if shown, and unlock *Allow restricted settings* from the `⋮` menu on Clovis's App info screen before enabling Accessibility ([Samsung guide](https://clovis-app.vercel.app/install.html#samsung)).
 4. **Open Clovis.** A welcome screen (“Hello, I'm Clovis.”, step 1 of 3) tells you what stays on the phone and what goes elsewhere. Tap “Continue”.

@@ -174,7 +174,7 @@
   "inst_s4_h": "4. Activate Accessibility & Google (optional)",
   "inst_s4_t": "Turn on Clovis Accessibility so it can tap and type in your apps, then optionally connect Google Calendar, Tasks, and Gmail via OAuth.",
   "inst_sha_h": "Verify SHA-256 integrity",
-  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.18.apk SHA256",
+  "inst_sha_t": "Linux/macOS: sha256sum clovis-*.apk — Windows: certutil -hashfile clovis-2.19.apk SHA256",
   "faq5_q": "How are morning briefing emails filtered for privacy?",
   "faq5_a": "Automated senders (no-reply, bulk headers, notifications, promotions, receipts) are dropped locally. Sensitive emails (banking, health, legal, or contacts you exclude) are never sent to any AI model and only counted privately off-air.",
   "faq6_q": "Do I need Termux to run Clovis?",
@@ -183,7 +183,7 @@
   "inst_sam_h": "Installing the APK on Samsung without a cable",
   "inst_sam_sub": "Recent Samsung phones enable Auto Blocker by default, restricting installs to Galaxy Store and Play Store. Three quick taps unlock the official APK:",
   "inst_sam_1": "Turn off Auto Blocker: Settings → Security and privacy → Auto Blocker → Off (confirm with PIN or fingerprint).",
-  "inst_sam_2": "Install the downloaded APK: open clovis-2.18.apk from Chrome or My Files, allow “Install unknown apps”, and on Google Play Protect tap “More details” → “Install anyway”.",
+  "inst_sam_2": "Install the downloaded APK: open clovis-2.19.apk from Chrome or My Files, allow “Install unknown apps”, and on Google Play Protect tap “More details” → “Install anyway”.",
   "inst_sam_3": "Unlock Accessibility & Notifications: Settings → Apps → Clovis → top-right ⋮ menu → “Allow restricted settings”, then enable them inside Clovis. You can turn Auto Blocker back on afterward.",
   "faq7_q": "Why does my Samsung phone block the APK outside the Play Store?",
   "faq7_a": "One UI enables Auto Blocker by default on recent Galaxy devices. Turn it off temporarily in Settings → Security and privacy → Auto Blocker, install the APK (tap “More details → Install anyway” if Play Protect asks), and in Settings → Apps → Clovis → ⋮ tap “Allow restricted settings” so you can enable Accessibility without any cable."

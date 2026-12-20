@@ -1271,6 +1271,7 @@ public final class WakeService extends Service {
         }
         /** AudioRecord ouvert par ce fil (lu sur ce fil seulement). */
         private AudioRecord mic;
+        private final BluetoothMicRoute[] btSlot = new BluetoothMicRoute[1];
         private final WakeEngine engine;
         private final long printStamp;
         /** Réglage wake_phrase lu au démarrage du fil ; s'il change, le fil s'arrête et la veille repart (refreshSettings). */
@@ -1499,24 +1500,7 @@ public final class WakeService extends Service {
         }
 
         private AudioRecord openRecord() {
-            int min = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT);
-            int bytes = Math.max(min, HotwordDetector.CHUNK * 2 * BUFFER_CHUNKS);
-            AudioRecord record = null;
-            try {
-                record = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
-                        AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, bytes);
-                if (record.getState() == AudioRecord.STATE_INITIALIZED) {
-                    record.startRecording();
-                    if (record.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) {
-                        return record;
-                    }
-                }
-            } catch (RuntimeException e) {
-                Log.w(TAG, "AudioRecord : " + e.getClass().getSimpleName());
-            }
-            release(record);
-            return null;
+            return BluetoothMicRoute.openStandbyRecord(WakeService.this, wakeWord, SAMPLE_RATE, BUFFER_CHUNKS, btSlot);
         }
 
         private void listenLoop(AudioRecord record) throws Exception {
@@ -1960,8 +1944,21 @@ public final class WakeService extends Service {
                 logSessionServed(MicPlan.reasonOf(new MicPlan.Demand(true, manualSource.text, false, false, false, false,
                         false)));
                 WakeBus.followUp.onUserStart();
-                captureCommand(capture, true, Collections.<short[]>emptyList(),
-                        RequestLog.begin(WakeService.this, manualSource));
+                String traceId = RequestLog.begin(WakeService.this, manualSource);
+                BluetoothMicRoute.ManualSession bt = wakeWord ? BluetoothMicRoute.ManualSession.tryOpen(
+                        WakeService.this, mic, SAMPLE_RATE, BUFFER_CHUNKS) : null;
+                if (bt != null) {
+                    try {
+                        CommandCapture btCap = new CommandCapture(transcriber, c -> readChunk(bt.record, c),
+                                () -> stopRequested, () -> freeEngine(transcriber),
+                                () -> AppSettings.phraseEndPatience(WakeService.this));
+                        captureCommand(btCap, true, Collections.<short[]>emptyList(), traceId);
+                    } finally {
+                        bt.close();
+                    }
+                } else {
+                    captureCommand(capture, true, Collections.<short[]>emptyList(), traceId);
+                }
                 afterCapture();
                 return true;
             }
@@ -2303,6 +2300,7 @@ public final class WakeService extends Service {
                 echo = null;
             }
             if (record == null) {
+                if (btSlot[0] != null) { btSlot[0].release(); btSlot[0] = null; }
                 return;
             }
             try {
@@ -2313,6 +2311,7 @@ public final class WakeService extends Service {
                 Log.w(TAG, "stop AudioRecord : " + e.getClass().getSimpleName());
             }
             record.release();
+            if (btSlot[0] != null) { btSlot[0].release(); btSlot[0] = null; }
         }
     }
 

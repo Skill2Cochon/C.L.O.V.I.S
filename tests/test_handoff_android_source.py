@@ -17,7 +17,9 @@ ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 # Composants exportés AVANT la version B : la liste ne grandit pas (« aucun composant exporté neuf »).
 EXPORTED_BEFORE = {"MainActivity", "AssistActivity", "OAuthRedirectActivity", "MessageListener", "WorkSignalReceiver",
-                   "ListenProbeReceiver", "RingProbeReceiver"}
+                   "ListenProbeReceiver", "RingProbeReceiver",
+                   # 2.19 : VoiceInteractionService + RecognitionService (protégés par BIND_*)
+                   "ClovisVoiceInteractionService", "ClovisRecognitionService"}
 LOG_STATEMENT = re.compile(r"\b(?:Log\.[a-z]|env\.log)\((?:[^;\"]|\"(?:\\.|[^\"\\])*\")*;", re.DOTALL)
 STRING_LITERAL = re.compile(r"\"(?:\\.|[^\"\\])*\"")
 HANDOFF_LOG_FILES = ("HandoffImport.java", "HandoffFlow.java", "HandoffFs.java", "HandoffClient.java", "ServerHostChooser.java")

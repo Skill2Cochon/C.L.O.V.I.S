@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.19 (20/12/2026)
+
+- **Déclenchement casques & écouteurs Bluetooth (`ACTION_VOICE_COMMAND` / `ACTION_VOICE_ASSIST`)** : `AssistActivity` et `MainActivity` répondent désormais aux signaux standards Bluetooth HFP (`AT+BVRA`), et `AssistTrigger` lance directement l'écoute mains libres lorsque le service est prêt (ou sur écran verrouillé).
+- **`VoiceInteractionService` Android complet** : ajout de `ClovisVoiceInteractionService`, `ClovisVoiceSessionService` (sans lecture de contenu d'écran) et `ClovisRecognitionService` minimal, déclarés dans le manifeste avec les seuls attributs `BIND_*` (toujours 17 `<uses-permission>`).
+- **Routage micro Bluetooth SCO / BLE temporaire (`BluetoothMicRoute`)** : en capture manuelle / mains libres (`WakeService`), bascule automatiquement vers le micro du casque Bluetooth (`TYPE_BLE_HEADSET` prioritaire sinon `TYPE_BLUETOOTH_SCO`) pendant l'enregistrement, puis rend immédiatement la route et `MODE_NORMAL` pour préserver l'audio stéréo A2DP (logique pure testée par `BluetoothAssistPlanCheck`, zéro donnée de nom/adresse journalisée).
+
 ## 2.18 (20/12/2026)
 
 - **Libération de Parakeet (~1 Go RAM) au repos (`SttLeasePlan.java`, `WakeService.java`, `SttLeasePlanCheck.java`)** :
